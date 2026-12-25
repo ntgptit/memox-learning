@@ -4,6 +4,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { FieldDescription } from '@/components/ui/field'
+import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
@@ -65,9 +66,9 @@ function SwitchRow({ label, hint, checked, onChange, disabled, nested = false }:
   return (
     <SettingsRow data-size="row" data-part="settings/row" className={cn(nested && 'bg-surface-tint')}>
       {nested ? <CornerDownRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" /> : null}
-      <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer">
+      <Label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
         <SettingsRowText titleId={titleId} title={label} description={hint} />
-      </label>
+      </Label>
       <Switch id={id} aria-labelledby={titleId} checked={checked} onCheckedChange={onChange} disabled={disabled} />
     </SettingsRow>
   )

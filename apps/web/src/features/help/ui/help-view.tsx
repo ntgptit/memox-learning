@@ -5,6 +5,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
+import { Label } from '@/components/ui/label'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
@@ -75,9 +76,9 @@ export function HelpView({ topics, firstTopic, chatEnabled }: HelpViewProps) {
     >
       <SectionSurface className="p-4 md:p-5">
         <div role="search" className="w-full">
-          <label htmlFor={searchId} className="sr-only type-meta">
+          <Label htmlFor={searchId} className="sr-only">
             {t('help.search.label')}
-          </label>
+          </Label>
           <InputGroup size="compact">
             <InputGroupAddon align="inline-start">
               <SearchIcon aria-hidden="true" />

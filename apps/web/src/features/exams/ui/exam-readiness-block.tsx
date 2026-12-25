@@ -1,8 +1,8 @@
 import { CalendarIcon, ChevronRightIcon, TargetIcon } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { clampPercent } from '@/shared/lib/percent'
@@ -53,7 +53,6 @@ function GoalInvite({ onConfigure }: { onConfigure: () => void }) {
 
 export function ExamReadinessBlock({ formatName, target, readiness, onConfigure }: ExamReadinessBlockProps) {
   const t = useT()
-  const reduced = useReducedMotion()
 
   if (target === null || readiness === null) return <GoalInvite onConfigure={onConfigure} />
 
@@ -82,21 +81,11 @@ export function ExamReadinessBlock({ formatName, target, readiness, onConfigure 
         {measured ? (
           <>
             <span className="type-label text-foreground tabular-nums">{t('exam.readiness.percentLabel', { percent })}</span>
-            <div
-              role="progressbar"
+            <Progress
+              value={percent}
               aria-label={t('exam.readiness.percentLabel', { percent })}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={percent}
-              className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-rail md:col-span-2"
-            >
-              <motion.div
-                initial={reduced ? false : { width: 0 }}
-                animate={{ width: `${percent}%` }}
-                transition={{ duration: reduced ? 0 : 0.45, ease: 'easeOut' }}
-                className="h-full rounded-full bg-rail-fill"
-              />
-            </div>
+              className="mt-2.5 md:col-span-2"
+            />
           </>
         ) : null}
         <p className={cn('type-meta text-muted-foreground', measured && 'mt-2.5 md:col-span-2')}>{readinessStatusLine(t, readiness, target.targetLevel)}</p>

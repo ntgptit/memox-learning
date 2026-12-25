@@ -5,6 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@/components/ui/combobox'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Slider } from '@/components/ui/slider'
@@ -143,10 +144,10 @@ export function ShowcaseChoices() {
       <ShowcaseSection id="radio" title="RadioGroup" note="Chấm tròn cho lựa chọn trong biểu mẫu; biến thể choice là ô đáp án của câu thi: chọn thì viền và nền tím nhạt, lộ đáp án thì xanh (đúng) hoặc đỏ (sai), khoá khi đã kiểm tra.">
         <RadioGroup aria-label={SAMPLE.fieldLabel} defaultValue="a" className="flex flex-wrap gap-6">
           {(['a', 'b'] as const).map((value) => (
-            <label key={value} className="flex items-center gap-3 type-body">
+            <Label key={value} className="gap-3">
               <RadioGroupItem value={value} />
               {value === 'a' ? SAMPLE.shortLabel : SAMPLE.longLabel}
-            </label>
+            </Label>
           ))}
         </RadioGroup>
         <RadioGroup aria-label={SAMPLE.fieldLabel} defaultValue="2" className="max-w-xl">
@@ -178,15 +179,15 @@ export function ShowcaseChoices() {
       <ShowcaseSection id="checkbox" title="Checkbox, Collapsible" note="Ô chọn 20 px, viền đạt 3:1 trên nền; phần mở rộng (Thông tin thêm) là Collapsible.">
         <div className="flex flex-wrap items-center gap-6">
           {(['default', 'focus', 'disabled'] as const).map((state) => (
-            <label key={state} className="flex items-center gap-3 type-body">
+            <Label key={state} className="gap-3">
               <Checkbox {...previewState(state)} />
               {state}
-            </label>
+            </Label>
           ))}
-          <label className="flex items-center gap-3 type-body">
+          <Label className="gap-3">
             <Checkbox defaultChecked />
             {SAMPLE.shortLabel}
-          </label>
+          </Label>
         </div>
         <div className="max-w-md border-y border-border">
           <Collapsible>
