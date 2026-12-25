@@ -1,0 +1,90 @@
+id: 2026-12-26-admin-support-closed-tab-resets-and-loses-header
+analysis_version: 2
+title: Tab "Đã đóng" ở /admin/support nhảy về "Chờ trả lời", mất tiêu đề/nút Mở lại và hiện sai dòng cũ/trạng thái rỗng
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [admin, support]
+class: async-state
+pattern: implicit-state-clobbered
+symptom: |
+  Ở /admin/support, khi chuyển sang tab "Đã đóng": (1) bấm vào một cuộc trò chuyện làm cả màn hình remount, tab bị đẩy ngược về "Chờ trả lời" và xoá từ khoá tìm kiếm; (2) vì cuộc trò chuyện đã đóng không còn trong danh sách "Chờ trả lời", khung bên phải mất tiêu đề người dùng, nút "Mở lại cuộc trò chuyện", cột "Hồ sơ & Nhật ký 24h" và khung trả lời; (3) lúc đang tải tab mới, danh sách giữ nguyên dòng của tab cũ cho tới khi RPC xong; (4) khi tab "Đã đóng" rỗng vẫn hiện chữ "Không có tin nhắn chờ trả lời".
+detection: |
+  Người dùng phát hiện khi kiểm tra trực tiếp trên https://memox-learning.vercel.app/admin/support và xác nhận thêm bằng unit test mô phỏng chuyển tab và mở hội thoại ngoài bộ lọc hiện tại.
+reported: |
+  tab đã đóng có vẻ đang lỗi
+direct_cause: |
+  `apps/web/src/routes/_admin/admin/support.tsx` gắn `key={c ?? u ?? 'inbox'}` lên `<SupportAdminScreen>` khiến mọi lần đổi `?c=` huỷ toàn bộ state cục bộ (`filter`, `query`, realtime); `SupportAdminScreen` chỉ tìm `row` trong `inbox.rows` thay vì giữ bản ghi của hội thoại đang mở hoặc tra fallback theo `status: null`; `useSupportInbox` không xoá `rows` và không đặt lại `status: 'loading'` khi đổi `filter`/`query`; `SupportInboxPane` chỉ dùng một chuỗi rỗng cố định cho cả 3 tab.
+why_chain:
+  - Khi bấm vào một hội thoại trong tab "Đã đóng", route remount toàn bộ `SupportAdminScreen` nên `filter` quay về `'open'`, đồng thời `row` tìm trong `inbox.rows` trả về `null` làm mất tiêu đề, nút mở lại và ngữ cảnh học viên.
+  - Mẫu gắn `key={id}` ở file route được chép từ các trang chi tiết đơn lẻ (chỉ có 1 đối tượng trên màn) sang màn master-detail hai/ba cột nơi bộ lọc danh sách sống chung trong cùng screen với khung chi tiết.
+  - Bộ test trước đây chỉ test `SupportAdminScreen` với hội thoại nằm sẵn trong `inbox.rows` ở tab mặc định `'open'`, không kiểm đường bấm hội thoại ở tab `'closed'`, đóng/mở lại hay chuyển tab đang tải.
+root_cause: |
+  Áp dụng cơ chế reset state bằng `key` ở cấp screen toàn trang cho màn master-detail và buộc pane chi tiết phụ thuộc trực tiếp vào danh sách đang lọc của pane trái, trong khi bộ test chỉ phủ đường mặc định tab "Chờ trả lời".
+fix: |
+  Bỏ `key` khỏi `<SupportAdminScreen>` trong `apps/web/src/routes/_admin/admin/support.tsx` và chuyển `key={conversationKey}` xuống riêng `<SupportConversationPane>` để chỉ reset bản nháp khung trả lời khi đổi hội thoại. Trong `SupportAdminScreen`, lưu `cachedRow`, tự tra fallback `listConversations({ status: null })` khi mở hội thoại ngoài bộ lọc hiện tại và cập nhật lạc quan trạng thái đóng/mở lại/chặn/trả lời. Trong `useSupportInbox`, đặt lại `rows = []`, `hasMore = false`, `status = 'loading'` ngay khi `filter`/`query` đổi. Trong `SupportInboxPane`, hiển thị đúng chuỗi rỗng cho từng tab (`closed`, `all`, `open`) và trạng thái tìm kiếm.
+escape: |
+  Unit test của `support-admin-screen.test.tsx` chỉ dựng `conversationId="c1"` có sẵn trong `state.inbox.rows` của tab `'open'`; `use-support-inbox.test.tsx` chưa kiểm trạng thái tức thì khi chuyển từ `'open'` sang `'closed'`; và route `support.tsx` không có kiểm tra tương tác khi bấm link `?c=` từ tab `'closed'`.
+regression:
+  risk: medium
+  affected: Toàn bộ luồng /admin/support (chọn hội thoại, đổi tab Chờ trả lời/Tất cả/Đã đóng, tìm kiếm, trả lời, đóng/mở lại, chặn/mở chặn, mở hội thoại mới `?u=`).
+  verified: Unit test `src/features/support/` (17 file, 115 test), `typecheck`, `lint`, `verify:site --route /admin/support --final yes` và `pnpm gate`.
+  ref: apps/web/src/features/support/screens/support-admin-screen.test.tsx
+similar:
+  query: rg -n "key=\{" apps/web/src/routes/_admin
+  results:
+    - where: apps/web/src/routes/_admin/admin/stories.$storyId.index.tsx
+      action: not_applicable
+      note: Trang chi tiết một truyện đơn lẻ, không có cột danh sách lọc chung screen.
+    - where: apps/web/src/routes/_admin/admin/stories.$storyId.chapters.$chapterId.tsx
+      action: not_applicable
+      note: Trang chi tiết một chương đơn lẻ, không có cột danh sách lọc chung screen.
+    - where: apps/web/src/routes/_admin/admin/ebooks.$ebookId.index.tsx
+      action: not_applicable
+      note: Trang chi tiết một ebook đơn lẻ, không có cột danh sách lọc chung screen.
+    - where: apps/web/src/routes/_admin/admin/ebooks.$ebookId.chapters.$chapterId.tsx
+      action: not_applicable
+      note: Trang chi tiết một chương ebook đơn lẻ, không có cột danh sách lọc chung screen.
+    - where: apps/web/src/routes/_admin/admin/ebooks.$ebookId.audio.tsx
+      action: not_applicable
+      note: Trang âm thanh của một ebook đơn lẻ, không có cột danh sách lọc chung screen.
+    - where: apps/web/src/routes/_admin/admin/content.decks.$deckId.tsx
+      action: not_applicable
+      note: Trang chi tiết một bộ thẻ đơn lẻ, không có cột danh sách lọc chung screen.
+    - where: apps/web/src/routes/_admin/admin/exams.$examId.index.tsx
+      action: not_applicable
+      note: Trang biên soạn một đề thi đơn lẻ, không có cột danh sách lọc chung screen.
+    - where: apps/web/src/routes/_admin/admin/exams.$examId.review.tsx
+      action: not_applicable
+      note: Trang duyệt một đề thi đơn lẻ, không có cột danh sách lọc chung screen.
+    - where: apps/web/src/routes/_admin/admin/exams.$examId.report.tsx
+      action: not_applicable
+      note: Trang báo cáo một đề thi đơn lẻ, không có cột danh sách lọc chung screen.
+    - where: apps/web/src/routes/_admin/admin/exams.$examId.trials.index.tsx
+      action: not_applicable
+      note: Trang thử đề của một đề thi đơn lẻ, không có cột danh sách lọc chung screen.
+    - where: apps/web/src/routes/_admin/admin/exams.$examId.trials.$attemptId.index.tsx
+      action: not_applicable
+      note: Trang làm thử một lượt thi đơn lẻ, không có cột danh sách lọc chung screen.
+    - where: apps/web/src/routes/_admin/admin/exams.$examId.trials.$attemptId.result.tsx
+      action: not_applicable
+      note: Trang kết quả một lượt thi đơn lẻ, không có cột danh sách lọc chung screen.
+    - where: apps/web/src/routes/_admin/admin/exams.$examId.trials.$attemptId.review.tsx
+      action: not_applicable
+      note: Trang xem lại một lượt thi đơn lẻ, không có cột danh sách lọc chung screen.
+  note: Đã rà toàn bộ `apps/web/src/routes/_admin`; `/admin/support` là màn master-detail duy nhất dùng query `?c=` để chọn bản ghi trong cùng screen với danh sách lọc.
+prevention:
+  - type: test
+    what: Kiểm tra `SupportAdminScreen` giữ nguyên tiêu đề, nút "Mở lại cuộc trò chuyện" và ngữ cảnh học viên khi mở hội thoại đã đóng không nằm trong danh sách lọc hiện tại, và hiển thị đúng chuỗi rỗng của tab "Đã đóng".
+    ref: apps/web/src/features/support/screens/support-admin-screen.test.tsx
+  - type: test
+    what: "Kiểm tra `useSupportInbox` xoá dòng cũ và chuyển sang `status: 'loading'` ngay khi đổi `filter` từ `'open'` sang `'closed'` trong lúc chờ RPC mới."
+    ref: apps/web/src/features/support/hooks/use-support-inbox.test.tsx
+files:
+  - apps/web/src/routes/_admin/admin/support.tsx
+  - apps/web/src/features/support/hooks/use-support-inbox.ts
+  - apps/web/src/features/support/screens/support-admin-screen.tsx
+  - apps/web/src/features/support/ui/support-admin-inbox.tsx
+  - apps/web/src/features/support/ui/support-admin-view.tsx
+tags: [admin, support, closed-tab, master-detail, remount]

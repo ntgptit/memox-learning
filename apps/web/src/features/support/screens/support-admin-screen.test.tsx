@@ -16,12 +16,12 @@ const state = vi.hoisted(() => ({
   inbox: null as unknown as SupportInbox,
   conversation: null as unknown as SupportConversation,
 }))
-const rpc = vi.hoisted(() => ({ blockUser: vi.fn(), hideMessage: vi.fn(), setConversationStatus: vi.fn() }))
+const rpc = vi.hoisted(() => ({ blockUser: vi.fn(), hideMessage: vi.fn(), listConversations: vi.fn(), setConversationStatus: vi.fn() }))
 const client = vi.hoisted(() => ({}))
 vi.mock('@/infrastructure/supabase/client', () => ({ getSupabaseClient: () => client }))
 vi.mock('@/shared/hooks/use-online-status', () => ({ useOnlineStatus: () => state.online }))
 vi.mock('../hooks/use-support-live', () => ({ useSupportLive: () => ({ live: state.live, signal: null }) }))
-vi.mock('../hooks/use-support-inbox', () => ({ useSupportInbox: () => state.inbox }))
+vi.mock('../hooks/use-support-inbox', () => ({ INBOX_PAGE: 30, useSupportInbox: () => state.inbox }))
 vi.mock('../hooks/use-support-conversation', () => ({ useSupportConversation: () => state.conversation }))
 vi.mock('../hooks/use-support-user-context', () => ({
   useSupportUserContext: () => ({
@@ -80,6 +80,7 @@ beforeEach(() => {
   state.conversation = { status: 'ready', entries: ENTRIES, reply: vi.fn().mockResolvedValue(true), replyState: 'idle', reload: vi.fn() }
   rpc.blockUser.mockResolvedValue(undefined)
   rpc.hideMessage.mockResolvedValue(undefined)
+  rpc.listConversations.mockResolvedValue([])
   rpc.setConversationStatus.mockResolvedValue(undefined)
 })
 
@@ -92,6 +93,8 @@ describe('SupportAdminScreen (SCR-A-SUPPORT-INBOX, SCR-A-SUPPORT-CONVERSATION)',
     expect(within(list).getByText('2 tin chưa đọc')).toBeInTheDocument()
     expect(within(list).getByText('Bị chặn vĩnh viễn')).toBeInTheDocument()
     expect(screen.getByText('Chọn một cuộc trò chuyện')).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Tìm theo tên hoặc e-mail' })).toHaveAttribute('placeholder', 'Tìm kiếm')
+    expect(container.querySelector('[data-slot="tabs-list"]')).toHaveAttribute('data-variant', 'line')
   })
 
   it('reads one conversation and replies (ST-A-SUPPORT-CONVERSATION-LOADED, ACT-A-SUPPORT-CONVERSATION-REPLY)', async () => {
@@ -160,17 +163,46 @@ describe('SupportAdminScreen (SCR-A-SUPPORT-INBOX, SCR-A-SUPPORT-CONVERSATION)',
     expect(state.conversation.reply).toHaveBeenCalledWith('Chào bạn')
   })
 
-  it('displays the 3-pane user & 24h device logs inspector and inserts a quick reply template (ADM-103)', async () => {
+  it('displays the 3-pane user & 24h device logs inspector without nested cards, toggles inspector, and inserts a quick reply template (ADM-103)', async () => {
     await renderWithRouter(<SupportAdminScreen conversationId="c1" newUserId={null} />, '/admin/support?c=c1')
     const aside = await screen.findByRole('complementary', { name: 'Hồ sơ & Nhật ký 24h' })
     expect(within(aside).getByText('lan@example.com')).toBeInTheDocument()
     expect(within(aside).getByText('upload batch timed out')).toBeInTheDocument()
     expect(within(aside).getByText(/powersync · 2\.4\.1/)).toBeInTheDocument()
+    expect(within(aside).getByText('120')).toBeInTheDocument()
+    expect(aside.querySelector('.bg-card')).toBeNull()
 
     await userEvent.click(screen.getByRole('button', { name: 'Mẫu trả lời nhanh' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Đang kiểm tra' }))
     expect(screen.getByLabelText('Trả lời')).toHaveValue(
       'Cảm ơn bạn đã báo cho MemoX. Đội ngũ kỹ thuật đã ghi nhận và đang kiểm tra chi tiết cho tài khoản của bạn.',
     )
+    await userEvent.click(screen.getByLabelText('Trả lời'))
+    await userEvent.keyboard('{Control>}{Enter}{/Control}')
+    expect(state.conversation.reply).toHaveBeenCalledWith(
+      'Cảm ơn bạn đã báo cho MemoX. Đội ngũ kỹ thuật đã ghi nhận và đang kiểm tra chi tiết cho tài khoản của bạn.',
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ẩn Hồ sơ & Nhật ký' }))
+    expect(screen.queryByRole('complementary', { name: 'Hồ sơ & Nhật ký 24h' })).not.toBeInTheDocument()
+  })
+
+  it('keeps header, reopen action, and user context intact when viewing a closed conversation outside the current open inbox filter', async () => {
+    const closedRow: InboxRow = { ...ROW, id: 'c-closed', userId: 'u-closed', displayName: 'Minh', emailMasked: 'm***@example.com', status: 'closed', unreadCount: 0 }
+    state.inbox = { ...state.inbox, rows: [ROW] }
+    rpc.listConversations.mockResolvedValue([ROW, closedRow])
+    await renderWithRouter(<SupportAdminScreen conversationId="c-closed" newUserId={null} />, '/admin/support?c=c-closed')
+    const pane = await screen.findByRole('region', { name: 'Minh' })
+    expect(within(pane).getByText('m***@example.com')).toBeInTheDocument()
+    expect(within(pane).getByRole('button', { name: 'Mở lại cuộc trò chuyện' })).toBeInTheDocument()
+    await userEvent.click(within(pane).getByRole('button', { name: 'Mở lại cuộc trò chuyện' }))
+    await waitFor(() => expect(rpc.setConversationStatus).toHaveBeenCalledWith(client, 'c-closed', 'open'))
+  })
+
+  it('shows closed-tab empty copy when the closed tab has zero conversations', async () => {
+    state.inbox = { ...state.inbox, status: 'ready', rows: [] }
+    await renderWithRouter(<SupportAdminScreen conversationId={null} newUserId={null} />, '/admin/support')
+    await userEvent.click(await screen.findByRole('tab', { name: 'Đã đóng' }))
+    expect(await screen.findByText('Chưa có cuộc trò chuyện đã đóng')).toBeInTheDocument()
   })
 })

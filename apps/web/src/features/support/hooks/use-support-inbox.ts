@@ -31,6 +31,15 @@ export function useSupportInbox(input: { filter: InboxFilter; query: string; onl
   const [typed, setTyped] = useState(query)
   const latest = useRef(0)
 
+  const scopeKey = `${filter}:${typed}`
+  const [loadedScope, setLoadedScope] = useState(scopeKey)
+  if (loadedScope !== scopeKey) {
+    setLoadedScope(scopeKey)
+    setRows([])
+    setHasMore(false)
+    setStatus('loading')
+  }
+
   useEffect(() => {
     const timer = setTimeout(() => setTyped(query), SEARCH_DELAY_MS)
     return () => clearTimeout(timer)
