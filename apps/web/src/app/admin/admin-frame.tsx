@@ -304,7 +304,7 @@ export function AdminFrame({ pages, children }: { pages: readonly AdminNavPage[]
           </SidebarFooter>
         </Sidebar>
         <SidebarInset id={MAIN_CONTENT_ID} tabIndex={-1} className="min-w-0 outline-none">
-          <header className="sticky top-0 z-30 flex h-13 items-center gap-2 border-b border-border bg-background/95 px-2 backdrop-blur-md md:h-12 md:gap-3 md:px-4">
+          <header data-slot="admin-header" className="sticky top-0 z-30 flex h-13 items-center gap-2 border-b border-border bg-background/95 px-2 backdrop-blur-md md:h-12 md:gap-3 md:px-4">
             <SidebarTrigger variant="quiet" size="icon-sm" label={t('admin.nav.menuOpen')} />
             <p className="min-w-0 flex-1 truncate type-heading md:hidden">{barTitle}</p>
             <HeaderBreadcrumbs crumbs={crumbs} detailTitle={barTitle} />
