@@ -92,6 +92,17 @@ function createOnlineShelfClient(error?: unknown, coverMediaId: string | null = 
   } as unknown as SupabaseClient
 }
 
+function createStalledShelfClient(): SupabaseClient {
+  const builder = {
+    select: () => builder,
+    eq: () => builder,
+    is: () => builder,
+    order: () => builder,
+    then: () => new Promise(() => undefined),
+  }
+  return { from: () => builder } as unknown as SupabaseClient
+}
+
 afterEach(() => {
   testDb = null
   testSupabaseClient = null
@@ -190,5 +201,24 @@ describe('ReadingScreen (SCR-C-READ)', () => {
     await openRead()
     expect(await screen.findByText('Chưa tải được trang Đọc')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
+  })
+
+  it('shows the books held on the device while the server has not answered yet', async () => {
+    testDb = createMockDb({ withBooks: true })
+    testSupabaseClient = createStalledShelfClient()
+    await openRead()
+    expect(await screen.findAllByText('Sơ cấp 1', { selector: '[data-free-name]' })).toHaveLength(2)
+  })
+
+  it('keeps the last server shelf on screen when the page opens again before the server answers', async () => {
+    testDb = createMockDb({ withBooks: false })
+    testSupabaseClient = createOnlineShelfClient()
+    const first = await openRead()
+    expect(await screen.findAllByText('Sơ cấp 1 (Online)', { selector: '[data-free-name]' })).toHaveLength(2)
+    first.unmount()
+
+    testSupabaseClient = Object.assign(testSupabaseClient, { from: createStalledShelfClient().from })
+    await openRead()
+    expect(await screen.findAllByText('Sơ cấp 1 (Online)', { selector: '[data-free-name]' })).toHaveLength(2)
   })
 })
