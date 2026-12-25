@@ -6,13 +6,12 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
+import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
 import { deckCoverTransitionName, sharedObjectProps } from '@/shared/lib/view-transition'
-import { ActionGroup, AppLink, DeckCover, SectionSurface } from '@/shared/ui'
+import { ActionGroup, AppLink, DeckCover, DeckCoverThumb, HUB_STAGE_BLOCK, HUB_STAGE_LIFT, HubStageWatermark } from '@/shared/ui'
 
 import { isFolderNode, type DeckNode } from '../domain/deck-list-model'
-
-import { DeckStageFrame } from './deck-blocks'
 
 function BackLink({ backPath = '/decks' }: { backPath?: string }) {
   const t = useT()
@@ -44,7 +43,7 @@ function StudyLink({ deck, onResume }: { deck: DeckNode; onResume?: () => void }
   const icon = <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
   if (deck.action === 'resume' && onResume !== undefined) {
     return (
-      <Button data-part="dhead/cl/btn" size="lg" onClick={onResume}>
+      <Button data-part="dhead/cl/btn" data-primary-action="" size="lg" onClick={onResume}>
         {t('deck.home.hero.action.resume')}
         {icon}
       </Button>
@@ -52,7 +51,7 @@ function StudyLink({ deck, onResume }: { deck: DeckNode; onResume?: () => void }
   }
   if (deck.action === 'review') {
     return (
-      <AppLink data-part="dhead/cl/btn" to="/decks/$deckId/review" params={{ deckId: deck.id }} className={className}>
+      <AppLink data-part="dhead/cl/btn" data-primary-action="" to="/decks/$deckId/review" params={{ deckId: deck.id }} className={className}>
         {t('deck.home.cta.review', { count: deck.dueCount })}
         {icon}
       </AppLink>
@@ -62,6 +61,7 @@ function StudyLink({ deck, onResume }: { deck: DeckNode; onResume?: () => void }
   return (
     <AppLink
       data-part="dhead/cl/btn"
+      data-primary-action=""
       to="/decks/$deckId/learn"
       params={{ deckId: deck.id }}
       search={deck.action === 'resume' ? { session: 'continue' } : {}}
@@ -73,12 +73,12 @@ function StudyLink({ deck, onResume }: { deck: DeckNode; onResume?: () => void }
   )
 }
 
-function Stat({ value, label, emphasis = false, part }: { value: number; label: string; emphasis?: boolean; part: string }) {
+function StageStat({ value, label, emphasis = false, part }: { value: number; label: string; emphasis?: boolean; part: string }) {
   const intl = useIntl()
   const tone = value === 0 ? 'text-muted-foreground' : emphasis ? 'text-link' : 'text-foreground'
   return (
-    <div data-part={part} className="flex min-w-16 flex-col">
-      <dd className={cn('order-first tabular-nums type-stat', tone)}>{intl.formatNumber(value)}</dd>
+    <div data-part={part} className="flex items-baseline gap-1.5">
+      <dd className={cn('order-first tabular-nums type-item md:type-heading', tone)}>{intl.formatNumber(value)}</dd>
       <dt className="type-meta text-muted-foreground">{label}</dt>
     </div>
   )
@@ -94,102 +94,91 @@ export interface DeckDetailHeaderProps {
   boxDistribution?: readonly number[]
 }
 
-const SRS_SEGMENT_TONE = [
-  'bg-srs-box-0',
-  'bg-srs-box-1',
-  'bg-srs-box-2',
-  'bg-srs-box-3',
-  'bg-srs-box-4',
-  'bg-srs-box-5',
-  'bg-srs-box-6',
-  'bg-srs-box-7',
-  'bg-srs-box-8',
-] as const
-
-function SrsDistributionBar({ counts, label }: { counts: readonly number[]; label: string }) {
-  const total = counts.reduce((sum, count) => sum + count, 0)
-  if (total <= 0) return null
-  return (
-    <div data-slot="srs-distribution-bar" role="img" aria-label={label} className="flex h-2 w-full max-w-sm overflow-hidden rounded-full bg-rail">
-      {counts.map((count, index) => {
-        if (count <= 0) return null
-        const tone = SRS_SEGMENT_TONE[index]
-        if (tone === undefined) return null
-        return <span key={index} data-srs-box={index} style={{ flexGrow: count }} className={cn('h-full min-w-1', tone)} />
-      })}
-    </div>
-  )
-}
-
-export function DeckDetailHeader({ deck, meta, menu, onResume, backPath = '/decks', boxDistribution }: DeckDetailHeaderProps) {
+export function DeckDetailHeader({ deck, meta, menu, onResume, backPath = '/decks' }: DeckDetailHeaderProps) {
   const t = useT()
   const total = deck.stages.learned + deck.stages.late + deck.stages.early + deck.stages.fresh
-  const percent = deck.learnedPercent
+  const percent = clampPercent(deck.learnedPercent)
+  const inProgress = clampPercent(deck.inProgressPercent)
   const holdsDecks = isFolderNode(deck)
-  const tray = (
-    <SectionSurface surface="tray" className="flex flex-col gap-5 p-5 md:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-      <div className="flex min-w-0 flex-1 flex-col gap-4">
-        <dl data-part="dhead/stats" className="flex flex-wrap gap-x-8 gap-y-2 md:gap-x-10">
-          <Stat part="dhead/stats/stat" value={deck.dueCount} label={t('deck.detail.statDue')} emphasis={deck.dueCount > 0} />
-          <Stat part="dhead/stats/stat-2" value={deck.newCount} label={t('deck.detail.statNew')} />
-          <Stat part="dhead/stats/stat-3" value={deck.stages.learned} label={t('deck.detail.statLearned')} />
-        </dl>
-        <Progress data-part="dhead/dprog" value={percent} secondaryValue={deck.inProgressPercent} aria-label={t('deck.progressLabel', { name: deck.name })} className="max-w-sm flex-col gap-2">
-          <span data-part="dhead/dprog/meta" className="type-meta text-muted-foreground">
-            {t('deck.page.learnedLine', { percent, learned: deck.stages.learned, total })}
-          </span>
-        </Progress>
-        {boxDistribution === undefined ? null : <SrsDistributionBar counts={boxDistribution} label={t('deck.detail.srsDistribution')} />}
-        {deck.action === null && deck.learned ? <p className="type-meta text-muted-foreground">{t('deck.page.learnedHint')}</p> : null}
-      </div>
-      <div data-part="dhead/cl" className="flex shrink-0 items-end gap-3 border-t border-border pt-4 sm:items-center lg:border-t-0 lg:pt-0">
-        <ActionGroup className="min-w-0 flex-1 lg:w-auto lg:flex-none">
-          <StudyLink deck={deck} onResume={onResume} />
-          {holdsDecks ? (
-            <AppLink to="/decks/new" search={{ parent: deck.id }} className={buttonVariants({ variant: 'outline' })}>
-              <FolderPlusIcon data-icon="inline-start" aria-hidden="true" />
-              {t('deck.manage.addSub')}
-            </AppLink>
-          ) : (
-            <AppLink data-part="dhead/cl/btn-2" to="/decks/$deckId/cards/new" params={{ deckId: deck.id }} className={buttonVariants({ variant: 'outline' })}>
-              <PlusIcon data-icon="inline-start" aria-hidden="true" />
-              {t('card.list.add')}
-            </AppLink>
-          )}
-        </ActionGroup>
-        {menu}
-      </div>
-    </SectionSurface>
-  )
+
   return (
-    <DeckStageFrame tray={tray}>
-      <div className="flex flex-col gap-3 md:gap-4">
-        <BackLink backPath={backPath} />
-        <section
-          data-part="dhead"
-          aria-labelledby="deck-title"
-          className="flex flex-col gap-4 lg:grid lg:grid-cols-4 lg:items-start lg:gap-x-6 lg:gap-y-0"
-        >
-          <div data-part="dhead/cvw" className="w-48 shrink-0 md:w-72 lg:w-auto" {...sharedObjectProps(deckCoverTransitionName(deck.id), [backPath])}>
+    <div className="mx-auto flex w-full max-w-312 min-w-0 flex-col gap-3 px-4 pt-4 md:px-6 md:pt-5">
+      <BackLink backPath={backPath} />
+      <div className={HUB_STAGE_LIFT}>
+        <section data-part="band" aria-labelledby="deck-title" className={HUB_STAGE_BLOCK}>
+          <HubStageWatermark />
+          <div className="relative flex min-w-0 flex-col gap-4 px-5 py-5 md:gap-5 md:px-10 md:py-8">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-3 lg:block">
+                <div className="shrink-0 lg:hidden large-type:hidden" {...sharedObjectProps(deckCoverTransitionName(deck.id), [backPath])}>
+                  <DeckCoverThumb size="sm" kind={holdsDecks ? 'folder' : 'deck'} cardCount={deck.cardCount} illustration={{ key: deck.illustrationKey, seed: deck.id }} />
+                </div>
+                <p data-part="dhead/lead" className="min-w-0 type-meta text-muted-foreground md:type-lead">
+                  {meta}
+                </p>
+              </div>
+              <h1 data-part="dhead/h1" id="deck-title" data-free-name="" aria-label={deck.name} className="text-balance type-title break-words text-foreground md:type-display">
+                {glueLastWord(deck.name)}
+              </h1>
+              {deck.hidden ? <p className="type-meta text-muted-foreground">{t('deck.manage.hiddenHint')}</p> : null}
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              <dl data-part="dhead/stats" className="flex flex-wrap items-baseline gap-x-5 gap-y-1 md:gap-x-7">
+                <StageStat part="dhead/stats/stat" value={deck.dueCount} label={t('deck.detail.statDue')} emphasis={deck.dueCount > 0} />
+                <StageStat part="dhead/stats/stat-2" value={deck.newCount} label={t('deck.detail.statNew')} />
+                <StageStat part="dhead/stats/stat-3" value={deck.stages.learned} label={t('deck.detail.statLearned')} />
+              </dl>
+              <Progress
+                data-part="dhead/dprog"
+                value={percent}
+                secondaryValue={inProgress}
+                aria-label={t('deck.progressLabel', { name: deck.name })}
+                className="max-w-md flex-col gap-1.5"
+              >
+                <span data-part="dhead/dprog/meta" className="type-meta text-muted-foreground">
+                  {t('deck.page.learnedLine', { percent, learned: deck.stages.learned, total })}
+                </span>
+              </Progress>
+              {deck.action === null && deck.learned ? <p className="type-meta text-muted-foreground">{t('deck.page.learnedHint')}</p> : null}
+            </div>
+
+            <div data-part="dhead/cl" className="flex items-end gap-2.5 pt-1 md:items-center md:pt-2">
+              <ActionGroup className="min-w-0 flex-1 md:w-auto md:flex-none">
+                <StudyLink deck={deck} onResume={onResume} />
+                {holdsDecks ? (
+                  <AppLink to="/decks/new" search={{ parent: deck.id }} className={buttonVariants({ variant: 'outline' })}>
+                    <FolderPlusIcon data-icon="inline-start" aria-hidden="true" />
+                    {t('deck.manage.addSub')}
+                  </AppLink>
+                ) : (
+                  <AppLink data-part="dhead/cl/btn-2" to="/decks/$deckId/cards/new" params={{ deckId: deck.id }} className={buttonVariants({ variant: 'outline' })}>
+                    <PlusIcon data-icon="inline-start" aria-hidden="true" />
+                    {t('card.list.add')}
+                  </AppLink>
+                )}
+              </ActionGroup>
+              {menu}
+            </div>
+          </div>
+
+          <div
+            data-part="dhead/cvw"
+            aria-hidden="true"
+            className="relative hidden w-64 shrink-0 items-center justify-center py-8 pr-10 pl-4 lg:flex xl:w-72 large-type:hidden"
+            {...sharedObjectProps(deckCoverTransitionName(deck.id), [backPath])}
+          >
             <DeckCover
               kind={holdsDecks ? 'folder' : 'deck'}
               pair={deck.pairLabel}
               illustration={{ key: deck.illustrationKey, seed: deck.id }}
               size="hero"
               part="dhead/cvw"
+              className="w-full"
             />
-          </div>
-          <div data-part="dhead/txt" className="flex min-w-0 flex-1 flex-col gap-2 lg:col-span-3">
-            <h1 data-part="dhead/h1" id="deck-title" data-free-name="" aria-label={deck.name} className="text-balance type-display break-words text-foreground">
-              {glueLastWord(deck.name)}
-            </h1>
-            <p data-part="dhead/lead" className="type-lead text-muted-foreground">
-              {meta}
-            </p>
-            {deck.hidden ? <p className="type-meta text-muted-foreground">{t('deck.manage.hiddenHint')}</p> : null}
           </div>
         </section>
       </div>
-    </DeckStageFrame>
+    </div>
   )
 }

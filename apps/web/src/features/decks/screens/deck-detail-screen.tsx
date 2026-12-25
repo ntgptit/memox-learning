@@ -176,6 +176,7 @@ export function DeckDetailScreen({ deckId, filter, sort, onViewChange, onDeleted
           controls={
             node.children.length < 2 ? null : (
               <DeckListControls
+                flat
                 pairChoices={[]}
                 pair={null}
                 onPairChange={() => undefined}

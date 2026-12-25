@@ -8,38 +8,19 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { summarizeSrsBox, type SrsBoxPosition } from '@/features/srs'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink } from '@/shared/ui'
+import { AppLink, CaptionedBoxMeter } from '@/shared/ui'
 
 import type { DeckCardRowModel, DeckCardStatus } from '../screens/deck-card-rows'
-
-const BOX_BAR_HEIGHTS = ['h-1.5', 'h-2.5', 'h-3', 'h-3.5', 'h-4.5', 'h-5', 'h-6'] as const
 
 function CardBox({ position }: { position: SrsBoxPosition }) {
   const t = useT()
   const { stage, filledBoxes: filled, totalBoxes: total } = summarizeSrsBox(position)
   const learned = stage === 'learned'
   const label = t('card.list.boxLevel', { stage, box: filled, total })
-  const fillClass = learned ? 'bg-success' : 'bg-rail-fill'
-  const captionClass = learned ? 'text-success' : filled > 0 ? 'text-foreground' : 'text-muted-foreground'
   return (
     <Tooltip>
-      <TooltipTrigger render={<span className="flex w-11 shrink-0 flex-col items-center justify-center gap-1" />}>
-        <span role="img" aria-label={label} className="inline-flex h-6 items-end gap-0.5">
-          {BOX_BAR_HEIGHTS.map((height, index) => (
-            <span
-              key={index}
-              data-filled={index < filled ? '' : undefined}
-              className={cn(
-                'w-1 rounded-full motion-safe:transition-colors motion-safe:duration-150',
-                height,
-                index < filled ? fillClass : 'bg-rail',
-              )}
-            />
-          ))}
-        </span>
-        <span aria-hidden="true" className={cn('type-meta whitespace-nowrap tabular-nums', captionClass)}>
-          {`${filled}/${total}`}
-        </span>
+      <TooltipTrigger render={<span className="flex shrink-0 items-center" />}>
+        <CaptionedBoxMeter size="sm" filled={filled} total={total} learned={learned} label={label} caption={`${filled}/${total}`} />
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
@@ -88,17 +69,17 @@ export function DeckCardRow({ deckId, card, termLang, onSpeak, onToggleExcluded,
       <CardBox position={card.box} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span lang={termLang} className="truncate break-keep type-item text-foreground">
+          <span lang={termLang} data-free-name="" className="truncate break-keep type-item text-foreground">
             {card.word}
           </span>
           {transcription === '' ? null : (
-            <span lang={termLang} className="truncate break-keep type-meta text-muted-foreground">
+            <span lang={termLang} data-free-name="" className="truncate break-keep type-meta text-muted-foreground">
               {transcription}
             </span>
           )}
         </span>
-        <span className="text-balance break-words type-meta text-muted-foreground">{card.meaning}</span>
-        {note === '' ? null : <span className="truncate type-meta text-muted-foreground">{note}</span>}
+        <span data-free-name="" className="text-balance break-words type-meta text-muted-foreground">{card.meaning}</span>
+        {note === '' ? null : <span data-free-name="" className="truncate type-meta text-muted-foreground">{note}</span>}
       </span>
     </>
   )
@@ -106,19 +87,19 @@ export function DeckCardRow({ deckId, card, termLang, onSpeak, onToggleExcluded,
     <li data-part={part} id={`card-${card.id}`} data-highlighted={highlighted || undefined} data-excluded={excluded || undefined} className="min-w-0">
       <div
         data-highlighted={highlighted || undefined}
-        className="flex min-w-0 items-center gap-3 px-4 py-3 motion-safe:transition motion-safe:duration-150 motion-safe:ease-out hover:bg-secondary/60 data-highlighted:bg-accent/50 md:gap-4 md:px-6"
+        className="flex min-h-18 min-w-0 items-center gap-3 py-1 motion-safe:transition motion-safe:duration-150 motion-safe:ease-out hover:bg-secondary/50 data-highlighted:bg-accent/40 md:gap-4 md:px-2"
       >
         {select === undefined ? (
           <AppLink
             to="/decks/$deckId/cards/$cardId"
             params={{ deckId, cardId: card.id }}
             aria-describedby={card.status === null ? undefined : chipId}
-            className={cn('flex min-w-0 flex-1 items-center gap-3 rounded-2xl md:gap-4', excluded && 'opacity-60')}
+            className={cn('flex min-h-19 min-w-0 flex-1 items-center gap-3 rounded-2xl py-2 md:min-h-16 md:gap-4', excluded && 'opacity-60')}
           >
             {body}
           </AppLink>
         ) : (
-          <label className={cn('flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-2xl md:gap-4', excluded && 'opacity-60')}>
+          <label className={cn('flex min-h-19 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-2xl py-2 md:min-h-16 md:gap-4', excluded && 'opacity-60')}>
             <Checkbox checked={select.checked} onCheckedChange={select.onToggle} aria-label={card.word} aria-describedby={card.status === null ? undefined : chipId} />
             {body}
           </label>

@@ -18,7 +18,7 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
 | **Tổng** | **58** | **6** | **13** | **34** | **22** | **133** |
 
-Chưa sửa (`OPEN`): **9**.
+Chưa sửa (`OPEN`): **7**.
 
 Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **133/133** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
@@ -27,8 +27,6 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden) | Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403 | verification-gap | major | OPEN | agent |
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | OPEN | agent |
-| [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing) | Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px | ui-regression | minor | OPEN | agent |
-| [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 | [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated) | Tiêu đề và nhãn của 7 cuốn chưa có lời dịch, công cụ phát hành không chặn | verification-gap | minor | OPEN | agent |
 | [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field) | verify-screen báo viền focus 1:1 cho ô nhập nằm khuất dưới chân hộp thoại, dù viền thật vẫn rõ | verification-gap | minor | OPEN | agent |
@@ -116,9 +114,9 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user |
 | [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
 | [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone) | Khối tối màn Lớp học làm màn có 5 cỡ chữ trên điện thoại (tối đa 4), và con số to bị đọc rời khỏi đơn vị | ui-regression | minor | FIXED | gate |
-| [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing) | Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px | ui-regression | minor | OPEN | agent |
+| [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing) | Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px | ui-regression | minor | FIXED | agent |
 | [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs) | Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px và viên chuyển khu giáo viên cao 54 px trong khi tab chuẩn của app cao 44 px | ui-regression | minor | FIXED | user |
-| [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
+| [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | FIXED | agent |
 | [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name) | Nút "⋯" của bộ thẻ đè lên tên bộ và lấn vùng chạm của hàng ở màn Bộ thẻ mới | ui-regression | minor | FIXED | agent |
 | [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down) | Màn Bộ thẻ mới trên điện thoại có một hàng công cụ đẩy khối tối xuống thấp hơn các màn khác | ui-regression | minor | FIXED | user |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
@@ -335,7 +333,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Test của MyClassesHubStage khoá dòng số là aria-hidden và câu "2 bài cần làm" nằm trong chữ sr-only. ([2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone))
 - [ ] `guard`: verify:site (luật SC32, tối đa 4 cỡ chữ ở 360 px) chạy trên bản dựng thật của mọi hub trước khi commit; bản nháp nhiều hướng không thay được lần đo này. ([2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone))
 - [ ] `convention`: DESIGN.md, mục "Trang Lớp học", ghi khối tối có cả tiêu đề lẫn con số thì con số là hình (aria-hidden) và câu đọc nằm riêng. ([2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone))
-- [ ] `process`: Sửa khi /curated được dựng lại theo công thức khối tối (dải tối cũ sẽ bỏ); đo lại bằng verify:screen --route /curated --widths 768,1024, thêm một lượt --text-size lg. ([2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing))
+- [ ] `test`: Test kiểm CuratedLibraryView dùng bg-background, bộ lọc phẳng và lưới bìa/hàng theo bề rộng khớp /decks. ([2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing))
+- [ ] `process`: Đo /curated bằng verify:site --route /curated --final yes kèm --widths 768,1024 và --text-size lg. ([2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing))
 - [ ] `test`: Viên chuyển cao h-11 cả khối, link lấp đầy và có lớp vùng chạm. ([2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs))
 - [ ] `test`: Viên chuyển khu giáo viên cao h-11 cả khối, link lấp đầy, có lớp vùng chạm, nền bg-chip không viền. ([2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs))
 - [ ] `convention`: Viên chuyển dạng pill (TabsList hoặc bản bằng link) cao 44 px cả khối, viên bên trong 36 px; bản bằng link tự thêm lớp vùng chạm. ([2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs))
@@ -536,7 +535,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Bảng ca ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc, phần tuỳ chọn ([2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong))
 - [ ] `test`: Bài quá dài hiện đúng lý do và không gọi lưu. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
 - [ ] `convention`: Luật TPK-CLI-64. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
-- [ ] `process`: Sửa ở việc riêng của danh sách thẻ rồi đo lại route bằng verify:site --route; lượt đêm đang phải đỏ ở route này. ([2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges))
+- [ ] `test`: Test kiểm DeckCardRow vẽ hộp ôn bằng CaptionedBoxMeter (data-slot="box-meter") và gắn data-free-name cho từ và nghĩa. ([2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges))
+- [ ] `convention`: Hộp ôn từng thẻ luôn dùng BoxMeter/CaptionedBoxMeter của shared/ui, không vẽ cột bậc thang riêng. ([2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges))
 - [ ] `test`: Mỗi hình chỉ dùng token --still-*, không gradient, filter hay màu trần, nên kiểu bóng nhựa không quay lại được. ([2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish))
 - [ ] `convention`: Luật Loại A của skill nêu tỷ lệ vật thật, hai mặt sáng tối và cổng 6 hình mẫu có hình đang dùng đặt cạnh để so. ([2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish))
 - [ ] `guard`: `check-layout-fields.mjs` gọi `measureCompareCards`: mỗi thẻ phải có đúng tiêu đề, tiêu chí và giá trị của cột tương ứng trong bảng rộng cùng khối. ([2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column))
@@ -1702,20 +1702,39 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 <a id="2026-12-23-curated-heading-wraps-and-band-spacing"></a>
 ### 2026-12-23-curated-heading-wraps-and-band-spacing — Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px
 
-- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · OPEN
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
 - **Pattern kỹ thuật:** `verification-scope-gap`
 - **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
 - **Khu vực:** decks
 - **Triệu chứng:**
   /curated, 360 px, cỡ chữ Rất lớn, trạng thái trống: tiêu đề "Chưa có bộ thẻ mẫu nào" xuống dòng với dòng cuối "thẻ mẫu nào" (luật short-heading-wraps).
   /curated, 768 px, có dữ liệu: trong dải tối các nhóm cách nhau 20 px nhưng bên trong nhóm cách 12 px (luật 4 của lưới).
+- **Nguyên nhân trực tiếp:**
+  CuratedLibraryView vẫn dùng StagePageShell cùng DeckListStageContent cũ (đệm mt-5 = 20 px giữa hai khối trong khi nhóm trên có gap-y-3 = 12 px, không đạt 2× ở 768 px).
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao khoảng cách trong đầu trang vi phạm luật 4 ở 768 px? Khoảng giữa hàng tiêu đề và dòng dẫn là 20 px trong khi bên trong nhóm cách 12 px.
+  2. Vì sao /curated vẫn dùng DeckListStageContent cũ? Đợt dựng lại /decks (PR
+  3. Vì sao lỗi tồn tại lâu không bị phát hiện? Chưa có bước đo --widths 768,1024 cho /curated khi tách khỏi /decks.
+- **Nguyên nhân gốc:**
+  /curated giữ lại thành phần đầu trang cũ DeckListStageContent sau khi /decks đã chuyển sang bố cục phẳng trên bg-background.
+- **Cách sửa:**
+  Chuyển CuratedLibraryView sang nền bg-background dùng chung DeckHubHead / DeckHubBar với /decks (xoá deck-list-stage.tsx không còn dùng), khoảng giữa nhóm 40 px và trong nhóm 20 px (đạt luật 4), bộ lọc và danh sách phẳng (hàng dưới md, lưới bìa DeckCover kind="curated" từ md).
 - **Phát hiện thế nào:**
   Thấy khi chạy verify:site --route /curated --final yes với --text-size xl và --widths 768,1024 để kiểm lần hạ chiều cao DeckAreaTabs.
   Đo lại trên bản build không có thay đổi đó: hai lỗi y hệt, nên không do lần sửa này.
   Đo lại 2026-12-24 sau khi bỏ mức Rất lớn: ở Lớn (125%) tiêu đề không còn đỏ ở 360, 768, 1024 và 1440 px. Khoảng cách trong đầu trang ở 768 px vẫn đỏ, ở cả cỡ Mặc định và Lớn.
+- **Vì sao lọt qua các kiểm tra:**
+  Lượt verify:site --final mặc định chỉ đo 360 và 1440 px ở cỡ chữ mặc định, không đo 768/1024 px nên lỗi luật 4 trong DeckListStageContent ở 768 px lọt qua tới khi chạy --widths 768,1024.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: /curated (CuratedLibraryView) và /decks (dùng chung DeckHubHead/DeckHubBar)
+  - Đã kiểm: curated-library-view.test.tsx (6 test thấy đỏ trước khi sửa rồi xanh); verify:site --route /curated --final yes, --widths 768,1024 và --text-size lg --final yes đều sạch 2/2 dòng; verify:site --route /decks --final yes sạch 1/1 dòng.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'DeckListStageContent' apps/web/src`
+  - `fixed` apps/web/src/features/decks/ui/curated-library-view.tsx: Đã chuyển sang DeckHubHead/DeckHubBar phẳng và xoá deck-list-stage.tsx.
 - **Phòng ngừa:**
-  - `process`: Sửa khi /curated được dựng lại theo công thức khối tối (dải tối cũ sẽ bỏ); đo lại bằng verify:screen --route /curated --widths 768,1024, thêm một lượt --text-size lg.
-- **File liên quan:** `apps/web/src/features/decks/ui/deck-list-stage.tsx`
+  - `test`: Test kiểm CuratedLibraryView dùng bg-background, bộ lọc phẳng và lưới bìa/hàng theo bề rộng khớp /decks. (`apps/web/src/features/decks/ui/curated-library-view.test.tsx`)
+  - `process`: Đo /curated bằng verify:site --route /curated --final yes kèm --widths 768,1024 và --text-size lg.
+- **File liên quan:** `apps/web/src/features/decks/ui/curated-library-view.tsx`, `apps/web/src/features/decks/ui/deck-hub-head.tsx`
 - **Thẻ:** `curated`, `large-type`, `tablet`, `spacing`
 
 <a id="2026-12-23-deck-area-tabs-taller-than-tabs"></a>
@@ -1770,18 +1789,39 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 <a id="2026-12-23-deck-detail-rows-near-miss-edges"></a>
 ### 2026-12-23-deck-detail-rows-near-miss-edges — Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ
 
-- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · OPEN
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
 - **Pattern kỹ thuật:** `visual-hierarchy-gap`
 - **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
 - **Khu vực:** decks
 - **Triệu chứng:**
   verify:screen trên /decks/<id> (seed library) đỏ 3 lỗi: near miss 24 ở 360 và 1440 (đỉnh span lệch 4 px, cao lệch 2 px), và "chương trình họp" xuống dòng ở 360.
   Ở 360 px nền tối còn một cảnh báo: chữ "chương trình họp" nằm dưới nút "Ẩn khỏi các chế độ học" 4,5×2,5 px (đo lại 2026-12-24, đã có ở lượt đo trước đó).
+- **Nguyên nhân trực tiếp:**
+  DeckCardRow tự vẽ 7 cột bậc thang chiều cao khác nhau (BOX_BAR_HEIGHTS: h-1.5 đến h-6) thay vì dùng CaptionedBoxMeter chuẩn của shared/ui, gây 24 cặp mép trên/chiều cao lệch 1,5–8 px; đồng thời link hàng thẻ thấp hơn ngưỡng CONTROL_LINK_MAX_PX (72 px) và nghĩa thẻ không đánh dấu data-free-name nên bị máy đo bắt lỗi control-wraps / control-cut.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao có 24 lỗi near-miss trên danh sách thẻ? 7 cột span trong CardBox có chiều cao tăng từng nấc 2–4 px cạnh nhau.
+  2. Vì sao CardBox tự vẽ bậc thang thay vì dùng thanh 7 đoạn chuẩn? Được viết riêng trong deck-card-row.tsx trước khi chuẩn hoá toàn bộ sang CaptionedBoxMeter ở shared/ui.
+  3. Vì sao nghĩa "chương trình họp" bị báo control-wraps / control-cut? Link cả hàng chỉ cao dưới 72 px (bị coi là điều khiển nhỏ thay vì hàng) và phần tử chữ không gắn data-free-name với text-balance.
+- **Nguyên nhân gốc:**
+  DeckCardRow vẽ riêng thành phần hộp ôn thay vì dùng CaptionedBoxMeter của shared/ui (trái luật DESIGN.md) và không căn chiều cao hàng thẻ theo chuẩn link hàng.
+- **Cách sửa:**
+  Thay CardBox tự vẽ bằng CaptionedBoxMeter (shared/ui) 7 đoạn ngang cao đều nhau; đưa danh sách thẻ sang ROW_LIST phẳng trên bg-background; đặt chiều cao hàng min-h-19 trên điện thoại (md:min-h-16), gắn data-free-name cho từ/phiên âm/nghĩa/ghi chú và text-balance cho nghĩa thẻ; đồng bộ đầu trang về một khối tối bo 4 góc chứa việc chính (Phương án A).
 - **Phát hiện thế nào:**
   verify:site --site client --loop yes: 105/106 route sạch, chỉ route này đỏ. Đo lại với apps/web/src của main (a16b6ca) ra đúng 3 lỗi đó, nên không do bộ minh hoạ mới.
+- **Vì sao lọt qua các kiểm tra:**
+  Thay đổi thêm nút ẩn thẻ và vẽ lại cột hộp ôn 7 bậc trong DeckCardRow không chạy verify:site --route cho trang một bộ thẻ trước khi merge, nên 24 lỗi near-miss của 7 cột bậc thang và lỗi vỡ dòng của link hàng bị lọt qua.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: /decks/$deckId (DeckDetailHeader, DeckCardList, DeckCardRow, DeckSubDecks)
+  - Đã kiểm: deck-detail-view.test.tsx (33 test xanh, gồm test kiểm CaptionedBoxMeter data-slot="box-meter" và data-free-name); verify:site --route /decks/00000000-0000-4000-8000-00000000d002 sạch ở --final yes, --widths 768,1024 và --text-size lg --final yes (0 near miss, 0 covered, 0 control-wraps); /decks/...d010 (bộ con) và /decks/...d020 (bộ trống) sạch ở --final yes.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'summarizeSrsBox|BOX_BAR_HEIGHTS' apps/web/src`
+  - `fixed` apps/web/src/features/decks/ui/deck-card-row.tsx: Đã chuyển sang CaptionedBoxMeter của shared/ui.
+  - `not_applicable` apps/web/src/features/decks/ui/search-results.tsx: Đã dùng BoxMeter chuẩn của shared/ui.
+  - `not_applicable` apps/web/src/features/stats/ui/box-count-rows.tsx: Đã dùng BoxMeter chuẩn của shared/ui.
 - **Phòng ngừa:**
-  - `process`: Sửa ở việc riêng của danh sách thẻ rồi đo lại route bằng verify:site --route; lượt đêm đang phải đỏ ở route này.
-- **File liên quan:** `apps/web/src/features/decks/ui/deck-detail-view.tsx`
+  - `test`: Test kiểm DeckCardRow vẽ hộp ôn bằng CaptionedBoxMeter (data-slot="box-meter") và gắn data-free-name cho từ và nghĩa. (`apps/web/src/features/decks/ui/deck-detail-view.test.tsx`)
+  - `convention`: Hộp ôn từng thẻ luôn dùng BoxMeter/CaptionedBoxMeter của shared/ui, không vẽ cột bậc thang riêng. (`DESIGN.md`)
+- **File liên quan:** `apps/web/src/features/decks/ui/deck-card-row.tsx`, `apps/web/src/features/decks/ui/deck-card-list.tsx`, `apps/web/src/features/decks/ui/deck-detail-header.tsx`, `apps/web/src/features/decks/ui/deck-detail-view.tsx`
 - **Thẻ:** `verify-site`, `near-miss`, `card-list`
 
 <a id="2026-12-23-deck-hub-menu-over-deck-name"></a>

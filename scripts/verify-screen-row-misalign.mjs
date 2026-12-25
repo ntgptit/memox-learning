@@ -44,7 +44,7 @@ export function collectRowMisalign() {
     const style = getComputedStyle(element)
     return style.visibility !== 'hidden' && style.display !== 'none'
   }
-  const shownChildren = (element) => [...element.children].filter((child) => visible(child) && !['SCRIPT', 'STYLE', 'TEMPLATE'].includes(child.tagName))
+  const shownChildren = (element) => [...element.children].filter((child) => visible(child) && child.getAttribute('aria-hidden') !== 'true' && !['SCRIPT', 'STYLE', 'TEMPLATE'].includes(child.tagName))
   const items = [...document.querySelectorAll('[data-slot]')].filter((element) => visible(element) && !element.closest('[data-chrome], [aria-hidden="true"]') && shownChildren(element).length >= 2)
   const bySlot = new Map()
   for (const item of items) {
