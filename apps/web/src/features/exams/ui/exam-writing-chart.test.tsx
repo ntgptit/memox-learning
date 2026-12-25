@@ -50,9 +50,11 @@ describe('ExamWritingChart', () => {
   })
 
   it('renders proportional bars for valid labels and finite values', () => {
-    render(wrap(<ExamWritingChart data={{ title: 'Tỉ lệ', unit: '%', labels: ['A', 'B'], values: [40, 60] }} />))
+    const { container } = render(wrap(<ExamWritingChart data={{ title: 'Tỉ lệ', unit: '%', labels: ['A', 'B'], values: [40, 60] }} />))
 
     expect(screen.getByRole('region', { name: 'Tỉ lệ' })).toBeInTheDocument()
+    expect(container.querySelector('[data-slot="section-surface"]')).toBeNull()
+    expect(container.querySelector('.bg-surface-tint')).toBeNull()
     expect(screen.getByRole('progressbar', { name: 'A' })).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'B' })).toBeInTheDocument()
     expect(screen.getByText('40%')).toBeInTheDocument()

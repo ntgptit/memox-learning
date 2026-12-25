@@ -103,15 +103,13 @@ export function ExamReviewView(props: ExamReviewViewProps) {
 
   if (props.status !== 'ready') {
     return (
-      <div data-launch-state={props.status} className={cn('flex flex-col bg-surface-tint pb-12 md:pb-16', props.contained ? 'flex-1' : 'min-h-vvh')}>
+      <div data-launch-state={props.status} className={cn('flex flex-col bg-background pb-12 md:pb-16', props.contained ? 'flex-1' : 'min-h-vvh')}>
         <div className="@container mx-auto flex w-full max-w-200 min-w-0 flex-col gap-6 px-4 pt-8 md:px-6">
-          <SectionSurface className="p-5 md:p-6">
-            {props.status === 'error' ? (
-              <ExamLoadError title="exam.result.errorTitle" online={props.online} onRetry={props.onRetry} />
-            ) : (
-              <ExamRowsSkeleton rows={4} label={t('common.loading')} />
-            )}
-          </SectionSurface>
+          {props.status === 'error' ? (
+            <ExamLoadError title="exam.result.errorTitle" online={props.online} onRetry={props.onRetry} />
+          ) : (
+            <ExamRowsSkeleton rows={4} label={t('common.loading')} />
+          )}
         </div>
       </div>
     )
@@ -181,11 +179,11 @@ export function ExamReviewView(props: ExamReviewViewProps) {
           </p>
         </div>
       )}
-      <div data-filter-bar="" className="shrink-0 border-b border-border bg-surface-raised">
-        <div className="mx-auto flex w-full max-w-360 items-center justify-between gap-3 px-4 py-3 md:px-6">
-          <div className="-my-1 min-w-0 flex-1 scrollbar-none overflow-x-auto py-1">
+      <div data-filter-bar="" className="shrink-0 border-b border-border bg-background">
+        <div className="mx-auto flex w-full max-w-360 items-center justify-between gap-3 px-4 md:px-6">
+          <div className="min-w-0 flex-1 scrollbar-none overflow-x-auto">
             <Tabs value={props.filter} onValueChange={(value: ReviewFilter) => props.onFilterChange(value)}>
-              <TabsList aria-label={t('exam.result.filter')} data-part="seg">
+              <TabsList variant="line" aria-label={t('exam.result.filter')} data-part="seg" className="min-w-max border-b-0">
                 {REVIEW_FILTERS.map((filter) => (
                   <TabsTrigger key={filter} value={filter}>
                     {t('exam.review.filterCount', { label: t(FILTER_LABEL[filter]), count: props.counts[filter] })}
@@ -195,7 +193,7 @@ export function ExamReviewView(props: ExamReviewViewProps) {
             </Tabs>
           </div>
           {props.vocab == null ? null : (
-            <div className="shrink-0">
+            <div className="shrink-0 py-1.5">
               <ExamVocabPopover open={vocabOpen} onOpenChange={setVocabOpen} initialTerm={selectedWord} contextSentence={question?.step.group.body || question?.transcript || null} decks={props.vocab.decks} saving={props.vocab.saving} lookup={props.vocab.lookup} onSave={props.vocab.saveToSrs} />
             </div>
           )}
@@ -220,9 +218,7 @@ export function ExamReviewView(props: ExamReviewViewProps) {
           railLabel={t('exam.palette.title')}
         >
           {question === null ? (
-            <SectionSurface radius="lg" className="p-6 text-center md:p-10">
-              <p className="type-body text-muted-foreground">{t('exam.review.emptyFilter')}</p>
-            </SectionSurface>
+            <p className="py-10 text-center type-body text-muted-foreground">{t('exam.review.emptyFilter')}</p>
           ) : multi ? (
             <>
               <SectionSurface radius="lg" data-part="att/qsheet" className="flex min-w-0 flex-col gap-6 p-4 sm:p-5 md:p-8">

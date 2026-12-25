@@ -83,6 +83,8 @@ describe('ExamDrillView', () => {
       />,
     )
     expect(screen.getByText('Đã chinh phục 0/1 câu')).toBeInTheDocument()
+    expect(container.querySelector('[data-filter-bar]')).toHaveClass('bg-background')
+    expect(container.querySelector('[data-filter-bar] [data-slot="tabs-list"]')).toHaveAttribute('data-variant', 'line')
     assertScreenContracts(container)
     fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }))
     expect(onCheck).toHaveBeenCalledOnce()
@@ -114,6 +116,7 @@ describe('ExamDrillView', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Hoàn thành lượt luyện lại!' }))
     expect(screen.getByText('Hoàn thành lượt luyện lại!')).toBeInTheDocument()
+    expect(container.querySelector('[data-slot="action-group"]')).toHaveClass('justify-center')
     assertScreenContracts(container)
     fireEvent.click(screen.getByRole('button', { name: 'Luyện lại lần nữa' }))
     expect(onReset).toHaveBeenCalledOnce()
@@ -143,6 +146,7 @@ describe('ExamDrillView', () => {
       />,
     )
     expect(screen.getByText('Không có câu nào cần luyện')).toBeInTheDocument()
+    expect(empty.container.querySelector('[data-slot="section-surface"]')).toBeNull()
     assertScreenContracts(empty.container)
     empty.unmount()
 

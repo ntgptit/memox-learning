@@ -107,17 +107,16 @@ export function ExamSprintView(props: ExamSprintViewProps) {
         ) : null}
       </StickyBar>
       {status === 'loading' || status === 'error' || props.skillLocked ? null : (
-        <div data-filter-bar="" className="border-b border-border bg-surface-raised">
-          <div className="mx-auto w-full max-w-180 scrollbar-none overflow-x-auto px-4 py-3 md:px-6">
+        <div data-filter-bar="" className="border-b border-border bg-background">
+          <div className="mx-auto w-full max-w-180 scrollbar-none overflow-x-auto px-4 md:px-6">
             <Tabs
               value={tabValue}
               onValueChange={(value: SkillTab) => {
                 setFinished(false)
                 props.onSkillChange(value === 'all' ? null : value)
               }}
-              className="w-full sm:w-80"
             >
-              <TabsList aria-label={t('exam.sprint.skillLabel')} className="grid w-max min-w-full grid-flow-col auto-cols-fr">
+              <TabsList variant="line" aria-label={t('exam.sprint.skillLabel')} className="min-w-max border-b-0">
                 <TabsTrigger value="all">{t('exam.chip.all')}</TabsTrigger>
                 <TabsTrigger value="listening">{t('exam.skill.listening')}</TabsTrigger>
                 <TabsTrigger value="reading">{t('exam.skill.reading')}</TabsTrigger>
@@ -132,13 +131,11 @@ export function ExamSprintView(props: ExamSprintViewProps) {
   if (status === 'loading' || status === 'error') {
     return (
       <FocusPageShell slot="exam-sprint-shell" width="narrow" topBar={topBar} mainClassName="gap-6 pt-6 md:pt-8">
-        <SectionSurface className="p-5 md:p-6">
-          {status === 'error' ? (
-            <ExamLoadError title="exam.sprint.errorTitle" online={props.online} onRetry={props.onRetry} />
-          ) : (
-            <ExamRowsSkeleton rows={4} label={t('common.loading')} />
-          )}
-        </SectionSurface>
+        {status === 'error' ? (
+          <ExamLoadError title="exam.sprint.errorTitle" online={props.online} onRetry={props.onRetry} />
+        ) : (
+          <ExamRowsSkeleton rows={4} label={t('common.loading')} />
+        )}
       </FocusPageShell>
     )
   }
@@ -185,7 +182,7 @@ export function ExamSprintView(props: ExamSprintViewProps) {
       }
     >
       {status === 'empty' || summary.total === 0 ? (
-        <SectionSurface className="p-6 md:p-10">
+        <div className="py-6 md:py-10">
           <Empty>
             <EmptyHeader>
               <EmptyMedia>
@@ -201,7 +198,7 @@ export function ExamSprintView(props: ExamSprintViewProps) {
               <EmptyDescription>{glueLastWord(t(props.targetMissing ? 'exam.sprint.targetMissingBody' : 'exam.sprint.emptyBody'))}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <ActionGroup>
+              <ActionGroup className="justify-center">
                 {props.targetMissing && props.targetExamId != null ? (
                   <AppLink to="/exams/$examId" params={{ examId: props.targetExamId }} className={buttonVariants({ variant: 'default' })}>
                     <DownloadIcon data-icon="inline-start" aria-hidden="true" />
@@ -220,7 +217,7 @@ export function ExamSprintView(props: ExamSprintViewProps) {
               </ActionGroup>
             </EmptyContent>
           </Empty>
-        </SectionSurface>
+        </div>
       ) : complete ? (
         <motion.section
           data-slot="section-surface"
@@ -244,7 +241,7 @@ export function ExamSprintView(props: ExamSprintViewProps) {
               </p>
             ) : null}
           </div>
-          <ActionGroup>
+          <ActionGroup className="justify-center">
             <Button
               size="lg"
               onClick={() => {

@@ -90,10 +90,10 @@ export function ExamWritingView(props: ExamWritingViewProps) {
         </div>
       </StickyBar>
       {props.status !== 'ready' || prompt === null ? null : (
-        <div data-filter-bar="" className="border-b border-border bg-surface-raised">
-          <div className="mx-auto w-full max-w-240 scrollbar-none overflow-x-auto px-4 py-3 md:px-6">
-            <Tabs value={prompt.id} onValueChange={props.onSelectPrompt} className="w-full sm:w-72">
-              <TabsList aria-label={t('exam.writing.taskSelector')} className="grid w-max min-w-full grid-flow-col auto-cols-fr">
+        <div data-filter-bar="" className="border-b border-border bg-background">
+          <div className="mx-auto w-full max-w-240 scrollbar-none overflow-x-auto px-4 md:px-6">
+            <Tabs value={prompt.id} onValueChange={props.onSelectPrompt}>
+              <TabsList variant="line" aria-label={t('exam.writing.taskSelector')} className="min-w-max border-b-0">
                 {props.prompts.map((item) => (
                   <TabsTrigger key={item.id} value={item.id}>
                     {t('exam.writing.taskLabel', { number: item.taskNumber })}
@@ -110,13 +110,11 @@ export function ExamWritingView(props: ExamWritingViewProps) {
   if (props.status === 'loading' || props.status === 'error') {
     return (
       <FocusPageShell slot="exam-writing-shell" width="standard" topBar={topBar} mainClassName="gap-6 pt-6 md:pt-8">
-        <SectionSurface className="p-5 md:p-6">
-          {props.status === 'error' ? (
-            <ExamLoadError title="exam.writing.errorTitle" online={props.online} onRetry={props.onRetry} />
-          ) : (
-            <ExamRowsSkeleton rows={4} label={t('common.loading')} />
-          )}
-        </SectionSurface>
+        {props.status === 'error' ? (
+          <ExamLoadError title="exam.writing.errorTitle" online={props.online} onRetry={props.onRetry} />
+        ) : (
+          <ExamRowsSkeleton rows={4} label={t('common.loading')} />
+        )}
       </FocusPageShell>
     )
   }
@@ -129,7 +127,7 @@ export function ExamWritingView(props: ExamWritingViewProps) {
   return (
     <FocusPageShell slot="exam-writing-shell" width="standard" topBar={topBar} mainClassName="gap-6 pt-6 pb-10 md:pt-8 md:pb-12">
       {prompt === null ? (
-        <SectionSurface className="p-6 md:p-10">
+        <div className="py-6 md:py-10">
           <Empty>
             <EmptyHeader>
               <EmptyMedia>
@@ -144,7 +142,7 @@ export function ExamWritingView(props: ExamWritingViewProps) {
               </AppLink>
             </EmptyContent>
           </Empty>
-        </SectionSurface>
+        </div>
       ) : (
         <>
           <SectionSurface as="section" radius="lg" className="flex min-w-0 flex-col gap-4 p-4 sm:p-5 md:p-7">

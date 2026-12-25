@@ -75,6 +75,7 @@ describe('ExamPlacementView (SCR-C-EXAM-PLACEMENT)', () => {
   it('shows intro first and transitions into the adaptive runner when started', async () => {
     const { container } = await renderWithRouter(<ExamPlacementView {...props({ audio: { mediaId: 'a1', src: 'https://media.example/p.mp3', startSeconds: 0, rate: 1 } })} />)
     expect(await screen.findByText('Đo trình độ nhanh')).toBeInTheDocument()
+    expect(container.querySelector('[data-slot="action-group"]')).toHaveClass('justify-center')
     assertScreenContracts(container)
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu đo trình độ' }))
     expect(await screen.findByText('Câu 1')).toBeInTheDocument()
@@ -98,6 +99,7 @@ describe('ExamPlacementView (SCR-C-EXAM-PLACEMENT)', () => {
     unmount()
 
     const emptyView = await renderWithRouter(<ExamPlacementView {...props({ status: 'empty', current: null })} />)
+    expect(emptyView.container.querySelector('[data-slot="section-surface"]')).toBeNull()
     assertScreenContracts(emptyView.container)
     emptyView.unmount()
 

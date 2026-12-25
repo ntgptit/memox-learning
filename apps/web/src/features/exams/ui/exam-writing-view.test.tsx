@@ -56,6 +56,8 @@ describe('ExamWritingView (SCR-C-EXAM-WRITING)', () => {
   it('switches between free typing and Wongoji grid and runs offline rubric check', async () => {
     const { container } = await renderWithRouter(<ExamWritingView {...props()} />)
     expect(await screen.findByRole('heading', { name: 'Câu 54: Ý nghĩa của việc đọc sách' })).toBeInTheDocument()
+    expect(container.querySelector('[data-filter-bar]')).toHaveClass('bg-background')
+    expect(container.querySelector('[data-filter-bar] [data-slot="tabs-list"]')).toHaveAttribute('data-variant', 'line')
     assertScreenContracts(container)
 
     fireEvent.click(screen.getByRole('tab', { name: 'Lưới 원고지' }))
@@ -92,6 +94,7 @@ describe('ExamWritingView (SCR-C-EXAM-WRITING)', () => {
     unmount()
 
     const emptyView = await renderWithRouter(<ExamWritingView {...props({ prompts: [], prompt: null })} />)
+    expect(emptyView.container.querySelector('[data-slot="section-surface"]')).toBeNull()
     assertScreenContracts(emptyView.container)
     emptyView.unmount()
 

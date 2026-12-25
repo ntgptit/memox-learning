@@ -101,9 +101,7 @@ export function ExamListeningView(props: ExamListeningViewProps) {
   if (props.status === 'loading' || props.status === 'error') {
     return (
       <FocusPageShell slot="exam-listening-shell" width="standard" topBar={topBar} mainClassName="gap-6 pt-6 md:pt-8">
-        <SectionSurface className="p-5 md:p-6">
-          {props.status === 'error' ? <ExamLoadError title="exam.listening.errorTitle" online={props.online} onRetry={props.onRetry} /> : <ExamRowsSkeleton rows={4} label={t('common.loading')} />}
-        </SectionSurface>
+        {props.status === 'error' ? <ExamLoadError title="exam.listening.errorTitle" online={props.online} onRetry={props.onRetry} /> : <ExamRowsSkeleton rows={4} label={t('common.loading')} />}
       </FocusPageShell>
     )
   }
@@ -123,7 +121,7 @@ export function ExamListeningView(props: ExamListeningViewProps) {
   return (
     <FocusPageShell slot="exam-listening-shell" width="standard" topBar={topBar} mainClassName="gap-6 pt-6 pb-10 md:pt-8 md:pb-12">
       {props.status === 'empty' || props.clips.length === 0 ? (
-        <SectionSurface density="flush" className="px-2 md:p-4">
+        <div className="py-6 md:py-10">
           <Empty>
             <EmptyHeader>
               <EmptyMedia>
@@ -136,7 +134,7 @@ export function ExamListeningView(props: ExamListeningViewProps) {
               <AppLink to="/exams" className={buttonVariants({ variant: 'outline' })}>{t('exam.listening.back')}</AppLink>
             </EmptyContent>
           </Empty>
-        </SectionSurface>
+        </div>
       ) : (
         <>
           {props.clips.length > 1 ? (
@@ -175,7 +173,7 @@ export function ExamListeningView(props: ExamListeningViewProps) {
             />
           )}
 
-          <SectionSurface density="compact" data-filter-bar="" className="flex min-w-0 flex-col gap-2.5 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-3.5">
+          <div data-filter-bar="" className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="-my-1 w-full scrollbar-none overflow-x-auto py-1 sm:max-w-md sm:flex-1">
               <Tabs value={props.mode} onValueChange={(value: ListeningMode) => props.onModeChange(value)} className="w-full">
                 <TabsList className="grid w-max min-w-full grid-flow-col auto-cols-fr">
@@ -193,7 +191,7 @@ export function ExamListeningView(props: ExamListeningViewProps) {
                 </Tabs>
               </div>
             ) : null}
-          </SectionSurface>
+          </div>
 
           {props.mode === 'dictation' ? (
             <SectionSurface as="section" radius="lg" className="flex min-w-0 flex-col gap-5 p-3.5 sm:p-5 md:p-7">
@@ -202,7 +200,7 @@ export function ExamListeningView(props: ExamListeningViewProps) {
                   initial={reduced ? false : { opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduced ? 0 : 0.2 }}
-                  className="flex flex-col gap-2 rounded-2xl border border-border bg-surface-tint p-4"
+                  className="flex flex-col gap-2 border-b border-border pb-4"
                 >
                   <span className="type-label text-foreground">
                     {t('exam.listening.dictationScore', { correct: props.grade.correctCount, total: props.grade.total, percent: props.grade.accuracyPercent })}
