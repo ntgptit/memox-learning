@@ -23,6 +23,7 @@ import {
 } from './evidence.ts'
 import { explanationSchema, refineExplanation } from './explanation.ts'
 import { parseTranslationKey, scopedIdSchema, templateKeySchema, translationKey } from './ids.ts'
+import { extractQuestionTranslationKeys, questionFallbackKeys } from './question-keys.ts'
 
 export const PAGE_SIDES = ['left', 'right', 'spread'] as const
 export type EbookPageSide = (typeof PAGE_SIDES)[number]
@@ -1031,7 +1032,8 @@ export interface TranslationKeyCoverage {
 }
 
 export function extractRequiredTranslationKeys(doc: EbookChapterDocument): string[] {
-  return extractTranslationKeys(doc).filter((key) => key.startsWith('line:') || key.startsWith('vocab:'))
+  const contentKeys = extractTranslationKeys(doc).filter((key) => key.startsWith('line:') || key.startsWith('vocab:'))
+  return [...new Set([...contentKeys, ...extractQuestionTranslationKeys(doc)])].sort()
 }
 
 export function checkTranslationKeyCoverage(
@@ -1045,6 +1047,8 @@ export function checkTranslationKeyCoverage(
   const malformedSet = new Set(malformed)
   const unexpected = provided.filter((key) => !malformedSet.has(key) && !known.has(key)).sort()
   const providedSet = new Set(provided)
-  const missing = requiredKeys.filter((key) => !providedSet.has(key)).sort()
+  const fallbacks = questionFallbackKeys(doc)
+  const isProvided = (key: string) => providedSet.has(key) || providedSet.has(fallbacks.get(key) ?? key)
+  const missing = requiredKeys.filter((key) => !isProvided(key)).sort()
   return { missing, unexpected, malformed }
 }

@@ -14,21 +14,21 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 55 | 6 | 13 | 34 | 18 | 126 |
+| Lỗi kỹ thuật | 56 | 6 | 13 | 34 | 19 | 128 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **57** | **6** | **13** | **34** | **21** | **131** |
+| **Tổng** | **58** | **6** | **13** | **34** | **22** | **133** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **131/131** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **133/133** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
 | [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden) | Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403 | verification-gap | major | OPEN | agent |
-| [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations) | Kiểm khoá dịch chỉ đòi dòng và từ vựng nên sách xuất bản với câu hỏi chưa dịch | verification-gap | major | OPEN | agent |
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | OPEN | agent |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated) | Tiêu đề và nhãn của 7 cuốn chưa có lời dịch, công cụ phát hành không chặn | verification-gap | minor | OPEN | agent |
 | [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field) | verify-screen báo viền focus 1:1 cho ô nhập nằm khuất dưới chân hộp thoại, dù viền thật vẫn rõ | verification-gap | minor | OPEN | agent |
 | [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff) | Thêm test đọc file bằng fs mà quên danh sách ALWAYS thì gate chỉ báo khi diff có đụng scripts/ | verification-gap | minor | OPEN | gate |
 
@@ -91,7 +91,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user |
 | [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit) | verify:site dùng lại bản build cũ sau khi sửa packages/ebook-templates nên báo sạch trên code cũ | verification-gap | major | FIXED | agent |
 | [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden) | Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403 | verification-gap | major | OPEN | agent |
-| [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations) | Kiểm khoá dịch chỉ đòi dòng và từ vựng nên sách xuất bản với câu hỏi chưa dịch | verification-gap | major | OPEN | agent |
+| [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations) | Kiểm khoá dịch chỉ đòi dòng và từ vựng nên sách xuất bản với câu hỏi chưa dịch | verification-gap | major | FIXED | agent |
 | [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper) | App nền tối, trang đọc ebook chọn nền Sáng hoặc Giấy ấm thì giấy vẫn đen và chữ thân bài chìm | ui-regression | major | FIXED | agent |
 | [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages) | Chọn tiếng Việt nhưng lời giảng của sách KGIU vẫn hiện tiếng Anh, tiếng Việt chỉ nằm thêm bên dưới | ui-regression | major | FIXED | user |
 | [2026-12-24-ebook-general-books-translations-never-drawn](#2026-12-24-ebook-general-books-translations-never-drawn) | Lời dịch có trong dữ liệu của Tiếng Hàn tổng hợp nhưng bộ vẽ không đọc khoá đó nên người học không thấy | ui-regression | major | FIXED | agent |
@@ -147,6 +147,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user |
 | [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows) | Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách | ui-regression | minor | FIXED | agent |
 | [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words) | Bảng quy tắc nhiều cột của sách KGIU chảy chữ dọc 5–8 dòng trên điện thoại khi lời giảng hiện tiếng Việt | ui-regression | minor | FIXED | test |
+| [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated) | Tiêu đề và nhãn của 7 cuốn chưa có lời dịch, công cụ phát hành không chặn | verification-gap | minor | OPEN | agent |
 | [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables) | verify-live báo bảng rộng bị cắt ở 360 px dù người đọc vuốt ngang xem được hết | tooling | minor | FIXED | agent |
 | [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) | Công cụ kiểm chữ hiện trên trang sách chưa bao giờ kiểm tiêu đề vì tìm sai tên khối | verification-gap | minor | FIXED | test |
 | [2026-12-24-empty-text-touches-card-edge-on-phone](#2026-12-24-empty-text-touches-card-edge-on-phone) | Chữ của khối trống chạm sát mép thẻ trên điện thoại (Đề của tôi, Lớp học của giáo viên, Tìm thẻ, Thông báo) | ui-regression | minor | FIXED | agent |
@@ -162,6 +163,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) | Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay | verification-gap | minor | FIXED | gate |
 | [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) | Tiêu đề ngắn của khối tối lúc trống và lúc lỗi xuống hai dòng ở 360 px vì đứng cạnh hình | ui-regression | minor | FIXED | gate |
 | [2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text) | Biểu đồ phút học ở Tiến độ, số ngày dính vào nhau khi cỡ chữ Lớn trên điện thoại | ui-regression | minor | FIXED | agent |
+| [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -198,6 +200,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | FIXED | user | về tổng thể item trong truyện cũng lớn hơn các trang khác nữa, tiện thể thì fix luôn | verify:screen và verify:site đo từng màn riêng, không có phép đo nào so cỡ ô danh sách giữa các hub, nên một màn có ô cao gấp rưỡi màn bên cạnh vẫn sạch. Ba hư… |
 | [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user | Thiếu nút publish cho cả cuốn như module truyện là hơi sai lầm trong thiết kế nhỉ? | supabase/tests/sql/ebooks-rls-and-publish.test.sql tạo sách ngay ở trạng thái 'published' khi chưa có chương nào và coi là hợp lệ, nên bộ test giữ đúng hành vi… |
 | [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line) | Ô lọc Trình độ ở trang Đọc rớt xuống một dòng riêng và chữ to hơn chip bên cạnh | ui-regression | minor | FIXED | user | "phần trình độ lọt thỏm xuống dưới trông rất ngứa mắt" "Mà fontsize cảm giác cũng không giống nhau thì phải" "Thay đổi… | verify:screen không có luật cho điều khiển rớt dòng lẻ, và bỏ qua chữ trong ô chọn khi đếm cỡ chữ, nên trang báo sạch. |
+| [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user | "trên máy tính thì đang không căn giữa như mobile" (kèm hai ảnh thẻ 유산 trên điện thoại và máy tính) | verify:site đo từng bề rộng riêng, không so vị trí của cùng một vật thể giữa điện thoại và máy tính; test của StudyCard chỉ khoá cỡ thẻ và cỡ chữ. |
 
 ## Pattern kỹ thuật
 
@@ -218,9 +221,9 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `evidence-misleading` | 10 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables), [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese) |
 | `unmeasured-assumption` | 12 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 9 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) |
+| `visual-hierarchy-gap` | 10 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice), [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
-| `verification-scope-gap` | 24 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit), [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations), [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles), [2026-12-24-large-text-squeezes-tray-labels-and-preview](#2026-12-24-large-text-squeezes-tray-labels-and-preview), [2026-12-24-read-covers-fill-phone-at-large-text](#2026-12-24-read-covers-fill-phone-at-large-text) |
+| `verification-scope-gap` | 25 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit), [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations), [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated), [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles), [2026-12-24-large-text-squeezes-tray-labels-and-preview](#2026-12-24-large-text-squeezes-tray-labels-and-preview), [2026-12-24-read-covers-fill-phone-at-large-text](#2026-12-24-read-covers-fill-phone-at-large-text) |
 | `spec-rule-gap` | 9 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
@@ -295,6 +298,8 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 - [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down): `apps/web/src/features/classes/ui/my-classes-view.tsx` — Như trên. (theo dõi: DESIGN.md)
 - [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie): `packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe.css` — Phát hiện TOPIK II có 175 phần tử .eb-text-underline ở unit-01 (và 2 ở unit-02, 36 ở unit-04, 1 ở unit-06) đổi theo thứ tự nạp CSS. Sách đang phát hành nên giữ nguyên trong legacy cap, báo chủ dự án quyết định. (theo dõi: packages/ebook-templates/tests/architecture-guard.test.ts)
 - [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs): `apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, ebook-shelf-hero.tsx (route /ebooks)` — Cùng cỡ cũ. Đo 2026-12-23 ở 1440 px, bìa 221 × 309 px, ô 221 × 403 px, khối đầu trang 408 px với bìa 240 × 336 px; ở 360 px ô 156 × 305 px. /ebooks là hub chưa làm lại; làm cùng công thức và cỡ ô của /stories khi tới lượt. (theo dõi: docs/plans/2026-12-23-stories-hub-stage-design.md)
+- [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations): `Tiêu đề, nhãn biểu đồ, chú thích và nhãn khung ví dụ của 7 cuốn, khoảng 245 chữ in` — Chưa bắt buộc vì sách đang phát hành còn thiếu; chờ chủ dự án quyết định dịch bù. (theo dõi: 2026-12-24-ebook-titles-and-labels-published-untranslated)
+- [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations): `tools/ebook-pipeline/deploy-chapter.mjs` — Không tự chạy kiểm khoá dịch, nên chương chưa qua verify-chapter.ts vẫn phát hành được. (theo dõi: 2026-12-24-ebook-titles-and-labels-published-untranslated)
 - [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table): `apps/web/src/features/ebooks/hooks/use-admin-ebook-chapter.ts` — Xuất bản chương có media từ màn soạn JSON cũng đọc media_assets nên bị 403; cần một RPC trả trạng thái media (migration mới). (theo dõi: 2026-12-24-ebook-chapter-studio-media-status-forbidden)
 - [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table): `apps/web/src/features/ebooks/hooks/use-admin-chapter-media.ts` — Danh sách trạng thái media của màn soạn chương bị 403 cùng lý do. (theo dõi: 2026-12-24-ebook-chapter-studio-media-status-forbidden)
 - [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file): `apps/web/src: declared-tokens, app-locale-dates, tokens-contrast, in-page-navigation-scroll, published-media-urls, back-navigation (.contract.test.ts)` — Mỗi ca 3,2–3,4 giây trong nhóm, còn dưới mốc nhưng cùng kiểu đọc cả cây nguồn trong ca thử; khi repo lớn thêm sẽ hỏng y như vậy. (theo dõi: Chuyển phần đọc tệp ra lúc nạp test, một PR riêng)
@@ -447,6 +452,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Script đo tạm một màn dùng lại hàm của scripts/verify-screen-*.mjs thay vì chỉ kiểm một điều. ([2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice))
 - [ ] `test`: Trục 14 ngày bỏ nhãn xen kẽ ở cỡ Lớn trên điện thoại và luôn ghi hôm nay. ([2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text))
 - [ ] `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. ([2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim))
+- [ ] `test`: Test của StudyCard cỡ laptop giữ từ, phiên âm và chân thẻ canh giữa. ([2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop))
+- [ ] `convention`: DESIGN.md, mục Vật thể, ghi từ trên thẻ của khối tối nằm giữa ở mọi bề rộng. ([2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
@@ -467,9 +474,11 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Selftest có ca khoá lạ ở gốc tài liệu, payload và dòng (gộp đúng số lần) phải bị từ chối, và ca schema thêm giá trị mặc định phải được chấp nhận. ([2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys))
 - [ ] `test`: Sửa một file trong `packages/` phải đổi dấu vân tay của bản build. ([2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit))
 - [ ] `test`: Khi sửa, thêm RPC trả trạng thái media cho người có quyền stories.edit, kèm test SQL dưới vai trò authenticated, và bỏ select thẳng media_assets. ([2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden))
-- [ ] `guard`: Khi sửa, tính khoá bắt buộc từ chữ in thật (`extractPrintedTexts`), trừ chữ chỉ là mẫu ngữ pháp, nhãn 보기 hay ký hiệu; chương đã xuất bản được dịch bù trước khi siết. ([2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations))
+- [ ] `test`: question-translation-coverage.test.ts (đề bài, câu hỏi, bài tập gộp, ký hiệu, khoá dùng chung) và fixture `question-without-vi` của verify-chapter. ([2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations))
+- [ ] `guard`: Khoá bắt buộc của câu hỏi tính từ chữ in thật (`extractPrintedTexts`), không liệt kê tay. ([2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations))
 - [ ] `process`: App gọi RPC hoặc cột mới thì áp migration trước khi merge vào main; chủ dự án bảo merge mà migration chưa áp thì hỏi việc áp trước. ([2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration))
 - [ ] `test`: Test màn dùng client từ chối mọi lệnh đọc media_assets như server thật, không giả lập hàm đọc. ([2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table))
+- [ ] `guard`: Sau khi dịch bù, bắt buộc lời dịch cho mọi chữ in có chữ cái, và cho deploy-chapter.mjs dừng khi còn thiếu khoá. ([2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated))
 - [ ] `test`: Mọi tên khối trong check-visible-text.mjs phải là khối có thật của schema. ([2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings))
 - [ ] `process`: Sửa paintedAround để bỏ qua điểm nằm ngoài vùng cuộn của ô (ô bị cha cuộn cắt) và thêm test cho trường hợp đó; tới lúc sửa, gặp cặp màu giống hệt nhau trong hộp thoại dài thì mở ảnh trước khi kết luận. ([2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field))
 - [ ] `process`: Cho vùng web của scripts/gate.mjs chạy thêm scripts/unit-affected.test.mjs (dưới 1 giây) và thêm ca vào gate.test.mjs; làm ở việc riêng của gate. ([2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff))
@@ -4392,7 +4401,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 <a id="2026-12-24-ebook-coverage-check-ignores-question-translations"></a>
 ### 2026-12-24-ebook-coverage-check-ignores-question-translations — Kiểm khoá dịch chỉ đòi dòng và từ vựng nên sách xuất bản với câu hỏi chưa dịch
 
-- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · OPEN
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · FIXED
 - **Pattern kỹ thuật:** `verification-scope-gap`
 - **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
 - **Khu vực:** ebooks
@@ -4400,13 +4409,32 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   365 câu hỏi in của 7 cuốn không có lời dịch tiếng Việt ở bất kỳ khoá nào, nhiều nhất là Tập 6 (245 trên 364 câu, đủ 15 bài), rồi Tập 1 (72) và TOPIK II (42).
 - **Nguyên nhân trực tiếp:**
   `extractRequiredTranslationKeys` chỉ trả khoá `line:` và `vocab:`; thiếu lời dịch câu hỏi, tiêu đề hay nhãn thì kiểm vẫn qua.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Người đọc gặp câu hỏi không có lời dịch vì lớp tiếng Việt của chương thiếu khoá của 365 câu hỏi mà cổng C1 vẫn cho qua.
+  2. Cổng C1 cho qua vì verify-chapter.ts lấy danh sách khoá bắt buộc từ `extractRequiredTranslationKeys`, và hàm này chỉ trả `line:` và `vocab:`.
+  3. Không ai thấy danh sách đó hẹp hơn luật vì Luật 12 ghi "0 thiếu" mà không nêu máy kiểm loại khoá nào, và không có fixture nào bỏ lời dịch của một câu hỏi.
+- **Nguyên nhân gốc:**
+  Danh sách khoá bắt buộc được liệt kê theo tiền tố khoá, không tính từ chữ sách thật sự in ra; luật viết bằng lời và máy kiểm không được đối chiếu với nhau.
+- **Cách sửa:**
+  `extractRequiredTranslationKeys` thêm mọi đề bài và câu hỏi có in chữ, tính từ `extractPrintedTexts` (`question-keys.ts`); câu chỉ có ký hiệu, số hay chỗ trống được miễn; `itemPrompt:` được coi là đủ khi có `item:` của chính câu đó, trừ câu đã đánh dấu là lời giảng.
+  Sửa kèm `mapPrintedTexts`: phần của bài tập gộp ghi đè đề bài của cả bài bằng chữ rỗng, nên `extractPrintedTexts` bỏ sót `prompt:` của `exercise-set`.
+  Trước khi siết, 49 chương của Tập 1, 2, 4, 5, 6 và TOPIK II được dịch bù 768 khoá và xuất bản lại.
 - **Phát hiện thế nào:**
   Tra soát 7 cuốn (114 chương đang xuất bản): lấy mọi câu hỏi in bằng `extractPrintedTexts` rồi so với lời dịch đã lưu.
 - **Vì sao lọt qua các kiểm tra:**
   Luật 12 ghi "0 thiếu", nhưng máy kiểm đứng sau luật chỉ nhìn hai loại khoá, nên C1 báo đạt cho chương còn câu hỏi chưa dịch.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Cổng C1 (verify-chapter.ts) cho mọi chương làm sau, và cảnh báo thiếu khoá trong màn soạn chương của quản trị.
+  - Đã kiểm: Chạy luật mới trên 190 chương đang xuất bản (7 cuốn và KGIU): không câu hỏi nào còn thiếu lời dịch; test kit, web/ebooks và tools/ebook-pipeline/test-all.mjs. (`packages/ebook-templates/tests/question-translation-coverage.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `So `extractPrintedTexts` với lời dịch của 190 chương đang phát hành, mọi loại khoá.`
+  - `fixed` Câu hỏi và đề bài, 190 chương: Dịch bù 367 câu hỏi và 401 dòng TOPIK II, phát hành lại 49 chương.
+  - `follow_up` Tiêu đề, nhãn biểu đồ, chú thích và nhãn khung ví dụ của 7 cuốn, khoảng 245 chữ in: Chưa bắt buộc vì sách đang phát hành còn thiếu; chờ chủ dự án quyết định dịch bù. → 2026-12-24-ebook-titles-and-labels-published-untranslated
+  - `follow_up` tools/ebook-pipeline/deploy-chapter.mjs: Không tự chạy kiểm khoá dịch, nên chương chưa qua verify-chapter.ts vẫn phát hành được. → 2026-12-24-ebook-titles-and-labels-published-untranslated
 - **Phòng ngừa:**
-  - `guard`: Khi sửa, tính khoá bắt buộc từ chữ in thật (`extractPrintedTexts`), trừ chữ chỉ là mẫu ngữ pháp, nhãn 보기 hay ký hiệu; chương đã xuất bản được dịch bù trước khi siết.
-- **File liên quan:** `packages/ebook-templates/src/core/schema/document.ts`
+  - `test`: question-translation-coverage.test.ts (đề bài, câu hỏi, bài tập gộp, ký hiệu, khoá dùng chung) và fixture `question-without-vi` của verify-chapter.
+  - `guard`: Khoá bắt buộc của câu hỏi tính từ chữ in thật (`extractPrintedTexts`), không liệt kê tay.
+- **File liên quan:** `packages/ebook-templates/src/core/schema/document.ts`, `packages/ebook-templates/src/core/schema/question-keys.ts`, `packages/ebook-templates/src/core/schema/printed-text.ts`, `tools/ebook-pipeline/verify-chapter.ts`
 - **Thẻ:** `ebooks`, `translation`, `coverage`
 
 <a id="2026-12-24-ebook-dark-rules-apply-on-light-reading-paper"></a>
@@ -4711,6 +4739,26 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `tooling`: Bài mới đo bằng reading-rules.mjs ở mọi ngôn ngữ của sách, không chỉ ngôn ngữ in.
 - **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/responsive.css`, `packages/ebook-templates/tests/explanation-language-kgiu.test.tsx`
 - **Thẻ:** `kgiu`, `mobile`, `table`, `language`
+
+<a id="2026-12-24-ebook-titles-and-labels-published-untranslated"></a>
+### 2026-12-24-ebook-titles-and-labels-published-untranslated — Tiêu đề và nhãn của 7 cuốn chưa có lời dịch, công cụ phát hành không chặn
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Khoảng 245 chữ in của Tập 1–6 và TOPIK II không có lời dịch tiếng Việt: tiêu đề khối (nhiều nhất Tập 3), nhãn trục và chuỗi biểu đồ (Tập 4, 6, TOPIK II), nhãn khung ví dụ, nhãn và chú thích bảng.
+- **Nguyên nhân trực tiếp:**
+  Cổng C1 chỉ bắt buộc dòng, từ vựng và câu hỏi; `deploy-chapter.mjs` không tự kiểm khoá dịch nên chương chưa qua `verify-chapter.ts` vẫn phát hành được.
+- **Phát hiện thế nào:**
+  So mọi chữ in (`extractPrintedTexts`) của 114 chương đang phát hành với lời dịch đã lưu.
+- **Vì sao lọt qua các kiểm tra:**
+  Không kiểm tra nào đếm tiêu đề và nhãn thiếu lời dịch.
+- **Phòng ngừa:**
+  - `guard`: Sau khi dịch bù, bắt buộc lời dịch cho mọi chữ in có chữ cái, và cho deploy-chapter.mjs dừng khi còn thiếu khoá.
+- **File liên quan:** `packages/ebook-templates/src/core/schema/question-keys.ts`, `tools/ebook-pipeline/deploy-chapter.mjs`
+- **Thẻ:** `ebooks`, `translation`, `coverage`
 
 <a id="2026-12-24-ebook-verify-live-flags-swipeable-tables"></a>
 ### 2026-12-24-ebook-verify-live-flags-swipeable-tables — verify-live báo bảng rộng bị cắt ở 360 px dù người đọc vuốt ngang xem được hết
@@ -5398,6 +5446,44 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. (`apps/web/src/components/ui/toast.test.tsx`)
 - **File liên quan:** `apps/web/src/components/ui/toast.tsx`, `apps/web/src/components/ui/toast.test.tsx`
 - **Thẻ:** `toast`, `z-index`, `dialog`
+
+<a id="2026-12-25-study-card-word-left-on-desktop"></a>
+### 2026-12-25-study-card-word-left-on-desktop — Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** home, decks
+- **Người dùng nói:**
+  > "trên máy tính thì đang không căn giữa như mobile" (kèm hai ảnh thẻ 유산 trên điện thoại và máy tính)
+- **Triệu chứng:**
+  /study và /decks từ 1280 px: từ sát lề trái và sát vạch tím, khoảng trống dồn xuống dưới; trên điện thoại từ nằm chính giữa thẻ.
+- **Nguyên nhân trực tiếp:**
+  Cỡ laptop của StudyCard đặt từ bằng mt-3 và canh trái, còn cỡ compact dùng my-auto và text-center.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao từ lệch trái? Cỡ laptop chép cách xếp của cỡ hero, nơi từ dài đứng dưới nhãn bộ thẻ.
+  2. Vì sao điện thoại lại canh giữa? Cỡ compact dựng sau, bỏ nhãn và chân thẻ nên canh giữa từ.
+  3. Vì sao không ai thấy hai cỡ khác nhau? Mỗi cỡ được duyệt bằng ảnh của riêng bề rộng dùng nó.
+- **Nguyên nhân gốc:**
+  DESIGN.md mô tả chất liệu của thẻ học nhưng không ghi vị trí của từ, nên mỗi cỡ thẻ tự chọn.
+- **Cách sửa:**
+  Cỡ laptop đặt từ và phiên âm vào giữa khoảng dưới vạch tím, canh giữa ngang; dòng chân thẻ canh giữa cùng trục.
+- **Phát hiện thế nào:**
+  Chủ dự án xem bản chạy local trên máy tính và so với điện thoại.
+- **Vì sao lọt qua các kiểm tra:**
+  verify:site đo từng bề rộng riêng, không so vị trí của cùng một vật thể giữa điện thoại và máy tính; test của StudyCard chỉ khoá cỡ thẻ và cỡ chữ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Khối tối của /study và /decks trên máy tính. Các cỡ thẻ khác không đổi.
+  - Đã kiểm: 208 test của shared/ui/objects, home và deck-hub-stage qua; verify:site /study 7/7 và /decks 1/1 dòng sạch; nhìn ảnh 1440 px của cả hai màn. (`apps/web/src/shared/ui/objects/study-card.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'const WORD:' -A 8 apps/web/src/shared/ui/objects/study-card.tsx; rg -n '<StudyCard' apps/web/src/features`
+  - `fixed` apps/web/src/features/decks/ui/deck-hub-stage.tsx: Dùng cùng cỡ laptop nên được sửa cùng lúc.
+  - `not_applicable` cỡ hero, stage, session, game, small: Không nằm trong cặp điện thoại và máy tính mà người dùng báo; thẻ trong phiên học giữ cách xếp đã duyệt.
+- **Phòng ngừa:**
+  - `test`: Test của StudyCard cỡ laptop giữ từ, phiên âm và chân thẻ canh giữa. (`apps/web/src/shared/ui/objects/study-card.test.tsx`)
+  - `convention`: DESIGN.md, mục Vật thể, ghi từ trên thẻ của khối tối nằm giữa ở mọi bề rộng. (`DESIGN.md`)
+- **File liên quan:** `apps/web/src/shared/ui/objects/study-card.tsx`
+- **Thẻ:** `study-card`, `alignment`, `desktop`
 
 ## Ý nghĩa các giá trị
 

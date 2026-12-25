@@ -298,12 +298,18 @@ describe('validateChapterDraft custom blocks, reused ids and translation coverag
   it('reports missing and unexpected translation keys as warnings and malformed keys as blockers', () => {
     const result = run(makePureDoc(), {
       translationTextsByKey: {
-        en: JSON.stringify({ 'vocab:u1-v-1': 'Korea', 'vocab:u1-nope': 'x' }),
-        vi: JSON.stringify({ 'vocab:u1-v-1': 'Hàn Quốc', 'vocab:u1-v-2': 'học sinh', 'not a key': 'x' }),
+        en: JSON.stringify({ 'vocab:u1-v-1': 'Korea', 'vocab:u1-nope': 'x', 'prompt:u1-b02': 'Choose the right answer.' }),
+        vi: JSON.stringify({
+          'vocab:u1-v-1': 'Hàn Quốc',
+          'vocab:u1-v-2': 'học sinh',
+          'prompt:u1-b02': 'Hãy chọn đáp án đúng.',
+          'item:u1-i-1': 'Kim Seo-yeon là người Hàn Quốc.',
+          'not a key': 'x',
+        }),
       },
     })
     expect(result.warnings).toEqual([
-      { kind: 'translation_key_missing', lang: 'en', keys: 'vocab:u1-v-2', count: 1 },
+      { kind: 'translation_key_missing', lang: 'en', keys: 'itemPrompt:u1-b02:u1-i-1, vocab:u1-v-2', count: 2 },
       { kind: 'translation_key_unexpected', lang: 'en', keys: 'vocab:u1-nope', count: 1 },
     ])
     expect(result.issues).toEqual([{ kind: 'translation_key_malformed', lang: 'vi', keys: 'not a key' }])

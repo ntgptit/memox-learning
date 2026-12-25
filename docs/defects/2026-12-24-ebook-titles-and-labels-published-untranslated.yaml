@@ -1,0 +1,25 @@
+id: 2026-12-24-ebook-titles-and-labels-published-untranslated
+analysis_version: 2
+title: Tiêu đề và nhãn của 7 cuốn chưa có lời dịch, công cụ phát hành không chặn
+status: OPEN
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: verification-gap
+pattern: verification-scope-gap
+symptom: |
+  Khoảng 245 chữ in của Tập 1–6 và TOPIK II không có lời dịch tiếng Việt: tiêu đề khối (nhiều nhất Tập 3), nhãn trục và chuỗi biểu đồ (Tập 4, 6, TOPIK II), nhãn khung ví dụ, nhãn và chú thích bảng.
+detection: |
+  So mọi chữ in (`extractPrintedTexts`) của 114 chương đang phát hành với lời dịch đã lưu.
+direct_cause: |
+  Cổng C1 chỉ bắt buộc dòng, từ vựng và câu hỏi; `deploy-chapter.mjs` không tự kiểm khoá dịch nên chương chưa qua `verify-chapter.ts` vẫn phát hành được.
+escape: |
+  Không kiểm tra nào đếm tiêu đề và nhãn thiếu lời dịch.
+prevention:
+  - type: guard
+    what: Sau khi dịch bù, bắt buộc lời dịch cho mọi chữ in có chữ cái, và cho deploy-chapter.mjs dừng khi còn thiếu khoá.
+files:
+  - packages/ebook-templates/src/core/schema/question-keys.ts
+  - tools/ebook-pipeline/deploy-chapter.mjs
+tags: [ebooks, translation, coverage]

@@ -512,7 +512,7 @@ for (const tk of manifestTrackKeys) if (!foundTrackKeys.has(tk)) errors.push(`AU
 const rawBlocks = new Map<string, any>()
 for (const page of rawDoc.pages ?? []) for (const block of page.blocks ?? []) if (typeof block?.blockId === 'string') rawBlocks.set(block.blockId, block)
 
-// Start from the kit's baseline required translation keys (line:* and vocab:*), NEVER drop them! (B26)
+// Start from the kit's baseline required translation keys (line:*, vocab:* and every printed question), NEVER drop them! (B26)
 const requiredKeys = new Set<string>(typeof extractRequiredTranslationKeys === 'function' ? extractRequiredTranslationKeys(doc) : [])
 let totalBlocks = 0
 let totalExercises = 0

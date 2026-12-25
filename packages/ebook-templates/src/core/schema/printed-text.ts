@@ -58,17 +58,21 @@ interface PromptedPayload {
   groups?: ReadonlyArray<{ groupId?: string; prompt?: string; items?: ReadonlyArray<{ itemId: string; prompt?: string }> }>
 }
 
-/** The prompts of a block, of its groups and of its items. The groups of a match block hold no text. */
-function withPrompts<P extends PromptedPayload>(blockId: string, payload: P, visit: PrintedTextVisitor): P {
+/** The prompts of the groups and items of a block or of a set part, whose payload prints no prompt of its own. The groups of a match block hold no text. */
+function withItemPrompts<P extends PromptedPayload>(blockId: string, payload: P, visit: PrintedTextVisitor): P {
   const itemPrompt = <I extends { itemId: string; prompt?: string }>(item: I): I =>
     withText(item as { itemId: string; prompt?: string }, 'prompt', translationKey.itemPrompt(blockId, item.itemId), visit) as I
-  const prompted = withText(payload as PromptedPayload, 'prompt', translationKey.prompt(blockId), visit)
-  const itemed = withList(prompted, 'items', prompted.items, itemPrompt)
+  const itemed = withList(payload as PromptedPayload, 'items', payload.items, itemPrompt)
   return withList(itemed, 'groups', itemed.groups, (group) => {
     if (group.items === undefined || group.groupId === undefined) return group
     const own = withPrintedText(group, 'prompt', translationKey.groupPrompt(blockId, group.groupId), visit)
     return withList(own, 'items', own.items, itemPrompt)
   }) as P
+}
+
+/** The prompts of a block, of its groups and of its items. */
+function withPrompts<P extends PromptedPayload>(blockId: string, payload: P, visit: PrintedTextVisitor): P {
+  return withItemPrompts(blockId, withText(payload as PromptedPayload, 'prompt', translationKey.prompt(blockId), visit), visit) as P
 }
 
 function withChoiceLines<P extends object>(payload: P, visit: PrintedTextVisitor): P {
@@ -175,7 +179,7 @@ export function mapPrintedTexts(block: EbookBlock, visit: PrintedTextVisitor): E
         withList(described, 'parts', described.parts, (part) => {
           const own = withPrintedText(part, 'prompt', translationKey.partPrompt(blockId, part.partId), visit)
           if (own.kind === 'exercise-match' || own.kind === 'exercise-table') return own
-          const itemed = withPrompts(blockId, own.payload as PromptedPayload, visit)
+          const itemed = withItemPrompts(blockId, own.payload as PromptedPayload, visit)
           const payload = own.kind === 'exercise-choice' ? withChoiceLines(itemed, visit) : itemed
           return payload === own.payload ? own : ({ ...own, payload } as typeof own)
         }),

@@ -148,6 +148,8 @@ try {
         const blocks = [{ blockId: headId, kind: 'section-heading', payload: { title: '제목', level: i === 0 ? 1 : 2 } }]
         vi[`block:${headId}`] = 'tiêu đề'
         if (i === 0) {
+          vi['prompt:u07-p126-ex'] = 'câu hỏi'
+          vi['itemPrompt:u07-p126-ex:u07-q1'] = 'câu hỏi'
           blocks.push({
             blockId: 'u07-p126-ex',
             kind: 'exercise-choice',
@@ -412,6 +414,7 @@ try {
         'line:u01-ml-1': 'I go to school.',
         'line:u01-fl-ex': 'Go.',
         'line:u01-fl-1': 'Come.',
+        'prompt:u01-p14-ex': 'Fill in the blank.',
       }
       const vi = {
         'block:u01-p13-h1': 'Danh từ',
@@ -422,6 +425,7 @@ try {
         'line:u01-ml-1': 'Tôi đến trường.',
         'line:u01-fl-ex': 'Đi.',
         'line:u01-fl-1': 'Đến.',
+        'prompt:u01-p14-ex': 'Hãy điền vào chỗ trống.',
       }
       const audio = [
         { trackKey: 'track-001', label: 'Track 01' },
@@ -453,8 +457,8 @@ try {
     runKgiu(writeKgiuUnit('kgiu-valid', () => {}), 'kgiu-valid-multilang-track-nnn', [])
 
     runKgiu(
-      writeKgiuUnit('kgiu-parity', (_doc, en) => {
-        en['prompt:u01-p14-ex'] = 'Fill in the blank.'
+      writeKgiuUnit('kgiu-parity', (_doc, _en, vi) => {
+        delete vi['prompt:u01-p14-ex']
       }),
       'kgiu-translation-key-parity-drift',
       ['TRANSLATION_KEY_PARITY(vi)'],

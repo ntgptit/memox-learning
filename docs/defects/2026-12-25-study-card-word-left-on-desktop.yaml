@@ -1,0 +1,53 @@
+id: 2026-12-25-study-card-word-left-on-desktop
+analysis_version: 2
+title: Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [home, decks]
+class: ui-regression
+pattern: visual-hierarchy-gap
+reported: |
+  "trên máy tính thì đang không căn giữa như mobile" (kèm hai ảnh thẻ 유산 trên điện thoại và máy tính)
+symptom: |
+  /study và /decks từ 1280 px: từ sát lề trái và sát vạch tím, khoảng trống dồn xuống dưới; trên điện thoại từ nằm chính giữa thẻ.
+detection: Chủ dự án xem bản chạy local trên máy tính và so với điện thoại.
+escape: |
+  verify:site đo từng bề rộng riêng, không so vị trí của cùng một vật thể giữa điện thoại và máy tính; test của StudyCard chỉ khoá cỡ thẻ và cỡ chữ.
+direct_cause: |
+  Cỡ laptop của StudyCard đặt từ bằng mt-3 và canh trái, còn cỡ compact dùng my-auto và text-center.
+why_chain:
+  - Vì sao từ lệch trái? Cỡ laptop chép cách xếp của cỡ hero, nơi từ dài đứng dưới nhãn bộ thẻ.
+  - Vì sao điện thoại lại canh giữa? Cỡ compact dựng sau, bỏ nhãn và chân thẻ nên canh giữa từ.
+  - Vì sao không ai thấy hai cỡ khác nhau? Mỗi cỡ được duyệt bằng ảnh của riêng bề rộng dùng nó.
+root_cause: |
+  DESIGN.md mô tả chất liệu của thẻ học nhưng không ghi vị trí của từ, nên mỗi cỡ thẻ tự chọn.
+fix: |
+  Cỡ laptop đặt từ và phiên âm vào giữa khoảng dưới vạch tím, canh giữa ngang; dòng chân thẻ canh giữa cùng trục.
+regression:
+  risk: low
+  affected: Khối tối của /study và /decks trên máy tính. Các cỡ thẻ khác không đổi.
+  verified: |
+    208 test của shared/ui/objects, home và deck-hub-stage qua; verify:site /study 7/7 và /decks 1/1 dòng sạch; nhìn ảnh 1440 px của cả hai màn.
+  ref: apps/web/src/shared/ui/objects/study-card.test.tsx
+similar:
+  query: "rg -n 'const WORD:' -A 8 apps/web/src/shared/ui/objects/study-card.tsx; rg -n '<StudyCard' apps/web/src/features"
+  results:
+    - where: apps/web/src/features/decks/ui/deck-hub-stage.tsx
+      action: fixed
+      note: Dùng cùng cỡ laptop nên được sửa cùng lúc.
+    - where: cỡ hero, stage, session, game, small
+      action: not_applicable
+      note: Không nằm trong cặp điện thoại và máy tính mà người dùng báo; thẻ trong phiên học giữ cách xếp đã duyệt.
+prevention:
+  - type: test
+    what: Test của StudyCard cỡ laptop giữ từ, phiên âm và chân thẻ canh giữa.
+    ref: apps/web/src/shared/ui/objects/study-card.test.tsx
+  - type: convention
+    what: DESIGN.md, mục Vật thể, ghi từ trên thẻ của khối tối nằm giữa ở mọi bề rộng.
+    ref: DESIGN.md
+files:
+  - apps/web/src/shared/ui/objects/study-card.tsx
+refs: []
+tags: [study-card, alignment, desktop]

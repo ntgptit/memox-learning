@@ -252,7 +252,7 @@ def _(doc, vi, audio):
     vi["itemPrompt:u01-ctx:u01-ctx-c1"] = "ví dụ"
 
 
-@case("context-no-translation", ["CONTEXT_NO_TRANSLATION"], warning_only=True)
+@case("context-no-translation", ["CONTEXT_NO_TRANSLATION", "VI_MISSING_REQUIRED_KEY"])
 def _(doc, vi, audio):
     page(doc, 26)["blocks"].append(fill_with_context())
     vi["prompt:u01-ctx"] = "đề bài"
@@ -640,6 +640,34 @@ def _(doc, vi, audio):
     page(doc, 17)["pageLabel"] = "117"
 
 
+@case("question-without-vi", ["VI_MISSING_REQUIRED_KEY"])
+def _(doc, vi, audio):
+    del vi["itemPrompt:u01-p24-t01:u01-p24-t01-i1"]
+
+
+def translate_questions(doc, vi):
+    """Gives every printed question a translation, so a case fails only for what it breaks."""
+    for pg in doc["pages"]:
+        for b in pg["blocks"]:
+            if not b["kind"].startswith("exercise-"):
+                continue
+            bid, payload = b["blockId"], b["payload"]
+            if payload.get("prompt"):
+                vi.setdefault(f"prompt:{bid}", "câu hỏi")
+            for exercise in [b, *payload.get("parts", [])]:
+                if exercise is not b and exercise.get("prompt"):
+                    vi.setdefault(f"partPrompt:{bid}:{exercise['partId']}", "câu hỏi")
+                if exercise["kind"] in ("exercise-match", "exercise-table"):
+                    continue
+                groups = exercise["payload"].get("groups") or []
+                for group in groups:
+                    if group.get("prompt"):
+                        vi.setdefault(f"groupPrompt:{bid}:{group['groupId']}", "câu hỏi")
+                for item in [*(exercise["payload"].get("items") or []), *(i for g in groups for i in g["items"])]:
+                    if item.get("prompt") and not item.get("isContext"):
+                        vi.setdefault(f"itemPrompt:{bid}:{item['itemId']}", "câu hỏi")
+
+
 MARKER = ".memox-ebook-fixtures-owned"
 
 
@@ -666,7 +694,12 @@ def main():
     manifest = {}
     for name, (fn, expect, tolerate, warning_only) in CASES.items():
         doc, vi, audio = valid()
-        fn(doc, vi, audio)
+        if name == "question-without-vi":
+            translate_questions(doc, vi)
+            fn(doc, vi, audio)
+        else:
+            fn(doc, vi, audio)
+            translate_questions(doc, vi)
         out = out_root / name / "unit-01"
         shutil.rmtree(out.parent, ignore_errors=True)
         out.mkdir(parents=True)
