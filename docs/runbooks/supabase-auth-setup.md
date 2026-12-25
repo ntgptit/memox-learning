@@ -37,3 +37,19 @@ PKCE lưu `code_verifier` trong localStorage của trình duyệt đã gửi yê
 4. `/forgot-password` → nhận email → link → `/reset-password` → đổi mật khẩu → toast "Đã đổi mật khẩu".
 5. Đăng ký lại bằng email đã có tài khoản → form báo "Email này đã được đăng ký.", không hiện "Kiểm tra email". Supabase không gửi thư trong trường hợp này (log ghi `user_repeated_signup`, không có `mail.send`).
 6. Kiểm thư đi qua SMTP nào: đọc log Auth (MCP Supabase `query_logs`, hoặc Dashboard → Logs → Auth), lọc `source = 'auth_logs'` và `JSONExtractString(event_message, 'event') = 'mail.send'`. Trường `mail_from` phải là địa chỉ của domain mình; `noreply@mail.app.supabase.io` nghĩa là SMTP riêng chưa có hiệu lực. Thư thử gửi tới cả một địa chỉ ngoài Gmail (ví dụ @naver.com): 2026-12-16 thư từ SMTP mặc định vẫn tới Gmail trong 79 giây nhưng không tới @naver.com, nên chỉ thử Gmail thì không thấy lỗi.
+
+## 4. Mẫu email xác nhận (`supabase/templates/`)
+
+Toàn bộ mẫu email xác nhận của MemoX nằm trong `supabase/templates/` và đã được gắn trong `supabase/config.toml` cho môi trường local (`supabase stop && supabase start`). Kiểm tra tính hợp lệ của biến Go template và quy ước giao diện bằng `node scripts/check-email-templates.mjs` (chạy trong `pnpm test:scripts`).
+
+| Mục trong Dashboard (*Authentication → Emails → Templates*) | File nguồn | Tiêu đề (*Subject*) | Dùng cho chức năng |
+|---|---|---|---|
+| **Confirm signup** | `supabase/templates/confirmation.html` | `Xác nhận email đăng ký MemoX` | Đăng ký mới (`/register` → `auth.signUp`) |
+| **Reset password** | `supabase/templates/recovery.html` | `Đặt lại mật khẩu MemoX` | Quên mật khẩu (`/forgot-password` → `resetPasswordForEmail`) |
+| **Invite user** | `supabase/templates/invite.html` | `Bạn được mời tham gia MemoX` | Mời tài khoản quản trị (`admin-users`) và mời học viên vào lớp (`class-invite`) |
+| **Change email address** | `supabase/templates/email_change.html` | `Xác nhận đổi địa chỉ email MemoX` | Xác nhận đổi địa chỉ email đăng nhập |
+| **Magic link** | `supabase/templates/magic_link.html` | `Liên kết đăng nhập MemoX` | Đăng nhập bằng liên kết một lần |
+| **Confirm reauthentication** | `supabase/templates/reauthentication.html` | `{{ .Token }} là mã xác thực MemoX của bạn` | Mã OTP xác thực lại cho thao tác bảo mật |
+
+**Áp lên Supabase hosted (chủ dự án thực hiện):** vào **Dashboard → Authentication → Emails → Templates**, chọn lần lượt từng mục trong bảng trên, nhập đúng **Subject** và dán toàn bộ nội dung HTML của file tương ứng vào ô **Message (Body)** rồi bấm **Save** (hoặc đẩy bằng Supabase CLI khi liên kết project). Mọi mẫu đều giữ nguyên `{{ .ConfirmationURL }}` (khớp luồng PKCE và fragment `type=invite` của `/auth/callback`) hoặc `{{ .Token }}` cho xác thực lại.
+
