@@ -1,17 +1,4 @@
-import {
-  CalendarIcon,
-  CheckCircle2Icon,
-  ChevronRightIcon,
-  ClockIcon,
-  FlagIcon,
-  HistoryIcon,
-  LayersIcon,
-  SkipForwardIcon,
-  TargetIcon,
-  TrendingUpIcon,
-  TrophyIcon,
-  type LucideIcon,
-} from 'lucide-react'
+import { ChevronRightIcon, FlagIcon, SkipForwardIcon, TargetIcon } from 'lucide-react'
 import { useIntl } from 'react-intl'
 
 import { Progress } from '@/components/ui/progress'
@@ -19,7 +6,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, BentoGrid, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
+import { AppLink } from '@/shared/ui'
 
 import type { MarkRow } from '../data/exam-history'
 import type { ReviewPointer } from '../data/exam-overview'
@@ -40,43 +27,17 @@ export interface ExamOverviewTabProps {
   marks: readonly MarkRow[]
 }
 
-function Figure({
-  label,
-  value,
-  index,
-  icon: Icon,
-  tileClassName,
-  meter,
-}: {
-  label: string
-  value: string
-  index: number
-  icon: LucideIcon
-  tileClassName: string
-  meter?: number
-}) {
+function Figure({ label, value, index, meter }: { label: string; value: string; index: number; meter?: number }) {
   return (
-    <div
-      data-slot="section-surface"
-      data-surface="raised"
-      className={sectionSurfaceClassName({
-        radius: 'lg',
-        className: 'flex h-full flex-col gap-3 p-4 md:p-5',
-      })}
-    >
-      <dt className="flex items-center justify-between gap-2">
-        <span data-part={`g4/${nth('meta', index)}`} className="truncate type-meta text-muted-foreground">
-          {label}
-        </span>
-        <span aria-hidden="true" className={cn('grid size-9 shrink-0 place-items-center rounded-xl', tileClassName)}>
-          <Icon className="size-4" />
-        </span>
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <dt data-part={`g4/${nth('meta', index)}`} className="truncate type-meta text-muted-foreground">
+        {label}
       </dt>
       <dd className="flex flex-col gap-2">
         <span data-part={`g4/${nth('h3', index)}`} className="type-stat text-foreground tabular-nums">
           {value}
         </span>
-        {meter === undefined ? null : <Progress value={clampPercent(meter)} size="xs" aria-hidden="true" />}
+        {meter === undefined ? null : <Progress value={clampPercent(meter)} size="xs" aria-hidden="true" className="max-w-36" />}
       </dd>
     </div>
   )
@@ -141,7 +102,7 @@ export function ExamOverviewTab({ figures, scope, onScopeChange, scopes, review,
       : { pointer: review.mostSkipped, kind: 'skipped' as const, meta: `${t('exam.overview.mostSkipped')}, ${t('exam.overview.skippedTimes', { count: review.mostSkipped.count })}` },
   ].filter((entry) => entry !== null)
   return (
-    <div className="flex flex-col gap-6 md:gap-8">
+    <div className="flex flex-col gap-8 md:gap-10">
       <section aria-label={t('exam.overview.progress')} className="flex flex-col gap-5">
         {scopes.length > 1 ? (
           <div data-filter-bar="" className="flex flex-wrap items-center justify-between gap-3">
@@ -155,36 +116,34 @@ export function ExamOverviewTab({ figures, scope, onScopeChange, scopes, review,
             <p className="type-meta text-muted-foreground">{t('exam.overview.scopeNote')}</p>
           </div>
         ) : null}
-        <dl data-part="g4" className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-          <Figure index={0} icon={LayersIcon} tileClassName="bg-pillar-vocab text-pillar-vocab-foreground" label={t('exam.overview.attemptsClosed')} value={t('exam.overview.attemptsClosedValue', { attempts: figures.attempts, closed: figures.closed })} />
-          <Figure index={1} icon={TargetIcon} tileClassName="bg-success-muted text-success" label={t('exam.result.accuracy')} value={figures.accuracy === null ? none : t('exam.overview.percent', { value: figures.accuracy })} meter={figures.accuracy ?? undefined} />
-          <Figure index={2} icon={CheckCircle2Icon} tileClassName="bg-pillar-exam text-pillar-exam-foreground" label={t('exam.overview.answerRate')} value={figures.answerRate === null ? none : t('exam.overview.percent', { value: figures.answerRate })} meter={figures.answerRate ?? undefined} />
-          <Figure index={3} icon={TrophyIcon} tileClassName="bg-pillar-award text-pillar-award-foreground" label={t('exam.overview.best')} value={score(figures.best)} />
-          <Figure index={4} icon={TrendingUpIcon} tileClassName="bg-pillar-progress text-pillar-progress-foreground" label={t('exam.overview.average')} value={score(figures.average)} />
-          <Figure index={5} icon={HistoryIcon} tileClassName="bg-secondary text-muted-foreground" label={t('exam.overview.latest')} value={score(figures.latest)} />
-          <Figure index={6} icon={ClockIcon} tileClassName="bg-pillar-story text-pillar-story-foreground" label={t('exam.overview.totalTime')} value={formatClock(figures.durationMs)} />
-          <Figure index={7} icon={CalendarIcon} tileClassName="bg-pillar-class text-pillar-class-foreground" label={t('exam.overview.lastActivityLabel')} value={figures.lastActivityAt === null ? none : intl.formatDate(figures.lastActivityAt, { day: '2-digit', month: '2-digit' })} />
+        <dl data-part="g4" className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-border py-5 md:grid-cols-4 md:gap-x-8 md:gap-y-6">
+          <Figure index={0} label={t('exam.overview.attemptsClosed')} value={t('exam.overview.attemptsClosedValue', { attempts: figures.attempts, closed: figures.closed })} />
+          <Figure index={1} label={t('exam.result.accuracy')} value={figures.accuracy === null ? none : t('exam.overview.percent', { value: figures.accuracy })} meter={figures.accuracy ?? undefined} />
+          <Figure index={2} label={t('exam.overview.answerRate')} value={figures.answerRate === null ? none : t('exam.overview.percent', { value: figures.answerRate })} meter={figures.answerRate ?? undefined} />
+          <Figure index={3} label={t('exam.overview.best')} value={score(figures.best)} />
+          <Figure index={4} label={t('exam.overview.average')} value={score(figures.average)} />
+          <Figure index={5} label={t('exam.overview.latest')} value={score(figures.latest)} />
+          <Figure index={6} label={t('exam.overview.totalTime')} value={formatClock(figures.durationMs)} />
+          <Figure index={7} label={t('exam.overview.lastActivityLabel')} value={figures.lastActivityAt === null ? none : intl.formatDate(figures.lastActivityAt, { day: '2-digit', month: '2-digit' })} />
         </dl>
       </section>
-      <BentoGrid columns={2} stretchOddLast>
+      <div className={cn('grid gap-8 md:gap-10', pointers.length > 0 && 'lg:grid-cols-2')}>
         {pointers.length === 0 ? null : (
-          <SectionSurface as="section" slot="overview-review-card" radius="lg" aria-labelledby="exam-overview-review" data-part="review" className="@container flex h-full min-w-0 flex-col p-5 md:p-6">
+          <section aria-labelledby="exam-overview-review" data-part="review" className="flex min-w-0 flex-col">
             <ExamGroupHeading part="review/sh" id="exam-overview-review" title={t('exam.overview.review')} />
             <ExamRows>
               {pointers.map(({ pointer, kind, meta }) => (
                 <QuestionRow key={meta} number={pointer.number} attemptId={pointer.attemptId} title={t('exam.result.questionNumber', { number: pointer.number })} meta={meta} kind={kind} />
               ))}
             </ExamRows>
-          </SectionSurface>
+          </section>
         )}
-        <SectionSurface as="section" slot="overview-marks-card" radius="lg" aria-labelledby="exam-overview-marks" data-part="sec" className="@container flex h-full min-w-0 flex-col p-5 md:p-6">
+        <section aria-labelledby="exam-overview-marks" data-part="sec" className="flex min-w-0 flex-col">
           <ExamGroupHeading part="sec/sh" id="exam-overview-marks" title={t('exam.overview.marks')} />
           {marks.length === 0 ? (
-            <div className="flex flex-1 items-center gap-3.5 rounded-2xl border-2 border-dashed border-rail bg-surface-tint/60 px-4 py-4">
-              <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-pillar-vocab text-pillar-vocab-foreground">
-                <FlagIcon className="size-5" />
-              </span>
-              <p className="type-meta text-muted-foreground">{t('exam.overview.marksEmpty')}</p>
+            <div className="flex items-center gap-3 py-2 text-muted-foreground">
+              <FlagIcon aria-hidden="true" className="size-4.5 shrink-0" />
+              <p className="type-meta">{t('exam.overview.marksEmpty')}</p>
             </div>
           ) : (
             <ExamRows>
@@ -200,8 +159,8 @@ export function ExamOverviewTab({ figures, scope, onScopeChange, scopes, review,
               ))}
             </ExamRows>
           )}
-        </SectionSurface>
-      </BentoGrid>
+        </section>
+      </div>
     </div>
   )
 }

@@ -62,6 +62,10 @@ describe('ExamMistakesView (SCR-C-EXAM-MISTAKES, WBS-EXM-P2-04)', () => {
     expect(screen.getByText('Hộp 1')).toBeInTheDocument()
     expect(screen.getByText('Hộp 4')).toBeInTheDocument()
     expect(container.querySelector('#exam-mistakes-skills')).toHaveClass('sr-only', 'type-heading')
+    expect(container.firstElementChild).toHaveClass('bg-background')
+    expect(container.querySelector('[data-slot="section-surface"]')).toBeNull()
+    expect(container.querySelector('.bg-stage-rail')).toBeNull()
+    expect(screen.getByRole('progressbar', { name: 'Tiến độ làm chủ sổ lỗi' })).toHaveAttribute('aria-valuenow', '50')
     assertScreenContracts(container)
 
     fireEvent.click(screen.getByRole('button', { name: 'Đã hiểu' }))
@@ -109,6 +113,8 @@ describe('ExamMistakesView (SCR-C-EXAM-MISTAKES, WBS-EXM-P2-04)', () => {
     )
 
     expect(await screen.findByText('Sổ câu sai đang trống')).toBeInTheDocument()
+    expect(emptyView.container.firstElementChild).toHaveClass('bg-background')
+    expect(emptyView.container.querySelector('[data-slot="section-surface"]')).toBeNull()
     assertScreenContracts(emptyView.container)
     emptyView.unmount()
 
