@@ -123,8 +123,10 @@ describe('StudyCard', () => {
     expect(card.firstElementChild).toHaveClass('h-56', 'w-80')
     expect(container.querySelector('[data-slot="study-card-face"]')).toHaveClass('rounded-4xl', 'px-5', 'pt-5', 'pb-4')
     expect(container.querySelector('[data-slot="study-card-header"]')).toHaveClass('h-11')
-    expect(screen.getByText('guk-su')).toHaveClass('type-meta')
-    expect(screen.getByText('Nhớ nghĩa không?')).toHaveClass('type-meta')
+    expect(screen.getByText('국수')).toHaveClass('mt-auto', 'text-center')
+    expect(screen.getByText('guk-su')).toHaveClass('type-meta', 'text-center')
+    expect(screen.getByText('Nhớ nghĩa không?')).toHaveClass('type-meta', 'justify-center', 'mt-auto')
+    expect(screen.getByText('Nhớ nghĩa không?')).not.toHaveClass('justify-between')
   })
 
   it('is lower on a phone in a game that has options or a field under it (size game, 24.2d), and as tall as the session card on a desktop', () => {
