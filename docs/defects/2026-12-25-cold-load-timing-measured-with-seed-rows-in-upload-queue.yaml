@@ -1,0 +1,49 @@
+id: 2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue
+analysis_version: 2
+title: Báo cáo "mở cơ sở dữ liệu cục bộ chậm 2 giây khi máy có nhiều chương sách" là do phép đo seed qua view làm đầy hàng đợi tải lên
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [tooling, powersync]
+class: verification-gap
+pattern: evidence-misleading
+symptom: |
+  Báo cáo điều tra /read và hai mục sổ lỗi ghi tải lạnh 2847–3583 ms khi máy có 187 chương sách, và kết luận cơ sở dữ liệu cục bộ mở chậm theo cỡ dữ liệu. Người dùng thật không gặp số này.
+detection: |
+  Chủ dự án yêu cầu điều tra tiếp. Ghi thời gian từng câu của app thì thấy init() 284 ms, còn 1650 ms nằm ở câu đọc ps_crud. Xoá ps_crud sau khi seed thì câu đầu tiên còn 200 ms và tải lạnh /read còn 871–934 ms.
+direct_cause: |
+  Script đo seed 187 chương bằng hook executeAll, tức INSERT qua view của PowerSync. Mỗi dòng ghi qua view được chép vào hàng đợi tải lên ps_crud, nên hàng đợi chứa 12 MB. Dữ liệu sách thật tới máy qua đồng bộ, không qua ps_crud.
+root_cause: |
+  Phép đo thời gian dùng lại cách seed của phép đo hình thức mà không kiểm trạng thái cơ sở dữ liệu sau seed có giống máy người dùng không.
+why_chain:
+  - Seed qua view là cách duy nhất hook e2e cung cấp, và với phép đo hình thức thì hàng đợi tải lên không ảnh hưởng gì.
+  - Khi thí nghiệm "chương không nối tới chương nào" vẫn chậm, kết luận được viết là "theo cỡ dữ liệu" thay vì ghi thời gian từng câu để tìm câu chiếm chỗ.
+  - Quy trình đo chưa có bước đối chiếu trạng thái sau seed với máy thật, và runbook verify-screen không ghi tác dụng phụ của seed lên ps_crud.
+escape: |
+  Số đo lặp lại ổn định qua nhiều lượt nên trông đáng tin; không có số đo trên thiết bị thật để đối chiếu.
+fix: |
+  Đo lại với ps_crud đã xoá sau seed, sửa số trong hai mục sổ lỗi liên quan, và ghi vào runbook verify-screen rằng seed làm đầy hàng đợi tải lên, đo thời gian phải xoá ps_crud trước.
+regression:
+  risk: low
+  affected: Chỉ tài liệu (hai mục sổ lỗi, runbook). Bản sửa giá sách đã merge không dựa vào số sai này; số chuyển tab của nó đo lại vẫn đúng (mạng 1500 ms còn 193–212 ms).
+  verified: Đo lại A, C, D của script đo với ps_crud rỗng; defect_log check --generated; check-structure.
+prevention:
+  - type: convention
+    what: docs/runbooks/verify-screen.md ghi seed qua executeAll làm đầy ps_crud; phép đo thời gian phải chạy DELETE FROM ps_crud sau seed.
+similar:
+  query: "rg -n 'ms' docs/defects/2026-12-25-*.yaml (mọi số đo lấy bằng script seed qua executeAll trong phiên này)"
+  results:
+    - where: docs/defects/2026-12-25-read-page-waits-for-network-and-full-chapter-documents.yaml
+      action: fixed
+      note: Số tải lạnh sau sửa đã thay bằng số đo với hàng đợi rỗng. Số chuyển tab và số của câu đọc document_json (1791–1987 ms khi đo lại với hàng đợi rỗng) không bị ảnh hưởng.
+    - where: docs/defects/2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly.yaml
+      action: fixed
+      note: Bỏ kết luận về mở cơ sở dữ liệu, thay bằng câu quét ps_crud.
+    - where: docs/defects/2026-12-23-story-chapter-opens-in-20-seconds.yaml
+      action: not_applicable
+      note: Số của mục đó là thời gian một câu SQL đo trực tiếp, không phải thời gian tải lạnh.
+files:
+  - docs/runbooks/verify-screen.md
+  - scripts/browser-check.mjs
+tags: [measurement, seed, upload-queue]

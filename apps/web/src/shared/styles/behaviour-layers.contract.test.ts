@@ -229,6 +229,8 @@ describe('behaviour.css shared-element view transitions', () => {
     ['top-bar', 'top-bar'],
     ['phone-bar', 'phone-bar'],
     ['tab-bar', 'tab-bar'],
+    ['sidebar-container', 'sidebar-container'],
+    ['admin-header', 'admin-header'],
   ])('keeps the %s still across a page transition', (slot, name) => {
     const rule = all.find((d) => d.property === 'view-transition-name' && d.value === name)
     expect(rule?.context.at(-1)).toBe(`${PAGE} [data-slot='${slot}']`)

@@ -137,6 +137,21 @@ describe('AdminFrame Studio tiers, badges, breadcrumbs and quick create (ADM-100
     expect(within(nav).getByRole('link', { name: /^Đề thi/ })).toBeInTheDocument()
     expect(within(nav).queryByText('Người dùng & Hệ thống')).not.toBeInTheDocument()
   })
+
+  it('marks the desktop sidebar and sticky header with the view-transition shell slots and keeps them mounted across menu navigation', async () => {
+    const user = userEvent.setup()
+    openAt('/admin', {}, () => <p>page body</p>, ['/admin/users'])
+    await screen.findByText('page body')
+    const sidebar = document.querySelector('[data-slot="sidebar-container"]')
+    const header = document.querySelector('[data-slot="admin-header"]')
+    expect(sidebar).not.toBeNull()
+    expect(header).not.toBeNull()
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng bên' })
+    await user.click(within(nav).getByRole('link', { name: 'Người dùng' }))
+    expect(await screen.findByText('other page')).toBeInTheDocument()
+    expect(document.querySelector('[data-slot="sidebar-container"]')).toBe(sidebar)
+    expect(document.querySelector('[data-slot="admin-header"]')).toBe(header)
+  })
 })
 
 describe('AdminFrame command palette (ST-A-SHELL-COMMAND-PALETTE, ACT-A-SHELL-COMMAND-PALETTE)', () => {

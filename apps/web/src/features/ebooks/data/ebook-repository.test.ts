@@ -92,6 +92,26 @@ describe('ebook-repository', () => {
     expect(detailReAdded?.ebook.inLibrary).toBe(true)
   })
 
+  it('reads the document of a chapter once, then answers the shelf and the detail without it', async () => {
+    const db = createSeededDb()
+    const getAll = db.getAll.bind(db)
+    const documentReads: unknown[][] = []
+    const watched = Object.assign(db, {
+      getAll: (sql: string, parameters?: unknown[]) => {
+        if (sql.includes('document_json')) documentReads.push(parameters ?? [])
+        return getAll(sql, parameters)
+      },
+    })
+
+    await readEbookShelf(watched)
+    const afterFirstRead = documentReads.length
+    await readEbookShelf(watched)
+    await readEbookDetail(watched, 'book-1')
+
+    expect(afterFirstRead).toBeLessThanOrEqual(1)
+    expect(documentReads).toHaveLength(afterFirstRead)
+  })
+
   it('treats library membership and the chapters synced on this device as separate facts', async () => {
     const db = createSeededDb()
     expect(await isEbookDownloadedOnDevice(db, 'book-1')).toBe(true)

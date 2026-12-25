@@ -1,0 +1,76 @@
+id: 2026-12-25-read-page-waits-for-network-and-full-chapter-documents
+analysis_version: 2
+title: Trang Đọc chờ mạng mỗi lần mở, chờ 7 giây khi mất mạng, và đọc toàn văn mọi chương sách đã tải về máy
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [reading, ebooks]
+class: performance
+pattern: unmeasured-assumption
+reported: |
+  Điều tra /read vì sao load lâu
+symptom: |
+  Trang Đọc hiện khung chờ lâu ở mỗi lần mở, kể cả khi dữ liệu đã có trên máy.
+detection: |
+  Đo bằng Chromium trên bản build e2e (dist-e2e), 1440 px, 11 sách, 187 chương. Server giả trả 7 bảng của giá sách sau một độ trễ đặt trước; thời gian tính tới khi data-launch-state="ready", không còn aria-busy và có bìa.
+  Chuyển tab sang /read: mạng 0 ms thì 104–179 ms; mạng 1500 ms thì 1580–1609 ms; mất mạng thì 7115–7163 ms.
+  Tải lạnh /read: máy có 1 chương đã tải thì 978–1002 ms; máy có 187 chương đã tải (12 MB document_json, bằng dữ liệu thật trên project: 190 bản, trung bình 65 kB) thì 3000–3242 ms.
+  Câu select-ebook-revisions-for-book.sql với 187 chương: 2099–2456 ms ngay sau khi tải trang, 147–335 ms các lần sau. Câu đọc truyện xếp sau nó chờ 2188–2249 ms, so với 83–110 ms khi không có nó.
+  Chưa đo trên thiết bị và tài khoản thật của chủ dự án.
+direct_cause: |
+  1) use-ebook-shelf.ts trả status "loading" tới khi fetchOnlineEbookShelf (7 lệnh đọc Supabase) về, dù dữ liệu cục bộ đã sẵn; kết quả không được giữ lại giữa các lần mở trang. reading-model.ts để cả khối đầu trang ở "loading" khi một trong hai nguồn còn tải.
+  2) Khi lệnh đọc Supabase lỗi mạng, postgrest-js 2.118.0 tự thử lại 3 lần cách nhau 1 s, 2 s, 4 s (mặc định bật) rồi mới báo lỗi, nên đường lùi về dữ liệu cục bộ trễ 7 giây.
+  3) readEbookShelf gọi readLocalExerciseStats với ebookId null, câu select-ebook-revisions-for-book.sql trả document_json của mọi chương đã tải về máy chỉ để đếm câu bài tập, dù chỉ mục câu bài tập đã có trong localStorage. Hàng đợi SQLite chỉ chạy một câu một lúc nên các câu đọc truyện phải chờ.
+root_cause: |
+  Giá sách được dựng theo hướng server trước, máy sau, và lệnh đọc cục bộ lấy cả văn bản chương, mà không có phép đo nào với mạng chậm, mất mạng hay nhiều chương trên máy.
+why_chain:
+  - Giá sách dùng dữ liệu server làm nguồn hiển thị chính và chỉ lùi về dữ liệu cục bộ khi server lỗi, trong khi sách chưa tải về máy không có hàng chương và tiến độ ở máy.
+  - Không ai đo thời gian mở trang với mạng chậm, mất mạng, hay với nhiều sách đã tải; seed ebooks của verify-screen có 1 chương và backend bị cắt ngay nên mọi lượt đo đều nhanh.
+  - Quy trình chưa có ngưỡng thời gian mở màn cho các trang đọc dữ liệu server, và chưa có luật cấm câu đóng gói trả cột văn bản lớn (document_json) cho màn danh sách.
+escape: |
+  verify:screen và verify:site đo hình thức, không đo thời gian; test của use-ebook-shelf giả lập fetchOnlineEbookShelf trả ngay; packaged-sql.contract.test.ts chỉ kiểm query plan, không kiểm cỡ dữ liệu trả về.
+fix: |
+  Giá sách hiện ngay bản server đã đọc lần trước (remote-read-cache, xoá khi đổi tài khoản) hoặc sách có trên máy, rồi cập nhật khi server trả lời; chỉ còn khung chờ khi cả hai chưa có gì. Lệnh đọc cục bộ chỉ lấy document_json của chương chưa có trong chỉ mục câu bài tập (select-ebook-revision-documents.sql theo danh sách id), nên từ lần thứ hai không đọc văn bản chương nào. Không đổi cấu hình thử lại của postgrest-js: thử lại nay chạy nền, không chặn màn khi máy có sách.
+regression:
+  risk: medium
+  ref: apps/web/src/features/reading/screens/reading-screen.integration.test.tsx
+  affected: Trang Đọc, trang chủ và chi tiết sách (cùng readEbookShelf, readEbookDetail và readLocalExerciseStats). Trong lúc chờ server, số chương và tiến độ lấy từ máy rồi đổi sang bản gộp khi server trả lời. Không đổi schema, đồng bộ hay đường ghi.
+  verified: Unit test của features/reading, features/ebooks, features/home (537 test) và packaged-sql. Đo lại trên Chromium, bản build e2e, 187 chương trên máy; chuyển tab sang /read với mạng 1500 ms còn 194–223 ms (trước 1580–1598), mất mạng còn 245–278 ms (trước 7115–7163). Tải lạnh /read với hàng đợi tải lên rỗng là 871–934 ms (mạng 0 ms) và 1042–1127 ms (mạng 1500 ms); số 2847–3583 ms ghi lúc đầu là do cách seed của phép đo, xem 2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue. verify:site --route /read --final yes sạch 4/4 dòng.
+prevention:
+  - type: test
+    what: reading-screen.integration.test.tsx có hai test, sách trên máy hiện khi server chưa trả lời, và bản server lần trước còn trên màn khi mở lại.
+  - type: test
+    what: ebook-repository.test.ts đếm số lần đọc document_json; lần đọc giá sách và chi tiết sách thứ hai phải bằng 0.
+similar:
+  query: "rg -l 'document_json|translations_json' apps/web/src/features/*/data/sql; rg -n 'readEbookShelf|fetchOnlineEbook' apps/web/src --glob '!*.test.*'"
+  results:
+    - where: apps/web/src/features/ebooks/data/sql/select-ebook-revision-documents.sql
+      action: fixed
+      note: Câu của lỗi này (tên cũ select-ebook-revisions-for-book.sql); nay chỉ đọc chương chưa lập chỉ mục, cho cả giá sách và chi tiết sách.
+    - where: apps/web/src/features/ebooks/data/sql/select-ebook-chapter-revision.sql
+      action: not_applicable
+      note: Đọc một chương để vẽ trình đọc, cần toàn văn.
+    - where: apps/web/src/features/ebooks/data/sql/select-ebook-translation-revisions.sql
+      action: not_applicable
+      note: Đọc bản dịch của một chương cho trình đọc.
+    - where: apps/web/src/features/home/screens/use-home-page.ts
+      action: fixed
+      note: Trang chủ đọc cùng readEbookShelf nên hưởng cùng bản sửa; không chờ server.
+    - where: apps/web/src/features/ebooks/hooks/use-ebook-detail.ts
+      action: follow_up
+      ref: 2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly
+      note: Chi tiết sách vẫn chờ fetchOnlineEbookDetail; chưa đo.
+    - where: apps/web/src/infrastructure/supabase/client.ts
+      action: follow_up
+      ref: 2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly
+      note: Máy chưa có sách và mất mạng thì vẫn chờ 7 giây thử lại mới báo lỗi; các màn client.from khác chưa liệt kê.
+files:
+  - apps/web/src/features/ebooks/hooks/use-ebook-shelf.ts
+  - apps/web/src/features/ebooks/data/ebook-online-api.ts
+  - apps/web/src/features/ebooks/data/ebook-exercise-stats-io.ts
+  - apps/web/src/features/ebooks/data/sql/select-ebook-revisions-for-book.sql
+  - apps/web/src/features/ebooks/data/ebook-repository.ts
+  - apps/web/src/features/reading/screens/reading-model.ts
+  - apps/web/src/infrastructure/supabase/client.ts
+tags: [read, shelf, offline, retry, document-json]

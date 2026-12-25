@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { queryAll } from '@/infrastructure/powersync/sql-statement'
+import { jsonIds, queryAll } from '@/infrastructure/powersync/sql-statement'
 import type { SqlExecutor } from '@/shared/lib/sql-database'
 
 import type { ChapterExerciseStats, ExerciseAnswerStatRow } from '../domain/ebook-exercise-progress'
@@ -12,7 +12,7 @@ import {
 } from './ebook-exercise-index-cache'
 import {
   selectEbookAnswerStats,
-  selectEbookRevisionsForBook,
+  selectEbookRevisionDocuments,
   type EbookAnswerStatRow,
 } from './statements'
 
@@ -60,8 +60,11 @@ export async function readLocalExerciseStats(
   ebookId: string | null,
   chapters: readonly { id: string; publishedRevisionId: string | null }[],
 ): Promise<Map<string, ChapterExerciseStats>> {
+  const unindexedRevisionIds = chapters
+    .map((chapter) => chapter.publishedRevisionId)
+    .filter((id): id is string => id !== null && readCachedPracticeItems(id) === null)
   const [revisionRows, answerRows] = await Promise.all([
-    queryAll(database, selectEbookRevisionsForBook, [ebookId]),
+    unindexedRevisionIds.length === 0 ? [] : queryAll(database, selectEbookRevisionDocuments, [jsonIds(unindexedRevisionIds)]),
     queryAll(database, selectEbookAnswerStats, [ebookId]),
   ])
   for (const rev of revisionRows) indexRevisionDocument(rev.id, rev.document_json)

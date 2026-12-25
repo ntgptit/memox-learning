@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { usePublishedMediaUrls } from '@/features/media'
 import { useLocalDatabase, type LocalDatabase } from '@/infrastructure/powersync/use-local-database'
 import { getSupabaseClient } from '@/infrastructure/supabase/client'
+import { cachedRemoteRead, rememberRemoteRead } from '@/shared/hooks/remote-read-cache'
 import { useChangeEpoch } from '@/shared/hooks/use-change-epoch'
 import { useLiveRead } from '@/shared/hooks/use-live-read'
 
@@ -53,7 +54,9 @@ export function useEbookShelf(): UseEbookShelfResult {
     const controller = new AbortController()
     void fetchOnlineEbookShelf(client)
       .then((data) => {
-        if (!controller.signal.aborted) setOnlineState({ attempt, epoch: localEpoch, status: 'ready', data })
+        if (controller.signal.aborted) return
+        rememberRemoteRead(client, fetchOnlineEbookShelf, data)
+        setOnlineState({ attempt, epoch: localEpoch, status: 'ready', data })
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
@@ -72,8 +75,11 @@ export function useEbookShelf(): UseEbookShelfResult {
   const localSeries = useMemo(() => (read.status === 'ready' ? read.data.series : EMPTY_SERIES), [read])
   const localChapters = read.status === 'ready' ? read.data.chapters : EMPTY_CHAPTERS
   const localRevisionIds = read.status === 'ready' ? read.data.localRevisionIds : EMPTY_REVISIONS
-  const onlineFresh = onlineState !== null && onlineState.attempt === attempt
-  const onlineIsFresh = onlineState !== null && onlineState.epoch === localEpoch
+  const answered = onlineState !== null && onlineState.attempt === attempt ? onlineState : null
+  const shownOnline = answered?.status === 'ready' ? answered.data : (cachedRemoteRead<EbookShelfData>(client, fetchOnlineEbookShelf)?.value ?? null)
+  const onlineIsFresh = answered?.status === 'ready' && answered.epoch === localEpoch
+  const onlinePending = answered === null
+  const localPending = database !== null && read.status === 'loading'
 
   const { status, allBooks, seriesList } = useMemo((): {
     status: 'loading' | 'ready' | 'error'
@@ -83,29 +89,26 @@ export function useEbookShelf(): UseEbookShelfResult {
     if (client === null) {
       return { status: read.status, allBooks: localBooks, seriesList: localSeries }
     }
-    if (!onlineFresh) {
-      return { status: 'loading', allBooks: EMPTY_BOOKS, seriesList: EMPTY_SERIES }
-    }
-    if (onlineState.status === 'ready') {
+    if (shownOnline !== null) {
       return {
         status: 'ready',
-        allBooks: mergeShelfBooks(onlineState.data.books, localBooks, {
-          onlineChapters: onlineState.data.chapters,
+        allBooks: mergeShelfBooks(shownOnline.books, localBooks, {
+          onlineChapters: shownOnline.chapters,
           localChapters,
           localRevisionIds,
           onlineIsFresh,
         }),
-        seriesList: onlineState.data.series,
+        seriesList: shownOnline.series,
       }
-    }
-    if (database !== null && read.status === 'loading') {
-      return { status: 'loading', allBooks: EMPTY_BOOKS, seriesList: EMPTY_SERIES }
     }
     if (localBooks.length > 0) {
       return { status: 'ready', allBooks: localBooks, seriesList: localSeries }
     }
+    if (onlinePending || localPending) {
+      return { status: 'loading', allBooks: EMPTY_BOOKS, seriesList: EMPTY_SERIES }
+    }
     return { status: 'error', allBooks: EMPTY_BOOKS, seriesList: EMPTY_SERIES }
-  }, [client, database, localBooks, localChapters, localRevisionIds, localSeries, onlineFresh, onlineIsFresh, onlineState, read.status])
+  }, [client, localBooks, localChapters, localPending, localRevisionIds, localSeries, onlineIsFresh, onlinePending, read.status, shownOnline])
 
   const coverUrls = usePublishedMediaUrls(allBooks.map((book) => book.coverMediaId))
   const retry = useCallback(() => setAttempt((prev) => prev + 1), [])
