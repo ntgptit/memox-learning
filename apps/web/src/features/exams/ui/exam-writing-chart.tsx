@@ -3,7 +3,6 @@ import { BarChart3Icon } from 'lucide-react'
 import { Progress } from '@/components/ui/progress'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useT } from '@/shared/hooks/use-t'
-import { SectionSurface } from '@/shared/ui'
 
 export interface ExamWritingChartProps {
   data: unknown
@@ -90,11 +89,10 @@ export function ExamWritingChart({ data }: ExamWritingChartProps) {
   const maxVal = numericRows === null ? 0 : Math.max(1, ...numericRows.map((row) => Math.abs(row.value)))
 
   return (
-    <SectionSurface
-      surface="outlined"
+    <div
       role="region"
       aria-label={title ?? t('exam.writing.chartTitle')}
-      className="@container flex min-w-0 flex-col gap-3 overflow-x-auto scrollbar-none bg-surface-tint p-4"
+      className="@container flex min-w-0 flex-col gap-3 overflow-x-auto border-t border-border pt-4 scrollbar-none"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -166,6 +164,6 @@ export function ExamWritingChart({ data }: ExamWritingChartProps) {
       ) : (
         <p className="type-body text-foreground">{formatCell(data)}</p>
       )}
-    </SectionSurface>
+    </div>
   )
 }

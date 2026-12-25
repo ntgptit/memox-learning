@@ -160,9 +160,9 @@ export function ExamWritingRubricCard({
 
           {corrections.length > 0 ? (
             <div className="flex flex-col gap-3 border-t border-border pt-4">
-              <ul className="flex flex-col gap-2.5">
+              <ul className="divide-y divide-border">
                 {corrections.map((item, idx) => (
-                  <li key={idx} className="flex flex-col gap-1 rounded-2xl border border-border bg-surface-tint px-4 py-3">
+                  <li key={idx} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span lang="ko" className="line-through type-body text-destructive">
                         {item.original}

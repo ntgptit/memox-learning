@@ -115,9 +115,9 @@ export function ExamSkillRadar({ graph, title, className }: ExamSkillRadarProps)
         </div>
 
         <div className="flex flex-col gap-4">
-          <ul className="flex flex-col gap-2">
+          <ul className="divide-y divide-border border-y border-border">
             {graph.axes.map((axis) => (
-              <li key={axis.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface-tint px-4 py-2.5">
+              <li key={axis.id} className="flex items-center justify-between gap-3 py-2.5">
                 <span className="type-label text-foreground">{t(AXIS_LABEL[axis.id])}</span>
                 <span className="type-item text-link tabular-nums">
                   {axis.hasData ? t('exam.overview.percent', { value: axis.value }) : t('exam.radar.noData')}

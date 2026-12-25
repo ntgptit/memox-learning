@@ -70,13 +70,11 @@ export function ExamDrillView(props: ExamDrillViewProps) {
   if (status !== 'ready') {
     return (
       <FocusPageShell slot="exam-drill-shell" width="narrow" mainPart="focusmain" mainClassName="gap-6">
-        <SectionSurface className="p-5 md:p-6">
-          {status === 'error' ? (
-            <ExamLoadError title="exam.result.errorTitle" online={props.online} onRetry={props.onRetry} />
-          ) : (
-            <ExamRowsSkeleton rows={4} label={t('common.loading')} />
-          )}
-        </SectionSurface>
+        {status === 'error' ? (
+          <ExamLoadError title="exam.result.errorTitle" online={props.online} onRetry={props.onRetry} />
+        ) : (
+          <ExamRowsSkeleton rows={4} label={t('common.loading')} />
+        )}
       </FocusPageShell>
     )
   }
@@ -112,10 +110,10 @@ export function ExamDrillView(props: ExamDrillViewProps) {
             </div>
             <Progress value={progress} size="xs" aria-label={t('exam.drill.progress', { conquered: summary.conquered, total: summary.total })} className="w-full" />
           </StickyBar>
-          <div data-filter-bar="" className="border-b border-border bg-surface-raised">
-            <div className="mx-auto w-full max-w-180 scrollbar-none overflow-x-auto px-4 py-3 md:px-6">
+          <div data-filter-bar="" className="border-b border-border bg-background">
+            <div className="mx-auto w-full max-w-180 scrollbar-none overflow-x-auto px-4 md:px-6">
               <Tabs value={props.scope} onValueChange={(value: WrongDrillScope) => props.onScopeChange(value)}>
-                <TabsList aria-label={t('exam.drill.title')}>
+                <TabsList variant="line" aria-label={t('exam.drill.title')} className="min-w-max border-b-0">
                   {WRONG_DRILL_SCOPES.map((item) => (
                     <TabsTrigger key={item} value={item}>
                       {t(SCOPE_LABEL[item])}
@@ -148,7 +146,7 @@ export function ExamDrillView(props: ExamDrillViewProps) {
       }
     >
       {summary.total === 0 ? (
-        <SectionSurface className="p-6 md:p-10">
+        <div className="py-6 md:py-10">
           <Empty>
             <EmptyHeader>
               <EmptyMedia>
@@ -163,7 +161,7 @@ export function ExamDrillView(props: ExamDrillViewProps) {
               </AppLink>
             </EmptyContent>
           </Empty>
-        </SectionSurface>
+        </div>
       ) : complete ? (
         <motion.section
           data-slot="section-surface"
@@ -182,7 +180,7 @@ export function ExamDrillView(props: ExamDrillViewProps) {
               {t('exam.drill.completeBody', { conquered: summary.conquered, total: summary.total, percent: summary.accuracyPercent })}
             </p>
           </div>
-          <ActionGroup>
+          <ActionGroup className="justify-center">
             <Button
               size="lg"
               onClick={() => {

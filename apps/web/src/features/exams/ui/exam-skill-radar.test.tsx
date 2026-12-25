@@ -36,5 +36,6 @@ describe('ExamSkillRadar', () => {
     expect(screen.getByText('Chưa có dữ liệu')).toBeInTheDocument()
     expect(screen.getByText('Điểm mạnh nhất: Nghe hiểu')).toBeInTheDocument()
     expect(screen.getByText('Cần ưu tiên cải thiện: Đọc hiểu')).toBeInTheDocument()
+    expect(container.querySelector('.bg-surface-tint')).toBeNull()
   })
 })

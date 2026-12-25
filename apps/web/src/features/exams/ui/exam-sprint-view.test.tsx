@@ -77,12 +77,15 @@ describe('ExamSprintView (SCR-C-EXAM-SPRINT, WBS-EXM-P2-06)', () => {
     )
 
     expect(await screen.findByText('Câu từ Sổ lỗi · Lên Hộp 2!')).toBeInTheDocument()
+    expect(container.querySelector('[data-filter-bar]')).toHaveClass('bg-background')
+    expect(container.querySelector('[data-filter-bar] [data-slot="tabs-list"]')).toHaveAttribute('data-variant', 'line')
     expect(screen.getByText('Đáp án A là thư viện.')).toBeInTheDocument()
     expect(screen.queryByText('Hoàn thành lượt luyện nhanh!')).toBeNull()
     assertScreenContracts(container)
 
     fireEvent.click(screen.getByRole('button', { name: 'Xem tổng kết' }))
     expect(await screen.findByText('Hoàn thành lượt luyện nhanh!')).toBeInTheDocument()
+    expect(container.querySelector('[data-slot="action-group"]')).toHaveClass('justify-center')
     expect(screen.getByText('Bạn làm đúng 1/1 câu (100%).')).toBeInTheDocument()
     assertScreenContracts(container)
 
@@ -113,6 +116,7 @@ describe('ExamSprintView (SCR-C-EXAM-SPRINT, WBS-EXM-P2-06)', () => {
     )
 
     expect(await screen.findByText('Chưa có câu hỏi ngoại tuyến để luyện nhanh')).toBeInTheDocument()
+    expect(emptyView.container.querySelector('[data-slot="section-surface"]')).toBeNull()
     assertScreenContracts(emptyView.container)
     emptyView.unmount()
 
