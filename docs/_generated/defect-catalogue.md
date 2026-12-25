@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 55 | 6 | 13 | 34 | 18 | 126 |
+| Lỗi kỹ thuật | 55 | 6 | 13 | 34 | 19 | 127 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **57** | **6** | **13** | **34** | **21** | **131** |
+| **Tổng** | **57** | **6** | **13** | **34** | **22** | **132** |
 
 Chưa sửa (`OPEN`): **9**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **131/131** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **132/132** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -164,6 +164,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) | Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay | verification-gap | minor | FIXED | gate |
 | [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) | Tiêu đề ngắn của khối tối lúc trống và lúc lỗi xuống hai dòng ở 360 px vì đứng cạnh hình | ui-regression | minor | FIXED | gate |
 | [2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text) | Biểu đồ phút học ở Tiến độ, số ngày dính vào nhau khi cỡ chữ Lớn trên điện thoại | ui-regression | minor | FIXED | agent |
+| [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -200,6 +201,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | FIXED | user | về tổng thể item trong truyện cũng lớn hơn các trang khác nữa, tiện thể thì fix luôn | verify:screen và verify:site đo từng màn riêng, không có phép đo nào so cỡ ô danh sách giữa các hub, nên một màn có ô cao gấp rưỡi màn bên cạnh vẫn sạch. Ba hư… |
 | [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user | Thiếu nút publish cho cả cuốn như module truyện là hơi sai lầm trong thiết kế nhỉ? | supabase/tests/sql/ebooks-rls-and-publish.test.sql tạo sách ngay ở trạng thái 'published' khi chưa có chương nào và coi là hợp lệ, nên bộ test giữ đúng hành vi… |
 | [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line) | Ô lọc Trình độ ở trang Đọc rớt xuống một dòng riêng và chữ to hơn chip bên cạnh | ui-regression | minor | FIXED | user | "phần trình độ lọt thỏm xuống dưới trông rất ngứa mắt" "Mà fontsize cảm giác cũng không giống nhau thì phải" "Thay đổi… | verify:screen không có luật cho điều khiển rớt dòng lẻ, và bỏ qua chữ trong ô chọn khi đếm cỡ chữ, nên trang báo sạch. |
+| [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user | "trên máy tính thì đang không căn giữa như mobile" (kèm hai ảnh thẻ 유산 trên điện thoại và máy tính) | verify:site đo từng bề rộng riêng, không so vị trí của cùng một vật thể giữa điện thoại và máy tính; test của StudyCard chỉ khoá cỡ thẻ và cỡ chữ. |
 
 ## Pattern kỹ thuật
 
@@ -220,7 +222,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `evidence-misleading` | 10 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables), [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese) |
 | `unmeasured-assumption` | 12 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 9 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) |
+| `visual-hierarchy-gap` | 10 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice), [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 24 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit), [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations), [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles), [2026-12-24-large-text-squeezes-tray-labels-and-preview](#2026-12-24-large-text-squeezes-tray-labels-and-preview), [2026-12-24-read-covers-fill-phone-at-large-text](#2026-12-24-read-covers-fill-phone-at-large-text) |
 | `spec-rule-gap` | 9 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) |
@@ -448,6 +450,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Script đo tạm một màn dùng lại hàm của scripts/verify-screen-*.mjs thay vì chỉ kiểm một điều. ([2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice))
 - [ ] `test`: Trục 14 ngày bỏ nhãn xen kẽ ở cỡ Lớn trên điện thoại và luôn ghi hôm nay. ([2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text))
 - [ ] `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. ([2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim))
+- [ ] `test`: Test của StudyCard cỡ laptop giữ từ, phiên âm và chân thẻ canh giữa. ([2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop))
+- [ ] `convention`: DESIGN.md, mục Vật thể, ghi từ trên thẻ của khối tối nằm giữa ở mọi bề rộng. ([2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
@@ -5358,6 +5362,44 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. (`apps/web/src/components/ui/toast.test.tsx`)
 - **File liên quan:** `apps/web/src/components/ui/toast.tsx`, `apps/web/src/components/ui/toast.test.tsx`
 - **Thẻ:** `toast`, `z-index`, `dialog`
+
+<a id="2026-12-25-study-card-word-left-on-desktop"></a>
+### 2026-12-25-study-card-word-left-on-desktop — Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** home, decks
+- **Người dùng nói:**
+  > "trên máy tính thì đang không căn giữa như mobile" (kèm hai ảnh thẻ 유산 trên điện thoại và máy tính)
+- **Triệu chứng:**
+  /study và /decks từ 1280 px: từ sát lề trái và sát vạch tím, khoảng trống dồn xuống dưới; trên điện thoại từ nằm chính giữa thẻ.
+- **Nguyên nhân trực tiếp:**
+  Cỡ laptop của StudyCard đặt từ bằng mt-3 và canh trái, còn cỡ compact dùng my-auto và text-center.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao từ lệch trái? Cỡ laptop chép cách xếp của cỡ hero, nơi từ dài đứng dưới nhãn bộ thẻ.
+  2. Vì sao điện thoại lại canh giữa? Cỡ compact dựng sau, bỏ nhãn và chân thẻ nên canh giữa từ.
+  3. Vì sao không ai thấy hai cỡ khác nhau? Mỗi cỡ được duyệt bằng ảnh của riêng bề rộng dùng nó.
+- **Nguyên nhân gốc:**
+  DESIGN.md mô tả chất liệu của thẻ học nhưng không ghi vị trí của từ, nên mỗi cỡ thẻ tự chọn.
+- **Cách sửa:**
+  Cỡ laptop đặt từ và phiên âm vào giữa khoảng dưới vạch tím, canh giữa ngang; dòng chân thẻ canh giữa cùng trục.
+- **Phát hiện thế nào:**
+  Chủ dự án xem bản chạy local trên máy tính và so với điện thoại.
+- **Vì sao lọt qua các kiểm tra:**
+  verify:site đo từng bề rộng riêng, không so vị trí của cùng một vật thể giữa điện thoại và máy tính; test của StudyCard chỉ khoá cỡ thẻ và cỡ chữ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Khối tối của /study và /decks trên máy tính. Các cỡ thẻ khác không đổi.
+  - Đã kiểm: 208 test của shared/ui/objects, home và deck-hub-stage qua; verify:site /study 7/7 và /decks 1/1 dòng sạch; nhìn ảnh 1440 px của cả hai màn. (`apps/web/src/shared/ui/objects/study-card.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'const WORD:' -A 8 apps/web/src/shared/ui/objects/study-card.tsx; rg -n '<StudyCard' apps/web/src/features`
+  - `fixed` apps/web/src/features/decks/ui/deck-hub-stage.tsx: Dùng cùng cỡ laptop nên được sửa cùng lúc.
+  - `not_applicable` cỡ hero, stage, session, game, small: Không nằm trong cặp điện thoại và máy tính mà người dùng báo; thẻ trong phiên học giữ cách xếp đã duyệt.
+- **Phòng ngừa:**
+  - `test`: Test của StudyCard cỡ laptop giữ từ, phiên âm và chân thẻ canh giữa. (`apps/web/src/shared/ui/objects/study-card.test.tsx`)
+  - `convention`: DESIGN.md, mục Vật thể, ghi từ trên thẻ của khối tối nằm giữa ở mọi bề rộng. (`DESIGN.md`)
+- **File liên quan:** `apps/web/src/shared/ui/objects/study-card.tsx`
+- **Thẻ:** `study-card`, `alignment`, `desktop`
 
 ## Ý nghĩa các giá trị
 
