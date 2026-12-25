@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { getSupabaseClient } from '@/infrastructure/supabase/client'
 import { useOnlineStatus } from '@/shared/hooks/use-online-status'
@@ -6,10 +6,10 @@ import { useT } from '@/shared/hooks/use-t'
 import { useToast } from '@/shared/hooks/use-toast'
 import { createLogger } from '@/shared/logging/logger'
 
-import { blockUser, hideMessage, setConversationStatus } from '../data/support-admin-rpc'
-import { blockUntil, personName, type BlockPeriod, type InboxFilter } from '../domain/support-admin'
+import { blockUser, hideMessage, listConversations, setConversationStatus } from '../data/support-admin-rpc'
+import { blockUntil, personName, type BlockPeriod, type InboxFilter, type InboxRow } from '../domain/support-admin'
 import { useSupportConversation } from '../hooks/use-support-conversation'
-import { useSupportInbox } from '../hooks/use-support-inbox'
+import { INBOX_PAGE, useSupportInbox } from '../hooks/use-support-inbox'
 import { useSupportLive } from '../hooks/use-support-live'
 import { useSupportUserContext } from '../hooks/use-support-user-context'
 import { BlockUserDialog, HideMessageDialog, UnblockUserDialog } from '../ui/support-admin-dialogs'
@@ -27,22 +27,59 @@ export function SupportAdminScreen({ conversationId, newUserId }: { conversation
   const [filter, setFilter] = useState<InboxFilter>('open')
   const [query, setQuery] = useState('')
   const inbox = useSupportInbox({ filter, query, online, live, signal })
-  const row = inbox.rows.find((candidate) => candidate.id === conversationId) ?? null
-  const userId = row?.userId ?? newUserId
-  const reloadInbox = inbox.reload
-  const conversation = useSupportConversation({ conversationId, userId, online, signal, onRead: reloadInbox })
-  const userContext = useSupportUserContext(userId)
+  const inboxRow = inbox.rows.find((candidate) => candidate.id === conversationId) ?? null
+  const [cachedRow, setCachedRow] = useState<InboxRow | null>(null)
   const [asking, setAsking] = useState<Asking>({ kind: 'none' })
   const [reason, setReason] = useState('')
   const [period, setPeriod] = useState<BlockPeriod>('day')
   const [pending, setPending] = useState(false)
 
+  const targetKey = `${conversationId ?? ''}:${newUserId ?? ''}`
+  const [prevTarget, setPrevTarget] = useState(targetKey)
+  if (prevTarget !== targetKey) {
+    setPrevTarget(targetKey)
+    setAsking({ kind: 'none' })
+    setReason('')
+    setPeriod('day')
+    if (conversationId === null) setCachedRow(null)
+  }
+
+  if (inboxRow !== null && cachedRow !== inboxRow) {
+    setCachedRow(inboxRow)
+  }
+
+  const row = inboxRow ?? (cachedRow?.id === conversationId ? cachedRow : null)
+  const needsFallback = conversationId !== null && row === null && online
+
+  useEffect(() => {
+    const client = getSupabaseClient()
+    if (!needsFallback || client === null) return
+    let active = true
+    listConversations(client, { status: null, query: '', before: null, limit: INBOX_PAGE }).then(
+      (page) => {
+        if (!active) return
+        const found = page.find((candidate) => candidate.id === conversationId) ?? null
+        if (found !== null) setCachedRow(found)
+      },
+      (error: unknown) => log.warn('resolving open support conversation failed', error),
+    )
+    return () => {
+      active = false
+    }
+  }, [conversationId, needsFallback])
+
+  const userId = row?.userId ?? newUserId
+  const reloadInbox = inbox.reload
+  const conversation = useSupportConversation({ conversationId, userId, online, signal, onRead: reloadInbox })
+  const userContext = useSupportUserContext(userId)
+
   const act = useCallback(
-    (action: () => Promise<void>, failed: string) => {
+    (action: () => Promise<void>, failed: string, patch?: (current: InboxRow) => InboxRow) => {
       setPending(true)
       action()
         .then(() => {
           setAsking({ kind: 'none' })
+          if (patch !== undefined) setCachedRow((current) => (current === null ? null : patch(current)))
           conversation.reload()
           reloadInbox()
         })
@@ -62,6 +99,18 @@ export function SupportAdminScreen({ conversationId, newUserId }: { conversation
   const close = (open: boolean) => !open && !pending && setAsking({ kind: 'none' })
   const client = getSupabaseClient()
   const failed = t('admin.users.failed')
+
+  const handleReply = useCallback(
+    async (body: string) => {
+      const sent = await conversation.reply(body)
+      if (sent) {
+        setCachedRow((current) => (current === null ? null : { ...current, status: current.status === 'open' ? 'waiting_user' : current.status }))
+        reloadInbox()
+      }
+      return sent
+    },
+    [conversation, reloadInbox],
+  )
 
   const person = row === null ? null : { name: personName(row), email: row.emailMasked, userId: row.userId }
   const paneStatus = conversationId === null ? 'new' : conversation.status
@@ -83,6 +132,7 @@ export function SupportAdminScreen({ conversationId, newUserId }: { conversation
         onRetry: reloadInbox,
       }}
       open={conversationId !== null || newUserId !== null}
+      conversationKey={conversationId ?? newUserId ?? 'none'}
       userId={userId}
       userContext={userContext}
       conversation={{
@@ -94,9 +144,13 @@ export function SupportAdminScreen({ conversationId, newUserId }: { conversation
         online,
         canReply: userId !== null,
         replyState: conversation.replyState,
-        onReply: conversation.reply,
+        onReply: handleReply,
         onRetry: conversation.reload,
-        onToggleClosed: () => client !== null && conversationId !== null && act(() => setConversationStatus(client, conversationId, row?.status === 'closed' ? 'open' : 'closed'), failed),
+        onToggleClosed: () => {
+          if (client === null || conversationId === null) return
+          const nextStatus = row?.status === 'closed' ? 'open' : 'closed'
+          act(() => setConversationStatus(client, conversationId, nextStatus), failed, (current) => ({ ...current, status: nextStatus }))
+        },
         onBlock: () => ask({ kind: 'block' }),
         onUnblock: () => ask({ kind: 'unblock' }),
         onHide: (messageId) => ask({ kind: 'hide', messageId }),
@@ -118,9 +172,18 @@ export function SupportAdminScreen({ conversationId, newUserId }: { conversation
               reason={reason}
               onReasonChange={setReason}
               pending={pending}
-              onConfirm={() => client !== null && userId !== null && act(() => blockUser(client, userId, blockUntil(period, Date.now()), reason.trim()), failed)}
+              onConfirm={() => {
+                if (client === null || userId === null) return
+                const until = blockUntil(period, Date.now())
+                act(() => blockUser(client, userId, until, reason.trim()), failed, (current) => ({ ...current, blockedUntil: until }))
+              }}
             />
-            <UnblockUserDialog open={asking.kind === 'unblock'} onOpenChange={close} pending={pending} onConfirm={() => client !== null && userId !== null && act(() => blockUser(client, userId, null, null), failed)} />
+            <UnblockUserDialog
+              open={asking.kind === 'unblock'}
+              onOpenChange={close}
+              pending={pending}
+              onConfirm={() => client !== null && userId !== null && act(() => blockUser(client, userId, null, null), failed, (current) => ({ ...current, blockedUntil: null }))}
+            />
           </>
         ),
       }}

@@ -1,8 +1,9 @@
-import { ArrowLeftIcon, EllipsisIcon, EyeOffIcon, RotateCcwIcon, SendIcon, MessageSquareTextIcon } from 'lucide-react'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { ArrowLeftIcon, CheckCircle2Icon, EllipsisIcon, EyeOffIcon, MessageSquareTextIcon, RotateCcwIcon, SendIcon } from 'lucide-react'
+import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -62,13 +63,19 @@ function Entry({ entry, onHide }: { entry: AgentEntry; onHide: (id: string) => v
   }
   const mine = entry.kind === 'agent'
   return (
-    <li className={cn('flex min-w-0 flex-col', mine ? 'items-end' : 'items-start')}>
+    <li className={cn('group/msg flex min-w-0 flex-col gap-1', mine ? 'items-end' : 'items-start')}>
       <Bubble own={mine}>{entry.text}</Bubble>
-      <span className="flex max-w-full flex-wrap items-center gap-2 type-meta text-muted-foreground tabular-nums wrap-anywhere">
+      <span className="flex max-w-full flex-wrap items-center gap-1.5 type-meta text-muted-foreground tabular-nums wrap-anywhere">
         <span>{mine && entry.senderName !== null ? `${entry.senderName} · ${time}` : time}</span>
         {entry.hidden ? <span>{t('support.admin.hiddenReason', { reason: entry.hiddenReason ?? '—' })}</span> : null}
         {entry.hidden ? null : (
-          <Button variant="ghost" size="icon-sm" aria-label={`${t('support.admin.hide')}: ${time}`} onClick={() => onHide(entry.id)}>
+          <Button
+            variant="quiet"
+            size="icon-sm"
+            aria-label={`${t('support.admin.hide')}: ${time}`}
+            className="md:opacity-0 md:group-hover/msg:opacity-100 md:focus-visible:opacity-100 motion-safe:transition-opacity"
+            onClick={() => onHide(entry.id)}
+          >
             <EyeOffIcon aria-hidden="true" />
           </Button>
         )}
@@ -91,25 +98,34 @@ function Composer({
   const t = useT()
   const [text, setText] = useState('')
   const sending = replyState === 'sending'
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
+  const send = () => {
     if (text.trim() === '' || !online || sending) return
     const sentBody = text
     void onReply(sentBody).then((sent) => {
       if (sent) setText((current) => (current === sentBody ? '' : current))
     })
   }
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    send()
+  }
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault()
+      send()
+    }
+  }
   return (
-    <form data-part="composer" onSubmit={submit} className="flex flex-col gap-2 border-t border-border p-3 md:p-4">
+    <form data-part="composer" onSubmit={submit} className="flex flex-col gap-2 border-t border-border bg-background p-3 md:p-4">
       <InputGroup>
         <InputGroupTextarea
           aria-label={label}
           rows={2}
-          className="min-h-14 max-h-32"
           maxLength={MAX_MESSAGE_LENGTH}
           placeholder={t('support.admin.reply.placeholder')}
           value={text}
           onChange={(event) => setText(event.target.value)}
+          onKeyDown={handleKeyDown}
           disabled={!online}
         />
         <InputGroupAddon align="block-end" className="justify-between gap-2">
@@ -119,14 +135,14 @@ function Composer({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon"
+                  size="sm"
                   aria-label={t('support.admin.templates.label')}
-                  title={t('support.admin.templates.label')}
                   disabled={!online || sending}
                 />
               }
             >
               <MessageSquareTextIcon data-icon="inline-start" aria-hidden="true" />
+              <span className="max-sm:sr-only">{t('support.admin.templates.short')}</span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-64">
               <DropdownMenuGroup>
@@ -148,10 +164,13 @@ function Composer({
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button type="submit" className="self-end" disabled={!online || sending || text.trim() === ''}>
-            {sending ? <Spinner data-icon="inline-start" /> : <SendIcon data-icon="inline-start" aria-hidden="true" />}
-            {replyState === 'failed' ? t('support.retry') : t('support.composer.send')}
-          </Button>
+          <div className="flex items-center gap-3">
+            <span className="hidden type-meta text-muted-foreground sm:inline">{t('support.admin.reply.shortcut')}</span>
+            <Button type="submit" size="sm" disabled={!online || sending || text.trim() === ''}>
+              {sending ? <Spinner data-icon="inline-start" /> : <SendIcon data-icon="inline-start" aria-hidden="true" />}
+              {replyState === 'failed' ? t('support.retry') : t('support.composer.send')}
+            </Button>
+          </div>
         </InputGroupAddon>
       </InputGroup>
       {!online || replyState === 'failed' ? (
@@ -167,37 +186,54 @@ export function SupportConversationPane(props: SupportConversationPaneProps) {
   const t = useT()
   const blockedText = useBlockedText()
   const { status, person, conversationStatus, blockedUntil, entries, online, replyState, onReply, onRetry } = props
+  const closed = conversationStatus === 'closed'
   return (
     <section aria-label={person?.name ?? t('support.admin.title')} className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <header className="flex min-w-0 items-center gap-2 border-b border-border px-3 py-3 md:px-5">
-        <AppLink to="/admin/support" aria-label={t('support.admin.back')} className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'lg:hidden' })}>
+      <header className="flex min-w-0 items-center gap-2.5 border-b border-border bg-background px-3 py-2.5 md:px-5">
+        <AppLink to="/admin/support" aria-label={t('support.admin.back')} className={buttonVariants({ variant: 'quiet', size: 'icon-sm', className: 'lg:hidden' })}>
           <ArrowLeftIcon aria-hidden="true" />
         </AppLink>
         {person === null ? null : (
           <>
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <h2 data-free-name="" className="truncate type-heading text-foreground">
-                {person.name}
-              </h2>
+            <Avatar aria-hidden="true" className="hidden shrink-0 sm:inline-flex">
+              <AvatarFallback>{Array.from(person.name)[0]?.toUpperCase()}</AvatarFallback>
+            </Avatar>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <h2 data-free-name="" className="truncate type-item text-foreground">
+                  {person.name}
+                </h2>
+                {closed ? <Badge variant="secondary">{t('support.status.closed')}</Badge> : null}
+                {conversationStatus === 'waiting_user' ? <Badge variant="secondary">{t('support.admin.status.waiting')}</Badge> : null}
+                {blockedUntil === null ? null : <Badge variant="outline">{blockedText(blockedUntil)}</Badge>}
+              </div>
               <p className="truncate type-meta text-muted-foreground">{person.email}</p>
-              {conversationStatus === 'closed' || blockedUntil !== null ? (
-                <span className="flex flex-wrap gap-1.5">
-                  {conversationStatus === 'closed' ? <Badge variant="secondary">{t('support.status.closed')}</Badge> : null}
-                  {blockedUntil === null ? null : <Badge variant="outline">{blockedText(blockedUntil)}</Badge>}
-                </span>
-              ) : null}
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
+              {status === 'new' ? null : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={!online}
+                  aria-label={t(closed ? 'support.admin.reopen' : 'support.admin.close')}
+                  className="hidden sm:inline-flex"
+                  onClick={props.onToggleClosed}
+                >
+                  {closed ? <RotateCcwIcon data-icon="inline-start" aria-hidden="true" /> : <CheckCircle2Icon data-icon="inline-start" aria-hidden="true" />}
+                  {t(closed ? 'support.admin.reopen' : 'support.admin.close')}
+                </Button>
+              )}
               {props.headerAction}
               {status === 'new' ? null : (
                 <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button variant="quiet" size="icon" aria-label={t('support.admin.more')} />}>
+                  <DropdownMenuTrigger render={<Button variant="quiet" size="icon-sm" aria-label={t('support.admin.more')} />}>
                     <EllipsisIcon aria-hidden="true" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-72">
                     <DropdownMenuGroup>
                       <DropdownMenuItem disabled={!online} onClick={props.onToggleClosed}>
-                        {t(conversationStatus === 'closed' ? 'support.admin.reopen' : 'support.admin.close')}
+                        {t(closed ? 'support.admin.reopen' : 'support.admin.close')}
                       </DropdownMenuItem>
                       <DropdownMenuItem render={<AppLink to="/admin/users/$userId" params={{ userId: person.userId }} />}>{t('support.admin.account')}</DropdownMenuItem>
                       {blockedUntil === null ? (

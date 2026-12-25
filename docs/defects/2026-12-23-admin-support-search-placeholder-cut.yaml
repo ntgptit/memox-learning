@@ -1,7 +1,7 @@
 id: 2026-12-23-admin-support-search-placeholder-cut
 analysis_version: 2
 title: Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px
-status: OPEN
+status: FIXED
 kind: technical
 found_by: agent
 severity: minor
@@ -12,9 +12,41 @@ symptom: |
   /admin/support có hội thoại đang mở, 1440 px, sáng và tối: chữ gợi ý cần 198 px mà ô chỉ có 185 px nên bị cắt cuối.
 detection: |
   verify:site --site all --final yes trên nhánh trang Luyện thi: 196/199 dòng sạch. Đo lại đúng dòng này trên bản build của main (1edbf9d) ra cùng lỗi, nên không do nhánh đó.
+direct_cause: |
+  `apps/web/src/features/support/ui/support-admin-inbox.tsx` đặt chuỗi dài `support.admin.search` ("Tìm theo tên hoặc e-mail") vào cả `aria-label` lẫn `placeholder` trong cột danh sách 3 cột trên 1440 px, khiến phần chữ gợi ý rộng hơn chiều rộng ô nhập.
+why_chain:
+  - Ô tìm ở cột trái của bố cục 3 cột 1440 px chỉ còn ~185 px phần nhập nên chuỗi gợi ý 24 ký tự bị cắt cuối.
+  - Component truyền `support.admin.search` làm `placeholder` thay vì dùng nhãn ngắn `common.table.searchPlaceholder` ("Tìm kiếm") như các ô tìm bảng quản trị khác và giữ mô tả đầy đủ ở `aria-label`.
+  - Lúc thêm bố cục 3 cột cho `/admin/support`, phép đo `verify:site` trên đường dẫn có `?c=` chưa kiểm tra độ vừa chữ gợi ý ở 1440 px và không có test cố định quy ước placeholder ngắn.
+root_cause: |
+  Dùng mô tả dài của `aria-label` làm `placeholder` trong ô tìm của cột danh sách hẹp thay vì quy ước placeholder ngắn dùng chung của khu quản trị, và chưa đo lại bằng `verify:site` ở bố cục 3 cột.
+fix: |
+  Đổi `placeholder` của ô tìm trong `apps/web/src/features/support/ui/support-admin-inbox.tsx` sang `t('common.table.searchPlaceholder')` ("Tìm kiếm"), giữ `aria-label={t('support.admin.search')}` cho trình đọc màn hình, đồng thời chỉnh tỉ lệ cột 3-pane (`grid-cols-support-workbench` dùng `20rem minmax(0, 1fr) 19rem`).
+regression:
+  risk: low
+  affected: Ô tìm kiếm ở cột hộp thư `/admin/support` trên mọi kích thước màn hình (360, 768, 1024, 1440 px) và cỡ chữ lớn.
+  verified: Unit test `support-admin-screen.test.tsx` kiểm tra `aria-label` và `placeholder`, cùng `verify:site --route /admin/support --final yes` trên 360/1440 px sáng/tối và cỡ chữ lớn.
+  ref: apps/web/src/features/support/screens/support-admin-screen.test.tsx
+similar:
+  query: rg -n "placeholder=" apps/web/src/features/support apps/web/src/features/admin
+  results:
+    - where: apps/web/src/features/support/ui/support-admin-inbox.tsx
+      action: fixed
+      note: Đã đổi sang `common.table.searchPlaceholder` ("Tìm kiếm") và giữ `aria-label` đầy đủ.
+    - where: apps/web/src/features/support/ui/support-admin-conversation.tsx
+      action: not_applicable
+      note: Textarea trả lời chiếm toàn bộ chiều rộng cột giữa, chữ gợi ý "Trả lời người dùng" ngắn và không bị cắt.
+    - where: apps/web/src/features/support/ui/support-chat-view.tsx
+      action: not_applicable
+      note: Textarea phía người học chiếm toàn bộ chiều rộng hộp chat, không nằm trong cột hẹp 3-pane.
+  note: Đã rà toàn bộ `placeholder=` trong `features/support` và `features/admin`; các bảng quản trị khác dùng chung `DataTableSearch` vốn đã đặt `common.table.searchPlaceholder`.
 prevention:
+  - type: test
+    what: Giữ test xác nhận ô tìm ở `/admin/support` dùng `placeholder="Tìm kiếm"` và `aria-label="Tìm theo tên hoặc e-mail"`.
+    ref: apps/web/src/features/support/screens/support-admin-screen.test.tsx
   - type: process
-    what: Sửa ở việc riêng của trang hỗ trợ (rút chữ hoặc nới ô), rồi đo lại bằng verify:site --route của dòng này; lượt cả site phải đỏ cho tới lúc đó.
+    what: Mọi thay đổi bố cục 3 cột trên `/admin/support` phải chạy `verify:site --route /admin/support --final yes` để bắt lỗi cắt placeholder ở 1440 px và cỡ chữ lớn.
 files:
   - apps/web/src/features/support/ui/support-admin-inbox.tsx
-tags: [verify-site, placeholder, admin]
+  - apps/web/src/shared/styles/behaviour.css
+tags: [verify-site, placeholder, admin, support]

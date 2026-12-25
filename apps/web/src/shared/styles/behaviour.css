@@ -61,10 +61,10 @@
   max-height: calc(100dvh - 3rem);
 }
 @utility grid-cols-support-split {
-  grid-template-columns: 20rem minmax(0, 1fr);
+  grid-template-columns: 21rem minmax(0, 1fr);
 }
 @utility grid-cols-support-workbench {
-  grid-template-columns: 18.75rem minmax(0, 1fr) 18.75rem;
+  grid-template-columns: 20rem minmax(0, 1fr) 19rem;
 }
 @utility grid-cols-exam-workbench {
   grid-template-columns: 15rem minmax(0, 1fr) 26.25rem;

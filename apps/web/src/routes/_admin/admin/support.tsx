@@ -11,7 +11,7 @@ function validateSearch(search: Record<string, unknown>): { c?: string; u?: stri
 
 function SupportPage() {
   const { c, u } = Route.useSearch()
-  return <SupportAdminScreen key={c ?? u ?? 'inbox'} conversationId={c ?? null} newUserId={c === undefined ? (u ?? null) : null} />
+  return <SupportAdminScreen conversationId={c ?? null} newUserId={c === undefined ? (u ?? null) : null} />
 }
 
 export const Route = createFileRoute('/_admin/admin/support')({

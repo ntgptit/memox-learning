@@ -14,19 +14,18 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 58 | 6 | 13 | 34 | 22 | 133 |
+| Lỗi kỹ thuật | 58 | 6 | 13 | 34 | 23 | 134 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **60** | **6** | **13** | **34** | **25** | **138** |
+| **Tổng** | **60** | **6** | **13** | **34** | **26** | **139** |
 
-Chưa sửa (`OPEN`): **8**.
+Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **138/138** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **139/139** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
 | [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden) | Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403 | verification-gap | major | OPEN | agent |
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
-| [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | OPEN | agent |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 | [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated) | Tiêu đề và nhãn của 7 cuốn chưa có lời dịch, công cụ phát hành không chặn | verification-gap | minor | OPEN | agent |
 | [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field) | verify-screen báo viền focus 1:1 cho ô nhập nằm khuất dưới chân hộp thoại, dù viền thật vẫn rõ | verification-gap | minor | OPEN | agent |
@@ -104,6 +103,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) | Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được | ui-regression | major | FIXED | user |
 | [2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click) | Shell quản trị (sidebar và header) nháy và dịch chuyển khi chọn mục menu | ui-regression | major | FIXED | user |
 | [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents) | Trang Đọc chờ mạng mỗi lần mở, chờ 7 giây khi mất mạng, và đọc toàn văn mọi chương sách đã tải về máy | performance | major | FIXED | user |
+| [2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header) | Tab "Đã đóng" ở /admin/support nhảy về "Chờ trả lời", mất tiêu đề/nút Mở lại và hiện sai dòng cũ/trạng thái rỗng | async-state | major | FIXED | user |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
 | [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row) | Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress | data-integrity | minor | FIXED | agent |
@@ -112,7 +112,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 | [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
-| [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | OPEN | agent |
+| [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | FIXED | agent |
 | [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard) | Tờ 답안지 vẽ trong ui/ có mảng số, làm đỏ guard "danh sách lựa chọn nằm cùng luật kiểm" | verification-gap | minor | FIXED | gate |
 | [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user |
 | [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
@@ -198,6 +198,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) | Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được | ui-regression | major | FIXED | user | Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được | Test của màn chỉ kiểm toast có trong DOM; jsdom không vẽ nên không thấy bị che. verify:screen đo hộp xác nhận nhưng không đi qua bước lỗi sau khi xác nhận. |
 | [2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click) | Shell quản trị (sidebar và header) nháy và dịch chuyển khi chọn mục menu | ui-regression | major | FIXED | user | Khi chọn menu ở admin thì bị nháy shell, hãy điều tra nguyên nhân và fix | Kiểm tra tĩnh và unit test (`page-transition.contract.test.ts`, `behaviour-layers.contract.test.ts`) chỉ liệt kê ba slot của site học (`top-bar`, `phone-bar`,… |
 | [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents) | Trang Đọc chờ mạng mỗi lần mở, chờ 7 giây khi mất mạng, và đọc toàn văn mọi chương sách đã tải về máy | performance | major | FIXED | user | Điều tra /read vì sao load lâu | verify:screen và verify:site đo hình thức, không đo thời gian; test của use-ebook-shelf giả lập fetchOnlineEbookShelf trả ngay; packaged-sql.contract.test.ts c… |
+| [2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header) | Tab "Đã đóng" ở /admin/support nhảy về "Chờ trả lời", mất tiêu đề/nút Mở lại và hiện sai dòng cũ/trạng thái rỗng | async-state | major | FIXED | user | tab đã đóng có vẻ đang lỗi | Unit test của `support-admin-screen.test.tsx` chỉ dựng `conversationId="c1"` có sẵn trong `state.inbox.rows` của tab `'open'`; `use-support-inbox.test.tsx` chư… |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box | Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà co… |
 | [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user | Cái vị trí nút reset đặt xấu thế? | Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc c… |
@@ -231,7 +232,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `unmeasured-assumption` | 14 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table), [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly), [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 11 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice), [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop), [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) |
-| `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
+| `implicit-state-clobbered` | 2 · **lặp lại** | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card), [2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header) |
 | `verification-scope-gap` | 25 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit), [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations), [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated), [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles), [2026-12-24-large-text-squeezes-tray-labels-and-preview](#2026-12-24-large-text-squeezes-tray-labels-and-preview), [2026-12-24-read-covers-fill-phone-at-large-text](#2026-12-24-read-covers-fill-phone-at-large-text) |
 | `spec-rule-gap` | 9 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) |
 
@@ -333,12 +334,15 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Test giữ lần tải URL ở trạng thái chờ và đòi tài nguyên được coi là có sẵn; chỉ thành thiếu khi kết quả về mà không có nó. ([2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading))
 - [ ] `test`: Test `use-ebook-reading-anchor.test.ts` chạy thật qua đường `progressiveMount={true}` trên chương 20 trang, kiểm tra rời trang/pagehide trước khi khối đích dựng và kiểm tra `initialTargetPageId` dựng ngay trang đích. ([2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite))
 - [ ] `test`: Test `kgiu-ui10-phase2.test.tsx` khoá hành vi prop `progressiveMount`, `initialTargetPageId` và reset khi đổi chương. ([2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite))
+- [ ] `test`: Kiểm tra `SupportAdminScreen` giữ nguyên tiêu đề, nút "Mở lại cuộc trò chuyện" và ngữ cảnh học viên khi mở hội thoại đã đóng không nằm trong danh sách lọc hiện tại, và hiển thị đúng chuỗi rỗng của tab "Đã đóng". ([2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header))
+- [ ] `test`: Kiểm tra `useSupportInbox` xoá dòng cũ và chuyển sang `status: 'loading'` ngay khi đổi `filter` từ `'open'` sang `'closed'` trong lúc chờ RPC mới. ([2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header))
 
 **`ui-regression`** — Giao diện lệch sau khi sửa: cỡ, khoảng cách, căn chỉnh, tràn, dính viền
 
 - [ ] `test`: Kiểm tra StudyCard có Header giữ vạch trong luồng flex và thẻ không có Header không sinh study-card-rule. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
-- [ ] `process`: Sửa ở việc riêng của trang hỗ trợ (rút chữ hoặc nới ô), rồi đo lại bằng verify:site --route của dòng này; lượt cả site phải đỏ cho tới lúc đó. ([2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut))
+- [ ] `test`: Giữ test xác nhận ô tìm ở `/admin/support` dùng `placeholder="Tìm kiếm"` và `aria-label="Tìm theo tên hoặc e-mail"`. ([2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut))
+- [ ] `process`: Mọi thay đổi bố cục 3 cột trên `/admin/support` phải chạy `verify:site --route /admin/support --final yes` để bắt lỗi cắt placeholder ở 1440 px và cỡ chữ lớn. ([2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut))
 - [ ] `test`: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
 - [ ] `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
 - [ ] `test`: Test của MyClassesHubStage khoá dòng số là aria-hidden và câu "2 bài cần làm" nằm trong chữ sr-only. ([2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone))
@@ -1517,18 +1521,38 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 <a id="2026-12-23-admin-support-search-placeholder-cut"></a>
 ### 2026-12-23-admin-support-search-placeholder-cut — Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px
 
-- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · OPEN
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
 - **Pattern kỹ thuật:** `verification-scope-gap`
 - **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
 - **Khu vực:** admin, support
 - **Triệu chứng:**
   /admin/support có hội thoại đang mở, 1440 px, sáng và tối: chữ gợi ý cần 198 px mà ô chỉ có 185 px nên bị cắt cuối.
+- **Nguyên nhân trực tiếp:**
+  `apps/web/src/features/support/ui/support-admin-inbox.tsx` đặt chuỗi dài `support.admin.search` ("Tìm theo tên hoặc e-mail") vào cả `aria-label` lẫn `placeholder` trong cột danh sách 3 cột trên 1440 px, khiến phần chữ gợi ý rộng hơn chiều rộng ô nhập.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Ô tìm ở cột trái của bố cục 3 cột 1440 px chỉ còn ~185 px phần nhập nên chuỗi gợi ý 24 ký tự bị cắt cuối.
+  2. Component truyền `support.admin.search` làm `placeholder` thay vì dùng nhãn ngắn `common.table.searchPlaceholder` ("Tìm kiếm") như các ô tìm bảng quản trị khác và giữ mô tả đầy đủ ở `aria-label`.
+  3. Lúc thêm bố cục 3 cột cho `/admin/support`, phép đo `verify:site` trên đường dẫn có `?c=` chưa kiểm tra độ vừa chữ gợi ý ở 1440 px và không có test cố định quy ước placeholder ngắn.
+- **Nguyên nhân gốc:**
+  Dùng mô tả dài của `aria-label` làm `placeholder` trong ô tìm của cột danh sách hẹp thay vì quy ước placeholder ngắn dùng chung của khu quản trị, và chưa đo lại bằng `verify:site` ở bố cục 3 cột.
+- **Cách sửa:**
+  Đổi `placeholder` của ô tìm trong `apps/web/src/features/support/ui/support-admin-inbox.tsx` sang `t('common.table.searchPlaceholder')` ("Tìm kiếm"), giữ `aria-label={t('support.admin.search')}` cho trình đọc màn hình, đồng thời chỉnh tỉ lệ cột 3-pane (`grid-cols-support-workbench` dùng `20rem minmax(0, 1fr) 19rem`).
 - **Phát hiện thế nào:**
   verify:site --site all --final yes trên nhánh trang Luyện thi: 196/199 dòng sạch. Đo lại đúng dòng này trên bản build của main (1edbf9d) ra cùng lỗi, nên không do nhánh đó.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Ô tìm kiếm ở cột hộp thư `/admin/support` trên mọi kích thước màn hình (360, 768, 1024, 1440 px) và cỡ chữ lớn.
+  - Đã kiểm: Unit test `support-admin-screen.test.tsx` kiểm tra `aria-label` và `placeholder`, cùng `verify:site --route /admin/support --final yes` trên 360/1440 px sáng/tối và cỡ chữ lớn. (`apps/web/src/features/support/screens/support-admin-screen.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "placeholder=" apps/web/src/features/support apps/web/src/features/admin`
+  - `fixed` apps/web/src/features/support/ui/support-admin-inbox.tsx: Đã đổi sang `common.table.searchPlaceholder` ("Tìm kiếm") và giữ `aria-label` đầy đủ.
+  - `not_applicable` apps/web/src/features/support/ui/support-admin-conversation.tsx: Textarea trả lời chiếm toàn bộ chiều rộng cột giữa, chữ gợi ý "Trả lời người dùng" ngắn và không bị cắt.
+  - `not_applicable` apps/web/src/features/support/ui/support-chat-view.tsx: Textarea phía người học chiếm toàn bộ chiều rộng hộp chat, không nằm trong cột hẹp 3-pane.
+  - Kết luận: Đã rà toàn bộ `placeholder=` trong `features/support` và `features/admin`; các bảng quản trị khác dùng chung `DataTableSearch` vốn đã đặt `common.table.searchPlaceholder`.
 - **Phòng ngừa:**
-  - `process`: Sửa ở việc riêng của trang hỗ trợ (rút chữ hoặc nới ô), rồi đo lại bằng verify:site --route của dòng này; lượt cả site phải đỏ cho tới lúc đó.
-- **File liên quan:** `apps/web/src/features/support/ui/support-admin-inbox.tsx`
-- **Thẻ:** `verify-site`, `placeholder`, `admin`
+  - `test`: Giữ test xác nhận ô tìm ở `/admin/support` dùng `placeholder="Tìm kiếm"` và `aria-label="Tìm theo tên hoặc e-mail"`. (`apps/web/src/features/support/screens/support-admin-screen.test.tsx`)
+  - `process`: Mọi thay đổi bố cục 3 cột trên `/admin/support` phải chạy `verify:site --route /admin/support --final yes` để bắt lỗi cắt placeholder ở 1440 px và cỡ chữ lớn.
+- **File liên quan:** `apps/web/src/features/support/ui/support-admin-inbox.tsx`, `apps/web/src/shared/styles/behaviour.css`
+- **Thẻ:** `verify-site`, `placeholder`, `admin`, `support`
 
 <a id="2026-12-23-answer-sheet-numbers-fail-choice-list-guard"></a>
 ### 2026-12-23-answer-sheet-numbers-fail-choice-list-guard — Tờ 답안지 vẽ trong ui/ có mảng số, làm đỏ guard "danh sách lựa chọn nằm cùng luật kiểm"
@@ -5649,6 +5673,56 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: DESIGN.md, mục Vật thể, ghi từ trên thẻ của khối tối nằm giữa ở mọi bề rộng. (`DESIGN.md`)
 - **File liên quan:** `apps/web/src/shared/ui/objects/study-card.tsx`
 - **Thẻ:** `study-card`, `alignment`, `desktop`
+
+<a id="2026-12-26-admin-support-closed-tab-resets-and-loses-header"></a>
+### 2026-12-26-admin-support-closed-tab-resets-and-loses-header — Tab "Đã đóng" ở /admin/support nhảy về "Chờ trả lời", mất tiêu đề/nút Mở lại và hiện sai dòng cũ/trạng thái rỗng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `implicit-state-clobbered`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** admin, support
+- **Người dùng nói:**
+  > tab đã đóng có vẻ đang lỗi
+- **Triệu chứng:**
+  Ở /admin/support, khi chuyển sang tab "Đã đóng": (1) bấm vào một cuộc trò chuyện làm cả màn hình remount, tab bị đẩy ngược về "Chờ trả lời" và xoá từ khoá tìm kiếm; (2) vì cuộc trò chuyện đã đóng không còn trong danh sách "Chờ trả lời", khung bên phải mất tiêu đề người dùng, nút "Mở lại cuộc trò chuyện", cột "Hồ sơ & Nhật ký 24h" và khung trả lời; (3) lúc đang tải tab mới, danh sách giữ nguyên dòng của tab cũ cho tới khi RPC xong; (4) khi tab "Đã đóng" rỗng vẫn hiện chữ "Không có tin nhắn chờ trả lời".
+- **Nguyên nhân trực tiếp:**
+  `apps/web/src/routes/_admin/admin/support.tsx` gắn `key={c ?? u ?? 'inbox'}` lên `<SupportAdminScreen>` khiến mọi lần đổi `?c=` huỷ toàn bộ state cục bộ (`filter`, `query`, realtime); `SupportAdminScreen` chỉ tìm `row` trong `inbox.rows` thay vì giữ bản ghi của hội thoại đang mở hoặc tra fallback theo `status: null`; `useSupportInbox` không xoá `rows` và không đặt lại `status: 'loading'` khi đổi `filter`/`query`; `SupportInboxPane` chỉ dùng một chuỗi rỗng cố định cho cả 3 tab.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Khi bấm vào một hội thoại trong tab "Đã đóng", route remount toàn bộ `SupportAdminScreen` nên `filter` quay về `'open'`, đồng thời `row` tìm trong `inbox.rows` trả về `null` làm mất tiêu đề, nút mở lại và ngữ cảnh học viên.
+  2. Mẫu gắn `key={id}` ở file route được chép từ các trang chi tiết đơn lẻ (chỉ có 1 đối tượng trên màn) sang màn master-detail hai/ba cột nơi bộ lọc danh sách sống chung trong cùng screen với khung chi tiết.
+  3. Bộ test trước đây chỉ test `SupportAdminScreen` với hội thoại nằm sẵn trong `inbox.rows` ở tab mặc định `'open'`, không kiểm đường bấm hội thoại ở tab `'closed'`, đóng/mở lại hay chuyển tab đang tải.
+- **Nguyên nhân gốc:**
+  Áp dụng cơ chế reset state bằng `key` ở cấp screen toàn trang cho màn master-detail và buộc pane chi tiết phụ thuộc trực tiếp vào danh sách đang lọc của pane trái, trong khi bộ test chỉ phủ đường mặc định tab "Chờ trả lời".
+- **Cách sửa:**
+  Bỏ `key` khỏi `<SupportAdminScreen>` trong `apps/web/src/routes/_admin/admin/support.tsx` và chuyển `key={conversationKey}` xuống riêng `<SupportConversationPane>` để chỉ reset bản nháp khung trả lời khi đổi hội thoại. Trong `SupportAdminScreen`, lưu `cachedRow`, tự tra fallback `listConversations({ status: null })` khi mở hội thoại ngoài bộ lọc hiện tại và cập nhật lạc quan trạng thái đóng/mở lại/chặn/trả lời. Trong `useSupportInbox`, đặt lại `rows = []`, `hasMore = false`, `status = 'loading'` ngay khi `filter`/`query` đổi. Trong `SupportInboxPane`, hiển thị đúng chuỗi rỗng cho từng tab (`closed`, `all`, `open`) và trạng thái tìm kiếm.
+- **Phát hiện thế nào:**
+  Người dùng phát hiện khi kiểm tra trực tiếp trên https://memox-learning.vercel.app/admin/support và xác nhận thêm bằng unit test mô phỏng chuyển tab và mở hội thoại ngoài bộ lọc hiện tại.
+- **Vì sao lọt qua các kiểm tra:**
+  Unit test của `support-admin-screen.test.tsx` chỉ dựng `conversationId="c1"` có sẵn trong `state.inbox.rows` của tab `'open'`; `use-support-inbox.test.tsx` chưa kiểm trạng thái tức thì khi chuyển từ `'open'` sang `'closed'`; và route `support.tsx` không có kiểm tra tương tác khi bấm link `?c=` từ tab `'closed'`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Toàn bộ luồng /admin/support (chọn hội thoại, đổi tab Chờ trả lời/Tất cả/Đã đóng, tìm kiếm, trả lời, đóng/mở lại, chặn/mở chặn, mở hội thoại mới `?u=`).
+  - Đã kiểm: Unit test `src/features/support/` (17 file, 115 test), `typecheck`, `lint`, `verify:site --route /admin/support --final yes` và `pnpm gate`. (`apps/web/src/features/support/screens/support-admin-screen.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "key=\{" apps/web/src/routes/_admin`
+  - `not_applicable` apps/web/src/routes/_admin/admin/stories.$storyId.index.tsx: Trang chi tiết một truyện đơn lẻ, không có cột danh sách lọc chung screen.
+  - `not_applicable` apps/web/src/routes/_admin/admin/stories.$storyId.chapters.$chapterId.tsx: Trang chi tiết một chương đơn lẻ, không có cột danh sách lọc chung screen.
+  - `not_applicable` apps/web/src/routes/_admin/admin/ebooks.$ebookId.index.tsx: Trang chi tiết một ebook đơn lẻ, không có cột danh sách lọc chung screen.
+  - `not_applicable` apps/web/src/routes/_admin/admin/ebooks.$ebookId.chapters.$chapterId.tsx: Trang chi tiết một chương ebook đơn lẻ, không có cột danh sách lọc chung screen.
+  - `not_applicable` apps/web/src/routes/_admin/admin/ebooks.$ebookId.audio.tsx: Trang âm thanh của một ebook đơn lẻ, không có cột danh sách lọc chung screen.
+  - `not_applicable` apps/web/src/routes/_admin/admin/content.decks.$deckId.tsx: Trang chi tiết một bộ thẻ đơn lẻ, không có cột danh sách lọc chung screen.
+  - `not_applicable` apps/web/src/routes/_admin/admin/exams.$examId.index.tsx: Trang biên soạn một đề thi đơn lẻ, không có cột danh sách lọc chung screen.
+  - `not_applicable` apps/web/src/routes/_admin/admin/exams.$examId.review.tsx: Trang duyệt một đề thi đơn lẻ, không có cột danh sách lọc chung screen.
+  - `not_applicable` apps/web/src/routes/_admin/admin/exams.$examId.report.tsx: Trang báo cáo một đề thi đơn lẻ, không có cột danh sách lọc chung screen.
+  - `not_applicable` apps/web/src/routes/_admin/admin/exams.$examId.trials.index.tsx: Trang thử đề của một đề thi đơn lẻ, không có cột danh sách lọc chung screen.
+  - `not_applicable` apps/web/src/routes/_admin/admin/exams.$examId.trials.$attemptId.index.tsx: Trang làm thử một lượt thi đơn lẻ, không có cột danh sách lọc chung screen.
+  - `not_applicable` apps/web/src/routes/_admin/admin/exams.$examId.trials.$attemptId.result.tsx: Trang kết quả một lượt thi đơn lẻ, không có cột danh sách lọc chung screen.
+  - `not_applicable` apps/web/src/routes/_admin/admin/exams.$examId.trials.$attemptId.review.tsx: Trang xem lại một lượt thi đơn lẻ, không có cột danh sách lọc chung screen.
+  - Kết luận: Đã rà toàn bộ `apps/web/src/routes/_admin`; `/admin/support` là màn master-detail duy nhất dùng query `?c=` để chọn bản ghi trong cùng screen với danh sách lọc.
+- **Phòng ngừa:**
+  - `test`: Kiểm tra `SupportAdminScreen` giữ nguyên tiêu đề, nút "Mở lại cuộc trò chuyện" và ngữ cảnh học viên khi mở hội thoại đã đóng không nằm trong danh sách lọc hiện tại, và hiển thị đúng chuỗi rỗng của tab "Đã đóng". (`apps/web/src/features/support/screens/support-admin-screen.test.tsx`)
+  - `test`: Kiểm tra `useSupportInbox` xoá dòng cũ và chuyển sang `status: 'loading'` ngay khi đổi `filter` từ `'open'` sang `'closed'` trong lúc chờ RPC mới. (`apps/web/src/features/support/hooks/use-support-inbox.test.tsx`)
+- **File liên quan:** `apps/web/src/routes/_admin/admin/support.tsx`, `apps/web/src/features/support/hooks/use-support-inbox.ts`, `apps/web/src/features/support/screens/support-admin-screen.tsx`, `apps/web/src/features/support/ui/support-admin-inbox.tsx`, `apps/web/src/features/support/ui/support-admin-view.tsx`
+- **Thẻ:** `admin`, `support`, `closed-tab`, `master-detail`, `remount`
 
 <a id="2026-12-26-exam-format-title-oversized-on-desktop"></a>
 ### 2026-12-26-exam-format-title-oversized-on-desktop — Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề"
