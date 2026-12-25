@@ -1,0 +1,56 @@
+id: 2026-12-25-ebook-detail-holds-skeleton-until-server-answers
+analysis_version: 2
+title: Trang chi tiết sách giữ khung chờ tới khi server trả lời, kể cả sách đã tải về máy
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [ebooks]
+class: performance
+pattern: partial-rollout
+symptom: |
+  Mở một cuốn sách đã tải về máy, trang chi tiết hiện khung chờ tới khi server trả lời: 3119–3157 ms với mạng trễ 1500 ms (hai lượt đọc nối nhau), 7141–7150 ms khi mất mạng. Mỗi lần mở lại đều chờ như lần đầu.
+detection: |
+  Thấy khi tìm anh em của 2026-12-25-read-page-waits-for-network-and-full-chapter-documents; chủ dự án yêu cầu sửa. Đo bằng Chromium trên bản build e2e, sách của seed ebooks đã tải đủ chương, ps_crud đã xoá sau seed, tính tới khi có đường dẫn mở chương.
+direct_cause: |
+  use-ebook-detail.ts trả "loading" tới khi fetchOnlineEbookDetail trả lời và chỉ dùng bản trên máy sau khi server báo lỗi; kết quả server không được giữ giữa các lần mở.
+root_cause: |
+  Bản sửa giá sách chỉ đổi use-ebook-shelf.ts, trong khi use-ebook-detail.ts viết cùng mẫu server trước, máy sau.
+why_chain:
+  - Giá sách và chi tiết sách là hai hook riêng chép cùng một mẫu chờ server, không dùng chung phần quyết định hiện gì.
+  - Bản sửa đầu được giới hạn ở trang /read theo lời báo, phần cùng mẫu chỉ được ghi follow_up.
+  - Quy trình chưa đo thời gian mở màn với mạng chậm và mất mạng cho các màn đọc server, nên mẫu này không lộ ở màn nào.
+escape: |
+  Test của màn chi tiết sách dùng client trả lời ngay hoặc lỗi ngay; không có ca server chưa trả lời.
+fix: |
+  Trang chi tiết hiện ngay câu trả lời gần nhất của server cho cuốn đó (remote-read-cache, xoá khi đổi tài khoản), hoặc bản trên máy khi cuốn sách nằm trong thư viện và đã tải đủ, rồi cập nhật khi server trả lời. Điều kiện dùng bản trên máy giữ nguyên như đường lùi khi lỗi mạng cũ. Sách chưa tải, mở lần đầu, vẫn chờ server.
+regression:
+  risk: medium
+  ref: apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx
+  affected: Trang chi tiết sách của người học. Trong lúc chờ server, tên sách, số chương và tiến độ lấy từ máy hoặc từ lần trả lời trước, rồi đổi sang bản gộp. Không đổi schema, đồng bộ hay đường ghi.
+  verified: Hai test mới của ebook-detail-screen.test.tsx (đỏ trước khi sửa) và 299 test của features/ebooks, features/reading. Đo lại trên Chromium; mở từ trang khác với mạng 1500 ms còn 158–184 ms (trước 3119–3157), mất mạng còn 164–243 ms (trước 7141–7150); tải lạnh còn 1033–1106 ms (trước 3442–3480 và 7487–7541). verify:site của /ebooks/00000000-0000-4000-8000-0000000eb101 sạch.
+prevention:
+  - type: test
+    what: ebook-detail-screen.test.tsx có ca server chưa trả lời với sách đã tải, và ca mở lại khi server chưa trả lời.
+similar:
+  query: "rg -n 'fetchOnline\\w+\\(client' apps/web/src --glob '!*.test.*'"
+  results:
+    - where: apps/web/src/features/ebooks/hooks/use-ebook-shelf.ts
+      action: fixed
+      note: Đã sửa ở 2026-12-25-read-page-waits-for-network-and-full-chapter-documents.
+    - where: apps/web/src/features/ebooks/hooks/use-ebook-detail.ts
+      action: fixed
+      note: Mục này.
+    - where: apps/web/src/features/ebooks/hooks/use-ebook-chapter-source.ts
+      action: not_applicable
+      note: Sách đã tải thì dùng bản trên máy và không gọi server; chỉ sách chưa tải mới chờ server, vì máy chưa có nội dung chương.
+    - where: apps/web/src/features/home/screens/use-home-page.ts
+      action: not_applicable
+      note: Trang chủ vẽ từ dữ liệu trên máy rồi gộp bản server khi có; không có nhánh chờ.
+    - where: apps/web/src/app/shell/use-palette-ebooks.ts
+      action: not_applicable
+      note: Bảng lệnh giữ danh sách trong localStorage (sb.palette.ebooks.v2) và hiện ngay.
+files:
+  - apps/web/src/features/ebooks/hooks/use-ebook-detail.ts
+  - apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx
+tags: [ebook-detail, offline, stale-while-revalidate]

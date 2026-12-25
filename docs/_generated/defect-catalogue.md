@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 58 | 6 | 13 | 34 | 22 | 133 |
+| Lỗi kỹ thuật | 59 | 6 | 13 | 34 | 22 | 134 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **60** | **6** | **13** | **34** | **25** | **138** |
+| **Tổng** | **61** | **6** | **13** | **34** | **25** | **139** |
 
 Chưa sửa (`OPEN`): **8**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **138/138** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **139/139** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -31,7 +31,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated) | Tiêu đề và nhãn của 7 cuốn chưa có lời dịch, công cụ phát hành không chặn | verification-gap | minor | OPEN | agent |
 | [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field) | verify-screen báo viền focus 1:1 cho ô nhập nằm khuất dưới chân hộp thoại, dù viền thật vẫn rõ | verification-gap | minor | OPEN | agent |
 | [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff) | Thêm test đọc file bằng fs mà quên danh sách ALWAYS thì gate chỉ báo khi diff có đụng scripts/ | verification-gap | minor | OPEN | gate |
-| [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly) | Chi tiết sách còn chờ server, lỗi mạng chờ 7 giây thử lại, và lúc mở app một câu quét cả hàng đợi tải lên | performance | minor | OPEN | agent |
+| [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly) | Lỗi mạng chờ 7 giây thử lại khi máy chưa có sách, và lúc mở app một câu quét cả hàng đợi tải lên | performance | minor | OPEN | agent |
 
 ## 1. Lỗi kỹ thuật
 
@@ -103,6 +103,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-notice-sentence-jumps-beside-title-when-picture-hides](#2026-12-24-notice-sentence-jumps-beside-title-when-picture-hides) | Khối tối lúc trống và lúc lỗi, câu giải thích nhảy lên góc phải và tiêu đề bị bóp nhiều dòng khi hình ẩn (cỡ chữ to, từ 768 px) | ui-regression | major | FIXED | agent |
 | [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) | Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được | ui-regression | major | FIXED | user |
 | [2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click) | Shell quản trị (sidebar và header) nháy và dịch chuyển khi chọn mục menu | ui-regression | major | FIXED | user |
+| [2026-12-25-ebook-detail-holds-skeleton-until-server-answers](#2026-12-25-ebook-detail-holds-skeleton-until-server-answers) | Trang chi tiết sách giữ khung chờ tới khi server trả lời, kể cả sách đã tải về máy | performance | major | FIXED | agent |
 | [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents) | Trang Đọc chờ mạng mỗi lần mở, chờ 7 giây khi mất mạng, và đọc toàn văn mọi chương sách đã tải về máy | performance | major | FIXED | user |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
@@ -167,7 +168,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) | Tiêu đề ngắn của khối tối lúc trống và lúc lỗi xuống hai dòng ở 360 px vì đứng cạnh hình | ui-regression | minor | FIXED | gate |
 | [2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text) | Biểu đồ phút học ở Tiến độ, số ngày dính vào nhau khi cỡ chữ Lớn trên điện thoại | ui-regression | minor | FIXED | agent |
 | [2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue) | Báo cáo "mở cơ sở dữ liệu cục bộ chậm 2 giây khi máy có nhiều chương sách" là do phép đo seed qua view làm đầy hàng đợi tải lên | verification-gap | minor | FIXED | agent |
-| [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly) | Chi tiết sách còn chờ server, lỗi mạng chờ 7 giây thử lại, và lúc mở app một câu quét cả hàng đợi tải lên | performance | minor | OPEN | agent |
+| [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly) | Lỗi mạng chờ 7 giây thử lại khi máy chưa có sách, và lúc mở app một câu quét cả hàng đợi tải lên | performance | minor | OPEN | agent |
 | [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user |
 | [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) | Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề" | ui-regression | minor | FIXED | user |
 
@@ -222,7 +223,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `transient-state-as-stable` | 6 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite), [2026-12-24-ebook-reopen-lands-off-saved-place](#2026-12-24-ebook-reopen-lands-off-saved-place) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 9 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens), [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
-| `partial-rollout` | 21 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words), [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed), [2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text), [2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click) |
+| `partial-rollout` | 22 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words), [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed), [2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text), [2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click), [2026-12-25-ebook-detail-holds-skeleton-until-server-answers](#2026-12-25-ebook-detail-holds-skeleton-until-server-answers) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 10 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge), [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages), [2026-12-24-ebook-general-books-translations-never-drawn](#2026-12-24-ebook-general-books-translations-never-drawn), [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) |
 | `access-control-gap` | 0 | — |
@@ -508,6 +509,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: useChapterBlocks trả về cùng một đối tượng khi các dòng không đổi. ([2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll))
 - [ ] `guard`: Mọi câu đọc đóng gói được EXPLAIN trên schema dạng PowerSync; LEFT JOIN quét cả bảng (trừ danh mục ngôn ngữ) làm test đỏ. ([2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds))
 - [ ] `convention`: Hướng dẫn SQL đóng gói ghi rõ không LEFT JOIN theo cột khác id, dùng subquery hoặc JOIN. ([2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds))
+- [ ] `test`: ebook-detail-screen.test.tsx có ca server chưa trả lời với sách đã tải, và ca mở lại khi server chưa trả lời. ([2026-12-25-ebook-detail-holds-skeleton-until-server-answers](#2026-12-25-ebook-detail-holds-skeleton-until-server-answers))
 - [ ] `tooling`: Khi sửa, đưa script đo thời gian mở màn (mạng chậm, mất mạng, nhiều chương trên máy, hàng đợi tải lên lớn) vào scripts/ để đo lại được. ([2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly))
 - [ ] `test`: reading-screen.integration.test.tsx có hai test, sách trên máy hiện khi server chưa trả lời, và bản server lần trước còn trên màn khi mở lại. ([2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents))
 - [ ] `test`: ebook-repository.test.ts đếm số lần đọc document_json; lần đọc giá sách và chi tiết sách thứ hai phải bằng 0. ([2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents))
@@ -5543,25 +5545,63 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `docs/runbooks/verify-screen.md`, `scripts/browser-check.mjs`
 - **Thẻ:** `measurement`, `seed`, `upload-queue`
 
+<a id="2026-12-25-ebook-detail-holds-skeleton-until-server-answers"></a>
+### 2026-12-25-ebook-detail-holds-skeleton-until-server-answers — Trang chi tiết sách giữ khung chờ tới khi server trả lời, kể cả sách đã tải về máy
+
+- **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Mở một cuốn sách đã tải về máy, trang chi tiết hiện khung chờ tới khi server trả lời: 3119–3157 ms với mạng trễ 1500 ms (hai lượt đọc nối nhau), 7141–7150 ms khi mất mạng. Mỗi lần mở lại đều chờ như lần đầu.
+- **Nguyên nhân trực tiếp:**
+  use-ebook-detail.ts trả "loading" tới khi fetchOnlineEbookDetail trả lời và chỉ dùng bản trên máy sau khi server báo lỗi; kết quả server không được giữ giữa các lần mở.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Giá sách và chi tiết sách là hai hook riêng chép cùng một mẫu chờ server, không dùng chung phần quyết định hiện gì.
+  2. Bản sửa đầu được giới hạn ở trang /read theo lời báo, phần cùng mẫu chỉ được ghi follow_up.
+  3. Quy trình chưa đo thời gian mở màn với mạng chậm và mất mạng cho các màn đọc server, nên mẫu này không lộ ở màn nào.
+- **Nguyên nhân gốc:**
+  Bản sửa giá sách chỉ đổi use-ebook-shelf.ts, trong khi use-ebook-detail.ts viết cùng mẫu server trước, máy sau.
+- **Cách sửa:**
+  Trang chi tiết hiện ngay câu trả lời gần nhất của server cho cuốn đó (remote-read-cache, xoá khi đổi tài khoản), hoặc bản trên máy khi cuốn sách nằm trong thư viện và đã tải đủ, rồi cập nhật khi server trả lời. Điều kiện dùng bản trên máy giữ nguyên như đường lùi khi lỗi mạng cũ. Sách chưa tải, mở lần đầu, vẫn chờ server.
+- **Phát hiện thế nào:**
+  Thấy khi tìm anh em của 2026-12-25-read-page-waits-for-network-and-full-chapter-documents; chủ dự án yêu cầu sửa. Đo bằng Chromium trên bản build e2e, sách của seed ebooks đã tải đủ chương, ps_crud đã xoá sau seed, tính tới khi có đường dẫn mở chương.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của màn chi tiết sách dùng client trả lời ngay hoặc lỗi ngay; không có ca server chưa trả lời.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Trang chi tiết sách của người học. Trong lúc chờ server, tên sách, số chương và tiến độ lấy từ máy hoặc từ lần trả lời trước, rồi đổi sang bản gộp. Không đổi schema, đồng bộ hay đường ghi.
+  - Đã kiểm: Hai test mới của ebook-detail-screen.test.tsx (đỏ trước khi sửa) và 299 test của features/ebooks, features/reading. Đo lại trên Chromium; mở từ trang khác với mạng 1500 ms còn 158–184 ms (trước 3119–3157), mất mạng còn 164–243 ms (trước 7141–7150); tải lạnh còn 1033–1106 ms (trước 3442–3480 và 7487–7541). verify:site của /ebooks/00000000-0000-4000-8000-0000000eb101 sạch. (`apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'fetchOnline\w+\(client' apps/web/src --glob '!*.test.*'`
+  - `fixed` apps/web/src/features/ebooks/hooks/use-ebook-shelf.ts: Đã sửa ở 2026-12-25-read-page-waits-for-network-and-full-chapter-documents.
+  - `fixed` apps/web/src/features/ebooks/hooks/use-ebook-detail.ts: Mục này.
+  - `not_applicable` apps/web/src/features/ebooks/hooks/use-ebook-chapter-source.ts: Sách đã tải thì dùng bản trên máy và không gọi server; chỉ sách chưa tải mới chờ server, vì máy chưa có nội dung chương.
+  - `not_applicable` apps/web/src/features/home/screens/use-home-page.ts: Trang chủ vẽ từ dữ liệu trên máy rồi gộp bản server khi có; không có nhánh chờ.
+  - `not_applicable` apps/web/src/app/shell/use-palette-ebooks.ts: Bảng lệnh giữ danh sách trong localStorage (sb.palette.ebooks.v2) và hiện ngay.
+- **Phòng ngừa:**
+  - `test`: ebook-detail-screen.test.tsx có ca server chưa trả lời với sách đã tải, và ca mở lại khi server chưa trả lời.
+- **File liên quan:** `apps/web/src/features/ebooks/hooks/use-ebook-detail.ts`, `apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx`
+- **Thẻ:** `ebook-detail`, `offline`, `stale-while-revalidate`
+
 <a id="2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly"></a>
-### 2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly — Chi tiết sách còn chờ server, lỗi mạng chờ 7 giây thử lại, và lúc mở app một câu quét cả hàng đợi tải lên
+### 2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly — Lỗi mạng chờ 7 giây thử lại khi máy chưa có sách, và lúc mở app một câu quét cả hàng đợi tải lên
 
 - **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `minor` · OPEN
 - **Pattern kỹ thuật:** `unmeasured-assumption`
 - **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
 - **Khu vực:** ebooks, notifications, powersync
 - **Triệu chứng:**
-  Phần còn lại sau khi sửa 2026-12-25-read-page-waits-for-network-and-full-chapter-documents. Chi tiết sách giữ khung chờ tới khi server trả lời. Máy chưa có sách mà mất mạng thì 7 giây sau mới hiện lỗi. Lúc mở app, thời gian chờ tăng theo cỡ hàng đợi tải lên.
+  Phần còn lại sau khi sửa 2026-12-25-read-page-waits-for-network-and-full-chapter-documents. Phần chi tiết sách đã sửa ở 2026-12-25-ebook-detail-holds-skeleton-until-server-answers. Máy chưa có sách mà mất mạng thì 7 giây sau mới hiện lỗi. Lúc mở app, thời gian chờ tăng theo cỡ hàng đợi tải lên.
   Tên mục còn chữ "large-device-database-opens-slowly" vì id không đổi; kết luận đó sai, xem 2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue. Với hàng đợi rỗng, tải lạnh /read khi máy có 187 chương sách (12 MB) là 871–934 ms, bằng lúc máy có 1 chương (878–1044 ms).
 - **Nguyên nhân trực tiếp:**
-  select-pending-notification-marks.sql lọc ps_crud bằng json_extract(data, '$.type'), nên đọc và phân tích JSON của mọi dòng đang chờ tải lên, kể cả dòng của bảng khác; inbox-repository.ts chạy câu này lúc mở app. use-ebook-detail.ts đi cùng mẫu chờ server như giá sách trước khi sửa. postgrest-js 2.118.0 thử lại 1 s, 2 s, 4 s khi lỗi mạng, client của app để mặc định.
+  select-pending-notification-marks.sql lọc ps_crud bằng json_extract(data, '$.type'), nên đọc và phân tích JSON của mọi dòng đang chờ tải lên, kể cả dòng của bảng khác; inbox-repository.ts chạy câu này lúc mở app. postgrest-js 2.118.0 thử lại 1 s, 2 s, 4 s khi lỗi mạng, client của app để mặc định.
 - **Phát hiện thế nào:**
-  Ghi thời gian từng câu của app trên bản build e2e (Chromium). Hàng đợi ps_crud chứa 12 MB (187 dòng 65 kB): select-pending-notification-marks.sql xong sau 1694 ms, connect() của PowerSync 2015 ms, mọi câu xếp sau chờ theo. Hàng đợi rỗng: câu đó 37 ms, connect() 409 ms. Chưa đo với hàng đợi cỡ thực tế (nhiều dòng nhỏ). Phần chi tiết sách và 7 giây thử lại mới đọc code, chưa đo.
+  Ghi thời gian từng câu của app trên bản build e2e (Chromium). Hàng đợi ps_crud chứa 12 MB (187 dòng 65 kB): select-pending-notification-marks.sql xong sau 1694 ms, connect() của PowerSync 2015 ms, mọi câu xếp sau chờ theo. Hàng đợi rỗng: câu đó 37 ms, connect() 409 ms. Chưa đo với hàng đợi cỡ thực tế (nhiều dòng nhỏ). 7 giây thử lại đo được ở trang chi tiết sách trước khi sửa: mất mạng thì 7141–7150 ms mới hiện sách đã tải.
 - **Vì sao lọt qua các kiểm tra:**
   Hàng đợi tải lên trong test và trong lượt đo giao diện luôn nhỏ; không có phép đo thời gian mở app theo cỡ hàng đợi.
 - **Phòng ngừa:**
   - `tooling`: Khi sửa, đưa script đo thời gian mở màn (mạng chậm, mất mạng, nhiều chương trên máy, hàng đợi tải lên lớn) vào scripts/ để đo lại được.
-- **File liên quan:** `apps/web/src/features/ebooks/hooks/use-ebook-detail.ts`, `apps/web/src/infrastructure/supabase/client.ts`, `apps/web/src/features/notifications/data/sql/select-pending-notification-marks.sql`, `apps/web/src/features/notifications/data/inbox-repository.ts`
+- **File liên quan:** `apps/web/src/infrastructure/supabase/client.ts`, `apps/web/src/features/notifications/data/sql/select-pending-notification-marks.sql`, `apps/web/src/features/notifications/data/inbox-repository.ts`
 - **Thẻ:** `read`, `offline`, `retry`, `startup`, `upload-queue`
 
 <a id="2026-12-25-read-page-waits-for-network-and-full-chapter-documents"></a>
