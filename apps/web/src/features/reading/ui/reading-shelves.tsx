@@ -12,7 +12,7 @@ import { AppLink, SectionHeading } from '@/shared/ui'
 import { withKind, type ReadKind, type ReadSearch } from '../domain/read-search'
 import type { ReadingModel } from '../screens/reading-model'
 
-const GRID = 'grid grid-cols-2 gap-x-4 gap-y-6 large-type:max-sm:grid-cols-1 sm:grid-cols-3 md:gap-x-6 md:gap-y-8 lg:grid-cols-6'
+const GRID = 'grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:gap-x-6 md:gap-y-8 lg:grid-cols-6'
 const OVERVIEW_LIMIT = 6
 
 function Shelf({ title, more, children }: { title: string; more: { kind: ReadKind; search: ReadSearch } | null; children: ReactNode }) {

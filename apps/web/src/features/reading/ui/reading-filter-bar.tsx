@@ -10,7 +10,7 @@ import { countStoryFilters, withKind, withLevel, withStoryFilter, withTab, type 
 import type { ReadingModel } from '../screens/reading-model'
 
 const ALL = 'all'
-const TAB = 'relative flex h-9 items-center rounded-full px-4 type-label whitespace-nowrap text-muted-foreground before:absolute before:inset-x-0 before:-inset-y-1 motion-safe:transition motion-safe:duration-150 motion-safe:ease-out hover:text-foreground max-md:flex-1 max-md:justify-center'
+const TAB = 'relative flex h-9 items-center rounded-full px-4 max-md:px-2 type-label whitespace-nowrap text-muted-foreground before:absolute before:inset-x-0 before:-inset-y-1 motion-safe:transition motion-safe:duration-150 motion-safe:ease-out hover:text-foreground max-md:flex-1 max-md:justify-center'
 const ACTIVE_TAB = 'bg-segment-on text-foreground shadow-segment-on'
 
 function ReadingTabs({ tab, search }: { tab: ReadingModel['tab']; search: ReadSearch }) {
