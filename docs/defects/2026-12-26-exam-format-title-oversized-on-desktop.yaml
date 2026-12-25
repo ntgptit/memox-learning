@@ -1,0 +1,55 @@
+id: 2026-12-26-exam-format-title-oversized-on-desktop
+analysis_version: 2
+title: Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề"
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [exams]
+class: ui-regression
+pattern: visual-hierarchy-gap
+reported: |
+  2 chữ TOPIK có đang quá lớn không?
+symptom: |
+  Ở /exams trên máy tính (từ 1024 px), tên loại đề "TOPIK II" và "TOPIK I" trong ExamFormatCard dùng type-title (40 px, đậm 600, toàn chữ in hoa), to hơn 1,5 lần tiêu đề mục cha "Chọn loại đề" (type-heading, 26 px) và ngang cỡ tiêu đề khối tối phía trên.
+detection: |
+  Chủ dự án nhìn trang /exams bản production trên máy tính và hỏi trực tiếp kèm ảnh chụp màn hình.
+escape: |
+  verify:site chỉ kiểm số cỡ chữ tối đa trên điện thoại (SC32) và không kiểm thứ tự lớn–nhỏ giữa tiêu đề mục (h2) với tên thẻ con bên trong; ảnh duyệt đợt /exams tập trung vào hình tờ đề và độ nặng của thẻ.
+direct_cause: |
+  ExamFormatCard gắn lớp type-title md:max-lg:type-heading cho tiêu đề thẻ thay vì type-heading, nên từ 1024 px trở lên chữ bật lên 40 px (cỡ h1 trang).
+why_chain:
+  - Vì sao chữ TOPIK trên thẻ to 40 px ở màn máy tính? Thành phần dùng type-title ở mặc định và chỉ hạ về type-heading ở khoảng md:max-lg (768–1023 px).
+  - Vì sao chỉ hạ ở khoảng md:max-lg? Khi chỉnh thẻ cho tablet hẹp, người làm hạ cỡ chữ tạm cho 768–1023 px mà giữ nguyên 40 px ở lg+.
+  - Vì sao không phát hiện sự đảo cấp bậc với "Chọn loại đề"? Không có test khoá vai trò chữ của thẻ loại đề phải là type-heading thay vì type-title.
+root_cause: |
+  Thẻ con dùng lớp cỡ chữ của tiêu đề màn hình (type-title, 40 px) thay vì cỡ tiêu đề khối/mục (type-heading, 26 px), làm đảo cấp bậc thị giác trên desktop.
+fix: |
+  Đổi lớp chữ của tiêu đề trong ExamFormatCard sang break-keep type-heading (17 px điện thoại, 26 px từ 768 px), khớp với cấp bậc mục và giữ điểm nhấn chính cho khối tối đầu trang.
+regression:
+  risk: low
+  affected: /exams (ExamFormatCard)
+  verified: exam-format-card.test.tsx (16/16, có test mới thấy đỏ trước khi sửa khoá type-heading và không dùng type-title); verify:site --route /exams sạch 3/3 dòng ở --final yes, --widths 768,1024 và --text-size lg --final yes; đối chiếu ảnh trước và sau ở 360 và 1440 px.
+similar:
+  query: "rg -n 'type-title' apps/web/src/features/exams/ui"
+  results:
+    - where: apps/web/src/features/exams/ui/exam-format-card.tsx
+      action: fixed
+      note: Đã hạ từ type-title md:max-lg:type-heading sang type-heading.
+    - where: apps/web/src/features/exams/ui/exam-hub-stage.tsx
+      action: not_applicable
+      note: Tiêu đề chính trong khối tối đầu trang (việc chính của màn).
+    - where: apps/web/src/features/exams/ui/exam-mistakes-view.tsx, exam-arena-view.tsx, exam-trials-view.tsx, authoring-header.tsx, authoring-review-view.tsx
+      action: not_applicable
+      note: Tiêu đề h1 của từng màn.
+    - where: apps/web/src/features/exams/ui/exam-class-heatmap-parts.tsx, exam-writing-rubric-card.tsx
+      action: not_applicable
+      note: Con số KPI / điểm số nổi bật (tabular-nums), không phải tên thẻ con.
+prevention:
+  - type: test
+    what: ExamFormatCard dùng type-heading và không dùng type-title cho tên loại đề.
+    ref: apps/web/src/features/exams/ui/exam-format-card.test.tsx
+files:
+  - apps/web/src/features/exams/ui/exam-format-card.tsx
+  - apps/web/src/features/exams/ui/exam-format-card.test.tsx
+tags: [exams, typography, hierarchy, desktop]

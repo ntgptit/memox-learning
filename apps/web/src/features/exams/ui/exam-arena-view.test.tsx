@@ -111,6 +111,9 @@ describe('ExamArenaView (SCR-C-EXAM-ARENA)', () => {
     expect(screen.getByLabelText('Biểu đồ phân bố điểm số của đợt thi')).toBeInTheDocument()
     expect(screen.getAllByText('Thí sinh ẩn danh').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('Chứng nhận thành tích')).toBeInTheDocument()
+    expect(container.firstElementChild).toHaveClass('bg-background')
+    expect(container.querySelector('[data-slot="section-surface"]')).toBeNull()
+    expect(container.querySelector('.bg-surface-tint')).toBeNull()
     assertScreenContracts(container)
   })
 
@@ -129,6 +132,8 @@ describe('ExamArenaView (SCR-C-EXAM-ARENA)', () => {
   it('renders empty state when no events exist', async () => {
     const emptyView = await renderWithRouter(<ExamArenaView {...makeProps({ events: [], selectedEvent: null, standings: null, summary: null, certificate: null })} />)
     expect(await screen.findByText('Chưa có đợt thi nào đang mở')).toBeInTheDocument()
+    expect(emptyView.container.firstElementChild).toHaveClass('bg-background')
+    expect(emptyView.container.querySelector('[data-slot="section-surface"]')).toBeNull()
     assertScreenContracts(emptyView.container)
     emptyView.unmount()
 

@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 56 | 6 | 13 | 34 | 19 | 128 |
+| Lỗi kỹ thuật | 56 | 6 | 13 | 34 | 20 | 129 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **58** | **6** | **13** | **34** | **22** | **133** |
+| **Tổng** | **58** | **6** | **13** | **34** | **23** | **134** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **133/133** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **134/134** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -164,6 +164,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) | Tiêu đề ngắn của khối tối lúc trống và lúc lỗi xuống hai dòng ở 360 px vì đứng cạnh hình | ui-regression | minor | FIXED | gate |
 | [2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text) | Biểu đồ phút học ở Tiến độ, số ngày dính vào nhau khi cỡ chữ Lớn trên điện thoại | ui-regression | minor | FIXED | agent |
 | [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user |
+| [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) | Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề" | ui-regression | minor | FIXED | user |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -201,6 +202,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user | Thiếu nút publish cho cả cuốn như module truyện là hơi sai lầm trong thiết kế nhỉ? | supabase/tests/sql/ebooks-rls-and-publish.test.sql tạo sách ngay ở trạng thái 'published' khi chưa có chương nào và coi là hợp lệ, nên bộ test giữ đúng hành vi… |
 | [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line) | Ô lọc Trình độ ở trang Đọc rớt xuống một dòng riêng và chữ to hơn chip bên cạnh | ui-regression | minor | FIXED | user | "phần trình độ lọt thỏm xuống dưới trông rất ngứa mắt" "Mà fontsize cảm giác cũng không giống nhau thì phải" "Thay đổi… | verify:screen không có luật cho điều khiển rớt dòng lẻ, và bỏ qua chữ trong ô chọn khi đếm cỡ chữ, nên trang báo sạch. |
 | [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user | "trên máy tính thì đang không căn giữa như mobile" (kèm hai ảnh thẻ 유산 trên điện thoại và máy tính) | verify:site đo từng bề rộng riêng, không so vị trí của cùng một vật thể giữa điện thoại và máy tính; test của StudyCard chỉ khoá cỡ thẻ và cỡ chữ. |
+| [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) | Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề" | ui-regression | minor | FIXED | user | 2 chữ TOPIK có đang quá lớn không? | verify:site chỉ kiểm số cỡ chữ tối đa trên điện thoại (SC32) và không kiểm thứ tự lớn–nhỏ giữa tiêu đề mục (h2) với tên thẻ con bên trong; ảnh duyệt đợt /exams… |
 
 ## Pattern kỹ thuật
 
@@ -221,7 +223,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `evidence-misleading` | 10 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables), [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese) |
 | `unmeasured-assumption` | 12 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 10 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice), [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) |
+| `visual-hierarchy-gap` | 11 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice), [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop), [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 25 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit), [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations), [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated), [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles), [2026-12-24-large-text-squeezes-tray-labels-and-preview](#2026-12-24-large-text-squeezes-tray-labels-and-preview), [2026-12-24-read-covers-fill-phone-at-large-text](#2026-12-24-read-covers-fill-phone-at-large-text) |
 | `spec-rule-gap` | 9 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) |
@@ -454,6 +456,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. ([2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim))
 - [ ] `test`: Test của StudyCard cỡ laptop giữ từ, phiên âm và chân thẻ canh giữa. ([2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop))
 - [ ] `convention`: DESIGN.md, mục Vật thể, ghi từ trên thẻ của khối tối nằm giữa ở mọi bề rộng. ([2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop))
+- [ ] `test`: ExamFormatCard dùng type-heading và không dùng type-title cho tên loại đề. ([2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
@@ -5484,6 +5487,45 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: DESIGN.md, mục Vật thể, ghi từ trên thẻ của khối tối nằm giữa ở mọi bề rộng. (`DESIGN.md`)
 - **File liên quan:** `apps/web/src/shared/ui/objects/study-card.tsx`
 - **Thẻ:** `study-card`, `alignment`, `desktop`
+
+<a id="2026-12-26-exam-format-title-oversized-on-desktop"></a>
+### 2026-12-26-exam-format-title-oversized-on-desktop — Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề"
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** exams
+- **Người dùng nói:**
+  > 2 chữ TOPIK có đang quá lớn không?
+- **Triệu chứng:**
+  Ở /exams trên máy tính (từ 1024 px), tên loại đề "TOPIK II" và "TOPIK I" trong ExamFormatCard dùng type-title (40 px, đậm 600, toàn chữ in hoa), to hơn 1,5 lần tiêu đề mục cha "Chọn loại đề" (type-heading, 26 px) và ngang cỡ tiêu đề khối tối phía trên.
+- **Nguyên nhân trực tiếp:**
+  ExamFormatCard gắn lớp type-title md:max-lg:type-heading cho tiêu đề thẻ thay vì type-heading, nên từ 1024 px trở lên chữ bật lên 40 px (cỡ h1 trang).
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao chữ TOPIK trên thẻ to 40 px ở màn máy tính? Thành phần dùng type-title ở mặc định và chỉ hạ về type-heading ở khoảng md:max-lg (768–1023 px).
+  2. Vì sao chỉ hạ ở khoảng md:max-lg? Khi chỉnh thẻ cho tablet hẹp, người làm hạ cỡ chữ tạm cho 768–1023 px mà giữ nguyên 40 px ở lg+.
+  3. Vì sao không phát hiện sự đảo cấp bậc với "Chọn loại đề"? Không có test khoá vai trò chữ của thẻ loại đề phải là type-heading thay vì type-title.
+- **Nguyên nhân gốc:**
+  Thẻ con dùng lớp cỡ chữ của tiêu đề màn hình (type-title, 40 px) thay vì cỡ tiêu đề khối/mục (type-heading, 26 px), làm đảo cấp bậc thị giác trên desktop.
+- **Cách sửa:**
+  Đổi lớp chữ của tiêu đề trong ExamFormatCard sang break-keep type-heading (17 px điện thoại, 26 px từ 768 px), khớp với cấp bậc mục và giữ điểm nhấn chính cho khối tối đầu trang.
+- **Phát hiện thế nào:**
+  Chủ dự án nhìn trang /exams bản production trên máy tính và hỏi trực tiếp kèm ảnh chụp màn hình.
+- **Vì sao lọt qua các kiểm tra:**
+  verify:site chỉ kiểm số cỡ chữ tối đa trên điện thoại (SC32) và không kiểm thứ tự lớn–nhỏ giữa tiêu đề mục (h2) với tên thẻ con bên trong; ảnh duyệt đợt /exams tập trung vào hình tờ đề và độ nặng của thẻ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: /exams (ExamFormatCard)
+  - Đã kiểm: exam-format-card.test.tsx (16/16, có test mới thấy đỏ trước khi sửa khoá type-heading và không dùng type-title); verify:site --route /exams sạch 3/3 dòng ở --final yes, --widths 768,1024 và --text-size lg --final yes; đối chiếu ảnh trước và sau ở 360 và 1440 px.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'type-title' apps/web/src/features/exams/ui`
+  - `fixed` apps/web/src/features/exams/ui/exam-format-card.tsx: Đã hạ từ type-title md:max-lg:type-heading sang type-heading.
+  - `not_applicable` apps/web/src/features/exams/ui/exam-hub-stage.tsx: Tiêu đề chính trong khối tối đầu trang (việc chính của màn).
+  - `not_applicable` apps/web/src/features/exams/ui/exam-mistakes-view.tsx, exam-arena-view.tsx, exam-trials-view.tsx, authoring-header.tsx, authoring-review-view.tsx: Tiêu đề h1 của từng màn.
+  - `not_applicable` apps/web/src/features/exams/ui/exam-class-heatmap-parts.tsx, exam-writing-rubric-card.tsx: Con số KPI / điểm số nổi bật (tabular-nums), không phải tên thẻ con.
+- **Phòng ngừa:**
+  - `test`: ExamFormatCard dùng type-heading và không dùng type-title cho tên loại đề. (`apps/web/src/features/exams/ui/exam-format-card.test.tsx`)
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-format-card.tsx`, `apps/web/src/features/exams/ui/exam-format-card.test.tsx`
+- **Thẻ:** `exams`, `typography`, `hierarchy`, `desktop`
 
 ## Ý nghĩa các giá trị
 

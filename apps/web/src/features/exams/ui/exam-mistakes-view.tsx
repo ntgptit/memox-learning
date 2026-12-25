@@ -1,5 +1,4 @@
 import { CheckCircle2Icon, PlayIcon, Trash2Icon } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
@@ -13,21 +12,12 @@ import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
-import {
-  ActionGroup,
-  AppLink,
-  BentoGrid,
-  ConfirmDialog,
-  CoverIllustration,
-  EMPTY_STATE_ILLUSTRATION,
-  SectionSurface,
-  StagePageShell,
-} from '@/shared/ui'
+import { ActionGroup, AppLink, ConfirmDialog, CoverIllustration, EMPTY_STATE_ILLUSTRATION, ROW_LIST } from '@/shared/ui'
 
 import type { Skill } from '../domain/exam-model'
 import { isMistakeDue, isMistakeMastered, type MistakeVaultEntry, type MistakeVaultSummary } from '../domain/mistake-srs'
 
-import { BACK_LINK, BackLinkContent, ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
+import { BACK_LINK, BackLinkContent, EXAM_FLAT_COLUMN, EXAM_FLAT_SHELL, ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 import { SKILL_LABEL } from './use-exam-text'
 
 type MistakeFilter = 'all' | 'due' | 'active' | 'mastered'
@@ -54,7 +44,6 @@ function statusOf(entry: MistakeVaultEntry, nowMs: number): 'due' | 'active' | '
 
 export function ExamMistakesView(props: ExamMistakesViewProps) {
   const t = useT()
-  const reduced = useReducedMotion()
   const [filter, setFilter] = useState<MistakeFilter>('all')
   const [removing, setRemoving] = useState<MistakeVaultEntry | null>(null)
   const [pendingId, setPendingId] = useState<string | null>(null)
@@ -63,7 +52,6 @@ export function ExamMistakesView(props: ExamMistakesViewProps) {
 
   const { status, entries, summary } = props
   const masteryPercent = summary.total === 0 ? 0 : clampPercent(Math.round((summary.masteredCount / summary.total) * 100))
-  const hasTray = (status === 'ready' && entries.length > 0) || status === 'loading'
 
   const filtered = entries.filter((entry) => {
     const state = statusOf(entry, nowMs)
@@ -107,13 +95,9 @@ export function ExamMistakesView(props: ExamMistakesViewProps) {
       : t('exam.mistakes.description')
 
   return (
-    <StagePageShell
-      launchState={status}
-      ariaBusy={status === 'loading' || undefined}
-      tone="exam"
-      bandClassName={hasTray ? 'px-4 pt-3 pb-10 md:px-10 md:pt-7 md:pb-14' : 'px-4 pt-3 md:px-10 md:pt-7'}
-      band={
-        <section aria-labelledby="exam-mistakes-title" className="flex flex-col gap-3.5 md:gap-4">
+    <div data-launch-state={status} aria-busy={status === 'loading' || undefined} className={EXAM_FLAT_SHELL}>
+      <div className={EXAM_FLAT_COLUMN}>
+        <section aria-labelledby="exam-mistakes-title" className="flex flex-col gap-3 md:gap-4">
           <AppLink to="/exams" className={cn(BACK_LINK, 'self-start max-md:hidden')}>
             <BackLinkContent label={t('exam.backToExams')} />
           </AppLink>
@@ -123,28 +107,12 @@ export function ExamMistakesView(props: ExamMistakesViewProps) {
           <p className="max-w-2xl text-pretty type-lead text-muted-foreground">{glueLastWord(leadText)}</p>
           {status === 'loading' ? (
             <div aria-hidden="true" className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <Skeleton className="h-2.5 w-full max-w-md" />
+              <Skeleton className="h-3 w-full max-w-md" />
               <Skeleton className="h-12 w-48" />
             </div>
           ) : status === 'ready' && summary.total > 0 ? (
-            <div className="flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between">
-              <div className="flex max-w-md flex-1 flex-col gap-2">
-                <div
-                  className="h-2.5 w-full overflow-hidden rounded-full bg-stage-rail"
-                  role="progressbar"
-                  aria-label={t('exam.mistakes.masteryLabel')}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={masteryPercent}
-                >
-                  <motion.div
-                    initial={reduced ? false : { width: 0 }}
-                    animate={{ width: `${masteryPercent}%` }}
-                    transition={{ duration: reduced ? 0 : 0.45, ease: 'easeOut' }}
-                    className="h-full rounded-full bg-stage-rail-fill"
-                  />
-                </div>
-              </div>
+            <div className="flex flex-col gap-4 pt-1 md:flex-row md:items-center md:justify-between">
+              <Progress value={masteryPercent} aria-label={t('exam.mistakes.masteryLabel')} className="w-full max-w-md flex-1" />
               <AppLink to="/exams/sprint" className={cn(buttonVariants({ variant: 'default', size: 'lg' }), 'shrink-0 self-start md:self-auto')}>
                 <PlayIcon data-icon="inline-start" aria-hidden="true" />
                 {summary.dueCount > 0 ? t('exam.mistakes.reviewDueCta', { count: summary.dueCount }) : t('exam.mistakes.practiceCta')}
@@ -152,40 +120,13 @@ export function ExamMistakesView(props: ExamMistakesViewProps) {
             </div>
           ) : null}
         </section>
-      }
-      tray={
-        status === 'loading' ? (
-          <SectionSurface surface="tray" aria-hidden="true" className="p-3.5 md:px-5">
-            <Skeleton className="h-11 w-72 max-w-full" />
-          </SectionSurface>
-        ) : status === 'ready' && entries.length > 0 ? (
-          <SectionSurface surface="tray" data-filter-bar="" className="p-3.5 md:px-5">
-            <div className="-my-1 w-full scrollbar-none overflow-x-auto py-1">
-              <Tabs value={filter} onValueChange={(value: MistakeFilter) => setFilter(value)} className="w-full">
-                <TabsList aria-label={t('exam.mistakes.filterLabel')} className="grid w-max min-w-full grid-flow-col auto-cols-fr">
-                  <TabsTrigger value="all">{t('exam.mistakes.filter.all', { count: summary.total })}</TabsTrigger>
-                  <TabsTrigger value="due">{t('exam.mistakes.filter.due', { count: summary.dueCount })}</TabsTrigger>
-                  <TabsTrigger value="active">{t('exam.mistakes.filter.active', { count: summary.activeCount })}</TabsTrigger>
-                  <TabsTrigger value="mastered">{t('exam.mistakes.filter.mastered', { count: summary.masteredCount })}</TabsTrigger>
-                </TabsList>
-              </Tabs>
-            </div>
-          </SectionSurface>
-        ) : undefined
-      }
-      bodyClassName="gap-6 pt-6 md:gap-8 md:pt-8"
-    >
-      {status === 'loading' ? (
-        <SectionSurface className="p-5 md:p-6">
+
+        {status === 'loading' ? (
           <ExamRowsSkeleton rows={4} label={t('common.loading')} />
-        </SectionSurface>
-      ) : status === 'error' ? (
-        <SectionSurface className="p-5 md:p-6">
+        ) : status === 'error' ? (
           <ExamLoadError title="exam.mistakes.errorTitle" online={props.online} onRetry={props.onRetry} />
-        </SectionSurface>
-      ) : entries.length === 0 ? (
-        <SectionSurface className="p-6 md:p-10">
-          <Empty>
+        ) : entries.length === 0 ? (
+          <Empty className="py-6 md:py-10">
             <EmptyHeader>
               <EmptyMedia>
                 <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-REVIEW-EMPTY']} seed="ST-C-EXAM-MISTAKES-EMPTY" className="size-24" />
@@ -199,49 +140,57 @@ export function ExamMistakesView(props: ExamMistakesViewProps) {
               </AppLink>
             </EmptyContent>
           </Empty>
-        </SectionSurface>
-      ) : (
-        <>
-          <section aria-labelledby="exam-mistakes-skills">
-            <h2 id="exam-mistakes-skills" className="sr-only type-heading">
-              {t('exam.mistakes.skillBreakdown')}
-            </h2>
-            <BentoGrid columns={2} className="md:grid-cols-2">
-              {SKILLS.map((skill) => {
-                const stat = summary.bySkill[skill]
-                const skillPct = stat.total === 0 ? 0 : clampPercent(Math.round((stat.mastered / stat.total) * 100))
-                return (
-                  <SectionSurface key={skill} slot="mistake-skill-card" className="@container flex h-full min-w-0 flex-col justify-between gap-3 p-4 md:p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="type-heading text-foreground">{t(SKILL_LABEL[skill])}</span>
-                      <Badge variant="exam">{t('exam.mistakes.skillCount', { mastered: stat.mastered, total: stat.total, due: stat.due })}</Badge>
-                    </div>
-                    <Progress value={skillPct} aria-label={t(SKILL_LABEL[skill])} />
-                  </SectionSurface>
-                )
-              })}
-            </BentoGrid>
-          </section>
-
-          <section aria-label={t('exam.mistakes.filterLabel')} className="flex flex-col gap-3">
-            {filtered.length === 0 ? (
-              <SectionSurface className="p-6 text-center md:p-8">
-                <p className="type-body text-muted-foreground">{t('exam.mistakes.filterEmpty')}</p>
-              </SectionSurface>
-            ) : (
-              <ul className="flex flex-col gap-3">
-                {filtered.map((entry) => {
-                  const state = statusOf(entry, nowMs)
-                  const busy = pendingId === entry.id
-                  const examId = props.examIdByVersion?.[entry.versionId]
-                  const label = props.questionLabels?.[`${entry.versionId}:${entry.questionRef}`]
-                  const sprintSearch =
-                    examId === undefined
-                      ? { skill: entry.skill, versionId: entry.versionId, questionRef: entry.questionRef }
-                      : { skill: entry.skill, versionId: entry.versionId, questionRef: entry.questionRef, examId }
+        ) : (
+          <>
+            <section aria-labelledby="exam-mistakes-skills">
+              <h2 id="exam-mistakes-skills" className="sr-only type-heading">
+                {t('exam.mistakes.skillBreakdown')}
+              </h2>
+              <div className="grid gap-5 border-y border-border py-5 md:grid-cols-2 md:gap-10">
+                {SKILLS.map((skill) => {
+                  const stat = summary.bySkill[skill]
+                  const skillPct = stat.total === 0 ? 0 : clampPercent(Math.round((stat.mastered / stat.total) * 100))
                   return (
-                    <li key={entry.id} className="min-w-0">
-                      <SectionSurface radius="lg" className="flex min-w-0 flex-col gap-3.5 p-4 md:flex-row md:items-center md:justify-between md:px-5">
+                    <div key={skill} className="flex min-w-0 flex-col gap-2.5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <span className="type-item text-foreground">{t(SKILL_LABEL[skill])}</span>
+                        <span className="type-meta text-muted-foreground tabular-nums">
+                          {t('exam.mistakes.skillCount', { mastered: stat.mastered, total: stat.total, due: stat.due })}
+                        </span>
+                      </div>
+                      <Progress value={skillPct} size="sm" aria-label={t(SKILL_LABEL[skill])} />
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+
+            <section aria-label={t('exam.mistakes.filterLabel')} className="flex flex-col gap-4">
+              <div data-filter-bar="" className="w-full scrollbar-none overflow-x-auto">
+                <Tabs value={filter} onValueChange={(value: MistakeFilter) => setFilter(value)} className="w-full">
+                  <TabsList variant="line" aria-label={t('exam.mistakes.filterLabel')} className="min-w-max">
+                    <TabsTrigger value="all">{t('exam.mistakes.filter.all', { count: summary.total })}</TabsTrigger>
+                    <TabsTrigger value="due">{t('exam.mistakes.filter.due', { count: summary.dueCount })}</TabsTrigger>
+                    <TabsTrigger value="active">{t('exam.mistakes.filter.active', { count: summary.activeCount })}</TabsTrigger>
+                    <TabsTrigger value="mastered">{t('exam.mistakes.filter.mastered', { count: summary.masteredCount })}</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              </div>
+              {filtered.length === 0 ? (
+                <p className="py-8 text-center type-body text-muted-foreground">{t('exam.mistakes.filterEmpty')}</p>
+              ) : (
+                <ul className={ROW_LIST}>
+                  {filtered.map((entry) => {
+                    const state = statusOf(entry, nowMs)
+                    const busy = pendingId === entry.id
+                    const examId = props.examIdByVersion?.[entry.versionId]
+                    const label = props.questionLabels?.[`${entry.versionId}:${entry.questionRef}`]
+                    const sprintSearch =
+                      examId === undefined
+                        ? { skill: entry.skill, versionId: entry.versionId, questionRef: entry.questionRef }
+                        : { skill: entry.skill, versionId: entry.versionId, questionRef: entry.questionRef, examId }
+                    return (
+                      <li key={entry.id} className="flex min-w-0 flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between md:gap-4">
                         <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
                           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                             <div className="flex flex-wrap items-center gap-2">
@@ -295,27 +244,27 @@ export function ExamMistakesView(props: ExamMistakesViewProps) {
                             <Trash2Icon aria-hidden="true" />
                           </Button>
                         </div>
-                      </SectionSurface>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </section>
-        </>
-      )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </section>
+          </>
+        )}
 
-      <ConfirmDialog
-        open={removing !== null}
-        onOpenChange={(open) => !open && pendingId === null && setRemoving(null)}
-        title={t('exam.mistakes.removeTitle')}
-        description={t('exam.mistakes.removeBody')}
-        confirmLabel={t('exam.mistakes.removeConfirm')}
-        cancelLabel={t('common.cancel')}
-        onConfirm={() => void handleRemove()}
-        destructive
-        pending={pendingId !== null}
-      />
-    </StagePageShell>
+        <ConfirmDialog
+          open={removing !== null}
+          onOpenChange={(open) => !open && pendingId === null && setRemoving(null)}
+          title={t('exam.mistakes.removeTitle')}
+          description={t('exam.mistakes.removeBody')}
+          confirmLabel={t('exam.mistakes.removeConfirm')}
+          cancelLabel={t('common.cancel')}
+          onConfirm={() => void handleRemove()}
+          destructive
+          pending={pendingId !== null}
+        />
+      </div>
+    </div>
   )
 }

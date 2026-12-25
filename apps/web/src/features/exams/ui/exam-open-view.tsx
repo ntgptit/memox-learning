@@ -1,7 +1,6 @@
 import { EllipsisIcon, Trash2Icon, WifiIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -11,18 +10,9 @@ import { toast } from '@/components/ui/toast'
 import { useT } from '@/shared/hooks/use-t'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
-import {
-  AppLink,
-  ConfirmDialog,
-  CoverIllustration,
-  EMPTY_STATE_ILLUSTRATION,
-  MiniSheet,
-  SectionSurface,
-  StagePageShell,
-  sectionSurfaceClassName,
-} from '@/shared/ui'
+import { AppLink, ConfirmDialog, CoverIllustration, EMPTY_STATE_ILLUSTRATION, MiniSheet } from '@/shared/ui'
 
-import { BACK_LINK, BackLinkContent, ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
+import { BACK_LINK, BackLinkContent, EXAM_FLAT_COLUMN, EXAM_FLAT_SHELL, ExamLoadError, ExamRows, ExamRowsSkeleton } from './exam-blocks'
 import { nth } from './use-part-names'
 import { openAttemptLines, type OpenAttemptItem } from './use-exam-text'
 
@@ -34,23 +24,18 @@ export interface ExamOpenViewProps {
   onDiscard: (attemptId: string) => Promise<void>
 }
 
-function OpenAttemptCard({ item, primary, onDiscard, part }: { item: OpenAttemptItem; primary: boolean; onDiscard: () => void; part: string }) {
+function OpenAttemptRow({ item, primary, onDiscard, part }: { item: OpenAttemptItem; primary: boolean; onDiscard: () => void; part: string }) {
   const t = useT()
   const lines = openAttemptLines(t, item)
   return (
-    <li
-      data-slot="section-surface"
-      data-surface="raised"
-      data-part={part}
-      className={sectionSurfaceClassName({ radius: 'lg', className: 'px-5 py-4' })}
-    >
+    <li data-part={part} className="py-4">
       <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
         <span data-part={`${part}/span`} className="shrink-0">
           <MiniSheet />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:items-center md:gap-6">
           <div data-part={`${part}/rb`} className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <span data-part={`${part}/rb/tt`} className="max-w-full truncate type-item text-foreground">{item.title}</span>
+            <span data-part={`${part}/rb/tt`} data-free-name="" className="max-w-full truncate type-item text-foreground">{item.title}</span>
             <span data-part={`${part}/rb/st`} className="type-meta text-muted-foreground">{lines.progress}</span>
             <Progress data-part={`${part}/rb/bar`} value={clampPercent(lines.percent)} size="sm" aria-label={lines.progress} className="max-w-90" />
             <span data-part={`${part}/rb/meta`} className="type-meta text-muted-foreground">{lines.time}</span>
@@ -103,11 +88,9 @@ export function ExamOpenView({ status, online, onRetry, attempts, onDiscard }: E
   }
 
   return (
-    <StagePageShell
-      launchState={status}
-      tone="exam"
-      band={
-        <div className="flex flex-col gap-3">
+    <div data-launch-state={status} aria-busy={status === 'loading' || undefined} className={EXAM_FLAT_SHELL}>
+      <div className={EXAM_FLAT_COLUMN}>
+        <header className="flex flex-col gap-3">
           <AppLink to="/exams" className={cn(BACK_LINK, 'self-start max-md:hidden')}>
             <BackLinkContent label={t('exam.hub.title')} />
           </AppLink>
@@ -124,22 +107,14 @@ export function ExamOpenView({ status, online, onRetry, attempts, onDiscard }: E
               {t('exam.open.note')}
             </p>
           ) : null}
-        </div>
-      }
-      bandClassName="px-4 pt-4 md:px-10 md:pt-8"
-      bodyClassName="gap-6 pt-6 md:pt-8"
-    >
-      {status === 'loading' ? (
-        <SectionSurface className="p-5 md:p-6">
+        </header>
+
+        {status === 'loading' ? (
           <ExamRowsSkeleton rows={3} label={t('common.loading')} />
-        </SectionSurface>
-      ) : status === 'error' ? (
-        <SectionSurface className="p-5 md:p-6">
+        ) : status === 'error' ? (
           <ExamLoadError title="exam.open.errorTitle" online={online} onRetry={onRetry} />
-        </SectionSurface>
-      ) : attempts.length === 0 ? (
-        <SectionSurface className="p-6 md:p-10">
-          <Empty>
+        ) : attempts.length === 0 ? (
+          <Empty className="py-6 md:py-10">
             <EmptyHeader>
               <EmptyMedia>
                 <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-EXAM-OPEN-EMPTY']} seed="ST-C-EXAM-OPEN-EMPTY" className="size-28" />
@@ -153,31 +128,32 @@ export function ExamOpenView({ status, online, onRetry, attempts, onDiscard }: E
               </AppLink>
             </EmptyContent>
           </Empty>
-        </SectionSurface>
-      ) : (
-        <>
-          <ul data-part="rows" className="flex flex-col gap-3">
-            {attempts.map((item, index) => (
-              <OpenAttemptCard key={item.attemptId} item={item} primary={index === 0} onDiscard={() => setDiscarding(item)} part={`rows/${nth('row', index)}`} />
-            ))}
-          </ul>
-          <Alert data-part="tip">
-            <WifiIcon aria-hidden="true" />
-            <AlertDescription data-part="tip/span">{t('exam.open.note')}</AlertDescription>
-          </Alert>
-        </>
-      )}
-      <ConfirmDialog
-        open={discarding !== null}
-        onOpenChange={(open) => !open && !pending && setDiscarding(null)}
-        title={t('exam.discard.title')}
-        description={t('exam.discard.body')}
-        confirmLabel={t('exam.discard.confirm')}
-        cancelLabel={t('common.cancel')}
-        onConfirm={confirm}
-        destructive
-        pending={pending}
-      />
-    </StagePageShell>
+        ) : (
+          <div className="flex flex-col gap-4">
+            <ExamRows data-part="rows">
+              {attempts.map((item, index) => (
+                <OpenAttemptRow key={item.attemptId} item={item} primary={index === 0} onDiscard={() => setDiscarding(item)} part={`rows/${nth('row', index)}`} />
+              ))}
+            </ExamRows>
+            <p data-part="tip" className="flex items-start gap-2 type-meta text-muted-foreground">
+              <WifiIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <span data-part="tip/span">{t('exam.open.note')}</span>
+            </p>
+          </div>
+        )}
+
+        <ConfirmDialog
+          open={discarding !== null}
+          onOpenChange={(open) => !open && !pending && setDiscarding(null)}
+          title={t('exam.discard.title')}
+          description={t('exam.discard.body')}
+          confirmLabel={t('exam.discard.confirm')}
+          cancelLabel={t('common.cancel')}
+          onConfirm={confirm}
+          destructive
+          pending={pending}
+        />
+      </div>
+    </div>
   )
 }

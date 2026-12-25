@@ -1,6 +1,7 @@
 import { FileQuestionIcon } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -8,15 +9,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { toast } from '@/components/ui/toast'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, ConfirmDialog, SectionSurface, StagePageShell } from '@/shared/ui'
+import { AppLink, ConfirmDialog, HUB_STAGE_BLOCK, HUB_STAGE_LIFT, HubStageWatermark } from '@/shared/ui'
 
 import type { MediaCacheProgress } from '../data/exam-media-cache'
 import type { ExamOverview, OpenAttempt } from '../data/exam-overview'
 import type { ExamDownloadState, ExamMediaCacheError } from '../hooks/use-exam-download'
 import type { StartChoice } from '../screens/exam-detail-model'
 
-import { BACK_LINK, BackLinkContent, ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
-import { ExamDetailBand, ExamDetailTray, type AssignmentNotice } from './exam-detail-stage'
+import { BACK_LINK, BackLinkContent, EXAM_FLAT_COLUMN, EXAM_FLAT_SHELL, ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
+import { ExamDetailStage, type AssignmentNotice } from './exam-detail-stage'
 import { ExamRunningDialog, type ExamRunningDialogProps } from './exam-running-dialog'
 import { ExamSettingsSheet, type ExamSettingsSheetProps } from './exam-settings-sheet'
 import { ExamDownloadDialog, type ExamDownloadDialogProps } from './exam-start-dialogs'
@@ -71,51 +72,35 @@ export function ExamDetailView(props: ExamDetailViewProps) {
   const { status, overview } = props
   if (status === 'loading') {
     return (
-      <StagePageShell
-        launchState="loading"
-        ariaBusy
-        tone="exam"
-        bandClassName="px-4 pt-4 pb-12 md:px-10 md:pt-8 md:pb-16"
-        band={
-          <div aria-hidden="true" className="flex flex-col gap-3">
-            <Skeleton className="h-6 w-28" />
-            <Skeleton className="h-10 w-2/3" />
-            <Skeleton className="h-5 w-1/2" />
+      <div data-launch-state="loading" aria-busy="true" className={EXAM_FLAT_SHELL}>
+        <div className={cn(EXAM_FLAT_COLUMN, 'md:gap-8 md:pt-5')}>
+          <div className={HUB_STAGE_LIFT}>
+            <div data-part="band" aria-hidden="true" className={cn(HUB_STAGE_BLOCK, 'bg-stage-exam')}>
+              <HubStageWatermark />
+              <div className="relative flex flex-col gap-4 px-5 py-5 md:gap-5 md:px-10 md:py-8">
+                <Skeleton className="h-6 w-28" />
+                <Skeleton className="h-10 w-2/3" />
+                <Skeleton className="h-5 w-1/2" />
+                <Skeleton className="h-12 w-48" />
+              </div>
+            </div>
           </div>
-        }
-        tray={
-          <SectionSurface surface="tray" aria-hidden="true" className="flex flex-col gap-4 p-5 md:p-6">
-            <Skeleton className="h-12 w-full" />
-          </SectionSurface>
-        }
-        bodyClassName="gap-6 pt-8 md:pt-10"
-      >
-        <SectionSurface className="p-5 md:p-6">
           <ExamRowsSkeleton rows={3} label={t('common.loading')} />
-        </SectionSurface>
-      </StagePageShell>
+        </div>
+      </div>
     )
   }
   if (status === 'error' || status === 'notFound' || overview === null) {
     return (
-      <StagePageShell
-        launchState={status}
-        tone="exam"
-        bandClassName="px-4 pt-4 md:px-10 md:pt-8"
-        band={
-          <div className="flex flex-col gap-3">
-            <AppLink to="/exams" className={cn(BACK_LINK, 'self-start')}>
-              <BackLinkContent label={t('exam.hub.title')} />
-            </AppLink>
-          </div>
-        }
-        bodyClassName="gap-6 pt-6 md:pt-8"
-      >
-        <SectionSurface className={status === 'error' ? 'p-5 md:p-6' : 'p-6 md:p-10'}>
+      <div data-launch-state={status} className={EXAM_FLAT_SHELL}>
+        <div className={EXAM_FLAT_COLUMN}>
+          <AppLink to="/exams" className={cn(BACK_LINK, 'self-start max-md:hidden')}>
+            <BackLinkContent label={t('exam.hub.title')} />
+          </AppLink>
           {status === 'error' ? (
             <ExamLoadError title="exam.detail.errorTitle" online={props.online} onRetry={props.onRetry} />
           ) : (
-            <Empty>
+            <Empty className="py-6 md:py-10">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
                   <FileQuestionIcon aria-hidden="true" />
@@ -130,21 +115,18 @@ export function ExamDetailView(props: ExamDetailViewProps) {
               </EmptyContent>
             </Empty>
           )}
-        </SectionSurface>
-      </StagePageShell>
+        </div>
+      </div>
     )
   }
   const tabLabel = { overview: t('exam.tab.overview'), history: props.historyCount > 0 ? t('exam.tab.historyCount', { count: props.historyCount }) : t('exam.tab.history'), words: t('exam.tab.words') }
   const tabs = TABS.filter((tab) => tab !== 'words' || overview.version.features.vocabularyDeckId !== null)
+  const hasNotice = props.assignment.status !== 'none' || !overview.version.open
   return (
     <>
-      <StagePageShell
-        launchState="ready"
-        tone="exam"
-        bandClassName="px-4 pt-4 pb-10 md:px-10 md:pt-6 md:pb-14"
-        band={<ExamDetailBand overview={overview} formatName={props.formatName} />}
-        tray={
-          <ExamDetailTray
+      <div data-launch-state="ready" className={EXAM_FLAT_SHELL}>
+        <div className={cn(EXAM_FLAT_COLUMN, 'md:pt-5')}>
+          <ExamDetailStage
             overview={overview}
             formatName={props.formatName}
             choices={props.choices}
@@ -158,11 +140,26 @@ export function ExamDetailView(props: ExamDetailViewProps) {
             onRemoveDownload={props.onRemoveDownload}
             assignment={props.assignment}
           />
-        }
-        bodyClassName="gap-6 pt-8 md:pt-10"
-      >
-        <Tabs value={tabs.includes(props.tab) ? props.tab : 'overview'} onValueChange={(value: ExamTab) => props.onTabChange(value)} className="gap-6">
-          <div className="border-b border-border">
+          {hasNotice ? (
+            <div className="flex flex-col gap-3">
+              {props.assignment.status === 'missing' ? (
+                <Alert>
+                  <AlertDescription>{t('exam.assignment.missing')}</AlertDescription>
+                </Alert>
+              ) : props.assignment.status === 'ready' ? (
+                <Alert>
+                  <AlertTitle>{props.assignment.label}</AlertTitle>
+                  <AlertDescription>{props.assignment.blocked ?? props.assignment.detail}</AlertDescription>
+                </Alert>
+              ) : null}
+              {overview.version.open ? null : (
+                <Alert>
+                  <AlertDescription>{t('exam.detail.closed')}</AlertDescription>
+                </Alert>
+              )}
+            </div>
+          ) : null}
+          <Tabs value={tabs.includes(props.tab) ? props.tab : 'overview'} onValueChange={(value: ExamTab) => props.onTabChange(value)} className="gap-4 md:gap-5">
             <TabsList variant="line" aria-label={t('exam.detail.tabs')} data-part="cl/seg">
               {tabs.map((tab, index) => (
                 <TabsTrigger key={tab} value={tab} data-part={`cl/seg/${nth('a', index)}`}>
@@ -170,12 +167,12 @@ export function ExamDetailView(props: ExamDetailViewProps) {
                 </TabsTrigger>
               ))}
             </TabsList>
-          </div>
-          <TabsContent value="overview">{props.overviewTab}</TabsContent>
-          <TabsContent value="history">{props.historyTab}</TabsContent>
-          {tabs.includes('words') ? <TabsContent value="words">{props.wordsTab}</TabsContent> : null}
-        </Tabs>
-      </StagePageShell>
+            <TabsContent value="overview">{props.overviewTab}</TabsContent>
+            <TabsContent value="history">{props.historyTab}</TabsContent>
+            {tabs.includes('words') ? <TabsContent value="words">{props.wordsTab}</TabsContent> : null}
+          </Tabs>
+        </div>
+      </div>
       <ExamSettingsSheet {...props.startDialog} />
       <ExamRunningDialog {...props.runningDialog} />
       <ExamDownloadDialog {...props.downloadDialog} />

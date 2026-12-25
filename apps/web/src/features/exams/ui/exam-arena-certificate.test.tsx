@@ -24,12 +24,14 @@ describe('ExamArenaCertificate', () => {
     const writeText = vi.fn(async () => undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
 
-    renderWithIntl(<ExamArenaCertificate certificate={CERT} />)
+    const { container } = renderWithIntl(<ExamArenaCertificate certificate={CERT} />)
     expect(screen.getByText('Đấu trường TOPIK tháng 12')).toBeInTheDocument()
     expect(screen.getByText('Nguyễn Minh')).toBeInTheDocument()
     expect(screen.getByText('240/300')).toBeInTheDocument()
     expect(screen.getByText('#4/50')).toBeInTheDocument()
     expect(screen.getByText('Top 8%')).toBeInTheDocument()
+    expect(container.querySelector('[data-slot="section-surface"]')).toBeNull()
+    expect(container.querySelector('.bg-surface-tint')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Sao chép thành tích' }))
     expect(writeText).toHaveBeenCalledTimes(1)
