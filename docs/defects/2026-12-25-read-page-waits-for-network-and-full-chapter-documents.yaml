@@ -36,7 +36,7 @@ regression:
   risk: medium
   ref: apps/web/src/features/reading/screens/reading-screen.integration.test.tsx
   affected: Trang Đọc, trang chủ và chi tiết sách (cùng readEbookShelf, readEbookDetail và readLocalExerciseStats). Trong lúc chờ server, số chương và tiến độ lấy từ máy rồi đổi sang bản gộp khi server trả lời. Không đổi schema, đồng bộ hay đường ghi.
-  verified: Unit test của features/reading, features/ebooks, features/home (537 test) và packaged-sql. Đo lại trên Chromium, bản build e2e, 187 chương trên máy; chuyển tab sang /read với mạng 1500 ms còn 194–223 ms (trước 1580–1598), mất mạng còn 245–278 ms (trước 7115–7163). Tải lạnh vẫn 2847–3583 ms vì mở cơ sở dữ liệu cục bộ, theo dõi ở mục 2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly. verify:site --route /read --final yes sạch 4/4 dòng.
+  verified: Unit test của features/reading, features/ebooks, features/home (537 test) và packaged-sql. Đo lại trên Chromium, bản build e2e, 187 chương trên máy; chuyển tab sang /read với mạng 1500 ms còn 194–223 ms (trước 1580–1598), mất mạng còn 245–278 ms (trước 7115–7163). Tải lạnh /read với hàng đợi tải lên rỗng là 871–934 ms (mạng 0 ms) và 1042–1127 ms (mạng 1500 ms); số 2847–3583 ms ghi lúc đầu là do cách seed của phép đo, xem 2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue. verify:site --route /read --final yes sạch 4/4 dòng.
 prevention:
   - type: test
     what: reading-screen.integration.test.tsx có hai test, sách trên máy hiện khi server chưa trả lời, và bản server lần trước còn trên màn khi mở lại.
