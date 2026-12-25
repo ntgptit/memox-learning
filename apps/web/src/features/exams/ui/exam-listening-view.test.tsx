@@ -58,6 +58,7 @@ describe('ExamListeningView (SCR-C-EXAM-LISTENING-LAB)', () => {
     expect(blanks.length).toBeGreaterThanOrEqual(1)
     expect(blanks[0]).toHaveAttribute('data-size', 'inline')
     expect(blanks[0]?.closest('label')).toHaveClass('min-h-11')
+    expect(container.querySelector('[data-slot="section-surface"] .bg-surface-tint')).toBeNull()
     assertScreenContracts(container)
   })
 
@@ -79,6 +80,7 @@ describe('ExamListeningView (SCR-C-EXAM-LISTENING-LAB)', () => {
     unmount()
 
     const emptyView = await renderWithRouter(<ExamListeningView {...props({ status: 'empty', clips: [] })} />)
+    expect(emptyView.container.querySelector('[data-slot="section-surface"]')).toBeNull()
     assertScreenContracts(emptyView.container)
     emptyView.unmount()
 

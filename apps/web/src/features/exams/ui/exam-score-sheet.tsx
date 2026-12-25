@@ -52,12 +52,9 @@ export function ExamScoreSheet({ result, change, hasRuler, trialScope, review, d
     { label: t('exam.intro.durationLabel'), value: formatClock(result.durationMs) },
   ]
   return (
-    <section
-      aria-labelledby="exam-result-score"
-      className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10"
-    >
+    <div className="relative col-span-full flex flex-col gap-5 px-5 py-5 md:px-10 md:py-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        {trialScope === null ? null : <Badge variant="secondary">{trialScope}</Badge>}
+        {trialScope === null ? null : <Badge variant="secondary" className="self-start">{trialScope}</Badge>}
         <div data-part="band/head" className="flex flex-wrap items-center gap-2">
           <p data-part="band/meta" className="min-w-0 text-balance break-keep type-label text-muted-foreground">
             {t('exam.result.heading', { title: result.exam.title, scope: scopeLine(t, attempt.mode, attempt.skill) })}
@@ -80,7 +77,7 @@ export function ExamScoreSheet({ result, change, hasRuler, trialScope, review, d
           )}
         </div>
         <ActionGroup data-part="band/actions" className="pt-1">
-          <AppLink {...review} data-part="band/actions/review" className={buttonVariants({ size: 'lg' })}>
+          <AppLink {...review} data-primary-action="" data-part="band/actions/review" className={buttonVariants({ size: 'lg' })}>
             {t('exam.result.review')}
             <ChevronRightIcon data-icon="inline-end" aria-hidden="true" className="max-md:hidden" />
           </AppLink>
@@ -98,7 +95,7 @@ export function ExamScoreSheet({ result, change, hasRuler, trialScope, review, d
       </div>
       <dl
         data-part="band/stats"
-        className="grid shrink-0 grid-cols-3 gap-2 rounded-3xl border border-border bg-card p-3 large-type:max-sm:grid-cols-1 md:gap-3 md:p-4 lg:w-auto lg:min-w-96"
+        className="grid shrink-0 grid-cols-3 gap-4 border-t border-border pt-4 large-type:max-sm:grid-cols-1 lg:gap-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
       >
         {stats.map((stat) => (
           <div key={stat.label} className="flex min-w-0 flex-col-reverse justify-end gap-1">
@@ -107,6 +104,6 @@ export function ExamScoreSheet({ result, change, hasRuler, trialScope, review, d
           </div>
         ))}
       </dl>
-    </section>
+    </div>
   )
 }

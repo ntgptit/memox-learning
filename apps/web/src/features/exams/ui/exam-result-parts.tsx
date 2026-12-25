@@ -4,7 +4,6 @@ import { useIntl } from 'react-intl'
 import { Badge } from '@/components/ui/badge'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { BentoGrid, BentoGridItem, SectionSurface } from '@/shared/ui'
 
 import type { SectionScore } from '../domain/exam-model'
 import { percent, type GroupStanding, type LevelRuler } from '../domain/result-summary'
@@ -54,9 +53,9 @@ export function LevelRulerBlock({ ruler }: { ruler: LevelRuler }) {
   const reduced = useReducedMotion()
   const labels = spacedMarks(ruler.marks)
   return (
-    <SectionSurface as="section" slot="result-bands-card" aria-labelledby="exam-result-bands" data-part="bands" className="@container flex h-full flex-col p-5 md:p-6">
+    <section aria-labelledby="exam-result-bands" data-part="bands" className="@container flex h-full min-w-0 flex-col">
       <ExamGroupHeading id="exam-result-bands" title={t('exam.result.bands')} />
-      <div data-part="bands/ruler" className="@container flex flex-col gap-2 pb-4">
+      <div data-part="bands/ruler" className="@container flex flex-col gap-1.5 pb-3">
         <span aria-hidden="true" className="relative block h-2 rounded-full bg-rail">
           {ruler.fill <= 0 ? null : (
             <motion.span
@@ -92,8 +91,8 @@ export function LevelRulerBlock({ ruler }: { ruler: LevelRuler }) {
           </li>
         ))}
       </ul>
-      <p className="mt-auto pt-4 type-meta text-muted-foreground">{t('exam.result.levelNote')}</p>
-    </SectionSurface>
+      <p className="pt-3 type-meta text-muted-foreground">{t('exam.result.levelNote')}</p>
+    </section>
   )
 }
 
@@ -105,27 +104,23 @@ export function SectionScores({ sections }: { sections: readonly SectionScore[] 
       <h2 id="exam-result-sections" className="sr-only type-heading">
         {t('exam.result.sections')}
       </h2>
-      <BentoGrid as="ul" columns={2} stretchOddLast data-part="sections/rows">
+      <ul data-part="sections/rows" className={cn('grid gap-5 border-y border-border py-5', sections.length > 1 && 'md:grid-cols-2 md:gap-10')}>
         {sections.map((section) => {
           const blank = section.total - section.answered
           return (
-            <BentoGridItem as="li" key={section.skill}>
-              <SectionSurface surface="tray" className="flex h-full flex-col justify-between gap-4 p-5 md:p-6">
-                <div className="flex items-baseline justify-between gap-4">
-                  <span className="type-heading text-foreground">{t(SKILL_LABEL[section.skill])}</span>
-                  <span className="type-heading text-foreground tabular-nums">{t('exam.result.sectionScore', { score: section.score, max: section.maxScore })}</span>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Meter share={section.maxScore <= 0 ? 0 : section.score / section.maxScore} />
-                  <span className="type-meta text-muted-foreground">
-                    {blank > 0 ? t('exam.result.sectionLineBlank', { correct: section.correct, total: section.total, blank }) : t('exam.result.sectionLine', { correct: section.correct, total: section.total })}
-                  </span>
-                </div>
-              </SectionSurface>
-            </BentoGridItem>
+            <li key={section.skill} className="flex min-w-0 flex-col gap-2.5">
+              <div className="flex items-baseline justify-between gap-4">
+                <span className="type-heading text-foreground">{t(SKILL_LABEL[section.skill])}</span>
+                <span className="type-heading text-foreground tabular-nums">{t('exam.result.sectionScore', { score: section.score, max: section.maxScore })}</span>
+              </div>
+              <Meter share={section.maxScore <= 0 ? 0 : section.score / section.maxScore} />
+              <span className="type-meta text-muted-foreground">
+                {blank > 0 ? t('exam.result.sectionLineBlank', { correct: section.correct, total: section.total, blank }) : t('exam.result.sectionLine', { correct: section.correct, total: section.total })}
+              </span>
+            </li>
           )
         })}
-      </BentoGrid>
+      </ul>
     </section>
   )
 }
@@ -133,7 +128,7 @@ export function SectionScores({ sections }: { sections: readonly SectionScore[] 
 export function WeakGroups({ groups }: { groups: readonly GroupStanding[] }) {
   const t = useT()
   return (
-    <SectionSurface as="section" slot="result-weak-card" aria-labelledby="exam-result-weak" data-part="weak" className="@container flex h-full flex-col p-5 md:p-6">
+    <section aria-labelledby="exam-result-weak" data-part="weak" className="@container flex h-full min-w-0 flex-col">
       <ExamGroupHeading id="exam-result-weak" title={t('exam.result.weakGroups')} hint={t('exam.result.weakGroupsHint')} />
       <ul data-part="weak/rows" className="flex flex-col divide-y divide-border border-t border-border">
         {groups.map((group) => (
@@ -155,7 +150,7 @@ export function WeakGroups({ groups }: { groups: readonly GroupStanding[] }) {
           </li>
         ))}
       </ul>
-    </SectionSurface>
+    </section>
   )
 }
 
@@ -163,7 +158,7 @@ export function RecentAttempts({ points, attemptId, hint }: { points: readonly T
   const t = useT()
   const intl = useIntl()
   return (
-    <SectionSurface as="section" slot="result-recent-card" aria-labelledby="exam-result-recent" data-part="recent" className="@container flex h-full flex-col p-5 md:p-6">
+    <section aria-labelledby="exam-result-recent" data-part="recent" className="@container flex h-full min-w-0 flex-col">
       <ExamGroupHeading id="exam-result-recent" title={t('exam.result.recent')} hint={hint} />
       <div className="mt-auto flex flex-col justify-end pt-2">
         <ol className="flex h-48 items-end justify-around gap-4 border-b border-border">
@@ -178,6 +173,6 @@ export function RecentAttempts({ points, attemptId, hint }: { points: readonly T
           })}
         </ol>
       </div>
-    </SectionSurface>
+    </section>
   )
 }

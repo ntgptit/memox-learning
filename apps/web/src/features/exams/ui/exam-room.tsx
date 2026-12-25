@@ -4,7 +4,6 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Toggle } from '@/components/ui/toggle'
 import { useT } from '@/shared/hooks/use-t'
-import { SectionSurface } from '@/shared/ui'
 
 import type { ExamGroup } from '../domain/exam-model'
 
@@ -83,8 +82,8 @@ export function ExamRoomPanes({ context, contextKey, questionKey, rail, railLabe
       <div ref={questionRef} data-part="att/question" className="@container flex min-w-0 flex-1 flex-col bg-surface-tint px-4 py-4 md:px-6 md:py-6 lg:min-h-0 lg:flex-10 lg:overflow-y-auto lg:px-5 lg:py-6 xl:px-8 xl:py-8">
         <div className="mx-auto flex w-full max-w-180 min-w-0 flex-col gap-6">{children}</div>
       </div>
-      <aside aria-label={railLabel} data-part="att/panel" className="@container hidden min-w-0 flex-col gap-4 border-l border-border bg-surface-tint p-4 scrollbar-gutter-stable lg:flex lg:w-80 lg:shrink-0 lg:overflow-y-auto xl:w-88">
-        <SectionSurface radius="lg" className="flex min-w-0 flex-col gap-5 p-4">{rail}</SectionSurface>
+      <aside aria-label={railLabel} data-part="att/panel" className="@container hidden min-w-0 flex-col gap-5 border-l border-border bg-background p-5 scrollbar-gutter-stable lg:flex lg:w-80 lg:shrink-0 lg:overflow-y-auto xl:w-88">
+        {rail}
       </aside>
     </div>
   )

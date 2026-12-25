@@ -97,13 +97,11 @@ export function ExamPlacementView(props: ExamPlacementViewProps) {
   if (props.status === 'loading' || props.status === 'error') {
     return (
       <FocusPageShell slot="exam-placement-shell" width="narrow" topBar={topBar} mainClassName="gap-6 pt-6 md:pt-8">
-        <SectionSurface className="p-5 md:p-6">
-          {props.status === 'error' ? (
-            <ExamLoadError title="exam.placement.errorTitle" online={props.online} onRetry={props.onRetry} />
-          ) : (
-            <ExamRowsSkeleton rows={4} label={t('common.loading')} />
-          )}
-        </SectionSurface>
+        {props.status === 'error' ? (
+          <ExamLoadError title="exam.placement.errorTitle" online={props.online} onRetry={props.onRetry} />
+        ) : (
+          <ExamRowsSkeleton rows={4} label={t('common.loading')} />
+        )}
       </FocusPageShell>
     )
   }
@@ -139,7 +137,7 @@ export function ExamPlacementView(props: ExamPlacementViewProps) {
       }
     >
       {props.status === 'empty' ? (
-        <SectionSurface density="flush" className="px-2 md:p-4">
+        <div className="py-6 md:py-10">
           <Empty>
             <EmptyHeader>
               <EmptyMedia>
@@ -154,7 +152,7 @@ export function ExamPlacementView(props: ExamPlacementViewProps) {
               </AppLink>
             </EmptyContent>
           </Empty>
-        </SectionSurface>
+        </div>
       ) : !started && props.status === 'running' ? (
         <motion.section
           data-slot="section-surface"
@@ -179,7 +177,7 @@ export function ExamPlacementView(props: ExamPlacementViewProps) {
               onSelect={props.onSelectFormat}
             />
           ) : null}
-          <ActionGroup>
+          <ActionGroup className="justify-center">
             <Button size="lg" onClick={() => setStarted(true)}>
               <SparklesIcon data-icon="inline-start" aria-hidden="true" />
               {t('exam.placement.start')}
@@ -212,7 +210,7 @@ export function ExamPlacementView(props: ExamPlacementViewProps) {
             <p className="type-body text-muted-foreground">
               {glueLastWord(t('exam.placement.resultSummary', { correct: props.report.correct, total: props.report.answered }))}
             </p>
-            <ActionGroup>
+            <ActionGroup className="justify-center">
               <Button
                 size="lg"
                 onClick={() => {

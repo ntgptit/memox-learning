@@ -89,6 +89,8 @@ describe('ExamTimePacing', () => {
       />,
     )
     expect(container.querySelector('[data-part="pacing"]')).toHaveClass('@container')
+    expect(container.querySelector('[data-slot="section-surface"]')).toBeNull()
+    expect(screen.getByText('Nhanh & Đúng').closest('li')).not.toHaveClass('bg-success-muted')
     expect(screen.getByText('Nhanh & Đúng').closest('ul')).toHaveClass('grid-cols-1', '@xs:grid-cols-2')
   })
 
