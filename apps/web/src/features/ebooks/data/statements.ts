@@ -20,8 +20,8 @@ import selectEbookChaptersSql from './sql/select-ebook-chapters.sql?raw'
 import selectEbookDeviceCoverageSql from './sql/select-ebook-device-coverage.sql?raw'
 import selectEbookLibraryEntrySql from './sql/select-ebook-library-entry.sql?raw'
 import selectEbookLocalRevisionIdsSql from './sql/select-ebook-local-revision-ids.sql?raw'
+import selectEbookRevisionDocumentsSql from './sql/select-ebook-revision-documents.sql?raw'
 import selectEbookPublishedChapterCoverageSql from './sql/select-ebook-published-chapter-coverage.sql?raw'
-import selectEbookRevisionsForBookSql from './sql/select-ebook-revisions-for-book.sql?raw'
 import selectEbookSeriesSql from './sql/select-ebook-series.sql?raw'
 import selectEbookTranslationLanguagesSql from './sql/select-ebook-translation-languages.sql?raw'
 import selectEbookTranslationRevisionsSql from './sql/select-ebook-translation-revisions.sql?raw'
@@ -184,7 +184,6 @@ export interface EbookAnswerStatRow {
 
 export interface EbookRevisionDocRow {
   id: string
-  chapter_id: string
   document_json: string
 }
 
@@ -209,7 +208,7 @@ export const selectEbookPublishedChapterCoverage = defineStatement<[string], { p
 export const selectEbookDeviceCoverage = defineStatement<[], EbookDeviceCoverageRow>(selectEbookDeviceCoverageSql)
 export const selectEbookChapterStates = defineStatement<[string | null], EbookChapterStateRow>(selectEbookChapterStatesSql)
 export const selectEbookLocalRevisionIds = defineStatement<[string | null], { id: string }>(selectEbookLocalRevisionIdsSql)
-export const selectEbookRevisionsForBook = defineStatement<[string | null], EbookRevisionDocRow>(selectEbookRevisionsForBookSql)
+export const selectEbookRevisionDocuments = defineStatement<[SqlValue], EbookRevisionDocRow>(selectEbookRevisionDocumentsSql)
 export const selectEbookAnswerStats = defineStatement<[string | null], EbookAnswerStatRow>(selectEbookAnswerStatsSql)
 export const selectEbookLibraryEntry = defineStatement<[string], { id: string; deleted_at: string | null }>(selectEbookLibraryEntrySql)
 export const insertEbookLibraryEntry = defineStatement<[string, string, string, string]>(insertEbookLibraryEntrySql)
