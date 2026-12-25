@@ -18,7 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { DECK_CARD_FILTERS, DECK_CARD_SORTS, type DeckCardFilter, type DeckCardSort } from '@/features/catalogue'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
-import { ActionGroup, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
+import { ActionGroup, ROW_LIST } from '@/shared/ui'
 
 import type { DeckCardRowModel } from '../screens/deck-card-rows'
 
@@ -60,7 +60,7 @@ export function DeckCardList(props: DeckCardListProps) {
   const searchId = useId()
   return (
     <TooltipProvider delay={200}>
-      <div className="@container relative mx-auto flex w-full max-w-312 min-w-0 flex-col gap-8 px-4 pt-8 md:gap-10 md:px-6 md:pt-10">
+      <div className="@container relative mx-auto flex w-full max-w-312 min-w-0 flex-col gap-6 px-4 pt-6 md:gap-8 md:px-6 md:pt-8">
         <section data-part="sec" aria-labelledby="deck-cards-title" className="flex flex-col gap-4">
           <div data-part="sec/sh" className="flex flex-wrap items-center gap-2">
             <h2 data-part="sec/sh/h2" id="deck-cards-title" className="shrink-0 type-heading text-foreground">
@@ -113,7 +113,7 @@ export function DeckCardList(props: DeckCardListProps) {
             </DropdownMenu>
           </div>
           {searching ? (
-            <SectionSurface density="compact" radius="lg">
+            <div className="max-w-md">
               <InputGroup>
                 <InputGroupAddon>
                   <SearchIcon aria-hidden="true" />
@@ -139,30 +139,19 @@ export function DeckCardList(props: DeckCardListProps) {
                   </Tooltip>
                 </InputGroupAddon>
               </InputGroup>
-            </SectionSurface>
+            </div>
           ) : null}
           {cards.length === 0 ? (
-            <SectionSurface className="p-5 md:p-6">
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <SearchIcon aria-hidden="true" />
-                  </EmptyMedia>
-                  <EmptyTitle>{t('deck.page.noMatch')}</EmptyTitle>
-                </EmptyHeader>
-              </Empty>
-            </SectionSurface>
+            <Empty className="py-6 md:py-10">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <SearchIcon aria-hidden="true" />
+                </EmptyMedia>
+                <EmptyTitle>{t('deck.page.noMatch')}</EmptyTitle>
+              </EmptyHeader>
+            </Empty>
           ) : (
-            <ul
-              data-slot="section-surface"
-              data-surface="raised"
-              data-part="sec/rows"
-              aria-label={t('card.list.label')}
-              className={sectionSurfaceClassName({
-                density: 'flush',
-                className: 'flex flex-col divide-y divide-border overflow-hidden rounded-4xl',
-              })}
-            >
+            <ul data-part="sec/rows" aria-label={t('card.list.label')} className={ROW_LIST}>
               {cards.map((card, index) => (
                 <DeckCardRow
                   key={card.id}

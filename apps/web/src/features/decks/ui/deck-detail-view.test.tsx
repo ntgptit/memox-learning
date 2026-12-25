@@ -92,11 +92,12 @@ describe('DeckDetailHeader (S16, SCR-C-DECK-DETAIL)', () => {
     expect(again.container.querySelector('[data-slot="cover-illustration"]')).toHaveAttribute('data-key', art?.getAttribute('data-key'))
   })
 
-  it('draws the pencil of an empty deck inside a bento card with the way to a sub-deck (ST-C-DECK-DETAIL-EMPTY)', async () => {
+  it('draws the pencil of an empty deck flat on the page with the way to a sub-deck (ST-C-DECK-DETAIL-EMPTY)', async () => {
     const { container } = await renderWithRouter(<DeckDetailEmpty deckId="d1" />)
     expect(await screen.findByRole('link', { name: 'Tạo bộ con' })).toHaveAttribute('href', '/decks/new?parent=d1')
     expect(container.querySelector('[data-slot="cover-illustration"][data-key="14"]')).not.toBeNull()
-    expect(container.querySelector('.bg-surface-raised [data-slot="empty"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="empty"]')).not.toBeNull()
+    expect(container.querySelector('.bg-surface-raised')).toBeNull()
   })
 
   it('writes every number with the locale grouping and greys the figures that are zero', async () => {
@@ -111,27 +112,23 @@ describe('DeckDetailHeader (S16, SCR-C-DECK-DETAIL)', () => {
     expect(screen.getByText('Đã thuộc 0%, 0 trên 3.289 thẻ')).toBeInTheDocument()
   })
 
-  it('sets the cover in the first column of the four-column grid below from 1024 px, the text in the other three', async () => {
-    const { container } = await renderWithRouter(header(deck()))
-    expect(container.querySelector('[data-part="dhead"]')).toHaveClass('lg:grid', 'lg:grid-cols-4', 'lg:gap-x-6')
-    expect(container.querySelector('[data-part="dhead/txt"]')).toHaveClass('lg:col-span-3')
-  })
-
   it('says a hidden deck is hidden (ST-C-DECK-DETAIL-HIDDEN)', async () => {
     await renderWithRouter(header(deck({ hidden: true })))
     expect(await screen.findByText('Bộ này đang ẩn: không được học và không cộng vào bộ cha.')).toBeInTheDocument()
   })
 
-  it('frames the hero in the obsidian stage and floats stats and actions in the bento command tray', async () => {
+  it('holds the title, stats, progress, primary action and cover in one rounded dark stage block with no floating tray', async () => {
     const { container } = await renderWithRouter(<DeckDetailHeader deck={deck()} meta="Korean → Vietnamese · 12 thẻ" backPath="/decks/parent-1" menu={null} />)
-    const band = container.querySelector('[data-part="band"]')
-    expect(band).toHaveClass('bg-stage')
-    expect(within(band as HTMLElement).getByRole('link', { name: 'Bộ thẻ' })).toHaveAttribute('href', '/decks/parent-1')
-    expect(container.querySelector('[data-part="dhead/cvw"]')).toHaveClass('w-48', 'md:w-72', 'lg:w-auto')
+    const band = container.querySelector('[data-part="band"]') as HTMLElement
+    expect(band).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'rounded-4xl')
+    expect(screen.getByRole('link', { name: 'Bộ thẻ' })).toHaveAttribute('href', '/decks/parent-1')
+    expect(within(band).getByRole('link', { name: 'Ôn tập 6 thẻ' })).toHaveAttribute('data-primary-action', '')
+    expect(within(band).getByRole('progressbar', { name: 'Tiến độ Món ăn Hàn Quốc' })).toBeInTheDocument()
+    expect(container.querySelector('[data-part="dhead/cvw"]')).not.toBeNull()
     expect(container.querySelector('[data-part="dhead/h1"]')).toHaveClass('text-balance')
     expect(container.querySelector('[data-part="dhead/h1"]')?.textContent).toBe('Món ăn Hàn\u00a0Quốc')
-    expect(container.querySelector('[data-part="dhead/cl"]')).toHaveClass('items-end', 'sm:items-center')
-    expect(container.querySelector('[data-part="dhead/cl"]')?.parentElement).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')
+    expect(container.querySelector('[data-part="dhead/cl"]')).toHaveClass('items-end', 'md:items-center')
+    expect(container.querySelector('.bg-surface-raised')).toBeNull()
     assertScreenContracts(container)
   })
 })
@@ -139,46 +136,63 @@ describe('DeckDetailHeader (S16, SCR-C-DECK-DETAIL)', () => {
 describe('DeckSubDecks (ST-C-DECK-DETAIL-SUBDECKS)', () => {
   const children = [deck({ id: 'c1', name: 'Common' }), deck({ id: 'c2', name: 'Vitamin' })]
 
-  it('gives each sub-deck the ⋯ menu of the deck list and shows the given controls (ACT-C-DECK-DETAIL-SUB-MENU, -SUB-FILTER, -SUB-SORT)', async () => {
-    const { container } = await renderWithRouter(
-      <DeckSubDecks decks={children} total={2} coverTerms={new Map()} renderMenu={(child) => <button type="button">{`Menu ${child.name}`}</button>} controls={<div>Bộ lọc bộ con</div>} />,
-    )
-    expect(await screen.findByRole('heading', { level: 2, name: '2 bộ con' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Menu Common' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Menu Vitamin' })).toBeInTheDocument()
-    expect(container.querySelector('[data-part="sec"]')).toHaveClass('gap-8')
-    const head = screen.getByRole('heading', { level: 2 }).parentElement
-    expect(head).toHaveAttribute('data-part', 'sec/head')
-    expect(head).toHaveClass('gap-y-3')
-    expect(head).toContainElement(screen.getByText('Bộ lọc bộ con'))
-    assertScreenContracts(container)
+  it('gives each sub-deck the ⋯ menu of the deck list and shows flat rows on phone and covers on desktop (ACT-C-DECK-DETAIL-SUB-MENU, -SUB-FILTER, -SUB-SORT)', async () => {
+    const realMatchMedia = window.matchMedia
+    try {
+      window.matchMedia = (query: string) => ({ ...realMatchMedia(query), matches: false })
+      const phone = await renderWithRouter(
+        <DeckSubDecks decks={children} total={2} coverTerms={new Map()} renderMenu={(child) => <button type="button">{`Menu ${child.name}`}</button>} controls={<div>Bộ lọc bộ con</div>} />,
+      )
+      expect(await screen.findByRole('heading', { level: 2, name: '2 bộ con' })).toBeInTheDocument()
+      expect(screen.getByRole('list')).toHaveClass('divide-y', 'border-y')
+      expect(screen.getByRole('button', { name: 'Menu Common' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Menu Vitamin' })).toBeInTheDocument()
+      const head = screen.getByRole('heading', { level: 2 }).parentElement
+      expect(head).toHaveAttribute('data-part', 'sec/head')
+      expect(head).toContainElement(screen.getByText('Bộ lọc bộ con'))
+      assertScreenContracts(phone.container)
+      phone.unmount()
+
+      window.matchMedia = (query: string) => ({ ...realMatchMedia(query), matches: query === '(min-width: 48rem)' })
+      const desktop = await renderWithRouter(
+        <DeckSubDecks decks={children} total={2} coverTerms={new Map()} renderMenu={(child) => <button type="button">{`Menu ${child.name}`}</button>} />,
+      )
+      const grid = await screen.findByRole('list')
+      expect(grid).toHaveClass('grid', 'lg:grid-cols-4')
+      expect(grid.querySelectorAll('[data-slot="deck-cover"]')).toHaveLength(2)
+      assertScreenContracts(desktop.container)
+    } finally {
+      window.matchMedia = realMatchMedia
+    }
   })
 
   it('says so when the filter leaves no sub-deck, keeping the count of all of them in the heading (ST-C-DECK-DETAIL-SUBDECKS-FILTERED-EMPTY)', async () => {
     const { container } = await renderWithRouter(<DeckSubDecks decks={[]} total={2} coverTerms={new Map()} />)
     expect(await screen.findByRole('heading', { level: 2, name: '2 bộ con' })).toBeInTheDocument()
     expect(screen.getByText('Không có bộ thẻ nào khớp bộ lọc này.')).toBeInTheDocument()
-    expect(container.querySelector('.bg-surface-raised [data-slot="empty"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="empty"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="section-surface"]')).toBeNull()
     assertScreenContracts(container)
   })
 })
 
 describe('DeckDetailStatus', () => {
-  it('says the deck is gone, with a way back (ST-C-DECK-DETAIL-NOT-FOUND)', async () => {
+  it('says the deck is gone on a clean flat surface, with a way back (ST-C-DECK-DETAIL-NOT-FOUND)', async () => {
     const { container } = await renderWithRouter(<DeckDetailStatus status="missing" />)
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('Không tìm thấy bộ thẻ')
-    expect(alert.parentElement).toHaveClass('bg-surface-raised')
+    expect(container.querySelector('.bg-surface-raised')).toBeNull()
     expect(screen.getAllByRole('link', { name: 'Bộ thẻ' }).at(-1)).toHaveAttribute('href', '/decks')
     assertScreenContracts(container)
   })
 
-  it('shows a loading status with framed skeletons, and an error (ST-C-DECK-DETAIL-LOADING, -ERROR)', async () => {
+  it('shows a dark stage loading skeleton and a clean flat error (ST-C-DECK-DETAIL-LOADING, -ERROR)', async () => {
     const { container, unmount } = await renderWithRouter(<DeckDetailStatus status="loading" />)
     const status = await screen.findByRole('status', { name: 'Đang tải…' })
     expect(status).toHaveAttribute('aria-busy', 'true')
     expect(status).toHaveClass('sr-only', 'type-meta')
-    expect(container.querySelectorAll('.bg-surface-raised [data-slot="skeleton"]').length).toBeGreaterThan(0)
+    expect(container.querySelector('[data-part="band"]')).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'rounded-4xl')
+    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0)
     assertScreenContracts(container)
     unmount()
     const errorRender = await renderWithRouter(<DeckDetailStatus status="error" />)
@@ -367,29 +381,34 @@ function listProps(overrides: Partial<DeckCardListProps> = {}): DeckCardListProp
 }
 
 describe('DeckCardList (S16 cards)', () => {
-  it('lists each card in a bento list container as a link whose description is its status, led by its review box (ST-C-DECK-DETAIL-LOADED, ACT-C-DECK-DETAIL-OPEN-CARD)', async () => {
+  it('lists each card in a flat divider list as a link whose description is its status, led by CaptionedBoxMeter (ST-C-DECK-DETAIL-LOADED, ACT-C-DECK-DETAIL-OPEN-CARD)', async () => {
     const { container } = await renderWithRouter(<DeckCardList {...listProps()} />)
     expect(await screen.findByRole('heading', { name: '2 thẻ' })).toBeInTheDocument()
-    expect(container.querySelector('[data-part="sec/rows"]')).toHaveClass('rounded-4xl', 'bg-surface-raised', 'divide-y')
+    const rows = container.querySelector('[data-part="sec/rows"]')
+    expect(rows).toHaveClass('divide-y', 'border-y')
+    expect(rows).not.toHaveClass('bg-surface-raised')
     const link = screen.getByRole('link', { name: /김치찌개/ })
     expect(link).toHaveAttribute('href', '/decks/d1/cards/c1')
     expect(link).toHaveAccessibleDescription('Đến hạn')
-    expect(within(link).getByRole('img', { name: 'Hộp 4/7' })).toBeInTheDocument()
+    expect(within(link).getByRole('img', { name: 'Hộp 4/7' })).toHaveAttribute('data-slot', 'box-meter')
     expect(within(link).getByText('4/7')).toBeVisible()
     expect(within(link).getByText('김치찌개')).toHaveAttribute('lang', 'ko')
+    expect(within(link).getByText('김치찌개')).toHaveAttribute('data-free-name', '')
+    expect(within(link).getByText('canh kim chi')).toHaveAttribute('data-free-name', '')
     expect(screen.getByRole('link', { name: /국수/ })).toHaveAccessibleDescription('Hộp 3')
   })
 
-  it('searches the deck in a raised bar (ACT-C-DECK-DETAIL-SEARCH) and says when nothing matches in a bento card (ST-C-DECK-DETAIL-FILTERED-EMPTY)', async () => {
+  it('searches the deck flat (ACT-C-DECK-DETAIL-SEARCH) and says when nothing matches without a card wrapper (ST-C-DECK-DETAIL-FILTERED-EMPTY)', async () => {
     const onQueryChange = vi.fn()
     const { container } = await renderWithRouter(<DeckCardList {...listProps({ onQueryChange, cards: [], narrowed: true })} />)
     await userEvent.click(await screen.findByRole('button', { name: 'Tìm' }))
     const box = screen.getByRole('searchbox', { name: 'Tìm trong bộ thẻ' })
-    expect(box.closest('.bg-surface-raised')).not.toBeNull()
+    expect(box.closest('.bg-surface-raised')).toBeNull()
     await userEvent.type(box, 'k')
     expect(onQueryChange).toHaveBeenCalledWith('k')
     expect(screen.getByText('Không có thẻ nào khớp.')).toBeInTheDocument()
-    expect(container.querySelector('.bg-surface-raised [data-slot="empty"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="empty"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="section-surface"]')).toBeNull()
   })
 
   it('filters by stage including hidden cards and orders the cards (ACT-C-DECK-DETAIL-FILTER-STAGE, -SORT)', async () => {

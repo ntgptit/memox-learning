@@ -5,25 +5,22 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
-import { AppLink, BentoGrid, CoverIllustration, EMPTY_STATE_ILLUSTRATION, SectionSurface, StagePageShell } from '@/shared/ui'
+import { AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION, HUB_STAGE_BLOCK, HUB_STAGE_LIFT, HubStageWatermark, ROW_LIST } from '@/shared/ui'
 
 import type { DeckNode } from '../domain/deck-list-model'
 
-import { DECK_PAGE_SHELL, DeckMist } from './deck-blocks'
+import { DeckCoverTile } from './deck-cover-tile'
 import { DeckTile } from './deck-tile'
 
 export { DeckDetailHeader, type DeckDetailHeaderProps } from './deck-detail-header'
 
-const BODY_COLUMN = '@container relative mx-auto flex w-full max-w-312 min-w-0 flex-col gap-8 px-4 pt-8 md:gap-10 md:px-6 md:pt-10'
+const BODY_COLUMN = '@container relative mx-auto flex w-full max-w-312 min-w-0 flex-col gap-6 px-4 pt-6 md:gap-8 md:px-6 md:pt-8'
+const COVER_GRID = 'grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-10 lg:grid-cols-4 large-type:md:grid-cols-2 large-type:lg:grid-cols-3'
 
 function DeckPageFrame({ children }: { children: ReactNode }) {
-  return (
-    <div className={DECK_PAGE_SHELL}>
-      <DeckMist />
-      {children}
-    </div>
-  )
+  return <div className="flex flex-1 flex-col bg-background pb-14 md:pb-16">{children}</div>
 }
 
 export interface DeckSubDecksProps {
@@ -36,9 +33,10 @@ export interface DeckSubDecksProps {
 
 export function DeckSubDecks({ decks, total, renderMenu, controls }: DeckSubDecksProps) {
   const t = useT()
+  const covers = useFormFactor() === 'desktop'
   return (
     <div className={BODY_COLUMN}>
-      <section data-part="sec" aria-labelledby="deck-children-title" className="flex flex-col gap-8">
+      <section data-part="sec" aria-labelledby="deck-children-title" className="flex flex-col gap-6">
         <div data-part="sec/head" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <h2 id="deck-children-title" className="type-heading text-foreground">
             {t('deck.home.subDecks', { count: total })}
@@ -46,22 +44,25 @@ export function DeckSubDecks({ decks, total, renderMenu, controls }: DeckSubDeck
           {controls === undefined || controls === null ? null : <div className="min-w-0 md:basis-full">{controls}</div>}
         </div>
         {decks.length === 0 ? (
-          <SectionSurface className="p-5 md:p-6">
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <ListFilterIcon aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>{t('deck.filter.empty')}</EmptyTitle>
-              </EmptyHeader>
-            </Empty>
-          </SectionSurface>
+          <Empty className="py-6 md:py-10">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <ListFilterIcon aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle>{t('deck.filter.empty')}</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
         ) : (
-          <BentoGrid as="ul" columns={3} aria-label={t('deck.home.subTitle')}>
-            {decks.map((child) => (
-              <DeckTile key={child.id} deck={child} menu={renderMenu?.(child)} />
-            ))}
-          </BentoGrid>
+          <ul aria-label={t('deck.home.subTitle')} className={covers ? COVER_GRID : ROW_LIST}>
+            {decks.map((child, index) => {
+              const part = `g4/cvw${index === 0 ? '' : `-${index + 1}`}`
+              return covers ? (
+                <DeckCoverTile key={child.id} deck={child} part={part} menu={renderMenu?.(child)} />
+              ) : (
+                <DeckTile key={child.id} flat deck={child} part={part} menu={renderMenu?.(child)} />
+              )
+            })}
+          </ul>
         )}
       </section>
     </div>
@@ -72,23 +73,21 @@ export function DeckDetailEmpty({ deckId }: { deckId: string }) {
   const t = useT()
   return (
     <div className={BODY_COLUMN}>
-      <SectionSurface className="p-5 md:p-6">
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia>
-              <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-DECK-DETAIL-EMPTY']} seed="ST-C-DECK-DETAIL-EMPTY" className="size-28" />
-            </EmptyMedia>
-            <EmptyTitle>{t('card.list.emptyTitle')}</EmptyTitle>
-            <EmptyDescription>{t('card.list.emptyBody')}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent className="flex-row flex-wrap justify-center">
-            <AppLink to="/decks/new" search={{ parent: deckId }} className={buttonVariants({ variant: 'outline' })}>
-              <FolderPlusIcon data-icon="inline-start" aria-hidden="true" />
-              {t('deck.manage.addSub')}
-            </AppLink>
-          </EmptyContent>
-        </Empty>
-      </SectionSurface>
+      <Empty className="py-6 md:py-10">
+        <EmptyHeader>
+          <EmptyMedia>
+            <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-DECK-DETAIL-EMPTY']} seed="ST-C-DECK-DETAIL-EMPTY" className="size-28" />
+          </EmptyMedia>
+          <EmptyTitle>{t('card.list.emptyTitle')}</EmptyTitle>
+          <EmptyDescription>{t('card.list.emptyBody')}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent className="flex-row flex-wrap justify-center">
+          <AppLink to="/decks/new" search={{ parent: deckId }} className={buttonVariants({ variant: 'outline' })}>
+            <FolderPlusIcon data-icon="inline-start" aria-hidden="true" />
+            {t('deck.manage.addSub')}
+          </AppLink>
+        </EmptyContent>
+      </Empty>
     </div>
   )
 }
@@ -107,47 +106,43 @@ export function DeckDetailStatus({ status }: { status: 'loading' | 'error' | 'mi
   const t = useT()
   if (status === 'loading') {
     return (
-      <StagePageShell
-        surface="stage"
-        launchState="loading"
-        ariaBusy
-        bandClassName="px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-20"
-        band={
-          <div className="flex flex-col gap-3 md:gap-4">
-            <StatusBackLink />
-            <div aria-hidden="true" className="flex flex-col gap-4 lg:grid lg:grid-cols-4 lg:items-start lg:gap-x-6 lg:gap-y-0">
-              <Skeleton className="aspect-7/5 w-48 md:w-72 lg:w-auto" />
-              <div className="flex min-w-0 flex-1 flex-col gap-3 lg:col-span-3">
-                <Skeleton className="h-10 w-2/3" />
-                <Skeleton className="h-5 w-1/2" />
-              </div>
-            </div>
-          </div>
-        }
-        tray={
-          <SectionSurface surface="tray" className="flex flex-col gap-4 p-5 md:p-6">
-            <Skeleton aria-hidden="true" className="h-12 w-full" />
-          </SectionSurface>
-        }
-        bodyClassName="gap-8 pt-8 md:gap-10 md:pt-10"
-      >
-        <div aria-busy="true">
+      <DeckPageFrame>
+        <div data-launch-state="loading" aria-busy="true" className="mx-auto flex w-full max-w-312 min-w-0 flex-col gap-6 px-4 pt-4 md:gap-8 md:px-6 md:pt-5">
           <p role="status" aria-busy="true" aria-label={t('common.loading')} className="sr-only type-meta">
             {t('common.loading')}
           </p>
-          <SectionSurface className="flex flex-col gap-3 p-5 md:p-6">
-            <Skeleton aria-hidden="true" className="h-14 w-full" />
-            <Skeleton aria-hidden="true" className="h-14 w-full" />
-          </SectionSurface>
+          <StatusBackLink />
+          <div className={HUB_STAGE_LIFT}>
+            <div data-part="band" aria-hidden="true" className={HUB_STAGE_BLOCK}>
+              <HubStageWatermark />
+              <div className="relative flex flex-col gap-4 px-5 py-5 md:gap-5 md:px-10 md:py-8">
+                <Skeleton className="h-5 w-44" />
+                <Skeleton className="h-10 w-2/3" />
+                <Skeleton className="h-4 w-56" />
+                <Skeleton className="h-12 w-44" />
+              </div>
+            </div>
+          </div>
+          <ul aria-hidden="true" className={ROW_LIST}>
+            {[0, 1, 2].map((index) => (
+              <li key={index} className="flex min-h-18 items-center gap-4 py-3">
+                <Skeleton className="h-6 w-12" />
+                <div className="flex flex-1 flex-col gap-2">
+                  <Skeleton className="h-4 w-1/3" />
+                  <Skeleton className="h-3 w-1/4" />
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
-      </StagePageShell>
+      </DeckPageFrame>
     )
   }
   return (
     <DeckPageFrame>
       <div className="@container relative mx-auto flex w-full max-w-312 min-w-0 flex-col gap-6 px-4 pt-4 md:px-6 md:pt-6">
         <StatusBackLink />
-        <SectionSurface className="flex flex-col gap-4 p-5 md:p-6">
+        <div className="flex flex-col gap-4">
           <Alert variant={status === 'error' ? 'destructive' : 'default'}>
             <AlertTitle>{status === 'error' ? t('deck.list.errorTitle') : t('deck.page.missingTitle')}</AlertTitle>
             <AlertDescription>{status === 'error' ? t('deck.list.errorBody') : t('deck.detail.notFound')}</AlertDescription>
@@ -155,7 +150,7 @@ export function DeckDetailStatus({ status }: { status: 'loading' | 'error' | 'mi
           <AppLink to="/decks" className={buttonVariants({ variant: 'outline', className: 'self-start' })}>
             {t('deck.home.title')}
           </AppLink>
-        </SectionSurface>
+        </div>
       </div>
     </DeckPageFrame>
   )

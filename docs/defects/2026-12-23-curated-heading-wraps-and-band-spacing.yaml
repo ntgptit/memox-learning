@@ -1,7 +1,7 @@
 id: 2026-12-23-curated-heading-wraps-and-band-spacing
 analysis_version: 2
 title: Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px
-status: OPEN
+status: FIXED
 kind: technical
 found_by: agent
 severity: minor
@@ -15,9 +15,35 @@ detection: |
   Thấy khi chạy verify:site --route /curated --final yes với --text-size xl và --widths 768,1024 để kiểm lần hạ chiều cao DeckAreaTabs.
   Đo lại trên bản build không có thay đổi đó: hai lỗi y hệt, nên không do lần sửa này.
   Đo lại 2026-12-24 sau khi bỏ mức Rất lớn: ở Lớn (125%) tiêu đề không còn đỏ ở 360, 768, 1024 và 1440 px. Khoảng cách trong đầu trang ở 768 px vẫn đỏ, ở cả cỡ Mặc định và Lớn.
+escape: |
+  Lượt verify:site --final mặc định chỉ đo 360 và 1440 px ở cỡ chữ mặc định, không đo 768/1024 px nên lỗi luật 4 trong DeckListStageContent ở 768 px lọt qua tới khi chạy --widths 768,1024.
+direct_cause: |
+  CuratedLibraryView vẫn dùng StagePageShell cùng DeckListStageContent cũ (đệm mt-5 = 20 px giữa hai khối trong khi nhóm trên có gap-y-3 = 12 px, không đạt 2× ở 768 px).
+why_chain:
+  - Vì sao khoảng cách trong đầu trang vi phạm luật 4 ở 768 px? Khoảng giữa hàng tiêu đề và dòng dẫn là 20 px trong khi bên trong nhóm cách 12 px.
+  - Vì sao /curated vẫn dùng DeckListStageContent cũ? Đợt dựng lại /decks (PR #28) chỉ chuyển /decks sang DeckHubHead/DeckHubBar phẳng và để /curated lại cho đợt sau.
+  - Vì sao lỗi tồn tại lâu không bị phát hiện? Chưa có bước đo --widths 768,1024 cho /curated khi tách khỏi /decks.
+root_cause: |
+  /curated giữ lại thành phần đầu trang cũ DeckListStageContent sau khi /decks đã chuyển sang bố cục phẳng trên bg-background.
+fix: |
+  Chuyển CuratedLibraryView sang nền bg-background dùng chung DeckHubHead / DeckHubBar với /decks (xoá deck-list-stage.tsx không còn dùng), khoảng giữa nhóm 40 px và trong nhóm 20 px (đạt luật 4), bộ lọc và danh sách phẳng (hàng dưới md, lưới bìa DeckCover kind="curated" từ md).
+regression:
+  risk: low
+  affected: /curated (CuratedLibraryView) và /decks (dùng chung DeckHubHead/DeckHubBar)
+  verified: curated-library-view.test.tsx (6 test thấy đỏ trước khi sửa rồi xanh); verify:site --route /curated --final yes, --widths 768,1024 và --text-size lg --final yes đều sạch 2/2 dòng; verify:site --route /decks --final yes sạch 1/1 dòng.
+similar:
+  query: "rg -n 'DeckListStageContent' apps/web/src"
+  results:
+    - where: apps/web/src/features/decks/ui/curated-library-view.tsx
+      action: fixed
+      note: Đã chuyển sang DeckHubHead/DeckHubBar phẳng và xoá deck-list-stage.tsx.
 prevention:
+  - type: test
+    what: Test kiểm CuratedLibraryView dùng bg-background, bộ lọc phẳng và lưới bìa/hàng theo bề rộng khớp /decks.
+    ref: apps/web/src/features/decks/ui/curated-library-view.test.tsx
   - type: process
-    what: Sửa khi /curated được dựng lại theo công thức khối tối (dải tối cũ sẽ bỏ); đo lại bằng verify:screen --route /curated --widths 768,1024, thêm một lượt --text-size lg.
+    what: Đo /curated bằng verify:site --route /curated --final yes kèm --widths 768,1024 và --text-size lg.
 files:
-  - apps/web/src/features/decks/ui/deck-list-stage.tsx
+  - apps/web/src/features/decks/ui/curated-library-view.tsx
+  - apps/web/src/features/decks/ui/deck-hub-head.tsx
 tags: [curated, large-type, tablet, spacing]

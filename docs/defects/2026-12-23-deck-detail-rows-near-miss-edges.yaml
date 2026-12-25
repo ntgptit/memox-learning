@@ -1,7 +1,7 @@
 id: 2026-12-23-deck-detail-rows-near-miss-edges
 analysis_version: 2
 title: Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ
-status: OPEN
+status: FIXED
 kind: technical
 found_by: agent
 severity: minor
@@ -13,9 +13,44 @@ symptom: |
   Ở 360 px nền tối còn một cảnh báo: chữ "chương trình họp" nằm dưới nút "Ẩn khỏi các chế độ học" 4,5×2,5 px (đo lại 2026-12-24, đã có ở lượt đo trước đó).
 detection: |
   verify:site --site client --loop yes: 105/106 route sạch, chỉ route này đỏ. Đo lại với apps/web/src của main (a16b6ca) ra đúng 3 lỗi đó, nên không do bộ minh hoạ mới.
+escape: |
+  Thay đổi thêm nút ẩn thẻ và vẽ lại cột hộp ôn 7 bậc trong DeckCardRow không chạy verify:site --route cho trang một bộ thẻ trước khi merge, nên 24 lỗi near-miss của 7 cột bậc thang và lỗi vỡ dòng của link hàng bị lọt qua.
+direct_cause: |
+  DeckCardRow tự vẽ 7 cột bậc thang chiều cao khác nhau (BOX_BAR_HEIGHTS: h-1.5 đến h-6) thay vì dùng CaptionedBoxMeter chuẩn của shared/ui, gây 24 cặp mép trên/chiều cao lệch 1,5–8 px; đồng thời link hàng thẻ thấp hơn ngưỡng CONTROL_LINK_MAX_PX (72 px) và nghĩa thẻ không đánh dấu data-free-name nên bị máy đo bắt lỗi control-wraps / control-cut.
+why_chain:
+  - Vì sao có 24 lỗi near-miss trên danh sách thẻ? 7 cột span trong CardBox có chiều cao tăng từng nấc 2–4 px cạnh nhau.
+  - Vì sao CardBox tự vẽ bậc thang thay vì dùng thanh 7 đoạn chuẩn? Được viết riêng trong deck-card-row.tsx trước khi chuẩn hoá toàn bộ sang CaptionedBoxMeter ở shared/ui.
+  - Vì sao nghĩa "chương trình họp" bị báo control-wraps / control-cut? Link cả hàng chỉ cao dưới 72 px (bị coi là điều khiển nhỏ thay vì hàng) và phần tử chữ không gắn data-free-name với text-balance.
+root_cause: |
+  DeckCardRow vẽ riêng thành phần hộp ôn thay vì dùng CaptionedBoxMeter của shared/ui (trái luật DESIGN.md) và không căn chiều cao hàng thẻ theo chuẩn link hàng.
+fix: |
+  Thay CardBox tự vẽ bằng CaptionedBoxMeter (shared/ui) 7 đoạn ngang cao đều nhau; đưa danh sách thẻ sang ROW_LIST phẳng trên bg-background; đặt chiều cao hàng min-h-19 trên điện thoại (md:min-h-16), gắn data-free-name cho từ/phiên âm/nghĩa/ghi chú và text-balance cho nghĩa thẻ; đồng bộ đầu trang về một khối tối bo 4 góc chứa việc chính (Phương án A).
+regression:
+  risk: low
+  affected: /decks/$deckId (DeckDetailHeader, DeckCardList, DeckCardRow, DeckSubDecks)
+  verified: deck-detail-view.test.tsx (33 test xanh, gồm test kiểm CaptionedBoxMeter data-slot="box-meter" và data-free-name); verify:site --route /decks/00000000-0000-4000-8000-00000000d002 sạch ở --final yes, --widths 768,1024 và --text-size lg --final yes (0 near miss, 0 covered, 0 control-wraps); /decks/...d010 (bộ con) và /decks/...d020 (bộ trống) sạch ở --final yes.
+similar:
+  query: "rg -n 'summarizeSrsBox|BOX_BAR_HEIGHTS' apps/web/src"
+  results:
+    - where: apps/web/src/features/decks/ui/deck-card-row.tsx
+      action: fixed
+      note: Đã chuyển sang CaptionedBoxMeter của shared/ui.
+    - where: apps/web/src/features/decks/ui/search-results.tsx
+      action: not_applicable
+      note: Đã dùng BoxMeter chuẩn của shared/ui.
+    - where: apps/web/src/features/stats/ui/box-count-rows.tsx
+      action: not_applicable
+      note: Đã dùng BoxMeter chuẩn của shared/ui.
 prevention:
-  - type: process
-    what: Sửa ở việc riêng của danh sách thẻ rồi đo lại route bằng verify:site --route; lượt đêm đang phải đỏ ở route này.
+  - type: test
+    what: Test kiểm DeckCardRow vẽ hộp ôn bằng CaptionedBoxMeter (data-slot="box-meter") và gắn data-free-name cho từ và nghĩa.
+    ref: apps/web/src/features/decks/ui/deck-detail-view.test.tsx
+  - type: convention
+    what: Hộp ôn từng thẻ luôn dùng BoxMeter/CaptionedBoxMeter của shared/ui, không vẽ cột bậc thang riêng.
+    ref: DESIGN.md
 files:
+  - apps/web/src/features/decks/ui/deck-card-row.tsx
+  - apps/web/src/features/decks/ui/deck-card-list.tsx
+  - apps/web/src/features/decks/ui/deck-detail-header.tsx
   - apps/web/src/features/decks/ui/deck-detail-view.tsx
 tags: [verify-site, near-miss, card-list]

@@ -92,4 +92,10 @@ describe('collectRowMisalign in the browser', () => {
     // One item a line (a list down the page) is not a row.
     assert.deepEqual(await measure(`<ul style="list-style:none;margin:0;padding:0">${caption('A', '1')}${caption('a much longer name here', '2')}</ul>`), [])
   })
+
+  it('ignores aria-hidden decorative layers inside a slot (e.g. a folder cover beside a fanned deck cover)', async () => {
+    const folder = '<div data-slot="deck-cover" style="position:relative;width:150px;height:120px"><span aria-hidden="true" style="position:absolute;top:0;height:16px;width:48px"></span><span aria-hidden="true" style="position:absolute;top:16px;height:100px;width:150px"></span><div style="margin-top:24px;height:96px">Folder</div></div>'
+    const deck = '<div data-slot="deck-cover" style="position:relative;width:150px;height:120px"><span aria-hidden="true" style="position:absolute;top:14px;height:90px;width:130px"></span><span aria-hidden="true" style="position:absolute;top:14px;height:90px;width:130px"></span><div style="margin-top:12px;height:96px">Deck</div></div>'
+    assert.deepEqual(await measure(`<div style="display:flex;gap:16px">${folder}${deck}</div>`), [])
+  })
 })
