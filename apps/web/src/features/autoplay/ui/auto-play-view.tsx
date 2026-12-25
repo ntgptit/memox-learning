@@ -1,6 +1,7 @@
 import { PauseIcon, PlayIcon, Volume2Icon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { useCardFontStyle } from '@/shared/hooks/use-card-font'
 import { useLanguageName } from '@/features/study'
@@ -38,9 +39,9 @@ export function AutoPlayCard({ front, back, position, paused, stalled, onToggle 
   return (
     <>
       {stalled === null ? null : (
-        <p role="alert" className="w-full max-w-155 rounded-2xl border border-destructive/25 bg-destructive-muted px-4 py-3 text-center text-balance text-destructive type-label">
-          {stalled}
-        </p>
+        <Alert variant="destructive" className="w-full max-w-155">
+          <AlertTitle>{stalled}</AlertTitle>
+        </Alert>
       )}
       <p data-part="focusmain/meta" className="text-muted-foreground type-label">{position}</p>
       <div data-object="" aria-live="polite" onClick={stalled === null ? onToggle : undefined} className={cn('w-full max-w-155 scheme-paper pr-6 pb-8 pl-8 md:pt-2 md:pr-8 md:pb-16 md:pl-11', stalled !== null && 'grayscale')}>

@@ -1,5 +1,6 @@
 import { BookOpenIcon, ChartColumnIcon, CheckIcon, ChevronDownIcon, CircleAlertIcon, EllipsisIcon, EyeIcon, EyeOffIcon, ImagesIcon, ListChecksIcon, PencilIcon, PlayIcon, SendIcon, Trash2Icon } from 'lucide-react'
 
+import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -153,12 +154,12 @@ export function AuthoringHeader({ editor, checks, links, matchesMedia }: Authori
             {glueLastWord(editor.exam.title)}
           </h1>
           <div className="flex flex-wrap items-center gap-2 type-meta text-muted-foreground">
-            <span className="inline-flex items-center rounded-full border border-border bg-card px-3 py-1 type-meta text-foreground">
+            <Badge variant="outline">
               {t(editor.draft ? 'admin.exams.exam.draft' : 'class.exams.statusPublished')}
-            </span>
-            <span className="inline-flex items-center rounded-full border border-border bg-card px-3 py-1 type-meta tabular-nums text-foreground">
+            </Badge>
+            <Badge variant="outline" className="tabular-nums">
               {questionFill}
-            </span>
+            </Badge>
             {editor.exam.kind === 'practice' ? <span>{t('admin.exams.kind.practice')}</span> : null}
             <span>{editor.frame.formatName}{'\u00A0· '}{skillName}</span>
           </div>

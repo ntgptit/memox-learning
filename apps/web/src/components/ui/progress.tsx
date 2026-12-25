@@ -14,7 +14,7 @@ function Progress({
 }: ProgressPrimitive.Root.Props & {
   secondaryValue?: number
   size?: "default" | "sm" | "xs"
-  tone?: "default" | "story"
+  tone?: "default" | "story" | "success" | "destructive"
 }) {
   const primary = typeof value === "number" ? Math.max(0, Math.min(100, value)) : 0
   const secondary =
@@ -47,7 +47,9 @@ function Progress({
             "relative",
             size !== "default" && "rounded-full",
             showSecondary && primary > 0 && "ring-2 ring-rail",
-            tone === "story" && "bg-rail-fill-story"
+            tone === "story" && "bg-rail-fill-story",
+            tone === "success" && "bg-success",
+            tone === "destructive" && "bg-destructive"
           )}
         />
       </ProgressTrack>

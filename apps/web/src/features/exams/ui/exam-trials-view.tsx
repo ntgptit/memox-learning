@@ -116,9 +116,9 @@ export function ExamTrialsView(props: ExamTrialsViewProps) {
               <p data-part="lead" className="text-pretty type-lead text-muted-foreground">
                 {t('exam.trial.lead')}
               </p>
-              <span className="inline-flex w-fit items-center rounded-full border border-border bg-card px-3 py-1 type-meta tabular-nums text-foreground">
+              <Badge variant="outline" className="tabular-nums">
                 {countLabel}
-              </span>
+              </Badge>
             </div>
             {props.canStart ? (
               <Button size="lg" onClick={props.onStartRequest} disabled={props.starting} className="shrink-0 max-md:w-full">
