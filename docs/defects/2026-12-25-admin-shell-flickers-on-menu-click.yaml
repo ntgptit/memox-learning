@@ -1,0 +1,69 @@
+id: 2026-12-25-admin-shell-flickers-on-menu-click
+analysis_version: 2
+title: Shell quản trị (sidebar và header) nháy và dịch chuyển khi chọn mục menu
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [admin, shell]
+class: ui-regression
+pattern: partial-rollout
+reported: |
+  Khi chọn menu ở admin thì bị nháy shell, hãy điều tra nguyên nhân và fix
+symptom: |
+  Khi bấm chọn một mục bất kỳ trong menu quản trị (`/admin` -> `/admin/users`...), toàn bộ thanh bên trái (sidebar) và thanh tiêu đề dính phía trên (header) đều mờ đi rồi hiện lại kèm dịch dọc 6 px trong suốt quá trình chuyển trang, tạo cảm giác nháy shell.
+detection: |
+  Người dùng báo khi bấm menu ở trang quản trị; tái hiện bằng Playwright trên Chromium thật ở `/admin` -> `/admin/users` (1440 px sáng/tối) bằng cách dừng animation View Transition tại 65 ms: `[data-slot="sidebar-container"]` và header đều có `view-transition-name: none`, vùng sidebar lệch 18.483 px (sáng) / 28.471 px (tối, delta màu tới 175) và vùng header lệch 5.078–5.476 px (delta tới 182) so với trạng thái sau chuyển trang.
+direct_cause: |
+  `apps/web/src/app/router.ts` bật `defaultViewTransition` với kiểu `['page']` cho mọi lần đổi đường dẫn (cả `_app` lẫn `_admin`), trong đó `::view-transition-old(root)` chạy `page-out` (opacity 1 -> 0 trong 90 ms) và `::view-transition-new(root)` chạy `page-in` (opacity 0 -> 1 và `translateY(6px)` trong 220 ms). `apps/web/src/shared/styles/behaviour.css` chỉ gắn `view-transition-name` riêng để giữ đứng yên cho ba thanh của site học (`top-bar`, `phone-bar`, `tab-bar`), không gắn cho `[data-slot='sidebar-container']` và thanh `<header>` của `AdminFrame` (thậm chí `<header>` chưa có `data-slot`), nên toàn bộ shell quản trị bị gộp vào snapshot `root` và chạy animation `page-out`/`page-in` theo nội dung.
+why_chain:
+  - Khi bấm mục menu ở admin, toàn bộ sidebar và header mờ đi rồi trồi lên 6 px vì chúng bị chụp chung vào `::view-transition-old(root)` / `::view-transition-new(root)` thay vì tách thành lớp riêng đứng yên.
+  - Hai thành phần shell của `AdminFrame` không có quy tắc `view-transition-name` trong `behaviour.css` (và `<header>` của `AdminFrame` không có `data-slot`) vì khi bật `defaultViewTransition` toàn router và viết quy tắc giữ khung đứng yên, việc áp quy tắc chỉ làm cho ba slot của `LearnerFrame` (`top-bar`, `phone-bar`, `tab-bar`).
+  - Hai bài test hợp đồng `page-transition.contract.test.ts` và `behaviour-layers.contract.test.ts` chỉ kiểm danh sách cứng ba slot của site học mà không đối chiếu đầy đủ các khung layout của cả hai site (`_app` và `_admin`) cũng như không kiểm sự tồn tại của `data-slot` tương ứng trong component.
+root_cause: |
+  Áp dụng cơ chế ghim shell trong View Transition theo kiểu làm dở (chỉ phủ `LearnerFrame`, bỏ sót `AdminFrame` dù `defaultViewTransition` áp cho toàn bộ router) và test hợp đồng chỉ khoá cứng danh sách slot của site học thay vì phủ cả hai site.
+fix: |
+  Thêm `data-slot="admin-header"` cho `<header>` trong `apps/web/src/app/admin/admin-frame.tsx`; thêm quy tắc `view-transition-name` cho `[data-slot='sidebar-container']` và `[data-slot='admin-header']` dưới `:root:active-view-transition-type(page)` trong `apps/web/src/shared/styles/behaviour.css`; đồng thời thêm quy tắc `::view-transition-old(*):only-child` / `::view-transition-new(*):only-child` trong `@media (prefers-reduced-motion: no-preference)` để thanh khung không đứng đơ khi đổi giữa hai site hoặc vào/ra màn tập trung (`immersive`).
+escape: |
+  Kiểm tra tĩnh và unit test (`page-transition.contract.test.ts`, `behaviour-layers.contract.test.ts`) chỉ liệt kê ba slot của site học (`top-bar`, `phone-bar`, `tab-bar`). Ảnh chụp `verify:screen` chụp trạng thái đã lắng sau chuyển trang nên không bắt được khung hình giữa lúc chạy View Transition.
+regression:
+  risk: low
+  affected: Chuyển trang giữa các route trong `_admin` (desktop mở rộng, desktop thu gọn, điện thoại 360 px), chuyển giữa `_admin` và `_app` hoặc màn `immersive`, và chuyển trang trong `_app` dùng chung `behaviour.css`.
+  verified: |
+    Chạy `page-transition.contract.test.ts`, `behaviour-layers.contract.test.ts`, `admin-frame.test.tsx`, `admin-layout.test.tsx`, và chụp lại Chromium thật tại t=65 ms giữa View Transition (1440 px sáng/tối/thu gọn và 360 px sáng): vùng sidebar giảm từ 18.483–28.471 px lệch (delta 175) xuống 0–5 px (delta <= 5), vùng header giảm từ 5.078–5.476 px (delta 182) xuống delta <= 4.
+  ref: apps/web/src/shared/styles/page-transition.contract.test.ts
+similar:
+  query: rg -n "AppFrame|SidebarProvider|StickyBar|TopBar|PhoneBar|TabBar|Outlet" apps/web/src/app/ apps/web/src/routes/
+  results:
+    - where: apps/web/src/app/shell/learner-frame.tsx
+      action: not_applicable
+      note: Đã gắn `data-slot="top-bar"`, `phone-bar`, `tab-bar` và đã có quy tắc `view-transition-name` trong `behaviour.css`.
+    - where: apps/web/src/app/admin/admin-frame.tsx
+      action: fixed
+      note: Đã thêm `data-slot="admin-header"` và ghim cả `sidebar-container` lẫn `admin-header` trong `behaviour.css`.
+    - where: apps/web/src/app/layout/auth-layout.tsx
+      action: not_applicable
+      note: Chỉ bọc `<main><Outlet /></main>`, không có thanh điều hướng cố định.
+    - where: apps/web/src/app/layout/root-layout.tsx
+      action: not_applicable
+      note: Chỉ gắn Toaster, ToastBridge, StaleBuildNotice và Outlet, không có thanh shell.
+    - where: apps/web/src/app/dev/showcase-frame.tsx
+      action: not_applicable
+      note: Trang lab `/dev` một route duy nhất, dùng `Sidebar collapsible="none"` không sinh `sidebar-container`.
+    - where: apps/web/src/shared/ui/app/sticky-bar.tsx
+      action: not_applicable
+      note: Thanh dính riêng của từng màn Focus (`exam-attempt-bars`, `exam-drill-view`, `exam-listening-view`, `exam-placement-view`), không phải khung giữ nguyên khi đổi route.
+prevention:
+  - type: guard
+    what: Mở rộng `page-transition.contract.test.ts` để kiểm cả 5 slot khung của hai site (`top-bar`, `phone-bar`, `tab-bar`, `sidebar-container`, `admin-header`), đối chiếu trực tiếp file nguồn có phát `data-slot="<tên>"` tương ứng, và khoá quy tắc `:only-child` cho chuyển đổi giữa các site/màn tập trung.
+    ref: apps/web/src/shared/styles/page-transition.contract.test.ts
+  - type: test
+    what: Mở rộng `behaviour-layers.contract.test.ts` và thêm test trong `admin-frame.test.tsx` xác nhận `AdminFrame` phát đúng `sidebar-container` và `admin-header` và giữ nguyên hai node này khi chọn mục menu.
+    ref: apps/web/src/app/admin/admin-frame.test.tsx
+files:
+  - apps/web/src/app/admin/admin-frame.tsx
+  - apps/web/src/shared/styles/behaviour.css
+  - apps/web/src/shared/styles/page-transition.contract.test.ts
+  - apps/web/src/shared/styles/behaviour-layers.contract.test.ts
+  - apps/web/src/app/admin/admin-frame.test.tsx
+tags: [admin, shell, view-transition, flicker, sidebar, header]
