@@ -192,7 +192,7 @@ export function WorkbenchShell({ header, nav, preview, hasPanes = true, classNam
             {children}
           </div>
           {showPreview ? (
-            <div data-slot="workbench-preview" className="@container hidden min-w-0 shrink-0 xl:sticky xl:top-16 xl:z-20 xl:block xl:w-90 xl:max-h-admin-workbench xl:overflow-y-auto 2xl:w-102">
+            <div data-slot="workbench-preview" tabIndex={0} className="@container hidden min-w-0 shrink-0 xl:sticky xl:top-16 xl:z-20 xl:block xl:w-90 xl:max-h-admin-workbench xl:overflow-y-auto 2xl:w-102">
               {preview}
             </div>
           ) : null}

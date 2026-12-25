@@ -19,6 +19,7 @@ import { Route as AppExamsRouteImport } from './../routes/_app/exams'
 import { Route as AppHelpRouteImport } from './../routes/_app/help'
 import { Route as AppMenuRouteImport } from './../routes/_app/menu'
 import { Route as AppNotificationsRouteImport } from './../routes/_app/notifications'
+import { Route as AppReadRouteImport } from './../routes/_app/read'
 import { Route as AppSearchRouteImport } from './../routes/_app/search'
 import { Route as AppStoriesRouteImport } from './../routes/_app/stories'
 import { Route as AuthForgotPasswordRouteImport } from './../routes/_auth/forgot-password'
@@ -175,6 +176,11 @@ const AppMenuRoute = AppMenuRouteImport.update({
 const AppNotificationsRoute = AppNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReadRoute = AppReadRouteImport.update({
+  id: '/read',
+  path: '/read',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSearchRoute = AppSearchRouteImport.update({
@@ -770,6 +776,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof AppHelpRoute
   '/menu': typeof AppMenuRoute
   '/notifications': typeof AppNotificationsRoute
+  '/read': typeof AppReadRoute
   '/search': typeof AppSearchRoute
   '/stories': typeof AppStoriesRouteWithChildren
   '/forgot-password': typeof AuthForgotPasswordRoute
@@ -887,6 +894,7 @@ export interface FileRoutesByTo {
   '/help': typeof AppHelpRoute
   '/menu': typeof AppMenuRoute
   '/notifications': typeof AppNotificationsRoute
+  '/read': typeof AppReadRoute
   '/search': typeof AppSearchRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
@@ -1005,6 +1013,7 @@ export interface FileRoutesById {
   '/_app/help': typeof AppHelpRoute
   '/_app/menu': typeof AppMenuRoute
   '/_app/notifications': typeof AppNotificationsRoute
+  '/_app/read': typeof AppReadRoute
   '/_app/search': typeof AppSearchRoute
   '/_app/stories': typeof AppStoriesRouteWithChildren
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -1126,6 +1135,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/menu'
     | '/notifications'
+    | '/read'
     | '/search'
     | '/stories'
     | '/forgot-password'
@@ -1243,6 +1253,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/menu'
     | '/notifications'
+    | '/read'
     | '/search'
     | '/forgot-password'
     | '/login'
@@ -1360,6 +1371,7 @@ export interface FileRouteTypes {
     | '/_app/help'
     | '/_app/menu'
     | '/_app/notifications'
+    | '/_app/read'
     | '/_app/search'
     | '/_app/stories'
     | '/_auth/forgot-password'
@@ -1552,6 +1564,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/read': {
+      id: '/_app/read'
+      path: '/read'
+      fullPath: '/read'
+      preLoaderRoute: typeof AppReadRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/search': {
@@ -2542,6 +2561,7 @@ interface AppRouteChildren {
   AppHelpRoute: typeof AppHelpRoute
   AppMenuRoute: typeof AppMenuRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
+  AppReadRoute: typeof AppReadRoute
   AppSearchRoute: typeof AppSearchRoute
   AppStoriesRoute: typeof AppStoriesRouteWithChildren
   AppClassesClassIdRoute: typeof AppClassesClassIdRoute
@@ -2590,6 +2610,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppHelpRoute: AppHelpRoute,
   AppMenuRoute: AppMenuRoute,
   AppNotificationsRoute: AppNotificationsRoute,
+  AppReadRoute: AppReadRoute,
   AppSearchRoute: AppSearchRoute,
   AppStoriesRoute: AppStoriesRouteWithChildren,
   AppClassesClassIdRoute: AppClassesClassIdRoute,

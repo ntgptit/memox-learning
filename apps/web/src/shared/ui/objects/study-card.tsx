@@ -55,7 +55,7 @@ const HEADER: Readonly<Record<StudyCardSize, string>> = {
 const READING: Readonly<Record<StudyCardSize, string>> = {
   hero: 'mt-1.5 last:mb-auto type-body md:mt-2.5',
   stage: 'mt-2 last:mb-auto type-body',
-  laptop: 'mt-1.5 last:mb-auto type-meta',
+  laptop: 'mt-1.5 text-center last:mb-auto type-meta',
   session: 'mt-1.5 last:mb-auto type-body md:mt-2.5',
   game: 'mt-1.5 last:mb-auto type-body md:mt-2.5',
   small: 'mt-1.5 last:mb-auto type-meta',
@@ -64,7 +64,7 @@ const READING: Readonly<Record<StudyCardSize, string>> = {
 const FOOTER: Readonly<Record<StudyCardSize, string>> = {
   hero: 'type-body',
   stage: 'type-body',
-  laptop: 'type-meta',
+  laptop: 'justify-center text-center type-meta',
   session: 'type-body',
   game: 'type-body',
   small: 'type-meta',
@@ -108,7 +108,7 @@ const WORD_FIT: Readonly<Record<StudyCardSize, FitTextRange>> = {
 const WORD: Readonly<Record<StudyCardSize, string>> = {
   hero: 'mt-2.5 first:mt-auto last:mb-auto type-card-word-hero md:mt-7',
   stage: 'mt-4 first:mt-auto last:mb-auto type-card-word-hero',
-  laptop: 'mt-3 first:mt-auto last:mb-auto type-card-word-small',
+  laptop: 'mt-auto w-full text-center last:mb-auto type-card-word-small',
   session: 'mt-8 first:mt-auto last:mb-auto type-card-word-session md:mt-10',
   game: 'mt-6 first:mt-auto last:mb-auto type-card-word-session md:mt-10',
   small: 'mt-1.5 first:mt-auto last:mb-auto type-card-word-small',

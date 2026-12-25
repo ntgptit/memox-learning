@@ -85,6 +85,14 @@ describe('DeckFormView (S17, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT)', () => {
     expect(screen.queryByText('Korean')).not.toBeInTheDocument()
   })
 
+  it('shows the short side names over the two language boxes at the large text size, so both labels keep one line', async () => {
+    await renderWithRouter(<Harness onSubmit={vi.fn()} initial={{ firstLanguageId: '1', secondLanguageId: '2' }} />)
+    for (const [long, short] of [['Ngôn ngữ từ vựng (mặt trước)', 'Mặt trước'], ['Ngôn ngữ nghĩa (mặt sau)', 'Mặt sau']]) {
+      expect(await screen.findByText(long!)).toHaveClass('large-type:hidden')
+      expect(screen.getByText(short!)).toHaveClass('hidden', 'large-type:inline')
+    }
+  })
+
   it('previews the cover with the default picture, seeded like its tone (ADR 0008)', async () => {
     const { container } = await renderWithRouter(<Harness onSubmit={vi.fn()} />)
     await screen.findByRole('textbox', { name: 'Tên bộ thẻ' })

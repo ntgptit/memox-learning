@@ -43,6 +43,13 @@ describe('StageNotice', () => {
     expect(screen.getByText('Tạo bộ đầu tiên.').parentElement).not.toHaveClass('col-span-2')
   })
 
+  it('keeps title, sentence and action in one column from top to bottom when the large text size hides the picture (defect 2026-12-24-notice-sentence-jumps-beside-title-when-picture-hides)', () => {
+    const { container } = renderWithIntl(<StageNotice title="Chưa có bài học nào" body="Bạn có thể học thẻ của mình." illustration="ST-C-MY-CLASSES-EMPTY" action={<a href="/x">Mở</a>} />)
+    expect(screen.getByRole('heading')).toHaveClass('col-start-1', 'row-start-1', 'md:large-type:col-span-2')
+    expect(screen.getByText('Bạn có thể học thẻ của mình.').parentElement).toHaveClass('col-start-1', 'row-start-2')
+    expect(container.querySelector('[data-part="band/foot"]')).toHaveClass('row-start-3')
+  })
+
   it('announces a failed read as an error block and offers one filled button to try again', async () => {
     const onRetry = vi.fn()
     const { container } = renderWithIntl(<StageNotice kind="error" title="Không tải được" body="Thử lại sau." onRetry={onRetry} />)

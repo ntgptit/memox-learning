@@ -14,9 +14,10 @@ symptom: |
 detection: |
   Thấy khi chạy verify:site --route /curated --final yes với --text-size xl và --widths 768,1024 để kiểm lần hạ chiều cao DeckAreaTabs.
   Đo lại trên bản build không có thay đổi đó: hai lỗi y hệt, nên không do lần sửa này.
+  Đo lại 2026-12-24 sau khi bỏ mức Rất lớn: ở Lớn (125%) tiêu đề không còn đỏ ở 360, 768, 1024 và 1440 px. Khoảng cách trong đầu trang ở 768 px vẫn đỏ, ở cả cỡ Mặc định và Lớn.
 prevention:
   - type: process
-    what: Sửa khi /curated được dựng lại theo công thức khối tối (dải tối cũ sẽ bỏ); đo lại bằng hai lệnh trên.
+    what: Sửa khi /curated được dựng lại theo công thức khối tối (dải tối cũ sẽ bỏ); đo lại bằng verify:screen --route /curated --widths 768,1024, thêm một lượt --text-size lg.
 files:
   - apps/web/src/features/decks/ui/deck-list-stage.tsx
 tags: [curated, large-type, tablet, spacing]

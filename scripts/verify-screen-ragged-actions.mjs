@@ -7,7 +7,7 @@
 // filter bar (data-filter-bar): chips and filters are out of the owner's rule (2026-12-11), and the markup says which they are. Children are split into lines by
 // their tops (within 2 px). One line is fine. Several lines are recorded with the count of each line and, when every line holds one action (a stack),
 // how many are narrower than the line. Reported: unequal lines (a short last line), or a stack with a narrow button.
-// Mode: RAGGED_ACTIONS_MODE 'block' at the normal and "Rất lớn" text sizes since the round after P8 (0 places left once chips and filter bars are
+// Mode: RAGGED_ACTIONS_MODE 'block' at the normal and the large text sizes ("Rất lớn" then, "Lớn" 125% since 2026-12-24) since the round after P8 (0 places left once chips and filter bars are
 // left out by their markup; Lead 2026-12-11). The first pass warned and reported the distribution (r2/probes.md).
 import { appendFileSync } from 'node:fs'
 

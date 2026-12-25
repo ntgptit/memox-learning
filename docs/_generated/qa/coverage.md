@@ -9,10 +9,10 @@ Denominators are the whole inventory, not only the batches designed so far. A re
 | Item | Count |
 |---|---|
 | modules | 16 |
-| screens registry | 237 |
-| screens in scope | 220 |
-| ui states in scope | 1346 |
-| ui actions in scope | 917 |
+| screens registry | 238 |
+| screens in scope | 219 |
+| ui states in scope | 1342 |
+| ui actions in scope | 919 |
 | objects registry | 35 |
 | objects in scope | 34 |
 | use cases | 0 |
@@ -34,7 +34,7 @@ Denominators are the whole inventory, not only the batches designed so far. A re
 | Metric | Value | Note |
 |---|---|---|
 | Requirement Design Coverage (extracted requirements) | 30/44 (68.2 %) | partially 0, not covered 1, blocked by spec 13. Only requirements of designed batches are extracted, so this is not project coverage. |
-| Screen Design Coverage | 1/220 (0.5 %) | partially 15, blocked by spec 0, not covered 204 |
+| Screen Design Coverage | 1/219 (0.5 %) | partially 15, blocked by spec 0, not covered 203 |
 | Task Traceability Coverage | 18/658 (2.7 %) | tasks with ≥1 test case / tasks not DEFERRED in the WBS YAML (exam/admin/content have no YAML tasks, QISS-027) |
 | Test Execution Coverage | 0/43 (0.0 %) | Phase 9 not started |
 | Test Pass Rate | n/a (0 executed) |  |
@@ -62,7 +62,7 @@ Denominators are the whole inventory, not only the batches designed so far. A re
 | QBATCH-15 | P2 | 5 | 14 | 0 | 45 | 0 | NOT_STARTED | NOT_REVIEWED | Support chat (learner and admin inbox) |
 | QBATCH-16 | P0 | 0 | 15 | 0 | 45 | 0 | NOT_STARTED | NOT_REVIEWED | Cross-module journeys QJ-001, QJ-005, QJ-007, QJ-010 and the cross-cutting charters (sync conflicts, role boundaries, error propagation) |
 | QBATCH-17 | P2 | 25 | 42 | 0 | 141 | 0 | NOT_STARTED | NOT_REVIEWED | Truyện song ngữ: thư viện, đọc, từ, bình luận (người học và admin) |
-| QBATCH-18 | P2 | 7 | 20 | 0 | 66 | 0 | NOT_STARTED | NOT_REVIEWED | Ebook giáo trình tương tác (kệ sách, chi tiết sách, trình đọc ngoại tuyến, Admin Ebook Studio nhập JSON/xuất bản nguyên tử và quản lý audio plug-and-play) |
+| QBATCH-18 | P2 | 6 | 20 | 0 | 66 | 0 | NOT_STARTED | NOT_REVIEWED | Ebook giáo trình tương tác (kệ sách, chi tiết sách, trình đọc ngoại tuyến, Admin Ebook Studio nhập JSON/xuất bản nguyên tử và quản lý audio plug-and-play) |
 
 Estimated total: **462 scenarios, 1535 test cases** (method: master-test-plan §13).
 

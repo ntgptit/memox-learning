@@ -307,7 +307,7 @@ objects:
   name: Interactive ebook (series, books, chapters, revisions, offline library, progress, and answers)
   module: Ebooks
   rules: [docs/product/features/ebooks/README.md, docs/product/features/ebooks/architecture.md]
-  source: [apps/web/src/features/ebooks/data/ebook-repository.ts, apps/web/src/features/ebooks/screens/ebook-shelf-screen.tsx, apps/web/src/features/ebooks/screens/ebook-detail-screen.tsx, apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx, powersync/sync-config.yaml]
+  source: [apps/web/src/features/ebooks/data/ebook-repository.ts, apps/web/src/features/reading/screens/reading-screen.tsx, apps/web/src/features/ebooks/screens/ebook-detail-screen.tsx, apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx, powersync/sync-config.yaml]
   sites:
   - {site: SITE-CLIENT, roles: [learner, teacher], operations: [browse published series and books, filter library, add or remove book from library, pick translation language, browse chapter TOC and resume reading, read chapters in crafted or reading mode, switch pages, play or toast pending audio, answer and reset exercises offline, save vocab chips to personal SRS deck]}
   permissions: Signed-in learner or teacher; catalogue and user progress/answers sync via PowerSync streams (global_ebook_catalogue, ebook_content, user_ebooks) with server merge via fc_ebooks_upsert_* RPCs

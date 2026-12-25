@@ -1,0 +1,46 @@
+id: 2026-12-24-stats-day-numbers-run-together-at-large-text
+analysis_version: 2
+title: Biểu đồ phút học ở Tiến độ, số ngày dính vào nhau khi cỡ chữ Lớn trên điện thoại
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [stats]
+class: ui-regression
+pattern: partial-rollout
+symptom: |
+  /stats ở 360 px, cỡ chữ Lớn, khoảng 2 tuần: các số ngày cuối đọc thành "2021 222324".
+detection: |
+  Thấy khi mở ảnh /stats lúc rà các màn cùng kiểu với lỗi bìa sách của trang Đọc. verify:screen báo màn sạch.
+direct_cause: |
+  Mỗi ngày có khoảng 21 px trên trục, số hai chữ số ở cỡ Lớn rộng khoảng 19 px nên gần như không còn khoảng hở. Cách bỏ bớt nhãn xen kẽ chỉ có cho biểu đồ tuần.
+why_chain:
+  - Vì sao số dính nhau? 14 nhãn cùng hiện trên 288 px trong khi chữ to thêm 25%.
+  - Vì sao không bỏ bớt? Điều kiện bỏ nhãn xen kẽ ghi thẳng `unit === 'week'`, vì lúc viết chỉ nhãn tuần (ngày/tháng) dài.
+  - Vì sao cỡ Lớn không được tính? Biểu đồ được xem ở cỡ Mặc định, ở đó 14 số vừa đủ chỗ.
+  - Vì sao máy đo báo sạch? Không có luật cho khoảng hở giữa các nhãn cạnh nhau; chữ chưa đè lên nhau nên luật chồng chữ không kêu.
+root_cause: |
+  Luật thưa nhãn viết cho một đơn vị thời gian thay vì cho chỗ trống thật của trục, nên thêm một cỡ chữ là hỏng đơn vị còn lại.
+fix: |
+  Ở cỡ Lớn dưới 768 px, biểu đồ ngày có hơn 8 cột chỉ ghi mỗi hai ngày một số, đếm từ hôm nay về trước nên hôm nay luôn có số. Biểu đồ tuần giữ như cũ.
+regression:
+  risk: low
+  affected: Trục của biểu đồ phút học ở /stats, chỉ ở cỡ Lớn dưới 768 px
+  verified: verify:screen /stats cỡ Lớn 360, 390, 1440 px và cỡ Mặc định 360, 1440 px sáng và tối đều sạch; đã xem ảnh.
+similar:
+  query: "rg -n 'max-md:invisible|CROWDED|axis' apps/web/src/features -g '*.tsx'"
+  results:
+    - where: apps/web/src/features/admin/ui/dashboard-chart.tsx
+      action: not_applicable
+      note: Trục đặt `minTickGap={24}`, thư viện tự bỏ nhãn khi thiếu chỗ.
+    - where: apps/web/src/features/exams/ui/exam-skill-radar.tsx
+      action: not_applicable
+      note: Nhãn nằm quanh hình nhiều cạnh, không xếp cạnh nhau trên một trục.
+prevention:
+  - type: test
+    what: Trục 14 ngày bỏ nhãn xen kẽ ở cỡ Lớn trên điện thoại và luôn ghi hôm nay.
+    ref: apps/web/src/features/stats/ui/stats-view.test.tsx
+files:
+  - apps/web/src/features/stats/ui/study-time-chart.tsx
+refs: ["PR #44"]
+tags: [large-type, chart, axis, mobile]

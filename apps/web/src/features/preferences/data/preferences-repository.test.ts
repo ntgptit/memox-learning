@@ -117,6 +117,13 @@ describe('user preferences (local SQLite)', () => {
     expect((await readPreferences(database))['speech.auto_read']).toBe(false)
   })
 
+  it('reads the extra large interface text of an older version as large, without touching the saved row', async () => {
+    await savePreference(database, OWNER, 'appearance.text_size', 'xl' as never)
+    expect((await readPreferences(database))['appearance.text_size']).toBe('lg')
+    expect(parsePreference('appearance.text_size', '"huge"')).toBe('md')
+    expect(await database.getAll<{ value: string }>("SELECT value FROM user_preferences WHERE key = 'appearance.text_size'")).toEqual([{ value: '"xl"' }])
+  })
+
   it('converts saved game values to the APK settings (Q-B6): timer 0 → 10, never below 1, case mode auto kept for the language', async () => {
     expect(parsePreference('game.recall.timer_seconds', '0')).toBe(10)
     expect(parsePreference('game.recall.timer_seconds', '1')).toBe(1)

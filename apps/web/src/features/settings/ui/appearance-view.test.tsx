@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -43,8 +43,10 @@ describe('AppearanceView (S42, SCR-C-SETTINGS-APPEARANCE)', () => {
     const props = setup()
     expect(screen.getByText('Xem trước cỡ chữ')).toBeInTheDocument()
     expect(screen.getByText('Hôm nay ôn 14 thẻ')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Rất lớn' }))
-    expect(props.onTextSize).toHaveBeenCalledWith('xl')
+    const sizes = within(screen.getByRole('group', { name: 'Cỡ chữ giao diện' })).getAllByRole('button')
+    expect(sizes.map((size) => size.textContent)).toEqual(['Nhỏ', 'Mặc định', 'Lớn'])
+    await user.click(screen.getByRole('button', { name: 'Lớn' }))
+    expect(props.onTextSize).toHaveBeenCalledWith('lg')
   })
 
   it('offers the interface language named in itself', async () => {

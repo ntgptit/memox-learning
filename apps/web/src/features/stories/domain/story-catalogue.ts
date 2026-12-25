@@ -38,12 +38,11 @@ export interface StorySummary {
 export interface CatalogueFilter {
   query: string
   languageId: number | null
-  levelTagId: string | null
   tagId: string | null
   learnableOnly: boolean
 }
 
-export const NO_FILTER: CatalogueFilter = { query: '', languageId: null, levelTagId: null, tagId: null, learnableOnly: false }
+export const NO_FILTER: CatalogueFilter = { query: '', languageId: null, tagId: null, learnableOnly: false }
 
 function parseIds(value: string | null): string[] {
   if (value === null) return []
@@ -82,7 +81,6 @@ export function filterCatalogue(stories: readonly StorySummary[], filter: Catalo
   const query = foldForSearch(filter.query.trim())
   return stories.filter((story) => {
     if (filter.languageId !== null && story.textLanguageId !== filter.languageId) return false
-    if (filter.levelTagId !== null && story.levelTagId !== filter.levelTagId) return false
     if (filter.tagId !== null && !story.tagIds.includes(filter.tagId)) return false
     if (filter.learnableOnly && !story.isLearnable) return false
     if (query === '') return true

@@ -36,10 +36,11 @@
         }
         if (cached) {
           if (cached.locale === 'vi' || cached.locale === 'en') root.lang = cached.locale
-          // Interface text size (shared/lib/text-size.ts applyTextSize, same attribute). A copy written before keeps it under `palette`; a value no rule
+          // Interface text size (shared/lib/text-size.ts applyTextSize, same attribute). A copy written before keeps it under `palette`, and may hold the
+          // "xl" that is "lg" since 2026-12-24 (readTextSize; first-paint.contract.test.ts keeps the two equal); a value no rule
           // knows just leaves index.css's default, and the app rewrites the attribute from the validated store on start.
           var textSize = cached.textSize || (cached.palette && cached.palette.textSize)
-          if (typeof textSize === 'string') root.dataset.textSize = textSize
+          if (typeof textSize === 'string') root.dataset.textSize = textSize === 'xl' ? 'lg' : textSize
         }
       } catch (e) {}
     </script>

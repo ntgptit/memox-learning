@@ -86,7 +86,7 @@ export function EbookDetailView({
 
   const fallbackBand = (
     <div className="flex flex-col gap-2 px-4 py-5 md:px-10 md:py-8">
-      <AppLink to="/ebooks" className="inline-flex min-h-11 items-center gap-1 self-start text-muted-foreground type-label hover:text-foreground">
+      <AppLink to="/read" className="inline-flex min-h-11 items-center gap-1 self-start text-muted-foreground type-label hover:text-foreground">
         <ChevronLeftIcon aria-hidden="true" className="size-4" />
         {t('ebooks.detail.backToShelf')}
       </AppLink>
@@ -129,7 +129,7 @@ export function EbookDetailView({
                 <Button variant="default" size="default" onClick={onRetry}>
                   {t('ebooks.shelf.retry')}
                 </Button>
-                <AppLink to="/ebooks" className={buttonVariants({ variant: 'outline', size: 'default' })}>
+                <AppLink to="/read" className={buttonVariants({ variant: 'outline', size: 'default' })}>
                   {t('ebooks.detail.backToShelf')}
                 </AppLink>
               </ActionGroup>
@@ -153,7 +153,7 @@ export function EbookDetailView({
               <EmptyDescription>{t('ebooks.detail.notFoundBody')}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <AppLink to="/ebooks" className={buttonVariants({ variant: 'outline', size: 'default' })}>
+              <AppLink to="/read" className={buttonVariants({ variant: 'outline', size: 'default' })}>
                 {t('ebooks.detail.backToShelf')}
               </AppLink>
             </EmptyContent>

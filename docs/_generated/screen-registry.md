@@ -13,13 +13,13 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 237 màn hình · 1356 state (access 37, connectivity 75, data 484, domain 208, interaction 552) · 928 hành động.
+6 site · 35 đối tượng · 238 màn hình · 1364 state (access 37, connectivity 75, data 491, domain 209, interaction 552) · 937 hành động.
 
-Loại màn hình: dialog 76, layout 3, popover 3, route 126, sheet 14, tab 4, toast 2, view 7, wizard 2.
+Loại màn hình: dialog 76, layout 3, popover 3, route 127, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
-| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 798 | 535 |
+| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 128 | 806 | 544 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 520 | 373 |
 | [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
@@ -179,7 +179,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 ##### SCR-C-EBOOK-DETAIL — Ebook detail (Dark Stage Hero overview, offline download toggle, and Bento TOC with inline translation language) (route)
 
-- **Route:** /ebooks/$ebookId · **Cha:** SCR-C-EBOOKS · **Vai trò:** learner, teacher · **Layout:** mobile, desktop
+- **Route:** /ebooks/$ebookId · **Cha:** SCR-C-READ · **Vai trò:** learner, teacher · **Layout:** mobile, desktop
 
 **State**
 
@@ -204,7 +204,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 ##### SCR-C-EBOOK-PREVIEW — Ebook preview (Unit 1 bundled pilot) (route, DEPRECATED, OUT_OF_SCOPE)
 
-- **Route:** /ebooks/preview · **Cha:** SCR-C-EBOOKS · **Vai trò:** learner, teacher · **Layout:** mobile, desktop
+- **Route:** /ebooks/preview · **Cha:** SCR-C-READ · **Vai trò:** learner, teacher · **Layout:** mobile, desktop
 - **Lý do (ngoài phạm vi / chưa có):** Bundled Unit 1 pilot preview removed once Tiếng Hàn tổng hợp — Sơ cấp 1 shipped on /ebooks and Books moved to main navigation (2026-12-16).
 
 **State**
@@ -269,9 +269,10 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-C-EBOOK-READER-SEPIA | Choose the warm paper (sepia) palette | secondary | form | Reading page turns to warm paper, sheet included, whatever the app mode; the choice is kept |
 | ACT-C-EBOOK-READER-APPEARANCE | Chọn màu nền đọc (theo app, sáng dịu, giấy ấm, xanh trà, tối dịu, đêm sâu) | secondary | form | Vùng đọc và giấy sách đổi ngay sang màu đã chọn, chữ luôn đọc được dù app đang sáng hay tối; dùng chung bảng chọn (shared/ui/reader-theme-picker) và lựa chọn với trình đọc truyện, lưu vào user_preferences `story.reader.theme` và `reader.surface` |
 
-##### SCR-C-EBOOKS — Ebook shelf (one dark block holding the book to read, one series-grouped shelf, downloaded and level filters) (route)
+##### SCR-C-EBOOKS — Ebook shelf (one dark block holding the book to read, one series-grouped shelf, downloaded and level filters) (route, DEPRECATED, OUT_OF_SCOPE)
 
 - **Route:** /ebooks · **Cha:** SCR-C-SHELL · **Vai trò:** learner, teacher · **Layout:** mobile, desktop
+- **Lý do (ngoài phạm vi / chưa có):** Merged into the one Read page /read (SCR-C-READ, owner 2026-12-24); the old address redirects there.
 
 **State**
 
@@ -282,7 +283,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-C-EBOOKS-LIBRARY-FILTER | interaction | Downloaded and level filters active | Pressing the Downloaded toggle (ebooks.shelf.filterLibrary) or picking a level chip | Filters the one shelf by downloaded membership (user_ebook_library deleted_at IS NULL with every published lesson on the device) and/or book level; the dark block stays as it is; shows a flat Empty state ebooks.shelf.libraryEmptyTitle/Body with Show all CTA when the toggle is on and no book is downloaded, or the no-match Empty state with Clear filters CTA. Level chips show only when the shelf has two levels or more. |
 | ST-C-EBOOKS-START | domain | No book in progress | No book has reading progress and at least one book has a lesson | The dark block invites one book: the first downloaded book with lessons (label ebooks.shelf.inLibrary), else the first book of the shelf with lessons (label ebooks.stage.start); its title as the heading, its level, the lesson count as the figure, no progress bar, and the only filled button opens the book page (ebooks.shelf.openBook). The shelf filters do not change the invited book. When no book has a lesson the block says so (ebooks.stage.noLessonTitle, ebooks.stage.noLessonBody) with the one filled button to /study (owner 2026-12-24). |
 
-**State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — Online-first via Supabase with local PowerSync downloaded fallback offline; covers degrade to neutral surface offline.
+**State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — Online-first via Supabase with local PowerSync downloaded fallback offline; covers degrade to neutral surface offline.; domain — Only visible public_authenticated published ebooks are shown to learners.
 
 **Hành động**
 
@@ -291,6 +292,39 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-C-EBOOKS-OPEN-BOOK | Open a published ebook from the shelf or continue from the hero | primary | navigation | Navigates to /ebooks/$ebookId from a book cover card, or directly to /ebooks/$ebookId/chapters/$chapterId from the Continue Reading Hero CTA when an active chapter exists |
 | ACT-C-EBOOKS-FILTER-LIBRARY | Filter shelf between all books and downloaded books | secondary | filter | Toggles via ToggleGroup between all published books and only books saved in user_ebook_library |
 | ACT-C-EBOOKS-FILTER-LEVEL | Filter shelf by textbook level | secondary | filter | Filters displayed series shelves via ToggleGroup to books matching the selected level when multiple levels exist |
+
+##### SCR-C-READ — Read hub (books and stories on one page, Discover and My library) (route)
+
+- **Route:** /read \| /ebooks \| /stories · **Cha:** SCR-C-SHELL · **Vai trò:** learner, teacher · **Layout:** mobile, desktop
+
+**State**
+
+| State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
+|---|---|---|---|---|
+| ST-C-READ-LOADING | data | Loading | First read of books and stories | Skeleton of the dark block (role=status, busy) until both parts settle; skeleton covers for the part still loading, a part that is ready is shown |
+| ST-C-READ-ERROR | data | Error | A read of books or stories fails | One part failed and the other has something to offer: the dark block stays on that part, the failed shelf shows its own error with an outline retry (ebooks.shelf.loadError or story.error.title). Nothing to offer: the dark block says read.loadErrorTitle/Body (role=alert) with the one filled button common.retry, and the error is not repeated below |
+| ST-C-READ-EMPTY | data | Empty | No published book and no published story | The dark block says read.emptyTitle/Body beside its illustration, with the one filled button to /study; no tabs and filters |
+| ST-C-READ-NO-MATCH | data | No match | Kind, level or story filters match nothing | read.noMatchTitle/Body + clear filters |
+| ST-C-READ-LOADED | data | Loaded | Books or stories to show | From 768 px a flat title, below 768 px the title is sr-only. ONE dark block (data-part band) holds the unfinished book or story read last: label, title, place, share read as the figure with a progress bar, the only filled button, a decorative cover. Under it Discover / My library, kind and level filters, then one shelf per book series and one shelf of stories: six covers in a row on desktop, two on a phone; each shelf shows six at most with See all, a chosen kind shows everything |
+| ST-C-READ-LIBRARY | data | My library | ?tab=library with saved items | Saved books and saved stories, what is being read first, with progress |
+| ST-C-READ-LIBRARY-EMPTY | data | My library empty | ?tab=library with nothing saved | read.libraryEmptyTitle/Body + an outline browse button under the dark block; when the block itself has nothing to offer (offline, nothing on the device) it says this, with browse as the one filled button |
+| ST-C-READ-START | domain | Nothing being read | No unfinished book or story | The dark block invites a book with lessons (a downloaded one first), else a story never opened (library first, then the newest), and its only filled button opens that page. No book has a lesson: ebooks.stage.noLessonTitle/Body with a button to /study. Everything read: read.allReadTitle, no button |
+
+**State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — Books are read online first and fall back to the books on the device; stories are read from the device. Covers need the network and fall back to the drawn cover.; interaction — Tab, kind, level and story filters live in the address; no presentation state of their own.
+
+**Hành động**
+
+| Action ID | Hành động | Mức | Loại | Kết quả |
+|---|---|---|---|---|
+| ACT-C-READ-CONTINUE | Continue the book or story read last, from the dark block | primary | navigation | Opens the lesson (/ebooks/$ebookId/chapters/$chapterId) or the chapter (/stories/$storyId/chapters/$chapterId) being read; an invited book or story opens its own page |
+| ACT-C-READ-OPEN | Open a book or a story | secondary | navigation | /ebooks/$ebookId or /stories/$storyId |
+| ACT-C-READ-TAB | Switch Discover / My library | secondary | navigation | ?tab=library in the address; kind and level kept |
+| ACT-C-READ-KIND | Choose All, Books or Stories | secondary | filter | ?kind=book or ?kind=story in the address |
+| ACT-C-READ-LEVEL | Choose a level | secondary | filter | ?level=<level name>; books and stories of that level |
+| ACT-C-READ-STORY-FILTER | Filter stories (search, genre, language, learnable), shown when Stories is chosen | secondary | filter | Filtered stories; filter kept in the address |
+| ACT-C-READ-SEE-ALL | See all of a shelf | secondary | navigation | The same page with that kind chosen, nothing cut |
+| ACT-C-READ-CLEAR | Clear filters | secondary | — | Everything on the current tab |
+| ACT-C-READ-RETRY | Try the failed part again | secondary | — | Reads that part again |
 
 #### OBJ-ASSIGNMENT — Exam assignment · Education
 
@@ -2515,7 +2549,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-C-SHELL-SUPPORT-ENTRY | Open help and the support chat from the account entry (dot while an answer is unread) | secondary | navigation | Trợ giúp in the desktop avatar menu and on the Tôi page (/menu) opens /help (ACT-C-HELP-SUPPORT-LINK goes on to /help/chat). While the system setting `support.enabled` is on and the team answered unread (useSupportUnread): a dot in the brand colour on the desktop avatar and on the phone avatar (named nav.accountSupportUnread, nav.meSupportUnread), on the menu item (support.entry.unread) and at the end of the Tôi row, whose line reads support.entry.unread |
 | ACT-C-SHELL-NOTIFICATIONS-OPEN | Open the inbox from the bell of the top bar (desktop list, phone link) | primary | navigation | Navigates to /notifications |
 | ACT-C-SYNC-POPOVER-OPEN | Open sync details | secondary | navigation | The sync chip opens SCR-C-SYNC-POPOVER |
-| ACT-C-SHELL-READ-TAB | Open the Read tab (phone) | primary | navigation | Opens the reading hub read last, /ebooks or /stories, /ebooks by default (useReadHub) |
+| ACT-C-SHELL-READ-TAB | Open the Read area (phone tab, desktop top bar) | primary | navigation | Opens the Read hub /read (SCR-C-READ), books and stories on one page |
 
 ##### SCR-C-SYNC-POPOVER — Sync details popover (popover)
 
@@ -2820,7 +2854,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-C-SETTINGS-APPEARANCE-LANG | UI language | secondary | form | Messages switch |
 | ACT-C-SETTINGS-APPEARANCE-PALETTE | Theme presets - theme colour, base colour, chart colour, radius, font; reset to default | secondary | form | Applied at once and before first paint next load; synced (user_preferences appearance.*) |
 | ACT-C-SETTINGS-APPEARANCE-APP-THEME | App theme palette (studybloom-bloom default; studybloom-ink, studybloom-terracotta kept as valid stored values) | secondary | form | Not shown since 24.3: Settings → Giao diện has no palette row. A palette saved before (user_preferences appearance.app_theme) stays stored and synced, but nothing applies it; every learner sees the index.css tokens |
-| ACT-C-SETTINGS-APPEARANCE-TEXT-SIZE | Interface text size (small, default, large, extra large) | secondary | form | The whole interface scales at once (root font size), before first paint next load; synced (user_preferences appearance.text_size) |
+| ACT-C-SETTINGS-APPEARANCE-TEXT-SIZE | Interface text size (small, default, large) | secondary | form | The whole interface scales at once (root font size; large is 125% with unchanged spacing), before first paint next load; synced (user_preferences appearance.text_size); a saved "extra large" reads as large |
 
 ##### SCR-C-SETTINGS-AUDIO — Audio settings (route)
 
@@ -3023,9 +3057,10 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 - **Phụ thuộc:** OBJ-STORY-CHAPTER, OBJ-MEDIA · **Quyền:** —
 
-##### SCR-C-STORIES — Stories area root (catalogue and my library) (route)
+##### SCR-C-STORIES — Stories area root (catalogue and my library) (route, DEPRECATED, OUT_OF_SCOPE)
 
 - **Route:** /stories · **Cha:** SCR-C-SHELL · **Vai trò:** learner · **Layout:** mobile, desktop
+- **Lý do (ngoài phạm vi / chưa có):** Merged into the one Read page /read (SCR-C-READ, owner 2026-12-24); the old address redirects there.
 
 **State**
 
@@ -3040,7 +3075,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-C-STORIES-START | domain | Nothing being read | No unfinished reading place and a story with chapters that was never opened | The dark block invites one story: the first library story without a reading place (label story.tab.library), else the newest catalogue story without one that was not opened outside the library either (label story.stage.newest); its title as the heading, its level, the chapter count as the figure (story.stage.chaptersUnit), no progress bar, the only filled button story.stage.open to /stories/$storyId; the Discover filters do not change it |
 | ST-C-STORIES-ALL-READ | domain | Every story read | Every story with chapters has a finished reading place | The dark block says story.stage.done as its heading, in words with no number, and story.catalogue.emptyBody; no button and no cover |
 
-**State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — Read from the device (global_story_catalogue): the same offline; covers need the network and fall back to the illustrated cover.; interaction — Filters and tabs live in the address; no presentation state of their own.
+**State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — Read from the device (global_story_catalogue): the same offline; covers need the network and fall back to the illustrated cover.; domain — Only published stories are synced and listed (STY-03).; interaction — Filters and tabs live in the address; no presentation state of their own.
 
 **Hành động**
 
@@ -3053,7 +3088,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 ##### SCR-C-STORY — Story page (facts, read or continue, library, chapters) (route)
 
-- **Route:** /stories/$storyId · **Cha:** SCR-C-STORIES · **Vai trò:** learner · **Layout:** mobile, desktop
+- **Route:** /stories/$storyId · **Cha:** SCR-C-READ · **Vai trò:** learner · **Layout:** mobile, desktop
 
 **State**
 

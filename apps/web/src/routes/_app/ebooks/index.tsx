@@ -1,8 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { EbookShelfScreen } from '@/features/ebooks/screens/ebook-shelf-screen'
+import { parseReadSearch } from '@/features/reading'
 
 export const Route = createFileRoute('/_app/ebooks/')({
-  staticData: { nav: 'ebooks' },
-  component: EbookShelfScreen,
+  validateSearch: parseReadSearch,
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: '/read', search: { ...search, kind: 'book' }, replace: true })
+  },
 })

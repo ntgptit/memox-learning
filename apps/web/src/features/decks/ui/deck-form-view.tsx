@@ -124,8 +124,8 @@ export function DeckFormView({ mode, form, languages, parents, languagesLocked, 
                       render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid || undefined} data-disabled={languagesLocked || undefined} className="min-w-0 flex-1">
                           <FieldLabel htmlFor="deck-first-language">
-                            <span className="large-type:max-sm:hidden">{t('deck.form.firstLanguage')}</span>
-                            <span className="hidden large-type:max-sm:inline">{t('card.editor.frontSide')}</span>
+                            <span className="large-type:hidden">{t('deck.form.firstLanguage')}</span>
+                            <span className="hidden large-type:inline">{t('card.editor.frontSide')}</span>
                           </FieldLabel>
                           <OptionSelect id="deck-first-language" ariaLabel={t('deck.form.firstLanguage')} options={languageOptions} value={field.value} onChange={field.onChange} disabled={languagesLocked} invalid={fieldState.invalid} placeholder={t('deck.form.languagePlaceholder')} />
                           {fieldState.error ? <FieldError>{message(t, fieldState.error.message)}</FieldError> : null}
@@ -141,8 +141,8 @@ export function DeckFormView({ mode, form, languages, parents, languagesLocked, 
                       render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid || undefined} data-disabled={languagesLocked || undefined} className="min-w-0 flex-1">
                           <FieldLabel htmlFor="deck-second-language">
-                            <span className="large-type:max-sm:hidden">{t('deck.form.secondLanguage')}</span>
-                            <span className="hidden large-type:max-sm:inline">{t('card.editor.backSide')}</span>
+                            <span className="large-type:hidden">{t('deck.form.secondLanguage')}</span>
+                            <span className="hidden large-type:inline">{t('card.editor.backSide')}</span>
                           </FieldLabel>
                           <OptionSelect id="deck-second-language" ariaLabel={t('deck.form.secondLanguage')} options={languageOptions} value={field.value} onChange={field.onChange} disabled={languagesLocked} invalid={fieldState.invalid} placeholder={t('deck.form.languagePlaceholder')} />
                           {fieldState.error ? <FieldError>{message(t, fieldState.error.message)}</FieldError> : null}

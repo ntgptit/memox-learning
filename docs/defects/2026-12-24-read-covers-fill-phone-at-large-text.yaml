@@ -1,0 +1,60 @@
+id: 2026-12-24-read-covers-fill-phone-at-large-text
+analysis_version: 2
+title: Trang Đọc cỡ chữ Lớn trên điện thoại, mỗi bìa chiếm cả màn hình và nhãn "Thư viện của tôi" sát mép viên chuyển
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks, stories]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  /read ở 360 px, cỡ chữ Lớn: kệ xếp một cột nên mỗi bìa rộng 328 px và cao khoảng 460 px, trang dài 5606 px. Khi lọc Truyện có thêm nút bộ lọc, nhãn "Thư viện của tôi" chạm mép phải của viên chuyển.
+detection: |
+  verify:screen --route /read --text-size lg báo khoảng cách giữa các nhóm (rule 4) ở 360 px; mở ảnh thì thấy bìa phình và nhãn sát mép. Máy không báo hai lỗi này.
+direct_cause: |
+  Kệ có `large-type:max-sm:grid-cols-1`, còn tab có đệm ngang cố định 16 px. Với nút bộ lọc bên cạnh, hai tab chỉ còn 268 px, không đủ cho hai nhãn cộng bốn đệm.
+why_chain:
+  - Vì sao bìa phình? Luật một cột cho chữ to áp lên bìa có tỷ lệ 5:7, nên bề rộng gấp đôi kéo chiều cao gấp đôi.
+  - Vì sao có luật đó? Trang Đọc được viết khi cỡ lớn nhất còn là 143%, và chép cách xếp một cột của các khối chữ.
+  - Vì sao không ai thấy? Trang Đọc và cỡ 125% làm ở hai nhánh song song; lượt đo của trang Đọc là cỡ Mặc định, lượt đo cỡ Lớn chạy trước khi có trang Đọc.
+  - Vì sao gộp xong vẫn lọt? Bước kiểm trước merge không đo màn mới ở cỡ Lớn; lượt đo đó được dừng để merge theo lời chủ dự án rồi chạy tiếp sau.
+root_cause: |
+  Cỡ chữ Lớn không nằm trong lượt đo mặc định của một màn mới, nên màn làm ở nhánh khác chỉ được nhìn ở cỡ Lớn khi có người chủ động đo.
+fix: |
+  Kệ giữ hai cột trên điện thoại ở mọi cỡ chữ, đúng luật "Trang Đọc" của DESIGN.md. Đệm ngang của tab dưới 768 px còn 8 px. Trang ngắn còn 2290 px, nhãn cách mép ít nhất 8 px.
+regression:
+  risk: low
+  affected: Kệ và viên chuyển của /read dưới 768 px
+  verified: |
+    /read bốn dòng: cỡ Mặc định 360 và 1440 px, sáng và tối, 4/4 sạch; cỡ Lớn 360, 768, 1440 px còn một báo tiêu đề báo lỗi xuống hai dòng.
+    Khoảng cách nhãn tới mép đo ở vi, en, ko từ 360 tới 1024 px. Ở 320 px cỡ Lớn tiếng Việt nhãn vẫn tràn 15 px; bề rộng đó nằm ngoài lượt đo của repo.
+similar:
+  query: "rg -n 'large-type:max-sm:grid-cols-1' apps/web/src -g '*.tsx'"
+  results:
+    - where: apps/web/src/features/stats/ui/stats-figures.tsx
+      action: not_applicable
+      note: Ô số và nhãn, chiều cao theo chữ nên một cột không phình; ảnh /stats 360 px cỡ Lớn sạch.
+    - where: apps/web/src/features/settings/ui/appearance-view.tsx
+      action: not_applicable
+      note: Ba lựa chọn giao diện, chiều cao theo nội dung; ảnh /settings/appearance 360 px cỡ Lớn sạch.
+    - where: apps/web/src/features/exams/ui/exam-score-sheet.tsx
+      action: not_applicable
+      note: Ba con số kết quả thi; ảnh màn kết quả 360 px cỡ Lớn sạch.
+    - where: apps/web/src/features/settings/ui/srs-intervals-dialog.tsx
+      action: not_applicable
+      note: Ô nhập có nhãn, không có tỷ lệ cố định nên không phình theo bề rộng.
+    - where: apps/web/src/features/exams/ui/exam-settings-sheet.tsx
+      action: not_applicable
+      note: Nút chọn cao theo chữ, không có tỷ lệ cố định.
+prevention:
+  - type: test
+    what: Kệ của trang Đọc giữ hai cột ở mọi cỡ chữ và tab có đệm hẹp trên điện thoại.
+    ref: apps/web/src/features/reading/ui/reading-view.test.tsx
+  - type: process
+    what: Màn mới hoặc màn vừa gộp từ nhánh khác thì đo thêm một lượt `--text-size lg` ở 360 px và mở ảnh, vì máy không bắt được bìa phình.
+files:
+  - apps/web/src/features/reading/ui/reading-shelves.tsx
+  - apps/web/src/features/reading/ui/reading-filter-bar.tsx
+refs: ["PR #44", "PR #45"]
+tags: [large-type, read, cover, tabs, mobile]

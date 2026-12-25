@@ -1,7 +1,7 @@
 id: 2026-12-24-large-text-level-unmeasured-cuts-titles
 analysis_version: 2
 title: Cỡ chữ Lớn (114%) cắt tên bài và tên sách trong khối tối trên điện thoại, vì máy đo chỉ chạy cỡ Mặc định và Rất lớn
-status: OPEN
+status: FIXED
 kind: technical
 found_by: agent
 severity: major
@@ -14,9 +14,40 @@ detection: |
   Chủ dự án hỏi cỡ Rất lớn có cần không; đo 15 màn ở 100, 114, 125, 130 và 143% để so. Bản main trước PR 35 cũng bị ở đúng các màn đó.
   Biến thể `large-type:` (ẩn hình trang trí, nhường chỗ cho chữ) chỉ bật ở `xl`; ở `lg` hình vẫn chiếm chỗ và mọi khoảng cách phóng theo rem (khối tối rộng 323 thay vì 328 px).
   `--text-size` của verify-screen chỉ nhận `md` và `xl`, nên mức Lớn chưa từng được đo.
+escape: |
+  verify-screen nhận --text-size md và xl; tài liệu, ảnh và báo cáo chỉ nói "cỡ thường và Rất lớn", nên không ai nhận ra mức Lớn ở giữa chưa từng được đo.
+direct_cause: |
+  Luật của `html[data-text-size='lg']` chỉ phóng cỡ gốc 114%, không giữ `--spacing` và không bật `large-type:`; khoảng cách và hình cùng to lên nên phần chữ hẹp lại.
+why_chain:
+  - Vì sao mức Lớn cắt chữ còn Rất lớn thì không? Bố cục nhường chỗ cho chữ (`large-type:`) chỉ viết cho Rất lớn.
+  - Vì sao không ai thấy? Máy đo không có mức Lớn, nên mọi lượt đo cỡ to đều là Rất lớn.
+  - Vì sao máy đo thiếu một mức có thật trong Cài đặt? Danh sách mức của máy đo được gõ tay, không lấy từ hay so với danh sách của app.
+  - Vì sao có tới hai mức to? Thang được chọn theo tỉ lệ, chưa ai kiểm người học có cần cả hai không; mỗi mức thêm vào là một bố cục nữa phải giữ.
+root_cause: |
+  Danh sách mức cỡ chữ nằm ở hai nơi (app và máy đo) không có gì buộc khớp nhau, nên một mức có thể tồn tại mà không bao giờ được kiểm.
+fix: |
+  Chủ dự án chọn "Gộp còn mức 125%": bỏ Rất lớn, Lớn thành 125% với `--spacing` 4 px và `large-type:`. Giá trị đã lưu `xl` được đọc là `lg`. Máy đo nhận sm, md, lg và có test đối chiếu với TEXT_SIZES của app.
+regression:
+  risk: medium
+  affected: Mọi màn ở cỡ Lớn; người đã chọn Rất lớn thấy chữ nhỏ lại từ 143% xuống 125%
+  verified: Toàn site học ở cỡ Lớn tại 360 và 1440 px; 39 trạng thái menu; đọc giá trị cũ ở cache máy, tài khoản và lần vẽ đầu.
+  ref: apps/web/src/shared/lib/text-size.test.ts
+similar:
+  query: "rg -n \"TEXT_SIZES|'xl'|text-size\" scripts apps/web/src --glob '*.mjs' --glob '*.ts' --glob '*.tsx'"
+  results:
+    - where: scripts/verify-screen-row-misalign.mjs
+      action: fixed
+      note: Bảng chế độ theo cỡ chữ còn khoá xl, đổi thành lg.
+    - where: apps/web/index.html
+      action: fixed
+      note: Lần vẽ đầu đọc giá trị đã lưu riêng, giờ đổi xl thành lg như app và có test so hai bên.
 prevention:
-  - type: process
-    what: Chờ chủ dự án chọn số mức cỡ chữ. Gộp còn một mức to thì mức đó dùng `large-type:` và `--spacing` cố định, và `--text-size` của verify-screen phải nhận đủ mọi mức có trong Cài đặt (test đối chiếu với TEXT_SIZES của app). Giữ bốn mức thì bật `large-type:` cho cả `lg` và đo thêm `lg`.
+  - type: test
+    what: Danh sách mức của máy đo phải bằng TEXT_SIZES của app.
+    ref: scripts/verify-screen-text-size.test.mjs
+  - type: test
+    what: Lần vẽ đầu của index.html và app đọc cùng một cỡ chữ từ cùng một giá trị đã lưu.
+    ref: apps/web/src/app/shell/first-paint.contract.test.ts
 files:
   - apps/web/src/index.css
   - apps/web/src/shared/lib/text-size.ts

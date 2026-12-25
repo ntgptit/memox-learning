@@ -101,7 +101,7 @@ export function EbookReaderStateView({ status, ebookId, onRetry, onReloadApp = r
               <EmptyDescription>{t('ebooks.reader.notFoundBody')}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <AppLink to="/ebooks" className={buttonVariants({ variant: 'default', size: 'default' })}>
+              <AppLink to="/read" className={buttonVariants({ variant: 'default', size: 'default' })}>
                 {t('ebooks.detail.backToShelf')}
               </AppLink>
             </EmptyContent>

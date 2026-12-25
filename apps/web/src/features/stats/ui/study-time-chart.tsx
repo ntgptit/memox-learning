@@ -13,6 +13,12 @@ const nth = (name: string, index: number) => (index === 0 ? name : `${name}-${in
 
 const CROWDED = 8
 
+function axisLabelRoom(unit: StatsModel['chart']['unit'], index: number, count: number) {
+  if (count <= CROWDED) return undefined
+  if (unit === 'week') return index % 2 === 1 ? 'max-md:invisible' : undefined
+  return (count - 1 - index) % 2 === 1 ? 'large-type:max-md:invisible' : undefined
+}
+
 export function StudyTimeChart({ chart }: { chart: StatsModel['chart'] }) {
   const t = useT()
   const idBase = useId()
@@ -92,7 +98,7 @@ export function StudyTimeChart({ chart }: { chart: StatsModel['chart'] }) {
             <span
               key={column.start}
               data-part={`sec/chartx/${nth('span', index)}`}
-              className={cn('min-w-0 flex-1 text-center whitespace-nowrap type-meta text-muted-foreground', chart.unit === 'week' && chart.columns.length > CROWDED && index % 2 === 1 && 'max-md:invisible')}
+              className={cn('min-w-0 flex-1 text-center whitespace-nowrap type-meta text-muted-foreground', axisLabelRoom(chart.unit, index, chart.columns.length))}
             >
               {labels[index]?.axis}
             </span>

@@ -1,0 +1,61 @@
+id: 2026-12-24-read-level-filter-drops-to-its-own-line
+analysis_version: 2
+title: Ô lọc Trình độ ở trang Đọc rớt xuống một dòng riêng và chữ to hơn chip bên cạnh
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [shell]
+class: ui-regression
+pattern: visual-hierarchy-gap
+symptom: |
+  Người dùng: "phần trình độ lọt thỏm xuống dưới trông rất ngứa mắt"; "Mà fontsize cảm giác cũng không giống nhau thì phải"; "Thay đổi lớn cũng được, giảm fontsize ở common về thành 14px"; "icon đi kèm text cũng phải kích thước theo đấy".
+  /read trên màn hẹp: chip Tất cả, Sách, Truyện một dòng, nhãn "Trình độ" và ô chọn lẻ loi ở dòng dưới; chữ chip 14 px, chữ ô chọn 16 px, mũi tên 20 px.
+detection: Chủ dự án xem bản chạy thật và gửi ảnh.
+reported: |
+  "phần trình độ lọt thỏm xuống dưới trông rất ngứa mắt"
+  "Mà fontsize cảm giác cũng không giống nhau thì phải"
+  "Thay đổi lớn cũng được, giảm fontsize ở common về thành 14px"
+  "icon đi kèm text cũng phải kích thước theo đấy"
+escape: |
+  verify:screen không có luật cho điều khiển rớt dòng lẻ, và bỏ qua chữ trong ô chọn khi đếm cỡ chữ, nên trang báo sạch.
+direct_cause: |
+  Thanh lọc là `flex-wrap`, tổng bề rộng lớn hơn 328 px nên phần cuối rớt dòng. `SelectTrigger` dùng `type-input` 16 px, còn chip dùng `type-label` 14 px.
+why_chain:
+  - Vì sao ô trình độ đứng một mình? Hàng lọc cho xuống dòng tự do mà không có bố cục riêng cho điện thoại.
+  - Vì sao chữ lệch cỡ? `type-input` giữ 16 px cho mọi ô để iOS không phóng to trang, dù ô chọn không gõ chữ nên không cần.
+  - Vì sao không thấy khi làm? Ảnh 360 px được xem để tìm chữ bị cắt và khoảng cách giữa các nhóm, không soát từng điều khiển cùng hàng về dòng và cỡ chữ.
+  - Vì sao phép đo không báo? verify:screen kiểm tràn ngang, vùng chạm và số cỡ chữ của cả màn, không kiểm điều khiển rớt dòng lẻ hay hai điều khiển cạnh nhau khác cỡ chữ.
+root_cause: |
+  DESIGN.md chưa nói một hàng lọc phải xếp thế nào khi không đủ chỗ và các điều khiển trong hàng phải cùng cỡ chữ.
+fix: |
+  Dưới 768 px loại và trình độ là hai ô chọn bằng nhau trên một hàng, bộ lọc truyện cạnh viên chuyển; từ 768 px mọi thứ một hàng, bỏ nhãn "Trình độ" thừa. `type-input` về 14 px ở mọi nơi (ô gõ chữ trên iOS giữ 16 px), dòng trong danh sách chọn 14 px, mũi tên ô chọn 16 px.
+regression:
+  risk: low
+  affected: Trang /read; mọi ô nhập, ô nhiều dòng, ô chọn của cả site đổi cỡ chữ.
+  verified: |
+    Test màn /read và test lớp của SelectTrigger; verify:site cả site ở 360 và 1440 px, sáng và tối.
+  ref: apps/web/src/components/ui/input.test.tsx
+similar:
+  query: "rg -n 'type-input|size-5' apps/web/src/components/ui; rg -n 'data-filter-bar' apps/web/src -g '*.tsx'"
+  results:
+    - where: apps/web/src/features/reading/ui/reading-filter-bar.tsx
+      action: fixed
+      note: Chỗ người dùng báo.
+    - where: apps/web/src/components/ui/select.tsx
+      action: fixed
+      note: Cùng `input.tsx`, `textarea.tsx`, `combobox.tsx` nhận cỡ mới từ `type-input` và `type-label`.
+prevention:
+  - type: test
+    what: Test giữ hai ô loại và trình độ cùng một hàng trên điện thoại, và mũi tên ô chọn 16 px.
+    ref: apps/web/src/features/reading/screens/reading-screen.integration.test.tsx
+  - type: convention
+    what: DESIGN.md, mục Trang Đọc, ghi cách xếp hàng lọc; mục Cỡ ghi chữ ô nhập 14 px và cỡ icon đi kèm.
+    ref: DESIGN.md
+files:
+  - apps/web/src/features/reading/ui/reading-filter-bar.tsx
+  - apps/web/src/components/ui/select.tsx
+  - apps/web/src/components/ui/combobox.tsx
+  - apps/web/src/index.css
+refs: []
+tags: [filter, phone, type-size]

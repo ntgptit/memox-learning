@@ -7,12 +7,12 @@ import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGrou
 import { Logo, NotificationDot, PhoneBar, PhoneBarTitle, TabBar, TabBarItemContent, tabBarLinkVariants, TopBar, TopBarNav, topBarLinkVariants, topBarSearchVariants } from '@/shared/ui'
 
 import { AREA_ICON } from '../shell/area-icons'
-import { PHONE_TAB_AREAS, topBarAreas } from '../shell/nav-map'
+import { LEARNER_AREAS, topBarAreas } from '../shell/nav-map'
 
 import { SAMPLE } from './showcase-samples'
 import { Sample, ShowcaseSection } from './showcase-section'
 
-const AREA_NAME = { study: 'Học', decks: 'Bộ thẻ', exams: 'Luyện thi', ebooks: 'Sách', stories: 'Truyện', read: 'Đọc', classes: 'Lớp học', teach: 'Giảng dạy' } as const
+const AREA_NAME = { study: 'Học', decks: 'Bộ thẻ', exams: 'Luyện thi', read: 'Đọc', classes: 'Lớp học', teach: 'Giảng dạy' } as const
 const ADMIN_PAGES = ['Tổng quan', 'Người dùng', 'Hỗ trợ', 'Đề thi', 'Nhật ký lỗi'] as const
 
 function Bell() {
@@ -36,7 +36,7 @@ function Account() {
 
 export function ShowcaseFrame() {
   return (
-    <ShowcaseSection id="frame" title="Khung app" note="Máy tính: thanh trên 64 px (hiện từ 48rem). Điện thoại: thanh trên 52 px và năm tab 64 px. Trạng thái xấu nhất: người dạy (bảy khu), chuông 9+, tên trang dài.">
+    <ShowcaseSection id="frame" title="Khung app" note="Máy tính: thanh trên 64 px (hiện từ 48rem). Điện thoại: thanh trên 52 px và năm tab 64 px. Trạng thái xấu nhất: người dạy (sáu khu), chuông 9+, tên trang dài.">
       <div className="flex flex-col gap-6 overflow-hidden rounded-3xl border border-border bg-background">
         <TopBar className="static">
           <Link to="/dev" aria-label="Về trang Học" className="rounded-2xl">
@@ -88,7 +88,7 @@ export function ShowcaseFrame() {
           <Account />
         </PhoneBar>
         <TabBar aria-label="Điều hướng mẫu, điện thoại" className="static">
-          {PHONE_TAB_AREAS.map((area) => (
+          {LEARNER_AREAS.map((area) => (
             <Link key={area.id} to="/dev" className={tabBarLinkVariants({ active: area.id === 'decks' })}>
               <TabBarItemContent icon={AREA_ICON[area.id]} label={AREA_NAME[area.id]} active={area.id === 'decks'} />
             </Link>

@@ -41,15 +41,27 @@ function openAt(path: string, staticData: StaticDataRouteOption, Page: () => Rea
 }
 
 describe('LearnerFrame', () => {
-  it('lists the six areas in the top bar and the five phone tabs, the page’s area marked current', async () => {
+  it('lists the same five areas in the top bar and the phone tabs, the page’s area marked current', async () => {
     const { container } = openAt('/decks/abc', { nav: 'decks' })
     await screen.findByText('page body')
     assertScreenContracts(container)
     const [topNav, tabs] = screen.getAllByRole('navigation', { name: 'Điều hướng chính' })
-    expect(within(topNav!).getAllByRole('link').map((link) => link.textContent)).toEqual(['Học', 'Bộ thẻ', 'Luyện thi', 'Sách', 'Truyện', 'Lớp học'])
+    expect(within(topNav!).getAllByRole('link').map((link) => link.textContent)).toEqual(['Học', 'Bộ thẻ', 'Luyện thi', 'Đọc', 'Lớp học'])
     expect(within(topNav!).getByRole('link', { name: 'Bộ thẻ' })).toHaveAttribute('aria-current', 'page')
     expect(within(tabs!).getAllByRole('link').map((link) => link.textContent)).toEqual(['Học', 'Bộ thẻ', 'Luyện thi', 'Đọc', 'Lớp học'])
     expect(within(tabs!).getByRole('link', { name: 'Bộ thẻ' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it.each([
+    ['/ebooks/eb1', 'ebooks'],
+    ['/stories/s1', 'stories'],
+  ] as const)('marks Đọc current in the top bar on %s and opens the Read page', async (path, nav) => {
+    openAt(path, { nav })
+    await screen.findByText('page body')
+    const [topNav] = screen.getAllByRole('navigation', { name: 'Điều hướng chính' })
+    const read = within(topNav!).getByRole('link', { name: 'Đọc' })
+    expect(read).toHaveAttribute('aria-current', 'page')
+    expect(read).toHaveAttribute('href', '/read')
   })
 
   it('adds Giảng dạy to the top bar for a teacher only (hidden at 768 xl to avoid clipping), not to the five tabs', async () => {
@@ -62,6 +74,12 @@ describe('LearnerFrame', () => {
     expect(teachLink).toHaveClass('large-type:max-lg:hidden')
     expect(within(tabs!).queryByRole('link', { name: 'Giảng dạy' })).not.toBeInTheDocument()
     teaching.canTeach = false
+  })
+
+  it('gives the search box the width its longest translation needs beside the shortcut hint (defect 2026-12-23-top-bar-last-tab-under-search-icon)', async () => {
+    openAt('/decks', { nav: 'decks' })
+    await screen.findByText('page body')
+    expect(screen.getByRole('button', { name: 'Tìm thẻ…' })).toHaveClass('w-64', 'large-type:w-72')
   })
 
   it('gives a page below an area a back button and its name in the phone bar', async () => {

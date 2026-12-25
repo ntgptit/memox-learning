@@ -114,6 +114,14 @@ describe('StatsView (S37, SCR-C-STATS)', () => {
     expect(onPairChange).toHaveBeenCalledWith('2-3')
   })
 
+  it('writes every second day on a phone at the large text size and always writes today (defect 2026-12-24-stats-day-numbers-run-together-at-large-text)', async () => {
+    const { container } = await draw()
+    const days = [...container.querySelectorAll('[data-part="sec/chartx"] > span')]
+    const dropped = days.flatMap((day, index) => (day.classList.contains('large-type:max-md:invisible') ? [index] : []))
+    expect(dropped).toEqual([0, 2, 4, 6, 8, 10, 12])
+    expect(days.some((day) => day.classList.contains('max-md:invisible'))).toBe(false)
+  })
+
   it('names a column on the line under the title when the arrow keys reach it, and keeps it named when pressed (ACT-C-STATS-COLUMN)', async () => {
     await draw()
     const columns = within(screen.getByRole('group', { name: /Phút học mỗi ngày/ })).getAllByRole('listitem')
