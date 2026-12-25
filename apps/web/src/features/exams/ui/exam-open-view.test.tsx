@@ -53,17 +53,18 @@ describe('ExamOpenView (S26, SCR-C-EXAM-OPEN)', () => {
     assertScreenContracts(error.container)
   })
 
-  it('frames open attempts under an Obsidian Sapphire stage in Bento cards without repeating the page title as a badge, and a framed loading skeleton', async () => {
+  it('lists open attempts in flat divider rows on bg-background without box wrappers', async () => {
     const { container, unmount } = await renderWithRouter(<ExamOpenView {...props()} />)
     await screen.findByRole('link', { name: 'Làm tiếp TOPIK I kỳ 102' })
-    expect(container.firstElementChild).toHaveClass('bg-surface-tint')
-    expect(container.querySelector('[data-part="band"]')).not.toHaveClass('bg-stage')
+    expect(container.firstElementChild).toHaveClass('bg-background')
     expect(container.querySelectorAll('[data-part="rows"] [data-slot="badge"]')).toHaveLength(0)
-    expect(container.querySelector('[data-part="rows/row"]')).toHaveClass('bg-surface-raised', 'shadow-card-rest')
+    expect(container.querySelector('[data-part="rows"]')).toHaveClass('divide-y', 'border-y')
+    expect(container.querySelector('[data-slot="section-surface"]')).toBeNull()
     assertScreenContracts(container)
     unmount()
     const loading = await renderWithRouter(<ExamOpenView {...props({ status: 'loading' })} />)
-    expect(loading.container.querySelector('.bg-surface-raised [data-slot="skeleton"]')).not.toBeNull()
+    expect(loading.container.querySelector('[data-slot="skeleton"]')).not.toBeNull()
+    expect(loading.container.querySelector('[data-slot="section-surface"]')).toBeNull()
     assertScreenContracts(loading.container)
   })
 })

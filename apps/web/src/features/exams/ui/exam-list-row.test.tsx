@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
 
-import { ExamListCard, type ExamListItem } from './exam-list-row'
+import { ExamListRow, type ExamListItem } from './exam-list-row'
 
 const item: ExamListItem = {
   examId: 'e1',
@@ -16,19 +16,19 @@ const item: ExamListItem = {
   myOpenAttempts: 0,
 }
 
-describe('ExamListCard', () => {
+describe('ExamListRow', () => {
   it.each([
     ['a chip', { myOpenAttempts: 1 }, 'Đang làm'],
     ['words', {}, 'Chưa làm'],
     ['a score', { myAttempts: 2, myBest: { score: 87, max: 100 } }, '2 lượt, cao nhất 87/100'],
-  ] as const)('gives the last line the same height with %s, so two cards side by side stay level', async (_name, overrides, text) => {
-    await renderWithRouter(
+  ] as const)('shows %s and optional feature summary on a flat row', async (_name, overrides, text) => {
+    const { container } = await renderWithRouter(
       <ul>
-        <ExamListCard item={{ ...item, ...overrides }} />
+        <ExamListRow item={{ ...item, ...overrides }} part="rows/row" withFeatures />
       </ul>,
     )
-    const holder = (await screen.findByText(text)).parentElement
-    expect(holder).toHaveClass('min-h-7', 'items-center')
-    expect(holder).not.toHaveClass('pt-3')
+    expect(await screen.findByText(text)).toBeInTheDocument()
+    expect(screen.getByText(/Có lời giải/)).toBeInTheDocument()
+    expect(container.querySelector('[data-slot="section-surface"]')).toBeNull()
   })
 })

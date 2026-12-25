@@ -2,8 +2,9 @@ import { motion, useReducedMotion } from 'motion/react'
 
 import { Badge } from '@/components/ui/badge'
 import { useT } from '@/shared/hooks/use-t'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { SectionSurface } from '@/shared/ui'
+import { ROW_LIST } from '@/shared/ui'
 
 import type { ArenaStandings } from '../data/exam-arena'
 import type { PercentileSummary } from '../domain/exam-arena'
@@ -28,27 +29,19 @@ export function ExamArenaStandings({ standingsStatus, standings, summary, online
   const reduced = useReducedMotion()
 
   if (standingsStatus === 'loading' || standingsStatus === 'idle') {
-    return (
-      <SectionSurface className="p-5 md:p-6">
-        <ExamRowsSkeleton rows={3} label={t('common.loading')} />
-      </SectionSurface>
-    )
+    return <ExamRowsSkeleton rows={3} label={t('common.loading')} />
   }
   if (standingsStatus === 'error' || standings === null) {
-    return (
-      <SectionSurface className="p-5 md:p-6">
-        <ExamLoadError title="exam.arena.errorTitle" online={online} onRetry={onRetry} />
-      </SectionSurface>
-    )
+    return <ExamLoadError title="exam.arena.errorTitle" online={online} onRetry={onRetry} />
   }
 
   const maxCount = Math.max(1, ...standings.histogram.map((bucket) => bucket.count))
   const myScore = standings.myEntry?.totalScore ?? null
 
   return (
-    <SectionSurface as="section" aria-labelledby="arena-standings-title" className="flex min-w-0 flex-col gap-6 p-4 sm:p-5 md:p-6">
+    <section aria-labelledby="arena-standings-title" className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="arena-standings-title" className="type-item text-foreground md:type-heading">
+        <h2 id="arena-standings-title" className="type-heading text-foreground">
           {t('exam.arena.standingsTitle')}
         </h2>
         {summary === null ? null : (
@@ -78,23 +71,23 @@ export function ExamArenaStandings({ standingsStatus, standings, summary, online
         <p className="type-body text-muted-foreground">{t('exam.arena.standingsEmpty')}</p>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-border bg-surface-tint p-4">
-              <span className="block type-meta text-muted-foreground">{t('exam.arena.avgScore')}</span>
-              <span className="mt-1 block type-heading text-foreground tabular-nums">{standings.averageScore ?? '—'}</span>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-border py-4 sm:grid-cols-3">
+            <div className="flex min-w-0 flex-col gap-1">
+              <dt className="type-meta text-muted-foreground">{glueLastWord(t('exam.arena.avgScore'))}</dt>
+              <dd className="type-heading text-foreground tabular-nums">{standings.averageScore ?? '—'}</dd>
             </div>
-            <div className="rounded-2xl border border-border bg-surface-tint p-4">
-              <span className="block type-meta text-muted-foreground">{t('exam.arena.topScore')}</span>
-              <span className="mt-1 block type-heading text-foreground tabular-nums">{standings.topScore ?? '—'}</span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <dt className="type-meta text-muted-foreground">{glueLastWord(t('exam.arena.topScore'))}</dt>
+              <dd className="type-heading text-foreground tabular-nums">{standings.topScore ?? '—'}</dd>
             </div>
-            <div className="rounded-2xl border border-border bg-surface-tint p-4">
-              <span className="block type-meta text-muted-foreground">{t('exam.arena.totalSubmitted')}</span>
-              <span className="mt-1 block type-heading text-foreground tabular-nums">{standings.submittedCount}</span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <dt className="type-meta text-muted-foreground">{glueLastWord(t('exam.arena.totalSubmitted'))}</dt>
+              <dd className="type-heading text-foreground tabular-nums">{standings.submittedCount}</dd>
             </div>
-          </div>
+          </dl>
 
           {standings.histogram.length > 0 ? (
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               <h3 className="type-item text-foreground">{t('exam.arena.histogramTitle')}</h3>
               <ul aria-label={t('exam.arena.histogramAria')} className="flex flex-col gap-2">
                 {standings.histogram.map((bucket) => {
@@ -122,15 +115,15 @@ export function ExamArenaStandings({ standingsStatus, standings, summary, online
           ) : null}
 
           {standings.leaderboard.length > 0 ? (
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               <h3 className="type-item text-foreground">{t('exam.arena.leaderboardTitle')}</h3>
-              <ol className="flex flex-col gap-2">
+              <ol className={ROW_LIST}>
                 {standings.leaderboard.map((row) => (
                   <li
                     key={`${row.rank}-${row.displayName ?? 'anon'}-${row.totalScore}`}
                     className={cn(
-                      'flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3',
-                      row.isMe ? 'border-primary bg-surface-tint' : 'border-border bg-card',
+                      'flex flex-wrap items-center justify-between gap-3 py-3',
+                      row.isMe && 'rounded-xl bg-accent/40 px-3',
                     )}
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -156,6 +149,6 @@ export function ExamArenaStandings({ standingsStatus, standings, summary, online
           ) : null}
         </>
       )}
-    </SectionSurface>
+    </section>
   )
 }

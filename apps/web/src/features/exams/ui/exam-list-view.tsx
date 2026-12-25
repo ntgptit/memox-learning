@@ -9,23 +9,15 @@ import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import {
-  AppLink,
-  BentoGrid,
-  CoverIllustration,
-  EMPTY_STATE_ILLUSTRATION,
-  ExamPaper,
-  SectionSurface,
-  StagePageShell,
-} from '@/shared/ui'
+import { AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION, ExamPaper } from '@/shared/ui'
 
 import type { ExamFormat, PublishedExam } from '../data/exam-catalogue'
 import { filterAndSortExams, type ExamListSort, type ExamStatusFilter } from '../domain/exam-list-filter'
 import type { ExamKind, Skill } from '../domain/exam-model'
 import type { SkillFilterOption } from '../domain/exam-skill-filter'
 
-import { BACK_LINK, BackLinkContent, ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
-import { ExamListCard } from './exam-list-row'
+import { BACK_LINK, BackLinkContent, EXAM_FLAT_COLUMN, EXAM_FLAT_SHELL, ExamLoadError, ExamRows, ExamRowsSkeleton } from './exam-blocks'
+import { ExamListRow } from './exam-list-row'
 import { ExamListToolbar } from './exam-list-toolbar'
 import { nth } from './use-part-names'
 import { SKILL_LABEL, useExamText } from './use-exam-text'
@@ -71,12 +63,8 @@ export function ExamListView(props: ExamListViewProps) {
 
   if (status === 'loading') {
     return (
-      <StagePageShell
-        launchState="loading"
-        ariaBusy
-        tone="exam"
-        bandClassName="px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-14"
-        band={
+      <div data-launch-state="loading" aria-busy="true" className={EXAM_FLAT_SHELL}>
+        <div className={EXAM_FLAT_COLUMN}>
           <div className="flex flex-col gap-3">
             <AppLink to="/exams" className={cn(BACK_LINK, 'self-start max-md:hidden')}>
               <BackLinkContent label={t('exam.hub.title')} />
@@ -86,29 +74,20 @@ export function ExamListView(props: ExamListViewProps) {
               <Skeleton className="h-5 w-32" />
             </div>
           </div>
-        }
-        tray={
-          <SectionSurface surface="tray" aria-hidden="true" className="flex flex-col gap-3 p-4 md:p-5">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-9 w-2/3" />
-          </SectionSurface>
-        }
-        bodyClassName="gap-6 pt-6 md:pt-8"
-      >
-        <SectionSurface className="p-5 md:p-6">
+          <div aria-hidden="true" className="flex flex-col gap-3">
+            <Skeleton className="h-11 w-64 max-w-full" />
+            <Skeleton className="h-9 w-48" />
+          </div>
           <ExamRowsSkeleton rows={3} label={t('common.loading')} />
-        </SectionSurface>
-      </StagePageShell>
+        </div>
+      </div>
     )
   }
 
   if (status === 'error' || format === null) {
     return (
-      <StagePageShell
-        launchState={status}
-        tone="exam"
-        bandClassName="px-4 pt-4 md:px-10 md:pt-8"
-        band={
+      <div data-launch-state={status} className={EXAM_FLAT_SHELL}>
+        <div className={EXAM_FLAT_COLUMN}>
           <div className="flex flex-col gap-3">
             <AppLink to="/exams" className={cn(BACK_LINK, 'self-start max-md:hidden')}>
               <BackLinkContent label={t('exam.hub.title')} />
@@ -117,16 +96,10 @@ export function ExamListView(props: ExamListViewProps) {
               {t('exam.list.title')}
             </h1>
           </div>
-        }
-        bodyClassName="gap-6 pt-6 md:pt-8"
-      >
-        {status === 'error' ? (
-          <SectionSurface className="p-5 md:p-6">
+          {status === 'error' ? (
             <ExamLoadError title="exam.list.errorTitle" online={props.online} onRetry={props.onRetry} />
-          </SectionSurface>
-        ) : (
-          <SectionSurface className="p-6 md:p-10">
-            <Empty>
+          ) : (
+            <Empty className="py-6 md:py-10">
               <EmptyHeader>
                 <EmptyMedia>
                   <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-EXAM-LIST-EMPTY']} seed="ST-C-EXAM-LIST-EMPTY" className="size-28" />
@@ -135,9 +108,9 @@ export function ExamListView(props: ExamListViewProps) {
                 <EmptyDescription>{t('exam.hub.emptyBody')}</EmptyDescription>
               </EmptyHeader>
             </Empty>
-          </SectionSurface>
-        )}
-      </StagePageShell>
+          )}
+        </div>
+      </div>
     )
   }
 
@@ -145,12 +118,9 @@ export function ExamListView(props: ExamListViewProps) {
   const sampleLabel = t('exam.hub.sample.label', { format: format.name })
   return (
     <Tabs value={kind} onValueChange={(value: ExamKind) => props.onKindChange(value)} className="flex flex-1 flex-col gap-0">
-      <StagePageShell
-        launchState="ready"
-        tone="exam"
-        bandClassName="px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-14"
-        band={
-          <div className="flex items-start justify-between gap-4 md:items-center md:gap-8">
+      <div data-launch-state="ready" className={EXAM_FLAT_SHELL}>
+        <div className={EXAM_FLAT_COLUMN}>
+          <header className="flex items-start justify-between gap-4 md:items-center md:gap-8">
             <div className="flex min-w-0 flex-1 flex-col gap-3">
               <AppLink to="/exams" className={cn(BACK_LINK, 'self-start max-md:hidden')}>
                 <BackLinkContent label={t('exam.hub.title')} />
@@ -180,75 +150,70 @@ export function ExamListView(props: ExamListViewProps) {
             <div aria-hidden="true" className="shrink-0 large-type:max-sm:hidden md:hidden">
               <ExamPaper size="xs" lang={text.locale} label={sampleLabel} />
             </div>
-            <div className="hidden shrink-0 md:block">
+            <div className="hidden shrink-0 lg:block large-type:hidden">
               <ExamPaper size="sm" lang={text.locale} label={sampleLabel} />
             </div>
-          </div>
-        }
-        tray={
-          <ExamListToolbar
-            kindCounts={kindCounts}
-            skillOptions={props.skillOptions}
-            skill={props.skill}
-            onSkillChange={props.onSkillChange}
-            query={query}
-            onQueryChange={setQuery}
-            sort={sort}
-            onSortChange={setSort}
-            statusFilter={statusFilter}
-            onStatusFilterChange={setStatusFilter}
-            hasAnyFilter={hasAnyFilter}
-            onResetFilters={resetFilters}
-          />
-        }
-        bodyClassName="gap-4 pt-6 md:pt-8"
-      >
-        {hasLocalFilter && exams.length > 0 ? (
-          <p role="status" aria-live="polite" className="text-muted-foreground type-meta">
-            {t('exam.list.showing', { shown: visibleExams.length, total: exams.length })}
-          </p>
-        ) : null}
-        {KINDS.map((option) => (
-          <TabsContent key={option} value={option}>
-            {exams.length === 0 ? (
-              <SectionSurface className="p-6 md:p-10">
-                <Empty>
-                  <EmptyHeader>
-                    <EmptyMedia>
-                      <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-EXAM-LIST-EMPTY']} seed={`ST-C-EXAM-LIST-EMPTY:${option}`} className="size-28" />
-                    </EmptyMedia>
-                    <EmptyTitle>{t('exam.list.emptyTitle')}</EmptyTitle>
-                    <EmptyDescription>{t(option === 'test' ? 'exam.list.emptyTest' : 'exam.list.emptyPractice')}</EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
-              </SectionSurface>
-            ) : visibleExams.length === 0 ? (
-              <SectionSurface className="p-6 md:p-10">
-                <Empty>
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <SearchIcon aria-hidden="true" />
-                    </EmptyMedia>
-                    <EmptyTitle>{t('exam.list.noMatchTitle')}</EmptyTitle>
-                    <EmptyDescription>{t('exam.list.noMatchBody')}</EmptyDescription>
-                  </EmptyHeader>
-                  <EmptyContent>
-                    <Button type="button" variant="outline" onClick={resetFilters}>
-                      {t('exam.list.resetFilters')}
-                    </Button>
-                  </EmptyContent>
-                </Empty>
-              </SectionSurface>
-            ) : (
-              <BentoGrid as="ul" columns={2} stretchOddLast data-part={option === kind ? 'rows' : undefined} className="md:grid-cols-2 md:*:last:odd:col-span-2">
-                {visibleExams.map((exam, index) => (
-                  <ExamListCard key={exam.examId} item={exam} withFeatures part={option === kind ? `rows/${nth('row', index)}` : undefined} />
-                ))}
-              </BentoGrid>
-            )}
-          </TabsContent>
-        ))}
-      </StagePageShell>
+          </header>
+
+          <section aria-label={format.name} className="flex min-w-0 flex-col gap-4 md:gap-5">
+            <ExamListToolbar
+              kindCounts={kindCounts}
+              skillOptions={props.skillOptions}
+              skill={props.skill}
+              onSkillChange={props.onSkillChange}
+              query={query}
+              onQueryChange={setQuery}
+              sort={sort}
+              onSortChange={setSort}
+              statusFilter={statusFilter}
+              onStatusFilterChange={setStatusFilter}
+              hasAnyFilter={hasAnyFilter}
+              onResetFilters={resetFilters}
+            />
+            {hasLocalFilter && exams.length > 0 ? (
+              <p role="status" aria-live="polite" className="text-muted-foreground type-meta">
+                {t('exam.list.showing', { shown: visibleExams.length, total: exams.length })}
+              </p>
+            ) : null}
+            {KINDS.map((option) => (
+              <TabsContent key={option} value={option}>
+                {exams.length === 0 ? (
+                  <Empty className="py-6 md:py-10">
+                    <EmptyHeader>
+                      <EmptyMedia>
+                        <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-EXAM-LIST-EMPTY']} seed={`ST-C-EXAM-LIST-EMPTY:${option}`} className="size-28" />
+                      </EmptyMedia>
+                      <EmptyTitle>{t('exam.list.emptyTitle')}</EmptyTitle>
+                      <EmptyDescription>{t(option === 'test' ? 'exam.list.emptyTest' : 'exam.list.emptyPractice')}</EmptyDescription>
+                    </EmptyHeader>
+                  </Empty>
+                ) : visibleExams.length === 0 ? (
+                  <Empty className="py-6 md:py-10">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <SearchIcon aria-hidden="true" />
+                      </EmptyMedia>
+                      <EmptyTitle>{t('exam.list.noMatchTitle')}</EmptyTitle>
+                      <EmptyDescription>{t('exam.list.noMatchBody')}</EmptyDescription>
+                    </EmptyHeader>
+                    <EmptyContent>
+                      <Button type="button" variant="outline" onClick={resetFilters}>
+                        {t('exam.list.resetFilters')}
+                      </Button>
+                    </EmptyContent>
+                  </Empty>
+                ) : (
+                  <ExamRows data-part={option === kind ? 'rows' : undefined}>
+                    {visibleExams.map((exam, index) => (
+                      <ExamListRow key={exam.examId} item={exam} withFeatures part={option === kind ? `rows/${nth('row', index)}` : `rows-idle/${nth('row', index)}`} />
+                    ))}
+                  </ExamRows>
+                )}
+              </TabsContent>
+            ))}
+          </section>
+        </div>
+      </div>
     </Tabs>
   )
 }

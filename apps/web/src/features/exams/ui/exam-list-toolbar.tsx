@@ -7,7 +7,7 @@ import { TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, SectionSurface } from '@/shared/ui'
+import { ActionGroup } from '@/shared/ui'
 
 import type { ExamKind, Skill } from '../domain/exam-model'
 import type { ExamListSort, ExamStatusFilter } from '../domain/exam-list-filter'
@@ -54,8 +54,8 @@ export interface ExamListToolbarProps {
 export function ExamListToolbar(props: ExamListToolbarProps) {
   const t = useT()
   return (
-    <SectionSurface surface="tray" data-filter-bar="" className="flex flex-col gap-3 p-4 md:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div data-filter-bar="" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="-my-1 max-w-full scrollbar-none overflow-x-auto py-1">
           <TabsList aria-label={t('exam.list.kindTabs')} data-part="seg">
             {KINDS.map((option, index) => (
@@ -113,7 +113,7 @@ export function ExamListToolbar(props: ExamListToolbarProps) {
           ) : null}
         </ActionGroup>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <SkillFilter options={props.skillOptions} skill={props.skill} onSkillChange={props.onSkillChange} />
         <InputGroup className="w-full basis-full sm:w-auto sm:min-w-56 sm:max-w-80 sm:flex-1 sm:basis-auto">
           <InputGroupAddon align="inline-start">
@@ -141,6 +141,6 @@ export function ExamListToolbar(props: ExamListToolbarProps) {
           ) : null}
         </InputGroup>
       </div>
-    </SectionSurface>
+    </div>
   )
 }

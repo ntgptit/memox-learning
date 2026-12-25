@@ -43,7 +43,7 @@ export function ExamFormatCard({ format, part }: { format: ExamFormat; part: str
         )}
       >
         <span data-part={`${part}/stack`} className="flex min-w-0 flex-col items-start md:self-stretch">
-          <span data-part={`${part}/stack/h2`} className="break-keep type-title md:max-lg:type-heading">{title}</span>
+          <span data-part={`${part}/stack/h2`} className="break-keep type-heading">{title}</span>
           {levels === null && skills === null ? null : (
             <span data-part={`${part}/stack/meta`} className="type-meta text-muted-foreground md:mt-1 md:type-body">
               {levels === null ? null : <span className="max-lg:block">{levels}</span>}

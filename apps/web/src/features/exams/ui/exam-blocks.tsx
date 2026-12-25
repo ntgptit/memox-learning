@@ -15,7 +15,10 @@ export const EXAM_STAGE_COLUMN = 'relative mx-auto w-full max-w-312 md:px-6 md:p
 export const EXAM_STAGE_BAND = 'dark scheme-stage overflow-x-clip bg-stage bg-stage-exam rounded-b-4xl text-foreground shadow-paper-lift md:rounded-4xl'
 export const EXAM_FLOAT_TRAY = 'relative mx-4 -mt-6 md:mx-10 md:-mt-10'
 
-export const EXAM_ROW_LINK = '@container group/row flex min-h-18 min-w-0 items-center gap-4 rounded-2xl py-3.5'
+export const EXAM_FLAT_SHELL = 'flex flex-1 flex-col bg-background'
+export const EXAM_FLAT_COLUMN = 'mx-auto flex w-full max-w-312 min-w-0 flex-col gap-8 px-4 pt-4 pb-14 md:gap-10 md:px-6 md:pt-7 md:pb-16'
+
+export const EXAM_ROW_LINK = '@container group/row flex min-h-19 min-w-0 items-center gap-4 rounded-2xl py-3.5 md:min-h-18'
 
 export interface ExamRowContentProps {
   part?: string

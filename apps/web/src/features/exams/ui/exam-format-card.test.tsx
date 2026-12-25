@@ -111,4 +111,11 @@ describe('ExamFormatCard (ACT-C-EXAM-HUB-FORMAT, TPK-CLI-02)', () => {
     const { link } = await card({ ...topikOne, levelMin: 2, levelMax: 2 })
     expect(within(link).getByText('Cấp 2')).toBeInTheDocument()
   })
+
+  it('uses type-heading instead of page-title size so format cards never overpower the section heading or hero stage', async () => {
+    const { container } = await card(topikTwo)
+    const heading = container.querySelector('[data-part="fmts/fmt/stack/h2"]')
+    expect(heading).toHaveClass('type-heading')
+    expect(heading).not.toHaveClass('type-title')
+  })
 })

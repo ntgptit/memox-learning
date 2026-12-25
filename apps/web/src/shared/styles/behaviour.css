@@ -220,6 +220,12 @@
 :root:active-view-transition-type(page) [data-slot='tab-bar'] {
   view-transition-name: tab-bar;
 }
+:root:active-view-transition-type(page) [data-slot='sidebar-container'] {
+  view-transition-name: sidebar-container;
+}
+:root:active-view-transition-type(page) [data-slot='admin-header'] {
+  view-transition-name: admin-header;
+}
 :root:active-view-transition-type(page)::view-transition-group(*),
 :root:active-view-transition-type(page)::view-transition-old(*),
 :root:active-view-transition-type(page)::view-transition-new(*) {
@@ -257,6 +263,12 @@
     animation: page-out 90ms ease-in both;
   }
   :root:active-view-transition-type(page)::view-transition-new(root) {
+    animation: page-in var(--duration-base) var(--ease-out-expo) both;
+  }
+  :root:active-view-transition-type(page)::view-transition-old(*):only-child {
+    animation: page-out 90ms ease-in both;
+  }
+  :root:active-view-transition-type(page)::view-transition-new(*):only-child {
     animation: page-in var(--duration-base) var(--ease-out-expo) both;
   }
 

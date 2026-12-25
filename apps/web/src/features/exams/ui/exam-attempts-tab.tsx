@@ -11,7 +11,7 @@ import { toast } from '@/components/ui/toast'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, ConfirmDialog, CoverIllustration, EMPTY_STATE_ILLUSTRATION, SectionSurface } from '@/shared/ui'
+import { AppLink, ConfirmDialog, CoverIllustration, EMPTY_STATE_ILLUSTRATION } from '@/shared/ui'
 
 import type { AttemptRow } from '../data/exam-catalogue'
 import { attemptProgress } from '../domain/attempt-progress'
@@ -56,7 +56,7 @@ function AttemptLine({ row, onDiscard }: { row: AttemptRow; onDiscard: () => voi
     />
   )
   return (
-    <li className="flex min-w-0 items-center gap-2 px-5 md:px-6">
+    <li className="flex min-w-0 items-center gap-2">
       {running ? (
         <>
           <AppLink to="/exams/attempts/$attemptId" params={{ attemptId: row.attemptId }} className={cn(EXAM_ROW_LINK, 'flex-1')}>
@@ -105,33 +105,25 @@ export function ExamAttemptsTab({ status, online, onRetry, attempts, onDiscard }
   return (
     <>
       {status === 'loading' ? (
-        <SectionSurface className="p-5 md:p-6">
-          <ExamRowsSkeleton label={t('common.loading')} />
-        </SectionSurface>
+        <ExamRowsSkeleton label={t('common.loading')} />
       ) : status === 'error' ? (
-        <SectionSurface className="p-5 md:p-6">
-          <ExamLoadError title="exam.history.errorTitle" online={online} onRetry={onRetry} />
-        </SectionSurface>
+        <ExamLoadError title="exam.history.errorTitle" online={online} onRetry={onRetry} />
       ) : attempts.length === 0 ? (
-        <SectionSurface className="p-6 md:p-10">
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia>
-                <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-EXAM-HISTORY-EMPTY']} seed="ST-C-EXAM-HISTORY-EMPTY" className="size-24" />
-              </EmptyMedia>
-              <EmptyTitle>{t('exam.overview.emptyTitle')}</EmptyTitle>
-              <EmptyDescription>{t('exam.overview.emptyBody')}</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        </SectionSurface>
+        <Empty className="py-6 md:py-10">
+          <EmptyHeader>
+            <EmptyMedia>
+              <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-EXAM-HISTORY-EMPTY']} seed="ST-C-EXAM-HISTORY-EMPTY" className="size-24" />
+            </EmptyMedia>
+            <EmptyTitle>{t('exam.overview.emptyTitle')}</EmptyTitle>
+            <EmptyDescription>{t('exam.overview.emptyBody')}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
-        <SectionSurface density="flush" className="overflow-hidden py-1">
-          <ExamRows>
-            {attempts.map((row) => (
-              <AttemptLine key={row.attemptId} row={row} onDiscard={() => setDiscarding(row.attemptId)} />
-            ))}
-          </ExamRows>
-        </SectionSurface>
+        <ExamRows>
+          {attempts.map((row) => (
+            <AttemptLine key={row.attemptId} row={row} onDiscard={() => setDiscarding(row.attemptId)} />
+          ))}
+        </ExamRows>
       )}
       <ConfirmDialog
         open={discarding !== null}
@@ -163,25 +155,19 @@ export function ExamWordsTab({ words, lang, onCopy }: { words: ExamWordsState; l
   }, [query, words])
 
   if (words.status === 'loading') {
-    return (
-      <SectionSurface className="p-5 md:p-6">
-        <ExamRowsSkeleton label={t('common.loading')} />
-      </SectionSurface>
-    )
+    return <ExamRowsSkeleton label={t('common.loading')} />
   }
   if (words.status === 'unavailable') {
     return (
-      <SectionSurface className="p-6 md:p-10">
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <BookOpenIcon aria-hidden="true" />
-            </EmptyMedia>
-            <EmptyTitle>{t('exam.words.unavailableTitle')}</EmptyTitle>
-            <EmptyDescription>{t('exam.words.unavailableBody')}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      </SectionSurface>
+      <Empty className="py-6 md:py-10">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <BookOpenIcon aria-hidden="true" />
+          </EmptyMedia>
+          <EmptyTitle>{t('exam.words.unavailableTitle')}</EmptyTitle>
+          <EmptyDescription>{t('exam.words.unavailableBody')}</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )
   }
   const copy = () => {
@@ -197,7 +183,7 @@ export function ExamWordsTab({ words, lang, onCopy }: { words: ExamWordsState; l
       .finally(() => setPending(false))
   }
   return (
-    <SectionSurface className="flex flex-col gap-5 p-5 md:p-6">
+    <div className="flex flex-col gap-5">
       <div data-filter-bar="" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
           {words.words.length > 4 ? (
@@ -230,7 +216,7 @@ export function ExamWordsTab({ words, lang, onCopy }: { words: ExamWordsState; l
         </Button>
       </div>
       {filteredWords.length === 0 ? (
-        <Empty>
+        <Empty className="py-6 md:py-10">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <SearchIcon aria-hidden="true" />
@@ -268,6 +254,6 @@ export function ExamWordsTab({ words, lang, onCopy }: { words: ExamWordsState; l
         onConfirm={copy}
         pending={pending}
       />
-    </SectionSurface>
+    </div>
   )
 }
