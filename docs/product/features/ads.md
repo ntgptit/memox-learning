@@ -52,7 +52,7 @@ Code được viết trước, còn quảng cáo thì tắt cho tới khi chủ 
 
 - **Khi chạy thật cần (việc của chủ dự án, không chặn việc viết code):**
   - tài khoản AdSense / Ad Manager / AdMob và thông tin thuế để nhận tiền;
-  - **tên miền riêng**, vì `ads.txt` phải nằm ở gốc tên miền và domain `*.vercel.app` hiện tại không đáp ứng được;
+  - **tên miền riêng** cho `ads.txt` ở gốc tên miền (đã có `https://memoxlearning.com` trên Cloudflare Workers từ 2026-12-26; đặt `ads.txt` trong `apps/web/public/`);
   - trang chính sách quyền riêng tư nói rõ có quảng cáo.
 
 ## 3. Luật nghiệp vụ
@@ -141,7 +141,7 @@ Code được viết trước, còn quảng cáo thì tắt cho tới khi chủ 
 - **ADV-45.** Quảng cáo trên web chỉ được bật khi đủ các điều kiện sau (xử lý rủi ro R3 ở §2):
   1. bước thử 12.7a đạt (AdSense duyệt);
   2. chỉ nạp script của Google (AdSense / Ad Manager / CMP của Google); không thêm mạng quảng cáo hay script đấu giá của bên khác;
-  3. bản deploy có Content-Security-Policy giới hạn nguồn script và khung về chính app và các tên miền quảng cáo của Google (đặt trong `vercel.json`);
+  3. bản deploy có Content-Security-Policy giới hạn nguồn script và khung về chính app và các tên miền quảng cáo của Google (đặt trong `apps/web/public/_headers` của Cloudflare Workers);
   4. tài khoản có vai trò `admin`, `editor`, `super_admin` không bao giờ được nạp script quảng cáo (ADV-20), để phiên có quyền quản trị không nằm cùng trang với script bên ngoài;
   5. script chỉ được nạp sau khi ADV-10 cho phép ít nhất một placement, nên người có Premium và tài khoản trong giờ miễn cũng không nạp.
 

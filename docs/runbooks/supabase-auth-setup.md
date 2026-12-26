@@ -7,12 +7,12 @@ Quyết định: PROJECT_BRIEF D5 (Q3). Code: `apps/web/src/features/auth/`.
 Project `studybloom` (`zrzibcjffwozemjlmdcp`):
 
 1. **Authentication → Sign In / Providers → Email**: bật *Email*, bật **Confirm email**. Khi tắt, đăng ký trả session ngay và app vào thẳng `next`, không có màn "kiểm tra email".
-2. **Authentication → URL Configuration** (URL bản deploy: xem [`vercel-setup.md`](vercel-setup.md) §4 và `wrangler.jsonc`):
+2. **Authentication → URL Configuration** (URL bản deploy: xem [`cloudflare-setup.md`](cloudflare-setup.md) §3 và `wrangler.jsonc`):
    - *Site URL*: `https://memoxlearning.com` (production trên Cloudflare Workers Static Assets, cập nhật 2026-12-26; dev: `http://localhost:5173`).
    - *Redirect URLs*: thêm mọi origin chạy app, kèm đường dẫn callback:
      - `https://memoxlearning.com/auth/callback**`
      - `https://www.memoxlearning.com/auth/callback**`
-     - `https://memox-learning.vercel.app/auth/callback**` (bản Vercel)
+     - `https://memox-learning.vercel.app/auth/callback**` (bản Vercel cũ, đã tạm dừng từ 2026-12-26)
      - `http://localhost:5173/**` (dev) và `http://localhost:4173/auth/callback**` (`vite preview`)
      - `com.memox.learning://app/auth/callback**`: app Android/iOS (Capacitor). Link trong email mở thẳng app qua scheme này ([`capacitor-setup.md`](capacitor-setup.md) §Deep link). Đã thêm vào project.
    Thiếu mục này thì Supabase bỏ `emailRedirectTo` và gửi link về Site URL, nên `/auth/callback` không nhận được `code`.
