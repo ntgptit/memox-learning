@@ -49,14 +49,14 @@ regression:
   risk: medium
   affected: "Mọi thay đổi trong packages/ebook-templates/src (test so với main), mọi file .css/.ts/.tsx của apps/web/src (BK1), và mọi file của src/core (G-a nay biết mọi bộ, kể cả bộ thêm sau)."
   verified: "Hai đường đúng (tập mới ba file; hình mới ở series cho cả bộ) vẫn xanh trên cây mã thật và trên cây mã dựng cho test; toàn bộ test của @memox/ebook-templates xanh; check-structure xanh trên repo (0 vi phạm BK1 hiện có); danh sách cho phép của G-a không đổi số nào."
-  ref: packages/ebook-templates/tests/series-conformance.test.ts
+  ref: packages/ebook-templates/tests/series-conformance-run.ts
 similar:
   query: "Chạy 27 kịch bản thêm sách (script áp file lên cây mã thật, chạy tests/series-conformance, architecture-guard, css-variables-guard, volumes, dev-markers-guard rồi hoàn nguyên); rg -n \"kgiu-|topik\\\\/|korean-general\\\\/\" packages/ebook-templates/tests/*-checks.ts để tìm guard viết cứng tên bộ."
   results:
     - where: packages/ebook-templates/tests/series-conformance-checks.ts
       action: fixed
       note: "Lượt đầu, 20 cách sai: 9 xanh. Sau bản sửa đầu, 27 kịch bản: 2 cách đúng xanh, 22 cách sai đỏ, 3 cách còn xanh (component trong Core chưa nối vào đâu, kit dựng lại trong series dưới tên trung tính, bộ mới một tập). Sau khi thêm luật bộ mới phải có trên main: 23 đỏ, còn 2 cách xanh là hai giới hạn ghi ở ADR-0014."
-      ref: packages/ebook-templates/tests/series-conformance.test.ts
+      ref: packages/ebook-templates/tests/series-conformance-run.ts
     - where: packages/ebook-templates/tests/architecture-guard-checks.ts
       action: fixed
       note: "G-a viết cứng `topik/topik-2-recipe`, `korean-grammar-in-use/…`, `korean-general/book-<một chữ số>` và tiền tố `kgiu-`: bộ mới và `book-10` lọt. Nay dựng biểu thức từ thư mục và từ classPrefix."
@@ -71,7 +71,7 @@ similar:
     - where: packages/ebook-templates/series-conformance.json
       action: fixed
       note: "Khai một tập thành bộ mới một tập (tự thêm dòng classPrefix trên nhánh của sách) từng xanh. Chủ dự án chốt siết: bộ mới phải có dòng classPrefix trên main trước; test so với main đỏ khi bộ sinh ra trên nhánh."
-      ref: packages/ebook-templates/tests/series-conformance.test.ts
+      ref: packages/ebook-templates/tests/series-conformance-run.ts
     - where: scripts/structure-baseline.json
       action: fixed
       note: "BK1 dùng chung cơ chế baseline của check-structure: thêm `BK1: [apps/web/src/index.css]` vào file baseline là hết đỏ. Nay BK1 không nhận baseline; thử trên repo thật: có dòng baseline vẫn đỏ."
@@ -89,13 +89,13 @@ prevention:
     ref: packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
   - type: guard
     what: "Test `adds no violation to the ones main had when this branch left it` so với cây mã của main bằng chính bộ luật hiện tại, nên baseline và exceptions của nhánh không quyết định kết quả."
-    ref: packages/ebook-templates/tests/series-conformance.test.ts
+    ref: packages/ebook-templates/tests/series-conformance-run.ts
   - type: guard
     what: "Luật BK1 của check-structure (trong pnpm lint của web) cấm `[data-book=…]` kèm giá trị trong apps/web/src."
     ref: scripts/check-structure.mjs
   - type: guard
     what: "Test `starts no series that main does not know` đỏ khi một bộ sinh ra trên nhánh mà main chưa có thư mục hay dòng classPrefix của nó; mở bộ là một PR riêng do chủ dự án duyệt."
-    ref: packages/ebook-templates/tests/series-conformance.test.ts
+    ref: packages/ebook-templates/tests/series-conformance-run.ts
   - type: guard
     what: "Hook PreToolUse rule-files-merge.py buộc hộp xác nhận của chủ dự án cho lệnh merge PR và lệnh push vào main khi diff đụng file luật (series-conformance.json, tests/series-conformance*, check-structure.mjs, chính hook và settings.json); Reviewer ĐẠT không đủ."
     ref: .claude/hooks/rule-files-merge.py
@@ -105,7 +105,7 @@ files:
   - packages/ebook-templates/tests/series-conformance-checks.ts
   - packages/ebook-templates/tests/series-conformance-rules.ts
   - packages/ebook-templates/tests/series-conformance-compare.ts
-  - packages/ebook-templates/tests/series-conformance.test.ts
+  - packages/ebook-templates/tests/series-conformance-run.ts
   - packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
   - packages/ebook-templates/tests/architecture-guard-checks.ts
   - packages/ebook-templates/tests/architecture-guard.test.ts

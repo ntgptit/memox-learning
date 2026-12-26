@@ -64,14 +64,14 @@ similar:
     - where: packages/ebook-templates/src/volumes/sejong/1 (kit/kit.tsx và import phông trong tập)
       action: fixed
       note: "Chuyển lên src/series/sejong/kit.tsx và fonts.ts. Còn 6 token trong bảng màu chưa có nơi đọc, giữ trong baseline vì bộ đang được dựng tiếp."
-      ref: packages/ebook-templates/tests/series-conformance.test.ts
+      ref: packages/ebook-templates/tests/series-conformance-run.ts
     - where: packages/ebook-templates/src/volumes/topik/topik-2-recipe (15 file kit và model trong tập, chưa có src/series/topik/)
       action: fixed
       note: "Chủ dự án yêu cầu chuyển trước khi mở PR. Kit nay ở src/series/topik/, tập còn ba file; baseline của bộ về 0 ở luật 1, 2, 3, 5, 6. Luật 4 còn 13 token: 10 token biểu đồ Core đọc bằng tên ghép lúc chạy (guard không thấy) và 3 token chỉ có test đọc."
-      ref: packages/ebook-templates/tests/series-conformance.test.ts
-    - where: packages/ebook-templates/tests/series-conformance.test.ts (ba test so với main dùng skipIf khi không có git hoặc origin/main)
+      ref: packages/ebook-templates/tests/series-conformance-run.ts
+    - where: packages/ebook-templates/tests/series-conformance-run.ts (ba phép so với main bị bỏ qua khi không có git hoặc origin/main; lúc ghi mục này là ba test skipIf trong series-conformance.test.ts)
       action: not_applicable
-      note: "Miễn theo môi trường chạy, không theo sách; đã ghi ở mục giới hạn của ADR-0014 và tên test in rõ trạng thái."
+      note: "Miễn theo môi trường chạy, không theo sách; đã ghi ở mục giới hạn của ADR-0014. Từ ADR-0016 lệnh guard in tên từng phép bị bỏ qua (dòng bắt đầu bằng dấu chấm than)."
     - where: packages/ebook-templates/tests/architecture-guard.test.ts (G-c chỉ đo cỡ file ở core/blocks, core/strategies và vài thư mục viết tay)
       action: follow_up
       note: "Cùng dạng \"luật có phạm vi hẹp hơn lời luật\": 10 file Core trên 300 dòng chưa có mức. Đã có mục theo dõi riêng."
@@ -90,7 +90,7 @@ files:
   - packages/ebook-templates/tests/series-conformance-checks.ts
   - packages/ebook-templates/tests/series-conformance-rules.ts
   - packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
-  - packages/ebook-templates/tests/series-conformance.test.ts
+  - packages/ebook-templates/tests/series-conformance-run.ts
   - packages/ebook-templates/series-conformance.json
   - packages/ebook-templates/src/series/sejong/kit.tsx
   - packages/ebook-templates/src/series/sejong/fonts.ts

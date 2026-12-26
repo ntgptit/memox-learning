@@ -65,7 +65,7 @@ CSS chỉ được import ở `index.ts` và `fonts.ts`. Gói phông chỉ đư�
 
 ### 4. Máy kiểm
 
-Bốn luật thêm vào guard của ADR-0014 (`tests/series-conformance-skeleton.ts`, chạy trong `series-conformance.test.ts`, tức trong `pnpm gate` vùng `ebook-templates`):
+Bốn luật thêm vào guard của ADR-0014 (`tests/series-conformance-skeleton.ts`, chạy trong lệnh guard của package, tức trong `pnpm lint` và `pnpm gate` vùng `ebook-templates`; [ADR-0016](0016-ebook-guard-one-lint-command-and-pattern-rules.md)):
 
 | Luật | Kiểm |
 |---|---|
@@ -76,9 +76,9 @@ Bốn luật thêm vào guard của ADR-0014 (`tests/series-conformance-skeleton
 
 Bốn luật dùng chung cơ chế của ADR-0014: vi phạm có sẵn ghi vào `baseline` của `series-conformance.json` và chỉ được giảm; nhánh không được thêm vi phạm so với cây mã của `main`; bộ mới không có dòng baseline nào nên phải đạt cả bốn luật ngay từ file đầu tiên; ngoại lệ phải có ADR và vào `main` bằng PR riêng do chủ dự án duyệt.
 
-**Số đầu tiên của một luật mới.** Lệnh ghi baseline (`UPDATE_EBOOK_SERIES_BASELINE=1`) từ chối mọi tổng tăng, nên không ghi được số đầu của một luật vừa thêm. Với luật chưa có khoá trong file, trần của lần ghi là số mà cây mã của `main` đang mang dưới luật đó (`baselineCeiling` trong `tests/series-conformance-compare.ts`); luật đã có khoá vẫn lấy trần từ file. Không ai gõ tay con số vào `series-conformance.json`.
+**Số đầu tiên của một luật mới.** Lệnh ghi baseline (`pnpm --filter @memox/ebook-templates run guard --update-baseline`) từ chối mọi tổng tăng, nên không ghi được số đầu của một luật vừa thêm. Với luật chưa có khoá trong file, trần của lần ghi là số mà cây mã của `main` đang mang dưới luật đó (`baselineCeiling` trong `tests/series-conformance-compare.ts`); luật đã có khoá vẫn lấy trần từ file. Không ai gõ tay con số vào `series-conformance.json`.
 
-**Import nào máy cũng phải đọc được.** Các luật ranh giới (ADR-0011, ADR-0014 và ADR này) đọc câu `import`, `export … from`, `import('…')` và `@import`. Dạng máy không đọc được thì đi qua mọi luật, nên bị cấm trong toàn `src/`, không có baseline (`checkImportsCanBeFollowed`, chạy trong `tests/architecture-guard.test.ts`):
+**Import nào máy cũng phải đọc được.** Các luật ranh giới (ADR-0011, ADR-0014 và ADR này) đọc câu `import`, `export … from`, `import('…')` và `@import`. Dạng máy không đọc được thì đi qua mọi luật, nên bị cấm trong toàn `src/`, không có baseline (luật `imports-followable`, hàm `checkImportsCanBeFollowed`):
 
 - `import()` mà đích không phải một chuỗi thường (chuỗi template, nối chuỗi, biến);
 - `import.meta.glob`;
@@ -102,3 +102,9 @@ Bốn luật dùng chung cơ chế của ADR-0014: vi phạm có sẵn ghi vào 
 - **Test của package vẫn ở `tests/`**, không chuyển về cạnh file như feature của web. Đổi chỗ test là việc riêng, chưa có yêu cầu.
 - **Công cụ ngoài package đọc file của bộ theo đường dẫn.** `tools/ebook-pipeline/strict-schema-guard.mjs` nạp `src/series/korean-grammar-in-use/supported-appearances.ts` nếu file tồn tại, không báo gì nếu thiếu. Khi `korean-grammar-in-use` vào khung, file đó chuyển sang `model/` và dòng này phải đổi theo trong cùng thay đổi; chạy `node tools/ebook-pipeline/test-all.mjs`, vì gate không chạy bộ test của pipeline khi diff chỉ đụng `packages/ebook-templates`.
 - **File luật thay đổi** (`series-conformance.json`, `tests/series-conformance*`), nên lúc merge cần chủ dự án đồng ý (`AGENTS.md`, mục "Merge và CI").
+
+## Sửa đổi
+
+### 2026-12-26: guard là một lệnh trong lint (ADR-0016)
+
+Bốn luật của ADR này giữ nguyên. [ADR-0016](0016-ebook-guard-one-lint-command-and-pattern-rules.md) đổi nơi chúng chạy: lệnh `pnpm --filter @memox/ebook-templates run guard` trong `lint` của package thay cho file test `series-conformance.test.ts`, và lệnh ghi baseline là `pnpm --filter @memox/ebook-templates run guard --update-baseline`. Cùng ADR đó thêm luật `volume-kit-from-door`: tập không chỉ import qua cửa của bộ (`series-door`) mà còn phải nhận kit của bộ nguyên vẹn, không ghép lại trong `index.ts`.

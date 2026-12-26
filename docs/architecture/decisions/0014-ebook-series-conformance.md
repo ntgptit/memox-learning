@@ -28,15 +28,15 @@ Luật 1–9 áp cho **mọi bộ, từ tập đầu tiên**, kể cả bộ ch�
 
 Luật 6 chặn đường vòng: dời kit riêng của một tập vào thư mục series mà vẫn khoá vào tập đó. Luật 7 chặn việc đặt kit ở một thư mục guard không quét. Luật 8 chặn việc khai một tập thành "bộ mới một tập" để thoát luật 1–4. Luật 9 giữ cho hình dồn về series không gom thành file không ai đọc hết được.
 
-Máy kiểm: `packages/ebook-templates/tests/series-conformance.test.ts` (chạy trong `pnpm gate`, vùng `ebook-templates`). Mã luật và test chia theo trách nhiệm, mỗi file dưới 300 dòng: `series-conformance-types.ts` (kiểu và mã luật), `-css.ts` (đọc CSS), `-rules.ts` (từng luật), `-compare.ts` (baseline, ngoại lệ, so với `main`), `-checks.ts` (quét cây mã); test: `series-conformance.test.ts` (cây mã thật và file cấu hình), `-rules.test.ts` (từng luật trên mẫu), `-adding-a-book.test.ts` (các cách thêm sách trên cây mã dựng riêng). Cấu hình ở `packages/ebook-templates/series-conformance.json`:
+Máy kiểm: lệnh `pnpm --filter @memox/ebook-templates run guard`, bước cuối của `lint` của package, nên chạy trong `pnpm lint` và trong `pnpm gate` vùng `ebook-templates` (từ [ADR-0016](0016-ebook-guard-one-lint-command-and-pattern-rules.md); trước đó là file test `series-conformance.test.ts`). Mã luật và test chia theo trách nhiệm, mỗi file dưới 300 dòng: `series-conformance-types.ts` (kiểu và mã luật), `-css.ts` (đọc CSS), `-rules.ts` (từng luật), `-compare.ts` (baseline, ngoại lệ, so với `main`), `-checks.ts` (quét cây mã), `-run.ts` và `-cli.ts` (lệnh guard: cây mã thật và file cấu hình); test: `-run.test.ts` (lệnh guard trên cây mã dựng riêng), `-rules.test.ts` (từng luật trên mẫu), `-adding-a-book.test.ts` (các cách thêm sách trên cây mã dựng riêng). Cấu hình ở `packages/ebook-templates/series-conformance.json`:
 
 - `classPrefix`: tiền tố của từng bộ, và là sổ đăng ký bộ. Một dòng được khai trước khi bộ có thư mục; bộ có thư mục mà chưa có dòng thì guard đỏ (luật 8 đòi dòng đó đã ở trên `main`).
-- `baseline`: số vi phạm đang có, theo luật và theo file. **Chỉ được giảm.** `UPDATE_EBOOK_SERIES_BASELINE=1` ghi lại baseline: số được dời giữa các file của một bộ, tổng của một bộ theo từng luật không được tăng.
+- `baseline`: số vi phạm đang có, theo luật và theo file. **Chỉ được giảm.** `pnpm --filter @memox/ebook-templates run guard --update-baseline` ghi lại baseline: số được dời giữa các file của một bộ, tổng của một bộ theo từng luật không được tăng.
 - `exceptions`: mỗi dòng `{ rule, path, adr, reason }`. Guard đòi luật có thật, đường dẫn còn vi phạm, lý do đủ dài và file `docs/architecture/decisions/<adr>-*.md` tồn tại.
 
 ### So với `main`, không so với file cấu hình
 
-Baseline và ngoại lệ là file agent sửa được, nên guard không tin chúng. Mỗi lần chạy, test lấy cây mã `src/` ở commit mà nhánh rẽ khỏi `origin/main` (`git merge-base`, `git archive`), chạy **chính bộ luật hiện tại** trên cây đó, rồi so tổng vi phạm theo từng luật và từng bộ. Nhánh làm tổng nào tăng thì đỏ, dù baseline của nhánh ghi số nào.
+Baseline và ngoại lệ là file agent sửa được, nên guard không tin chúng. Mỗi lần chạy, guard lấy cây mã `src/` ở commit mà nhánh rẽ khỏi `origin/main` (`git merge-base`, `git archive`), chạy **chính bộ luật hiện tại** trên cây đó, rồi so tổng vi phạm theo từng luật và từng bộ. Nhánh làm tổng nào tăng thì đỏ, dù baseline của nhánh ghi số nào.
 
 Ngoại lệ dùng khi so là ngoại lệ **đã có trên `main`**. Một dòng `exceptions` viết cùng nhánh với đoạn code nó xin miễn không có tác dụng: ngoại lệ phải vào `main` trước, trong một thay đổi riêng chỉ gồm ADR và dòng đó.
 
@@ -45,7 +45,7 @@ Hai luật nữa dùng chính phép so này, nên không có số nào để nh�
 - Luật 8: bộ nào có ở cây mã hiện tại mà cây ở điểm rẽ không có thư mục, và `classPrefix` của `main` ở điểm rẽ không có dòng, thì đỏ. Tự thêm dòng `classPrefix` trên nhánh của sách không có tác dụng.
 - Luật 9: mức của một file là 300 dòng, hoặc số dòng file đó có ở điểm rẽ nếu lớn hơn. File rút ngắn rồi vào `main` thì mức tự hạ theo.
 
-Không có git hoặc không có `origin/main` thì ba test này hiện là bỏ qua (kèm lý do trong tên test); `pnpm gate` tự `git fetch origin main` nên trong gate chúng luôn chạy.
+Không có git hoặc không có `origin/main` thì ba phép này bị bỏ qua, và lệnh guard in tên từng phép bị bỏ qua (dòng bắt đầu bằng `!`); `pnpm gate` tự `git fetch origin main` nên trong gate chúng luôn chạy.
 
 ### Ai được đổi luật
 
@@ -137,3 +137,12 @@ ADR này nói cái gì thuộc về tập và cái gì thuộc về bộ. [ADR-0
 - Đường dẫn trong ADR này viết theo lúc nó ra đời. `korean-general` và `topik` đã vào khung, nên file của hai bộ đã đổi chỗ: ví dụ `src/series/topik/headings.tsx` nay là `src/series/topik/ui/headings.tsx`.
 - Lệnh ghi baseline nhận số đầu tiên của một luật mới với trần là số của cây mã `main` dưới luật đó; luật đã có trong file vẫn chỉ được giảm.
 - Ba đường lách có sẵn từ trước đã đóng cùng lúc: `registry.ts` import file của bộ, `import()` tính toán và `import.meta.glob`, `@import` trong CSS sang thư mục khác.
+
+### 2026-12-26: guard là một lệnh trong lint, và giữ thêm bốn pattern (ADR-0016)
+
+[ADR-0016](0016-ebook-guard-one-lint-command-and-pattern-rules.md) đổi cách chạy, không đổi luật nào của ADR này:
+
+- Guard không còn là file test của Vitest. Nó là lệnh `pnpm --filter @memox/ebook-templates run guard` (khoảng 2 giây), bước cuối của `lint` của package. `series-conformance.test.ts` bị xoá; phần ghép của nó ở `tests/series-conformance-run.ts` và `-cli.ts`.
+- `pnpm --filter @memox/ebook-templates run guard --update-baseline` thay cho `UPDATE_EBOOK_SERIES_BASELINE=1`.
+- Mười hai phép kiểm của ADR-0011 và bốn luật pattern mới vào cùng `series-conformance.json` và cùng phép so với `main`: 26 luật. Mười một luật trong đó là tuyệt đối: không nhận baseline, không nhận ngoại lệ.
+- Nhóm file luật chỉ chủ dự án duyệt (mục "Ai được đổi luật") thêm `packages/ebook-templates/tests/architecture-guard*`.

@@ -1,0 +1,69 @@
+id: 2026-12-26-ebook-guard-test-deleted-left-defect-refs-dangling
+analysis_version: 2
+title: "Xoá series-conformance.test.ts để lại 19 dòng trong 5 mục sổ lỗi trỏ tới file không còn; defect_log check đỏ 8 chỗ trên hai commit đã push lên nhánh"
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [ebooks, process]
+class: verification-gap
+pattern: shared-change-unchecked-consumers
+symptom: |
+  Commit `878930d` xoá `packages/ebook-templates/tests/series-conformance.test.ts` (guard chuyển thành lệnh trong lint). Năm mục sổ
+  lỗi vẫn ghi file đó ở `ref` và `files`. `python3 -m defect_log check --generated` báo
+  "8 problem(s) in 161 entr(ies)", mỗi dòng "ref ... does not exist: a test or guard that is not in the repo prevents nothing".
+  Trạng thái đỏ này nằm trên nhánh ở hai commit đã push (`878930d`, `43d0a25`) và commit kế tiếp (`c12b5f9`).
+detection: |
+  Chạy `defect_log check --generated` khi bắt đầu ghi mục sổ lỗi của đợt, ba commit sau khi xoá file. Trước đó chỉ chạy typecheck,
+  lint, test của package và test của `scripts/`, không lệnh nào đọc sổ lỗi.
+direct_cause: |
+  Commit xoá file test không sửa các nơi ghi đường dẫn của nó. Kế hoạch của đợt xếp việc "sửa mọi chỗ nhắc file cũ" vào task tài
+  liệu cuối cùng, tách khỏi task xoá file.
+why_chain:
+  - "Kiểm chứng của task xoá file chỉ gồm các lệnh của package (tsc, oxlint, vitest) và test của scripts; đường dẫn trong docs/defects không nằm trong vùng nào trong số đó."
+  - "Kế hoạch chia theo loại việc (code trước, tài liệu sau), nên một thay đổi và các nơi tham chiếu tới nó rơi vào hai task, cách nhau ba commit và một lần push."
+  - "Skill folder-architecture có lời dặn 'di chuyển hay đổi tên file thì cập nhật các file liệt kê đường dẫn rồi chạy defect_log check', nhưng lời dặn chỉ nói tới apps/web/src và chỉ là lời dặn; pnpm gate không có bước nào chạy defect_log check khi diff xoá hay đổi tên file."
+  - "Sổ lỗi coi ref tới test và guard là bằng chứng phòng ngừa, nhưng tính đúng của ref chỉ được kiểm khi có người chạy công cụ; xoá một guard không tự kéo theo phép kiểm đó."
+root_cause: |
+  Phép kiểm "ref của sổ lỗi còn tồn tại" chỉ chạy khi có người gọi công cụ sổ lỗi, còn việc xoá hay đổi tên file diễn ra trong các
+  thay đổi không đụng `docs/defects`. Kế hoạch lại tách việc xoá file khỏi việc sửa nơi tham chiếu.
+fix: |
+  19 dòng `ref`, `files` và `where` trong năm mục đổi sang `packages/ebook-templates/tests/series-conformance-run.ts` (file chạy guard
+  thay cho file test đã xoá); hai dòng mô tả cách phòng ngừa viết lại theo lệnh guard. `defect_log check --generated` xanh.
+escape: |
+  Không áp dụng cho người dùng: lỗi nằm trên nhánh, chưa vào main. Bỏ lọt qua ba commit vì không bước kiểm nào của code đọc sổ lỗi
+  và gate của đợt mới chạy một lần ở commit cuối.
+regression:
+  risk: none
+  affected: "Chỉ đường dẫn và hai dòng chữ trong năm mục sổ lỗi."
+  verified: "python3 -m defect_log check --generated xanh; node scripts/check-structure.mjs xanh."
+similar:
+  query: "rg -n --hidden 'UPDATE_EBOOK_SERIES_BASELINE|series-conformance\\.test\\.ts' docs .claude .agents AGENTS.md CLAUDE.md tools scripts packages/ebook-templates (tên file đã xoá và lệnh ghi baseline đã bỏ, ở mọi nơi có thể ghi đường dẫn)"
+  results:
+    - where: docs/architecture/decisions/0014-ebook-series-conformance.md, docs/architecture/decisions/0015-ebook-series-skeleton.md, docs/architecture/decisions/README.md
+      action: fixed
+      note: "Câu chỉ máy kiểm và lệnh ghi baseline viết lại theo lệnh guard; mỗi ADR thêm một mục Sửa đổi dẫn tới ADR-0016."
+    - where: docs/product/features/ebooks/architecture.md, docs/product/features/ebooks/book-design-guide.md, docs/product/features/ebooks/lessons-learned.md
+      action: fixed
+      note: "Năm dòng nhắc series-conformance.test.ts đổi sang lệnh guard của package."
+    - where: docs/defects (phần kể lại triệu chứng và cách phát hiện của các mục cũ)
+      action: not_applicable
+      note: "Giữ tên file cũ ở phần kể lại vì đó là điều xảy ra lúc đó; chỉ sửa ref, files, where và phần mô tả cách phòng ngừa đang có hiệu lực."
+    - where: .claude/skills, .agents/skills, AGENTS.md, CLAUDE.md, tools, scripts
+      action: not_applicable
+      note: "Không nơi nào nhắc tên file đã xoá hay lệnh cũ."
+prevention:
+  - type: process
+    what: "Xoá hay đổi tên một file test hoặc guard: trong cùng commit, rg đường dẫn cũ (thêm --hidden) trên docs, .claude, .agents, AGENTS.md, tools, scripts và chạy python3 -m defect_log check --generated. Kế hoạch nhiều task đặt việc sửa nơi tham chiếu vào chính task xoá file, không dồn về task tài liệu."
+  - type: guard
+    what: "defect_log check từ chối ref trỏ tới file không tồn tại (đã có; đây là phép kiểm bắt được lỗi này khi được chạy)."
+    ref: tools/defect-log/defect_log/model.py
+files:
+  - docs/defects/2026-12-26-ebook-file-size-cap-covered-one-series.yaml
+  - docs/defects/2026-12-26-ebook-guard-missed-side-effect-imports.yaml
+  - docs/defects/2026-12-26-ebook-series-guard-bypassable-when-adding-book.yaml
+  - docs/defects/2026-12-26-ebook-series-rule-exempted-first-volume.yaml
+  - docs/defects/2026-12-26-ebook-volume-kit-outside-series-passed-gate.yaml
+refs:
+  - "commit 878930d"
+tags: [ebooks, defect-log, deleted-file, stale-path]

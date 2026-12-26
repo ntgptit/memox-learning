@@ -1,0 +1,73 @@
+id: 2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack
+analysis_version: 2
+title: "Mức miễn của guard Core (ADR-0011) gõ tay trong file test: không so với main, không phải file luật, và dư một vi phạm ở hai luật (49 so với 48, 126 so với 125)"
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: verification-gap
+pattern: unmeasured-assumption
+symptom: |
+  `tests/architecture-guard.test.ts` giữ nợ cũ của bốn phép kiểm trong bốn danh sách gõ tay (`PREEXISTING_CORE_TOKEN_ALLOWLIST`,
+  `PREEXISTING_CSS_DOM_ALLOWLIST`, `LEGACY_TIE_CAPS`, `PREEXISTING_LINE_CAPS`). Hai danh sách cho phép nhiều hơn số vi phạm đang có:
+  "Core nhắc tên riêng của sách" tổng mức 49, cây mã có 48 (`src/core/schema/document.ts` cho 6, có 5); "ngang độ ưu tiên với Core"
+  tổng mức 126, có 125 (`src/series/korean-general/styles/series.css` cho 20, có 19). Mỗi luật để lọt một vi phạm mới. Ngoài ra một
+  nhánh có thể nâng một con số trong file test ở cùng thay đổi với đoạn code vi phạm, và Reviewer ĐẠT là đủ để merge.
+detection: |
+  Khi chuyển mười hai phép kiểm của ADR-0011 thành luật có mã (theo câu hỏi của chủ dự án "vì sao không viết gate mà lại viết test
+  case?"), chạy bộ quét mới trên cây mã thật và chạy lại các vòng lặp cũ của file test, so từng file: số đếm thật là 48, 125 và 5,
+  còn tổng các mức gõ tay là 49, 126 và 5.
+direct_cause: |
+  Mức miễn là số do người viết gõ vào file test lúc thêm luật, có lúc làm tròn lên hoặc không hạ xuống sau khi sửa bớt vi phạm; test
+  chỉ đòi "không vượt mức" chứ không đòi "mức bằng số đang có".
+why_chain:
+  - "Test so số vi phạm với một hằng số trong chính file test; hằng số cao hơn thực tế thì test vẫn xanh và không ai được báo."
+  - "Không có lệnh nào đếm rồi ghi mức; muốn đổi mức thì sửa tay con số, nên con số là trí nhớ của người sửa, không phải kết quả đo."
+  - "Guard của ADR-0011 ra đời trước cơ chế của ADR-0014 (baseline do lệnh ghi, chỉ giảm, so với cây mã của main, file luật chủ dự án duyệt) và không được chuyển sang cơ chế đó khi ADR-0014 có."
+  - "Khi thêm một cơ chế giữ nợ tốt hơn, quy trình không có bước rà các guard cũ đang giữ nợ theo cách cũ; hai cơ chế cùng tồn tại cho cùng một việc."
+root_cause: |
+  Hai cơ chế giữ nợ cùng tồn tại: baseline do lệnh đếm và so với `main` (ADR-0014) và hằng số gõ tay trong file test (ADR-0011). Cơ
+  chế cũ không bị rà lại khi cơ chế mới ra đời, nên số của nó không được đo, không co lại và nhánh tự sửa được.
+fix: |
+  ADR-0016: mười hai phép kiểm thành luật có mã trong `tests/architecture-guard-scan.ts`, nợ ghi vào `series-conformance.json` bằng
+  `guard --update-baseline` (48, 125, 5: số đếm thật). Bốn danh sách gõ tay bị xoá. Chín phép chưa từng có mức miễn thành luật tuyệt
+  đối (không baseline, không ngoại lệ). Cỡ file của Core dùng luật 9 của ADR-0014 (so với số dòng trên `main`). `tests/architecture-guard*`
+  vào nhóm file luật chỉ chủ dự án duyệt.
+regression:
+  risk: low
+  affected: "Cách guard của Core tính nợ; không đổi phép kiểm nào. File test còn ca mẫu của từng phép."
+  verified: "Kết quả bộ quét mới và vòng lặp cũ trên cây mã thật giống nhau từng file (48, 125, 5); 34 phép lách cấu trúc chạy qua lệnh mới: đỏ 34; test của package xanh."
+  ref: packages/ebook-templates/tests/architecture-guard-scan.test.ts
+similar:
+  query: "rg -n 'ALLOWLIST|_CAPS\\b|LEGACY_[A-Z_]+ = |PREEXISTING_[A-Z_]+ = ' packages/ebook-templates/tests packages/ebook-templates/src scripts tools apps/web/src/architecture-guard.test.ts apps/web/src/ui-guard.test.ts"
+  results:
+    - where: packages/ebook-templates/tests
+      action: fixed
+      note: "Không còn danh sách miễn nào trong file test của package sau khi xoá bốn danh sách."
+    - where: tools/defect-log/defect_log/model.py (LEGACY_PATH)
+      action: not_applicable
+      note: "Trỏ tới legacy-entries.txt, danh sách đã rỗng và công cụ chỉ cho gỡ bớt (legacy --shrink)."
+    - where: scripts/structure-baseline.json, apps/web/src/architecture-baseline.json
+      action: not_applicable
+      note: "Baseline là file riêng, có lệnh co lại và test đỏ khi số tăng; không phải hằng số gõ trong file test."
+prevention:
+  - type: guard
+    what: "Mọi mức miễn của guard ebook là số do lệnh guard --update-baseline đếm và ghi vào series-conformance.json; lệnh từ chối mọi tổng tăng và so với cây mã của main. Luật sạch từ đầu là luật tuyệt đối: không baseline, không ngoại lệ."
+    ref: packages/ebook-templates/tests/series-conformance-run.ts
+  - type: test
+    what: "Mỗi luật của Core có một lỗi gài sẵn trên cây mã dựng riêng; luật tuyệt đối đỏ cả khi baseline có sẵn một dòng cho nó, và ngoại lệ cho luật tuyệt đối bị từ chối."
+    ref: packages/ebook-templates/tests/series-conformance-run.test.ts
+  - type: process
+    what: "File luật: thay đổi đụng tests/architecture-guard* hay series-conformance.json chỉ vào main khi chủ dự án đồng ý trong phiên (hook rule-files-merge.py hỏi xác nhận)."
+    ref: .claude/hooks/rule-files-merge.py
+files:
+  - packages/ebook-templates/tests/architecture-guard.test.ts
+  - packages/ebook-templates/tests/architecture-guard-scan.ts
+  - packages/ebook-templates/tests/series-conformance-run.ts
+  - packages/ebook-templates/series-conformance.json
+refs:
+  - "ADR-0016"
+  - "commit a2812e1"
+  - "commit 878930d"
+tags: [ebooks, guard, baseline, allowlist, rule-files]
