@@ -43,10 +43,10 @@ function makeHost(overrides: Partial<EbookRuntimeHost> = {}): EbookRuntimeHost {
   }
 }
 
-function docOf(blocks: unknown[], templateKey = 'korean-general/book-4'): EbookChapterDocument {
+function docOf(blocks: unknown[]): EbookChapterDocument {
   return ebookChapterDocumentSchema.parse({
     schemaVersion: 1,
-    templateKey,
+    templateKey: 'korean-general/book-4',
     pages: [{ pageId: 'p1', pageOrder: 1, pageLabel: '1', pageKind: 'practice', blocks }],
   })
 }
@@ -132,9 +132,7 @@ describe('printed number of an exercise', () => {
   })
 
   it('keeps the arrow of a level 3 heading that does not ask for a number, as books 5 and 6 publish it', async () => {
-    const volume = await loadVolumeDefinition('korean-general/book-5')
-    const head = { blockId: 'head', kind: 'section-heading', payload: { title: 'READ', level: 3, badge: '2' } }
-    const { container } = render(<EbookChapterRenderer document={docOf([head], 'korean-general/book-5')} volume={volume} host={makeHost()} mode="crafted" />)
+    const { container } = await draw([{ blockId: 'head', kind: 'section-heading', payload: { title: 'READ', level: 3, badge: '2' } }])
     expect(container.querySelector('[data-exercise-number]')).toBeNull()
     expect(container.textContent).toContain('▶')
   })

@@ -65,8 +65,6 @@ export interface EbookCoreKit {
   NoteCallout: (props: {
     tone: 'info' | 'tip' | 'culture' | 'pronunciation' | 'warning'
     title?: string
-    /** Printed name of the box. */
-    label?: string
     /** Given only for a title that explains the lesson: the language it is drawn in. */
     titleLang?: string
     /** Given only when the kit draws translations of titles (strategies.translations). */
@@ -126,10 +124,6 @@ export interface ExampleBoxLineView {
   readonly text: string
   readonly speaker?: string
   readonly role?: string
-  readonly groupStart?: boolean
-  readonly column?: 1 | 2 | 3
-  readonly explanationLang?: string
-  readonly translation?: string
 }
 
 export interface ExampleBoxCapabilityProps {
@@ -147,85 +141,6 @@ export interface ExampleBoxCapabilityProps {
     readonly splitClusters?: boolean
   }) => ReactNode
   readonly renderCaptions: () => ReactNode
-}
-
-export interface VocabGridEntryView {
-  readonly vocabId: string
-  readonly term: string
-  readonly romanization?: string
-  readonly pronunciation?: string
-  readonly meaning?: string
-  readonly media?: ReactNode
-  readonly audioCue?: ReactNode
-  readonly colSpan?: number
-  readonly startsRow?: boolean
-  readonly saved: boolean
-  readonly onSelect: () => void
-}
-
-export interface VocabGridCapabilityProps {
-  readonly blockId: string
-  readonly kind: 'vocab-grid' | 'vocab-strip' | 'glossary-box'
-  readonly appearance?: string
-  readonly columns?: number
-  readonly title?: string
-  readonly titleLang?: string
-  readonly titleTranslation?: string
-  /** The translation of the title also while translations are off, for a book that prints both. */
-  readonly titleMeaning?: string
-  readonly translationLang?: string
-  readonly entries: readonly VocabGridEntryView[]
-}
-
-export interface GrammarBoxExampleView {
-  readonly lineId: string
-  readonly speaker?: string
-  readonly text: string
-  readonly explanationLang?: string
-  readonly translation?: string
-  readonly audioCue?: ReactNode
-  readonly groupStart?: boolean
-}
-
-export interface GrammarBoxCapabilityProps {
-  readonly blockId: string
-  readonly appearance?: string
-  readonly title: string
-  readonly titleLang?: string
-  readonly titleTranslation?: string
-  readonly pattern: string
-  readonly explanation?: string
-  readonly explanationLang?: string
-  readonly explanationTranslation?: string
-  readonly translationLang?: string
-  /** The table the book prints between the explanation and the examples. */
-  readonly table?: ReactNode
-  /** Empty when the examples stand on the next page. */
-  readonly examples: readonly GrammarBoxExampleView[]
-}
-
-export interface ReadingPassageParagraphView {
-  readonly lineId: string
-  readonly text: string
-  readonly speaker?: string
-  readonly marker?: string
-  readonly pictureSrc?: string | null
-  readonly pictureAlt?: string
-  readonly explanationLang?: string
-  readonly translation?: string
-  readonly audioCue?: ReactNode
-}
-
-export interface ReadingPassageCapabilityProps {
-  readonly blockId: string
-  readonly appearance?: string
-  readonly title?: string
-  readonly titleLang?: string
-  readonly titleTranslation?: string
-  readonly translationLang?: string
-  readonly audioCue?: ReactNode
-  readonly columns?: 2 | 3
-  readonly paragraphs: readonly ReadingPassageParagraphView[]
 }
 
 export interface LabeledDiagramHotspotView {
@@ -293,8 +208,6 @@ export interface EbookOptionalCapabilities {
     headerHidden?: boolean
     rowHeader?: boolean
     headerColumns?: number
-    /** Share of the width for every column, as printed. */
-    columnWeights?: readonly number[]
     cellEmpty?: readonly (readonly boolean[])[]
     translationLang?: string
   }) => ReactNode
@@ -320,16 +233,13 @@ export interface EbookOptionalCapabilities {
   LabeledDiagram?: (props: LabeledDiagramCapabilityProps) => ReactNode
   DialogueBlock?: (props: DialogueBlockCapabilityProps) => ReactNode
   ExampleBox?: (props: ExampleBoxCapabilityProps) => ReactNode
-  VocabGrid?: (props: VocabGridCapabilityProps) => ReactNode
-  GrammarBox?: (props: GrammarBoxCapabilityProps) => ReactNode
-  ReadingPassage?: (props: ReadingPassageCapabilityProps) => ReactNode
   SpeakingDrill?: (props: {
     block: Extract<EbookBlock, { kind: 'speaking-drill' }>
     mode: EbookRenderMode
   }) => ReactNode
 }
 
-type OptionalWithoutDefaultKeys = 'MissingPicture' | 'SpeakingDrill' | 'ExerciseMatch' | 'LabeledDiagram' | 'DialogueBlock' | 'ExampleBox' | 'VocabGrid' | 'GrammarBox' | 'ReadingPassage'
+type OptionalWithoutDefaultKeys = 'MissingPicture' | 'SpeakingDrill' | 'ExerciseMatch' | 'LabeledDiagram' | 'DialogueBlock' | 'ExampleBox'
 
 export type ResolvedOptionalCapabilities = Required<Omit<EbookOptionalCapabilities, OptionalWithoutDefaultKeys>> &
   Pick<EbookOptionalCapabilities, OptionalWithoutDefaultKeys>

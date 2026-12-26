@@ -262,15 +262,8 @@ function collectBlockIds(
 function collectBlockMaterialRefs(
   block: EbookBlock,
   basePath: (string | number)[],
-): Array<{ id: string; path: (string | number)[]; level: 'block' | 'item' | 'grammar-table' | 'drill-table' }> {
-  const refs: ReturnType<typeof collectBlockMaterialRefs> = []
-  if (block.kind === 'speaking-drill') {
-    for (const field of ['modelTableBlockId', 'cueTableBlockId'] as const) {
-      const id = block.payload[field]
-      if (id !== undefined) refs.push({ id, path: [...basePath, 'payload', field], level: 'drill-table' })
-    }
-    return refs
-  }
+): Array<{ id: string; path: (string | number)[]; level: 'block' | 'item' | 'grammar-table' }> {
+  const refs: Array<{ id: string; path: (string | number)[]; level: 'block' | 'item' | 'grammar-table' }> = []
   if (block.kind === 'grammar-box') {
     if (block.payload.tableBlockId !== undefined) {
       refs.push({ id: block.payload.tableBlockId, path: [...basePath, 'payload', 'tableBlockId'], level: 'grammar-table' })
@@ -404,8 +397,6 @@ function refineMaterialBlocks(page: { blocks: ReadonlyArray<EbookBlock> }, pageI
         if (target.kind !== 'cue-table' || indexById.get(id) !== blockIdx + 1) {
           ctx.addIssue({ code: 'custom', path, message: `grammar table "${id}" must be the cue-table right after its grammar-box` })
         }
-      } else if (level === 'drill-table') {
-        if (target.kind !== 'cue-table') ctx.addIssue({ code: 'custom', path, message: `table "${id}" of a speaking-drill must be a cue-table` })
       } else if (level === 'block') {
         if (!BLOCK_MATERIAL_KINDS.has(target.kind)) {
           ctx.addIssue({

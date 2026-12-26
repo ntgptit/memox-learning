@@ -129,9 +129,9 @@ function koreanGeneralProbeDocument(templateKey: string): EbookChapterDocument {
   }
 }
 
-describe('Core v2 regression baseline: korean-general Books 1-3, 5, 6 & fallbackReadingKit (TEST-01)', () => {
-  it('preserves Korean General series DOM contract, CSS hooks, sequential right-col and screen chart across the books of the series kit (book 4 has a kit of its own: book4-print-kit.test.tsx)', async () => {
-    for (const num of [1, 2, 3, 5, 6]) {
+describe('Core v2 regression baseline: korean-general Books 1-6 & fallbackReadingKit (TEST-01)', () => {
+  it('preserves Korean General series DOM contract, CSS hooks, sequential right-col and screen chart across Books 1-6', async () => {
+    for (const num of [1, 2, 3, 4, 5, 6]) {
       const key = `korean-general/book-${String(num)}`
       const volume = await loadVolumeDefinition(key)
       expect(volume, `${key} should load`).not.toBeNull()

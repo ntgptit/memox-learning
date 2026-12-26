@@ -74,7 +74,7 @@ function numberedGroupsOf(block: EbookBlock, basePath: string): NumberedItemText
 function numberedItemsOf(block: EbookBlock, basePath: string): NumberedItemText[] | null {
   switch (block.kind) {
     case 'exercise-fill': {
-      if (block.payload.layout === 'dialogue' || block.payload.itemNumbers === 'none') return []
+      if (block.payload.layout === 'dialogue') return []
       const rows: NumberedItemText[] = []
       const itemPaths = exerciseBlockItemPaths(block.payload)
       exerciseBlockItems(block.payload).forEach((item, idx) => {

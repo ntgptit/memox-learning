@@ -10,8 +10,6 @@ export interface BookWriteAreaProps {
   placeholder?: string
   disabled?: boolean
   surface?: 'default' | 'notebook'
-  /** Lines the area opens with. */
-  lines?: number
   status?: EbookItemGradeStatus
   describedBy?: string
   lang?: string
@@ -24,7 +22,6 @@ export function BookWriteArea({
   placeholder,
   disabled,
   surface = 'default',
-  lines,
   status,
   describedBy,
   lang,
@@ -42,7 +39,7 @@ export function BookWriteArea({
       aria-invalid={status === 'incorrect' || undefined}
       data-ebook-write={surface}
       data-grade-status={status}
-      rows={lines ?? (isNotebook ? 5 : 2)}
+      rows={isNotebook ? 5 : 2}
       className={
         isNotebook
           ? 'eb-write-notebook w-full resize-y border-0 border-b-[1.5px] bg-transparent px-0.5 py-0 text-base leading-8 outline-none disabled:cursor-default disabled:opacity-80'
