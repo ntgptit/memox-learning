@@ -1,8 +1,8 @@
 import { Fragment, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
-import { useHost } from '../../core/kit/context.tsx'
-import { BookGradeBadge } from '../../core/primitives/index.ts'
-import type { EbookItemGradeStatus } from '../../core/schema/index.ts'
+import { useHost } from '../../../core/kit/context.tsx'
+import { BookGradeBadge } from '../../../core/primitives/index.ts'
+import type { EbookItemGradeStatus } from '../../../core/schema/index.ts'
 
 interface SlotSnapshot {
   readonly selected: string

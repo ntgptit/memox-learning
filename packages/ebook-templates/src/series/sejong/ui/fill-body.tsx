@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
-import type { FillBodyRenderProps } from '../../core/strategies/contracts.ts'
-import { findFillItemMeta, SejongFillContext } from './block-lookup.ts'
+import type { FillBodyRenderProps } from '../../../core/strategies/contracts.ts'
+import { findFillItemMeta, SejongFillContext } from './block-lookup.tsx'
 import { useSejongPageBlocks } from './frames.tsx'
 import { SejongOrderSlotsWrap } from './wave3-order.tsx'
 

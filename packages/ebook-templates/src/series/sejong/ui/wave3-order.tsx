@@ -1,9 +1,9 @@
 import { Fragment, useCallback, useRef, useState, type ReactNode } from 'react'
 
-import { AudioTrigger } from '../../core/blocks/audio-trigger.tsx'
-import { useHost } from '../../core/kit/context.tsx'
-import { BookGradeBadge, BookItemHint, renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/index.ts'
-import type { EbookBlock, EbookItemGradeStatus } from '../../core/schema/index.ts'
+import { AudioTrigger } from '../../../core/blocks/audio-trigger.tsx'
+import { useHost } from '../../../core/kit/context.tsx'
+import { BookGradeBadge, BookItemHint, renderInlineEmphasis, stripInlineEmphasis } from '../../../core/primitives/index.ts'
+import type { EbookBlock, EbookItemGradeStatus } from '../../../core/schema/index.ts'
 import { useOrderDomSync } from './wave3-order-slots.tsx'
 
 export { SejongOrderSlotsWrap } from './wave3-order-slots.tsx'

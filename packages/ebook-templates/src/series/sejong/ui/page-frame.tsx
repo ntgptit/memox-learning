@@ -1,11 +1,11 @@
 import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } from 'react'
 
-import { useEbookRenderContext } from '../../core/kit/context.tsx'
-import type { EbookCoreKit } from '../../core/kit/contract.ts'
-import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import type { EbookPageSide } from '../../core/schema/index.ts'
-import { isSejongPageKind, sejongPartOfPageKind } from './tokens.ts'
-import { applySejongPageDomEffects } from './wave3-dom-effects.ts'
+import { useEbookRenderContext } from '../../../core/kit/context.tsx'
+import type { EbookCoreKit } from '../../../core/kit/contract.ts'
+import { renderInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import type { EbookPageSide } from '../../../core/schema/index.ts'
+import { isSejongPageKind, sejongPartOfPageKind } from '../model/tokens.ts'
+import { applySejongPageDomEffects } from '../model/wave3-dom-effects.ts'
 
 export interface SejongPageContextValue {
   readonly pageKind: string

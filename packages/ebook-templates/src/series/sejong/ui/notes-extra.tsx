@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import { renderInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
 
 export function SejongTipBulbSvg(): ReactNode {
   return (

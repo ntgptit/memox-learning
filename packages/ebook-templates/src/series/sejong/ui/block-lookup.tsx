@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 
-import { stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import type { EbookBlock, ExerciseFillSegment } from '../../core/schema/index.ts'
+import { stripInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import type { EbookBlock, ExerciseFillSegment } from '../../../core/schema/index.ts'
 
 export interface SejongFillContextValue {
   readonly surface?: string

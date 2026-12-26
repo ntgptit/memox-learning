@@ -13,7 +13,7 @@ import {
   type EbookRuntimeHost,
 } from '../src/core/renderer/index.ts'
 import { ebookChapterDocumentSchema, type EbookChapterDocument } from '../src/core/schema/index.ts'
-import { isSejongAppearance } from '../src/series/sejong/tokens.ts'
+import { isSejongAppearance } from '../src/series/sejong/model/tokens.ts'
 import { loadVolumeDefinition } from '../src/volumes/registry.ts'
 import { SEJONG_LAYOUT_DOCUMENT } from './layout/sejong-layout-document.ts'
 

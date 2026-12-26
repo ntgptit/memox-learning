@@ -1,5 +1,5 @@
-import type { EbookOptionalCapabilities } from '../../core/kit/contract.ts'
-import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import type { EbookOptionalCapabilities } from '../../../core/kit/contract.ts'
+import { renderInlineEmphasis, stripInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
 import { SejongIllustrationFrame } from './content.tsx'
 import { useSejongBlockAppearance } from './frames.tsx'
 

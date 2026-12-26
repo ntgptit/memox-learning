@@ -1,12 +1,12 @@
 import type { CSSProperties, ReactNode } from 'react'
 
-import { stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import type { ExerciseFillSegment } from '../../core/schema/index.ts'
-import type { FillItemRenderProps } from '../../core/strategies/contracts.ts'
-import { findFillItemMeta, isCutAssetId, useSejongFillContext } from './block-lookup.ts'
+import { stripInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import type { ExerciseFillSegment } from '../../../core/schema/index.ts'
+import type { FillItemRenderProps } from '../../../core/strategies/contracts.ts'
+import { findFillItemMeta, isCutAssetId, useSejongFillContext } from './block-lookup.tsx'
 import { renderSejongCharGridItem } from './char-grid.tsx'
 import { useSejongPageBlocks } from './frames.tsx'
-import { SEJONG_CHAR_GRID_SURFACE } from './tokens.ts'
+import { SEJONG_CHAR_GRID_SURFACE } from '../model/tokens.ts'
 
 function computePictureCardBlankStyle(segments: readonly ExerciseFillSegment[] | undefined): {
   readonly style?: CSSProperties

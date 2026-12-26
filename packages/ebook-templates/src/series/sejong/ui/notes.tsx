@@ -1,15 +1,15 @@
 import { Fragment, type ReactNode } from 'react'
 
-import { explanationLangAttrs } from '../../core/explanation/lang-attrs.ts'
-import { useHost } from '../../core/kit/context.tsx'
-import type { EbookCoreKit, EbookOptionalCapabilities } from '../../core/kit/contract.ts'
-import { needsScrollingTable } from '../../core/primitives/book-cue-table-parts.tsx'
-import { DefaultCueTable } from '../../core/primitives/book-cue-table.tsx'
-import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import { StackingCueTable } from '../../core/primitives/book-stacking-table.tsx'
+import { explanationLangAttrs } from '../../../core/explanation/lang-attrs.ts'
+import { useHost } from '../../../core/kit/context.tsx'
+import type { EbookCoreKit, EbookOptionalCapabilities } from '../../../core/kit/contract.ts'
+import { needsScrollingTable } from '../../../core/primitives/book-cue-table-parts.tsx'
+import { DefaultCueTable } from '../../../core/primitives/book-cue-table.tsx'
+import { renderInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import { StackingCueTable } from '../../../core/primitives/book-stacking-table.tsx'
 import { SejongGrammarArrowSvg } from './icons.tsx'
 import { useSejongPageContext } from './page-frame.tsx'
-import { isSejongAppearance } from './tokens.ts'
+import { isSejongAppearance } from '../model/tokens.ts'
 import { renderSejongAttentionNote, renderSejongTipNote } from './notes-extra.tsx'
 
 export function renderInlineWithCross(text: string, variant: 'table' | 'prompt'): ReactNode {

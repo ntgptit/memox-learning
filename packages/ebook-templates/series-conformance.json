@@ -89,32 +89,7 @@
       "src/series/korean-grammar-in-use/speaking-drill.tsx": 1,
       "src/series/korean-grammar-in-use/supported-appearances.ts": 1,
       "src/series/korean-grammar-in-use/text-presentation.tsx": 1,
-      "src/series/korean-grammar-in-use/tip-bubble.tsx": 1,
-      "src/series/sejong/block-lookup.ts": 1,
-      "src/series/sejong/char-grid.tsx": 1,
-      "src/series/sejong/content.tsx": 1,
-      "src/series/sejong/fill-body.tsx": 1,
-      "src/series/sejong/fill-item.tsx": 1,
-      "src/series/sejong/frames.tsx": 1,
-      "src/series/sejong/headings.tsx": 1,
-      "src/series/sejong/icons.tsx": 1,
-      "src/series/sejong/match.tsx": 1,
-      "src/series/sejong/notes-extra.tsx": 1,
-      "src/series/sejong/notes.tsx": 1,
-      "src/series/sejong/page-frame.tsx": 1,
-      "src/series/sejong/phone-icons.tsx": 1,
-      "src/series/sejong/question-prompt.tsx": 1,
-      "src/series/sejong/question.tsx": 1,
-      "src/series/sejong/speaking.tsx": 1,
-      "src/series/sejong/tokens.ts": 1,
-      "src/series/sejong/translations.ts": 1,
-      "src/series/sejong/wave2-char-grid.tsx": 1,
-      "src/series/sejong/wave3-body-map.tsx": 1,
-      "src/series/sejong/wave3-content.tsx": 1,
-      "src/series/sejong/wave3-dom-effects.ts": 1,
-      "src/series/sejong/wave3-order-slots.tsx": 1,
-      "src/series/sejong/wave3-order.tsx": 1,
-      "src/series/sejong/wave3-widgets.tsx": 1
+      "src/series/korean-grammar-in-use/tip-bubble.tsx": 1
     },
     "series-door": {
       "src/volumes/korean-grammar-in-use/advanced/index.ts": 1,
@@ -128,13 +103,12 @@
     },
     "series-layers": {
       "src/series/korean-grammar-in-use/kit.tsx": 11,
-      "src/series/sejong/index.ts": 9,
-      "src/series/sejong/kit.tsx": 9
+      "src/series/sejong/index.ts": 9
     },
     "series-names": {
       "src/series/korean-grammar-in-use": 1,
       "src/series/korean-grammar-in-use/kit.tsx": 1,
-      "src/series/sejong/index.ts": 35
+      "src/series/sejong/index.ts": 34
     },
     "layer-imports": {},
     "volume-css-scope": {},

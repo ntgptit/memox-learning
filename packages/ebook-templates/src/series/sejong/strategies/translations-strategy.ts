@@ -1,4 +1,4 @@
-import type { TranslationStrategy } from '../../core/strategies/contracts.ts'
+import type { TranslationStrategy } from '../../../core/strategies/contracts.ts'
 
 export const sejongTranslations: TranslationStrategy = {
   id: 'sejong-translations',

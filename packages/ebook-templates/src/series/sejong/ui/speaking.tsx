@@ -1,15 +1,15 @@
 import { useState } from 'react'
 
-import { AudioTrigger } from '../../core/blocks/audio-trigger.tsx'
-import { bilingualText } from '../../core/blocks/content-blocks.tsx'
-import { SpeakingDrillView } from '../../core/blocks/speaking-drill-view.tsx'
-import { resolveTranslation } from '../../core/blocks/translation-text.ts'
-import { explanationLangAttrs } from '../../core/explanation/lang-attrs.ts'
-import { PrintedRun } from '../../core/explanation/printed-run.tsx'
-import { useHost } from '../../core/kit/context.tsx'
-import type { EbookOptionalCapabilities } from '../../core/kit/contract.ts'
-import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import { translationKey } from '../../core/schema/index.ts'
+import { AudioTrigger } from '../../../core/blocks/audio-trigger.tsx'
+import { bilingualText } from '../../../core/blocks/content-blocks.tsx'
+import { SpeakingDrillView } from '../../../core/blocks/speaking-drill-view.tsx'
+import { resolveTranslation } from '../../../core/blocks/translation-text.ts'
+import { explanationLangAttrs } from '../../../core/explanation/lang-attrs.ts'
+import { PrintedRun } from '../../../core/explanation/printed-run.tsx'
+import { useHost } from '../../../core/kit/context.tsx'
+import type { EbookOptionalCapabilities } from '../../../core/kit/contract.ts'
+import { renderInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import { translationKey } from '../../../core/schema/index.ts'
 import {
   SejongPhoneBubbleSvg,
   SejongPhoneHandsetSvg,
@@ -17,8 +17,8 @@ import {
   SejongPhoneSearchIconSvg,
   SejongPhoneStatusIconsSvg,
 } from './phone-icons.tsx'
-import { splitLeadingPromptNumber } from './question.tsx'
-import { SEJONG_PHONE_VARIANT } from './tokens.ts'
+import { splitLeadingPromptNumber } from '../model/prompt-number.ts'
+import { SEJONG_PHONE_VARIANT } from '../model/tokens.ts'
 
 export const SejongSpeakingDrill: NonNullable<EbookOptionalCapabilities['SpeakingDrill']> = ({ block, mode }) => {
   const host = useHost()

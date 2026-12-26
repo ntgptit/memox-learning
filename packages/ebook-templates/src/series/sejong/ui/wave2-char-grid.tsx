@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 
-import { stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import type { FillItemRenderProps } from '../../core/strategies/contracts.ts'
-import type { FoundFillItemMeta } from './block-lookup.ts'
+import { stripInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import type { FillItemRenderProps } from '../../../core/strategies/contracts.ts'
+import type { FoundFillItemMeta } from './block-lookup.tsx'
 import { SejongPrintedFlagSvg } from './icons.tsx'
 
 const SINGLE_LINE_SIZE_SPAN: Readonly<Record<string, number>> = {

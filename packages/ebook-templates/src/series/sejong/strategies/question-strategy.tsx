@@ -1,31 +1,29 @@
 import type { ReactNode } from 'react'
 
-import { itemPromptParts } from '../../core/blocks/exercise-translations.ts'
-import { useHost } from '../../core/kit/context.tsx'
-import { BookChoiceButton } from '../../core/primitives/book-choice-controls.tsx'
-import { BookCorrectMark } from '../../core/primitives/book-correct-mark.tsx'
-import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import { itemPromptParts } from '../../../core/blocks/exercise-translations.ts'
+import { useHost } from '../../../core/kit/context.tsx'
+import { BookChoiceButton } from '../../../core/primitives/book-choice-controls.tsx'
+import { BookCorrectMark } from '../../../core/primitives/book-correct-mark.tsx'
+import { renderInlineEmphasis, stripInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
 import type {
   ChoiceOptionRenderProps,
   QuestionItemFrameProps,
   QuestionPresentationStrategy,
   VisualOptionCardRenderProps,
-} from '../../core/strategies/contracts.ts'
-import { textbookQuestionStrategy } from '../../core/strategies/question-textbook.tsx'
-import { EvidenceMobileChips } from '../../core/study-guide/index.ts'
+} from '../../../core/strategies/contracts.ts'
+import { textbookQuestionStrategy } from '../../../core/strategies/question-textbook.tsx'
+import { EvidenceMobileChips } from '../../../core/study-guide/index.ts'
 import {
   findChoiceItemMeta,
   isCutAssetId,
   SejongChoiceItemContext,
   useSejongChoiceItemContext,
-} from './block-lookup.ts'
-import { SejongFillBody } from './fill-body.tsx'
-import { SejongFillItem } from './fill-item.tsx'
-import { useSejongPageBlocks } from './frames.tsx'
-import { renderReviewPrompt, SejongBlockPrompt } from './question-prompt.tsx'
-import { SejongAnswerBoxFrame, SejongChooseBoxesList, SejongMapOptionsFrame } from './wave3-widgets.tsx'
-
-export { splitLeadingPromptNumber } from './question-prompt.tsx'
+} from '../ui/block-lookup.tsx'
+import { SejongFillBody } from '../ui/fill-body.tsx'
+import { SejongFillItem } from '../ui/fill-item.tsx'
+import { useSejongPageBlocks } from '../ui/frames.tsx'
+import { renderReviewPrompt, SejongBlockPrompt } from '../ui/question-prompt.tsx'
+import { SejongAnswerBoxFrame, SejongChooseBoxesList, SejongMapOptionsFrame } from '../ui/wave3-widgets.tsx'
 
 function SejongItemFrame(props: QuestionItemFrameProps): ReactNode {
   const host = useHost()

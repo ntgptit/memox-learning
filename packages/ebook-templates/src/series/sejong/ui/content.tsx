@@ -1,12 +1,12 @@
 import { useState } from 'react'
 
-import { explanationLangAttrs } from '../../core/explanation/lang-attrs.ts'
-import type { EbookCoreKit } from '../../core/kit/contract.ts'
-import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import { isRoundAssetId } from './block-lookup.ts'
+import { explanationLangAttrs } from '../../../core/explanation/lang-attrs.ts'
+import type { EbookCoreKit } from '../../../core/kit/contract.ts'
+import { renderInlineEmphasis, stripInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import { isRoundAssetId } from './block-lookup.tsx'
 import { useSejongBlockAppearance } from './frames.tsx'
 import { SejongSpeakBubbleSvg } from './icons.tsx'
-import { isSejongAppearance } from './tokens.ts'
+import { isSejongAppearance } from '../model/tokens.ts'
 
 export { SejongIllustrationGallery, SejongWordBank } from './wave3-content.tsx'
 

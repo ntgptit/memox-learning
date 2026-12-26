@@ -1,24 +1,13 @@
 import { Fragment, type ReactNode } from 'react'
 
-import { explanationLangAttrs } from '../../core/explanation/lang-attrs.ts'
-import { useHost } from '../../core/kit/context.tsx'
-import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import type { QuestionBlockPromptProps } from '../../core/strategies/contracts.ts'
+import { explanationLangAttrs } from '../../../core/explanation/lang-attrs.ts'
+import { useHost } from '../../../core/kit/context.tsx'
+import { renderInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import type { QuestionBlockPromptProps } from '../../../core/strategies/contracts.ts'
+import { splitLeadingPromptNumber } from '../model/prompt-number.ts'
 import { renderInlineWithCross } from './notes.tsx'
 
-const LEADING_NUMBER_RE = /^(\d+)\.\s+([\s\S]+)$/
-const LEADING_RANGE_RE = /^(\[\d+~\d+\])\s+([\s\S]+)$/
 const REVIEW_SPEAKER_RE = /^([가나다라]:)\s*([\s\S]*)$/
-
-export function splitLeadingPromptNumber(source: string | undefined): { readonly num?: string; readonly range?: string; readonly text?: string } {
-  if (!source) return {}
-  const trimmed = source.trim()
-  const match = LEADING_NUMBER_RE.exec(trimmed)
-  if (match) return { num: match[1], text: match[2] }
-  const rangeMatch = LEADING_RANGE_RE.exec(trimmed)
-  if (rangeMatch) return { range: rangeMatch[1], text: rangeMatch[2] }
-  return { text: source }
-}
 
 export function SejongBlockPrompt({
   source,

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { EbookBlock } from '../../core/schema/index.ts'
+import type { EbookBlock } from '../../../core/schema/index.ts'
 
 interface BodyMapPart {
   readonly key: string

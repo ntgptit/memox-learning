@@ -1,13 +1,13 @@
 import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
-import { AudioTrigger } from '../../core/blocks/audio-trigger.tsx'
-import { EbookFlagSvg } from '../../core/blocks/flags.tsx'
-import { resolveTranslation } from '../../core/blocks/translation-text.ts'
-import { useHost } from '../../core/kit/context.tsx'
-import type { EbookOptionalCapabilities } from '../../core/kit/contract.ts'
-import { BookGradeBadge, renderInlineEmphasis, splitOptionBadge, stripInlineEmphasis } from '../../core/primitives/index.ts'
-import { translationKey } from '../../core/schema/index.ts'
-import { isCutAssetId, isRoundAssetId } from './block-lookup.ts'
+import { AudioTrigger } from '../../../core/blocks/audio-trigger.tsx'
+import { EbookFlagSvg } from '../../../core/blocks/flags.tsx'
+import { resolveTranslation } from '../../../core/blocks/translation-text.ts'
+import { useHost } from '../../../core/kit/context.tsx'
+import type { EbookOptionalCapabilities } from '../../../core/kit/contract.ts'
+import { BookGradeBadge, renderInlineEmphasis, splitOptionBadge, stripInlineEmphasis } from '../../../core/primitives/index.ts'
+import { translationKey } from '../../../core/schema/index.ts'
+import { isCutAssetId, isRoundAssetId } from './block-lookup.tsx'
 import { useSejongBlockAppearance } from './frames.tsx'
 
 type SejongMatchProps = Parameters<NonNullable<EbookOptionalCapabilities['ExerciseMatch']>>[0]

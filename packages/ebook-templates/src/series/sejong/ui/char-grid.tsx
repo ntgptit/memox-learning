@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react'
 
-import { stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import type { ExerciseFillSegment } from '../../core/schema/index.ts'
-import type { FillItemRenderProps } from '../../core/strategies/contracts.ts'
-import type { FoundFillItemMeta } from './block-lookup.ts'
+import { stripInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import type { ExerciseFillSegment } from '../../../core/schema/index.ts'
+import type { FillItemRenderProps } from '../../../core/strategies/contracts.ts'
+import type { FoundFillItemMeta } from './block-lookup.tsx'
 import { SejongPrintedFlagSvg } from './icons.tsx'
 import { renderGridChatItem, renderMultiBlankSegmentsItem, renderNumberBoxesItem } from './wave2-char-grid.tsx'
 

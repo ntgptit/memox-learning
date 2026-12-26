@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 
-import { explanationLangAttrs } from '../../core/explanation/lang-attrs.ts'
-import { useHost } from '../../core/kit/context.tsx'
-import type { EbookCoreKit } from '../../core/kit/contract.ts'
-import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import { explanationLangAttrs } from '../../../core/explanation/lang-attrs.ts'
+import { useHost } from '../../../core/kit/context.tsx'
+import type { EbookCoreKit } from '../../../core/kit/contract.ts'
+import { renderInlineEmphasis, stripInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
 import { SejongGrammarArrowSvg, SejongOpenerCommaSvg, SejongPillTabSvg, SejongRibbonFoldSvg } from './icons.tsx'
 import { useSejongPageContext } from './page-frame.tsx'
-import { isSejongAppearance, sejongPartOfPageKind } from './tokens.ts'
+import { isSejongAppearance, sejongPartOfPageKind } from '../model/tokens.ts'
 
 function SejongGloss({ text, lang, className = '' }: { text?: string; lang?: string; className?: string }): ReactNode {
   if (!text) return null
