@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 
-import { useHost } from '../../core/kit/context.tsx'
-import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import { BookTableColumnGroupRow, type BookTableColumnGroup } from '../../core/primitives/book-table-groups.tsx'
-import { stackedCellProps, useTableFit, type BookTableColumn } from '../../core/primitives/book-table-stack.ts'
-import type { EbookCueTableLayout } from '../../core/schema/index.ts'
+import { useHost } from '../../../core/kit/context.tsx'
+import { renderInlineEmphasis, stripInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import { BookTableColumnGroupRow, type BookTableColumnGroup } from '../../../core/primitives/book-table-groups.tsx'
+import { stackedCellProps, useTableFit, type BookTableColumn } from '../../../core/primitives/book-table-stack.ts'
+import type { EbookCueTableLayout } from '../../../core/schema/index.ts'
 import { isRankingCaption, RankingTopBar, TwoColRankingView, VocabColumnsView } from './ranking-table-layouts.tsx'
 
 export interface RankingTableProps {

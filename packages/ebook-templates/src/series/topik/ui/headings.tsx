@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 
-import type { EbookCoreKit } from '../../core/kit/contract.ts'
-import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import type { EbookCoreKit } from '../../../core/kit/contract.ts'
+import { renderInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
 import { ChapterTriangle, HanjiTexture, LatticeCorner } from './ornaments.tsx'
 
 const LABEL_SPLIT = ' | '

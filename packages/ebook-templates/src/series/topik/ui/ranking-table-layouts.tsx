@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import { renderInlineEmphasis, stripInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
 
 const RANKING = /^Ranking\b/
 

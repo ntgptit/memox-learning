@@ -11,7 +11,7 @@ import {
   type EbookContentBlock,
 } from '../src/core/schema/index.ts'
 import { loadVolumeDefinition } from '../src/volumes/registry.ts'
-import { countWongojiChars } from '../src/series/topik/write-strategy.tsx'
+import { countWongojiChars } from '../src/series/topik/strategies/write-surface-strategy.tsx'
 
 afterEach(cleanup)
 

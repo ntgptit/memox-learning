@@ -6,13 +6,13 @@ import { mergeRowNotesIntoLastCell } from '../../core/primitives/book-table-note
 import { printChartStrategy } from '../../core/strategies/chart-print.tsx'
 import { lockOnCheckBehavior } from '../../core/strategies/exercise-behavior.ts'
 import { createSplitAsidePageLayout } from '../../core/strategies/page-layout.tsx'
-import { headphoneAudioStrategy } from './audio-strategy.tsx'
-import { PageFrameContext, RecipeChapterHeader, RecipeSectionHeading } from './headings.tsx'
-import { LatticeCorner, SpiralRings } from './ornaments.tsx'
-import { examPaperQuestionStrategy } from './question-strategy.tsx'
-import { RankingTable } from './ranking-table.tsx'
-import { RecipeNote } from './recipe-notes.tsx'
-import { wongojiWriteStrategy } from './write-strategy.tsx'
+import { headphoneAudioStrategy } from './strategies/audio-trigger-strategy.tsx'
+import { examPaperQuestionStrategy } from './strategies/question-strategy.tsx'
+import { wongojiWriteStrategy } from './strategies/write-surface-strategy.tsx'
+import { PageFrameContext, RecipeChapterHeader, RecipeSectionHeading } from './ui/headings.tsx'
+import { LatticeCorner, SpiralRings } from './ui/ornaments.tsx'
+import { RankingTable } from './ui/ranking-table.tsx'
+import { RecipeNote } from './ui/recipe-notes.tsx'
 
 const recipeCoreKit: EbookCoreKit = {
   PageFrame: ({ pageLabel, side, pageKind, runningText, children }) => {
