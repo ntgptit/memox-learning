@@ -158,6 +158,12 @@ Thứ tự có lý do: ba secret của Vault là công tắc. Có secret mà ch�
 
 Lần đầu có 1.388 tài liệu, khoảng 93 MB trước nén: mỗi lượt 4 MiB, mỗi phút một lượt, nên hàng chờ về 0 sau khoảng nửa giờ.
 
+### Trạng thái trên Cloudflare (đọc qua API 2026-12-26, agent không sửa gì)
+
+- Chủ dự án đã tạo bucket `memox-story-editions`: vị trí APAC, Standard, `r2.dev` tắt, không custom domain, không bucket lock; vòng đời chỉ có quy tắc mặc định huỷ multipart dở sau 7 ngày (không xoá object).
+- CORS do chủ dự án đặt: `GET` từ `https://memoxlearning.com`, `https://www.memoxlearning.com`, `https://localhost`, `capacitor://localhost`, `http://localhost:5173`. R2 nhận cả origin `capacitor://`.
+- Chưa biết: token R2 của `media` đã có quyền trên bucket này chưa (API không cho đọc phạm vi token; bước 6 của phần Thiết lập sẽ cho thấy). Bước 4 tới 7 chưa làm.
+
 ### Theo dõi và xử lý
 
 - **Hàng chờ:** `select count(*) from public.story_chapter_editions where published_hash is distinct from content_hash;` phải về 0 vài phút sau mỗi lần sửa chương.
