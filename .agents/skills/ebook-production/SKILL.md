@@ -48,6 +48,7 @@ description: "Use when designing a new ebook volume/kit, extending @memox/ebook-
    - Tự chạy **Cổng 5A** (`C1–C4`, `C6–C8`):
      - `EBOOK_WORKSPACE=<dir> node --experimental-strip-types tools/ebook-pipeline/verify-chapter.ts --book N --unit unit-XX --strict-warnings` → `0 error, 0 warning`
      - `node tools/ebook-pipeline/strict-schema-guard.mjs <unit>.document.json` → `OK`, `replacedBlocks = []`
+     - Sách in lời giảng bằng thứ tiếng khác ngôn ngữ học (Luật 14): `node --experimental-strip-types tools/ebook-pipeline/mark-explanations.mjs --write <unit>.document.json` → mã thoát 0; đoạn "cần người soát" phải được quyết, không bỏ qua
      - Giáo trình có phụ lục: `reconcile-appendix.ts --book N unit-XX` → `gapCount = 0`
 3. **Review đối kháng độc lập (tối đa 2 vòng — không lặp vô tận):**
    - Dùng reviewer chỉ-đọc khác worker số hóa: **Codex `gpt-6.3-astra` mức `high`** (không `xhigh` để tránh cạn trần 5 giờ; dự phòng **Gemini 4 Helium `high`** nếu hết hạn mức).
