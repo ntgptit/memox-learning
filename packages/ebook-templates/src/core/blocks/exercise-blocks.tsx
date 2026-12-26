@@ -12,6 +12,7 @@ import { useExerciseSession, type ExerciseEmbed } from './exercise-session.tsx'
 import { ExerciseTableView } from './exercise-table.tsx'
 import { hasShownTranslation } from './exercise-translations.ts'
 import { ExerciseWriteView } from './exercise-write.tsx'
+import { NumberedPrompt } from './numbered-prompt.tsx'
 import { ItemMaterials } from './page-materials.tsx'
 import { WriteReplayButton } from './write-cues.tsx'
 
@@ -34,15 +35,17 @@ function ExerciseBlockBody({
   return (
     <section className="flex flex-col gap-4">
       {!embed && (blockPrompt || block.payload.audioCue || replayTarget !== undefined || anyOutdated) ? (
-        <strategies.question.BlockPrompt
-          source={blockPromptParts.source}
-          explanationLang={blockPromptParts.explanationLang}
-          translated={blockPromptParts.translated}
-          continued={block.payload.continuedPrompt === true}
-          audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} ownerBlockId={block.blockId} /> : undefined}
-          replayControl={replayTarget !== undefined ? <WriteReplayButton targetBlockId={replayTarget} /> : undefined}
-          outdatedLabel={anyOutdated ? host.t('ebook.exercise.outdated') : undefined}
-        />
+        <NumberedPrompt number={block.exerciseNumber}>
+          <strategies.question.BlockPrompt
+            source={blockPromptParts.source}
+            explanationLang={blockPromptParts.explanationLang}
+            translated={blockPromptParts.translated}
+            continued={block.payload.continuedPrompt === true}
+            audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} ownerBlockId={block.blockId} /> : undefined}
+            replayControl={replayTarget !== undefined ? <WriteReplayButton targetBlockId={replayTarget} /> : undefined}
+            outdatedLabel={anyOutdated ? host.t('ebook.exercise.outdated') : undefined}
+          />
+        </NumberedPrompt>
       ) : null}
 
       {block.kind === 'exercise-match' && block.payload.wordBank && block.payload.wordBank.length > 0 ? (

@@ -25,6 +25,7 @@ import { AudioTrigger, triggerAudioCue } from './audio-trigger.tsx'
 import { ChartBlockView } from './chart-block.tsx'
 import { renderCueTableCell } from './cue-table-cell.tsx'
 import { EbookFlagSvg } from './flags.tsx'
+import { usePageMaterials } from './page-materials-context.tsx'
 import { SpeakingDrillView } from './speaking-drill-view.tsx'
 import { bilingualText, explanationAttrs, resolveTranslation, titleTranslation, translationLangOf } from './translation-text.ts'
 
@@ -153,6 +154,16 @@ export function joinBilingualCaption(source: string | undefined, translated: str
 function captionText(host: EbookRuntimeHost, blockId: string, caption?: string): string | undefined {
   const { source, translated } = bilingualText(host, caption, translationKey.caption(blockId))
   return joinBilingualCaption(source, translated)
+}
+
+function GrammarTable({ id }: { id: string }): ReactNode {
+  const table = usePageMaterials().get(id)
+  if (table === undefined) return null
+  return (
+    <div data-block={table.blockId} data-block-kind={table.kind} data-appearance={table.appearance} data-material="" className="sm:ml-5">
+      <ContentBlockView block={table} />
+    </div>
+  )
 }
 
 export function ContentBlockView({ block }: { block: EbookContentBlock }): ReactNode {
@@ -544,7 +555,8 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               {renderInlineEmphasis(explainTranslated)}
             </p>
           ) : null}
-          {block.payload.examples.length > 0 ? (
+          {block.payload.tableBlockId ? <GrammarTable id={block.payload.tableBlockId} /> : null}
+          {block.payload.examples.length > 0 && !block.payload.examplesOnNextPage ? (
             <div className="eb-soft-panel flex flex-col gap-2 rounded-xl px-4 py-3.5 sm:ml-5 sm:px-5 sm:py-4">
               {block.payload.examples.map((ex) => {
                 const translated = tr(translationKey.line(ex.lineId), ex.text)

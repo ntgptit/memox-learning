@@ -27,7 +27,11 @@ const blockBaseSchema = z.object({
   fallbackText: z.string().trim().min(1).optional(),
 })
 
+/** Number the book prints beside the instruction of an exercise, as in `1`; its only question is then left unnumbered. */
+const exerciseNumberSchema = z.string().trim().min(1).max(4).optional()
+
 const exerciseBaseSchema = blockBaseSchema.extend({
+  exerciseNumber: exerciseNumberSchema,
   exerciseVersion: z.number().int().min(1),
 })
 
@@ -240,6 +244,10 @@ export const grammarBoxBlockSchema = blockBaseSchema.extend({
     title: z.string().trim().min(1),
     pattern: z.string().trim().min(1),
     explanation: z.string().optional(),
+    /** The cue-table right after this box when the book prints it between the explanation and the examples. */
+    tableBlockId: scopedIdSchema.optional(),
+    /** The page ends after the explanation; the next page repeats the examples in an example-box. */
+    examplesOnNextPage: z.literal(true).optional(),
     examples: z
       .array(
         z.object({
@@ -1125,6 +1133,7 @@ export const exerciseFillBlockSchema = exerciseBaseSchema.extend({
     prompt: z.string().trim().min(1).optional(),
     continuedPrompt: z.boolean().optional(),
     promptPlacement: z.enum(EXERCISE_PROMPT_PLACEMENTS).optional(),
+    itemNumbers: z.literal('none').optional(),
     audioCue: ebookAudioCueSchema.optional(),
     layout: z.enum(['sentences', 'dialogue']).optional(),
     columns: z.union([z.literal(2), z.literal(3)]).optional(),
@@ -1591,6 +1600,7 @@ export const exerciseTableBlockSchema = exerciseBaseSchema.extend({
       prompt: z.string().trim().min(1).optional(),
       continuedPrompt: z.boolean().optional(),
       audioCue: ebookAudioCueSchema.optional(),
+      materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
       columnGroups: z.array(tableColumnGroupSchema).min(1).optional(),
       headers: z.array(z.string().trim().min(1)).min(1),
       rows: z.array(exerciseTableRowSchema).min(1),
@@ -1624,6 +1634,7 @@ export const SPEAKING_DRILL_VARIANTS = ['default', 'memo-card', 'cue-table'] as 
 export type EbookSpeakingDrillKnownVariant = (typeof SPEAKING_DRILL_VARIANTS)[number]
 
 export const speakingDrillBlockSchema = blockBaseSchema.extend({
+  exerciseNumber: exerciseNumberSchema,
   kind: z.literal('speaking-drill'),
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
@@ -1985,6 +1996,7 @@ export const exerciseSetBlockSchema = exerciseBaseSchema.extend({
     audioCue: ebookAudioCueSchema.optional(),
     assetId: mediaAssetIdSchema.optional(),
     alt: z.string().trim().min(1).optional(),
+    materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
     parts: z.array(exerciseSetPartSchema).min(2),
   }),
 }).superRefine(refineExerciseSet)

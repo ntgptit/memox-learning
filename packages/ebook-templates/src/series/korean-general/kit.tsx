@@ -247,6 +247,17 @@ const seriesCoreKit: EbookCoreKit = {
 
   SectionHeading: ({ title, subtitle, translation, badge, level = 2 }) => {
     const resolvedSub = subtitle ?? translation
+    if (level === 3 && badge) {
+      return (
+        <div data-section-level="3" data-numbered-prompt="" className="flex items-start gap-3">
+          <span data-exercise-number={badge} className="eb-exercise-number shrink-0">{badge}</span>
+          <div className="flex min-w-0 max-w-prose flex-1 flex-col gap-0.5">
+            <h3 className="text-pretty text-sm font-semibold">{renderInlineEmphasis(title)}</h3>
+            {resolvedSub ? <p className="kg-muted-ink text-pretty text-sm">{renderInlineEmphasis(resolvedSub)}</p> : null}
+          </div>
+        </div>
+      )
+    }
     if (level === 3) {
       return (
         <div data-section-level="3" className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1">
