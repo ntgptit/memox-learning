@@ -51,12 +51,12 @@ Không đụng schema, đồng bộ, RPC hay cách tính chuỗi.
 
 - Unit test: vòng đầu trong ngày, vòng thứ hai cùng màn, đã thi thử trước đó, qua nửa đêm, dữ liệu chưa sẵn sàng; không sai, có sai, bấm "Tôi quên", kết quả null.
 - `pnpm verify:site` cho route Học và Ôn; ảnh 360 và 1440 px, sáng và tối, cỡ chữ Lớn.
-- Nút chính ở 360×640: đo trước và sau. Nếu dải đẩy nút ra khỏi màn đầu thì thu gọn dải, không đẩy nút. Kết quả (đáy nút chính, trước → sau, vòng đầu trong ngày): Ôn tập 531 → 618, Học mới 571 → 659 (lố 19 px), Ôn tập cỡ chữ Lớn 590 → 688 (lố 48 px). Dải đã thu còn ô 24 px; phần lố còn lại chỉ hết khi giảm khoảng trống của bậc thang hộp ôn, chờ chủ dự án quyết.
+- Nút chính ở 360×640: đo trước và sau. Nếu dải đẩy nút ra khỏi màn đầu thì thu gọn dải, không đẩy nút. Kết quả ở vòng đầu trong ngày (đáy nút chính; chưa có dải → có dải, PR #59 → sau khi giảm khoảng trống bậc thang): Ôn tập 531 → 618 → 526, Học mới 571 → 659 → 567, Ôn tập cỡ chữ Lớn 590 → 688 → 596, Học mới cỡ chữ Lớn chỉ đo sau cùng: 640. Bậc thang cao theo chồng thẻ cao nhất thật có; chồng cao trên bậc cao thì vẫn cao như trước.
 - `pnpm gate` một lần ở commit cuối.
 
 ## Không làm
 
-Không linh vật, pháo giấy, âm thanh, XP hay mục tiêu chuỗi. Không đổi bậc thang hộp ôn, không thêm trình tự hiện lần lượt (ý 3, xét sau). Không đổi màn kết quả bài thi.
+Không linh vật, pháo giấy, âm thanh, XP hay mục tiêu chuỗi. Không đổi cách bậc thang hộp ôn thể hiện thẻ (chủ dự án 2026-12-26 cho giảm khoảng trống phía trên bậc thang), không thêm trình tự hiện lần lượt (ý 3, xét sau). Không đổi màn kết quả bài thi.
 
 ## Quay lui
 
