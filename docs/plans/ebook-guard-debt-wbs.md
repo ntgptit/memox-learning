@@ -188,7 +188,7 @@ Sách đang phát hành. Fixture: `fixtures/topik-recipe-showcase.ts`, `fixtures
 
 Phủ của harness: 122 trên 158 selector của TOPIK chọn được phần tử; 36 selector còn lại (artifact email, sms, vài biến thể trang) chỉ có lập luận về độ ưu tiên và test jsdom. Phép đảo thứ tự stylesheet của công cụ được sửa thành đảo thật ở gói này (bản G0 chỉ đưa stylesheet đầu xuống cuối).
 
-### G4 — Sejong: 98 → 0 ⬜
+### G4 — Sejong: 98 → 0 ✅
 
 Một tập (`sejong/1`), không có custom block. 25 file rời ở gốc `src/series/sejong/`. Làm theo cách đã đưa TOPIK và korean-general vào khung (commit `f21056a`, `32cf47c`, `8463b1e`, `86acee0`).
 
@@ -200,14 +200,14 @@ Một tập (`sejong/1`), không có custom block. 25 file rời ở gốc `src/
 | `ui/` | `block-lookup.tsx` (đổi đuôi từ `.ts`: file dùng `createContext` của React), `char-grid.tsx`, `content.tsx`, `fill-body.tsx`, `fill-item.tsx`, `frames.tsx`, `headings.tsx`, `icons.tsx`, `match.tsx`, `notes-extra.tsx`, `notes.tsx`, `page-frame.tsx`, `phone-icons.tsx`, `question-prompt.tsx`, `speaking.tsx`, `wave2-char-grid.tsx`, `wave3-body-map.tsx`, `wave3-content.tsx`, `wave3-order-slots.tsx`, `wave3-order.tsx`, `wave3-widgets.tsx` |
 | `strategies/` | `page-layout-strategy.tsx` (`sejongPageLayout` tách khỏi `frames.tsx`; hook `useSejongBlockAppearance`, `useSejongPageBlocks` ở lại `ui/frames.tsx`), `question-strategy.tsx` (phần còn lại của `question.tsx`), `translations-strategy.ts` (`translations.ts`) |
 
-- [ ] **G4.1** Chụp `before`. Dời theo bảng. Sửa đường dẫn trong `tests/sejong-wave2.test.tsx`, `tests/sejong-wave3.test.tsx`, `tests/sejong-palette-contrast.test.ts`, `tests/css-variables-guard.test.ts`.
-- [ ] **G4.2** Kiểm: `series-layout` của Sejong 0, `series-layers` còn 9 (của `index.ts`), guard 669; `vitest run tests/sejong-*`; P1 và P2 trùng. Commit.
+- [x] **G4.1** Chụp `before`. Dời theo bảng. Sửa đường dẫn trong `tests/sejong-wave2.test.tsx`, `tests/sejong-wave3.test.tsx`, `tests/sejong-palette-contrast.test.ts`, `tests/css-variables-guard.test.ts`.
+- [x] **G4.2** Kiểm: `series-layout` của Sejong 0, `series-layers` còn 9 (của `index.ts`), guard 669; `vitest run tests/sejong-*`; P1 và P2 trùng. Commit.
 
 **S2 — cửa và tập (669 → 621).**
 
-- [ ] **G4.3** `series/sejong/index.ts` chỉ còn: `import './fonts.ts'`, `import './styles/series.css'`, `export { sejongSeriesKit } from './kit.tsx'`. Test đang lấy hằng `SEJONG_*` và component qua cửa (`tests/sejong-kit.test.tsx`) đổi sang import thẳng file chứa chúng.
-- [ ] **G4.4** `volumes/sejong/1/index.ts` import từ bộ đúng một file, `series/sejong/index.ts`, đặt trước `./styles/palette.css`.
-- [ ] **G4.5** Guard 621; `run test`; P1, P2 trùng. Commit.
+- [x] **G4.3** `series/sejong/index.ts` chỉ còn: `import './fonts.ts'`, `import './styles/series.css'`, `export { sejongSeriesKit } from './kit.tsx'`. Test đang lấy hằng `SEJONG_*` và component qua cửa (`tests/sejong-kit.test.tsx`) đổi sang import thẳng file chứa chúng.
+- [x] **G4.4** `volumes/sejong/1/index.ts` import từ bộ đúng một file, `series/sejong/index.ts`, đặt trước `./styles/palette.css`.
+- [x] **G4.5** Guard 621; `run test`; P1, P2 trùng. Commit.
 
 **S3 — 19 selector bám class tiện ích (621 → 611).** Mười file CSS chọn phần tử bằng `.flex`, `.grid`:
 
@@ -219,13 +219,22 @@ Một tập (`sejong/1`), không có custom block. 25 file rời ở gốc `src/
 | `[data-fill-layout="dialogue"] .flex:has(> [data-media-slot])…` (hai biến thể) | 3 | xác định khi làm |
 | `[data-vocab-kind="glossary-box"] .grid`, `[data-appearance="sj-vocab-words"] .grid`, `[data-appearance="sj-number-tiles"] .grid` | 5 | xác định khi làm |
 
-- [ ] **G4.6** Với từng dạng: tìm phần tử thật. Phần tử của Core nhận một hook `data-*` theo vai trò, không mang tên bộ (ví dụ `data-row-body`, `data-choice-row`, `data-vocab-cells`); phần tử của bộ nhận class `sj-…`. Test trước cho từng hook Core trong `tests/core-neutral-hooks.test.tsx`.
-- [ ] **G4.7** Đổi 19 selector. P4 cho 19 cặp, P1 chỉ lệch thuộc tính mới, P2 trùng. Guard 611. Commit.
+- [x] **G4.6** Với từng dạng: tìm phần tử thật. Phần tử của Core nhận một hook `data-*` theo vai trò, không mang tên bộ (ví dụ `data-row-body`, `data-choice-row`, `data-vocab-cells`); phần tử của bộ nhận class `sj-…`. Test trước cho từng hook Core trong `tests/core-neutral-hooks.test.tsx`.
+- [x] **G4.7** Đổi 19 selector. P4 cho 19 cặp, P1 chỉ lệch thuộc tính mới, P2 trùng. Guard 611. Commit.
 
 **S4 — 6 token (611 → 605).**
 
-- [ ] **G4.8** `--sj-appendix-band`, `--sj-appendix-bar`, `--sj-shadow-hatch`: không ai đọc. `--eb-memo-tape`, `--eb-subbar`, `--eb-subbar-ink`: chỉ bộ korean-general đọc. Xoá sáu token khỏi `volumes/sejong/1/styles/palette.css`. P2 trùng.
-- [ ] **G4.9** Guard 605. Q6: `naming-prefix` thành tuyệt đối. Sửa câu "`sejong` … chưa vào khung" trong skill `ebook-production` và ADR-0015. `pnpm gate`. Commit.
+- [x] **G4.8** `--sj-appendix-band`, `--sj-appendix-bar`, `--sj-shadow-hatch`: không ai đọc. `--eb-memo-tape`, `--eb-subbar`, `--eb-subbar-ink`: chỉ bộ korean-general đọc. Xoá sáu token khỏi `volumes/sejong/1/styles/palette.css`. P2 trùng.
+- [x] **G4.9** Guard 605. Q6: `naming-prefix` thành tuyệt đối. Sửa câu "`sejong` … chưa vào khung" trong skill `ebook-production` và ADR-0015. `pnpm gate`. Commit.
+
+**Kết quả G4 (2026-12-26):** guard 605, Sejong không còn vi phạm; `naming-prefix` thành luật tuyệt đối. Số guard sau từng bước: 668 (kế hoạch ghi 669; cửa bỏ thêm một re-export không ai dùng), 621, 611, 605. Khác kế hoạch:
+
+- **S3 cần sáu hook, không phải ba.** Một class `.flex` cũ ăn vào tới bốn khung lồng nhau của Core, nên mỗi khung nhận một tên theo vai trò: `data-row-body`, `data-item-line`, `data-choice-body`, `data-choice-stem`, `data-media-row`, `data-vocab-cells` (16 vị trí trong 8 file Core). Selector mới dùng `:is(...)` ở chỗ class cũ khớp nhiều khung, giữ nguyên điều kiện `:has()` và độ ưu tiên.
+- **Trang harness `sj-lay-16`.** Năm trong 19 selector không chọn được phần tử nào trên harness cũ; trang mới vẽ hộp chú giải hai và ba hàng, phần lựa chọn ○/× của một bộ bài, hội thoại có ảnh cạnh dòng. Mục điền có ảnh cắt nằm ở trang riêng `SEJONG_CUT_ITEMS_PAGES`, ngoài harness của gate: khi được đo, nó lộ một lỗi hiển thị có sẵn của Sejong (sổ lỗi `2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank`, còn mở); test hook vẫn dựng trang đó. Một selector (`… [data-sj-item-number]` trong hàng ảnh của hội thoại) không có trạng thái nào vẽ ra; đổi theo cùng quy tắc.
+- **P4 chạy bằng jsdom**, thành test thường trực (`tests/sejong-core-hooks.test.tsx`), thay cho `--equivalent` chạy tay. Đọc code đoán sai phần tử của nhóm hội thoại (thật ra là dòng của `ExerciseFillDialogue`); test bắt được trước khi sửa CSS.
+- **Bằng chứng ảnh của S3:** 960 ảnh của 8 tập trùng trước/sau; 64 cây DOM chỉ khác đúng sáu thuộc tính mới. Sau S4 (xoá sáu token): 1024 ảnh và cây DOM của 8 tập trùng với sau S3.
+- **Công cụ đo chờ đủ trang.** Tài liệu harness của Sejong lên 17 trang, vượt ngưỡng 16 trang mà Core bắt đầu dựng dần từng trang; `layout-check.mjs` và `layout-shots.mjs` đo khi 13 trang còn là khung giữ chỗ. Cả hai nay gọi `waitForEveryPage`, và `layout-check.mjs` dừng nếu còn trang chờ (sổ lỗi `2026-12-26-ebook-layout-check-measures-before-pages-drawn`).
+- **Dao động của phép chụp:** một lần trong ba lần chụp `sejong/1` ở 360 px (thứ tự đảo), hai đường nối của bài nối lệch 2,3 px; chụp lại cùng bản build thì trùng. Ghi ở sổ lỗi, chưa sửa.
 
 ### G5 — Korean Grammar in Use: 605 → 0 ⬜
 
@@ -321,3 +330,16 @@ Phân loại 483 chỗ CSS (đo từ thông báo của guard):
 | Ảnh chụp không lặp lại được | G0.4 kiểm trước khi dùng |
 | Thêm hook vào Core làm lệch DOM của sách đã phát hành | Chỉ thêm thuộc tính `data-*`, không đổi cấu trúc; P1 chỉ lệch đúng thuộc tính mới; không có test snapshot nào trong package |
 | G5 kéo dài qua nhiều phiên | Mỗi bước K là một commit có số đích riêng của guard; phiên sau đọc số của guard và tiếp tục ở bước đầu tiên chưa đạt |
+
+
+## Việc phát sinh ngoài phạm vi (ghi nhận, chưa làm)
+
+Lộ ra trong lúc làm, không thuộc nợ của guard. Mỗi việc có mục sổ lỗi; không việc nào chặn các gói G5, G6.
+
+| Việc | Sổ lỗi | Ghi chú |
+|---|---|---|
+| Sejong: số câu của mục điền có ảnh cắt đè viền ô trống và rời ô sau khi chấm | `2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank` | Có từ lúc bộ vào `main`. Trang `SEJONG_CUT_ITEMS_PAGES` vẽ lại được lỗi; sửa cần đối chiếu trang in |
+| Bốn công cụ đo chương thật (`grid-ebook`, `capture-pages`, `verify-live`, `verify-interactions`) chờ theo thời gian, không theo trạng thái dựng trang | `2026-12-26-ebook-layout-check-measures-before-pages-drawn` | Cần Supabase và `EBOOK_WORKSPACE` để chạy thử |
+| Đường nối của bài nối Sejong và bề rộng biểu đồ lệch vài pixel giữa các lần tải | `2026-12-26-ebook-layout-measured-once-drifts-between-loads` | Chụp lại thì trùng; chưa tìm nguyên nhân gốc |
+| Luật `css-specificity-tie` không thấy thế hoà khi selector của Core có `:not()` | (chưa có mục) | Đã tái hiện bằng một ca thử; sửa là đổi file luật, cần chủ dự án duyệt |
+\n

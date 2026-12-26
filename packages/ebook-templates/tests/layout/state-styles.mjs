@@ -6,6 +6,15 @@
  * The stylesheets of the page put in the opposite order, the last one first: a lazy chunk of a book ahead of Core, a palette ahead of
  * its series. Returns the names in the order they were in and in the order they are left in.
  */
+/**
+ * Core draws a long chapter one page at a time (data-page-pending marks a page that is still to come). A measure taken before the
+ * last page stands reads a part of the book and calls it the book, so every tool of this folder waits here first.
+ */
+export async function waitForEveryPage(page) {
+  await page.waitForSelector('[data-page-id="layout-guard"]', { timeout: 60_000 })
+  await page.waitForFunction(() => document.querySelectorAll('[data-page-pending]').length === 0, undefined, { timeout: 60_000 })
+}
+
 export async function reverseStylesheets(page) {
   return page.evaluate(() => {
     const name = (sheet) => (sheet.getAttribute('href') ?? sheet.getAttribute('data-vite-dev-id') ?? '<style>').replace(/^.*\//, '')

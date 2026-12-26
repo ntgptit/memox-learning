@@ -11,7 +11,7 @@ import { APP_DIR, browserLaunchOptions, requirePlaywright } from '../../../../sc
 import { collectReadingReport, READING_RULES } from '../../../../tools/ebook-pipeline/reading-rules.mjs'
 
 import { LAYOUT_BOOKS } from './books.mjs'
-import { collectStateStyles } from './state-styles.mjs'
+import { collectStateStyles, waitForEveryPage } from './state-styles.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '../../../..')
@@ -78,8 +78,10 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(`${origin}/?book=${encodeURIComponent(book)}`)
-    await page.waitForSelector('[data-page-id="layout-guard"]', { timeout: 60_000 }).catch(() => undefined)
+    await waitForEveryPage(page).catch(() => undefined)
     if (errors.length > 0) throw new Error(`${book}: ${errors.join(' | ')}`)
+    const pending = await page.evaluate(() => document.querySelectorAll('[data-page-pending]').length)
+    if (pending > 0) throw new Error(`${book}: ${String(pending)} page(s) were never drawn, so the book cannot be measured`)
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 })
       await page.evaluate(async () => {
@@ -161,9 +163,7 @@ try {
       const cCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', colorScheme: 'light', contrast: 'more' })
       const cPage = await cCtx.newPage()
       await cPage.goto(`${origin}/?book=${encodeURIComponent(book)}`)
-      await cPage.waitForSelector('[data-page-id="layout-guard"]', { timeout: 60_000 })
-      // The pages after the first are drawn a moment later: wait for the choices this check measures, and report them missing only once they had their time.
-      await cPage.waitForSelector('[data-page-id^="sj-lay-"] [data-fill-choice] .eb-choice-btn', { state: 'attached', timeout: 15_000 }).catch(() => undefined)
+      await waitForEveryPage(cPage)
       await cPage.evaluate(async () => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))) })
       const cIssues = await cPage.evaluate(() => {
         const parse = (s) => (s.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
@@ -183,7 +183,7 @@ try {
         const tCtx = await browser.newContext({ viewport: { width: w, height: 1400 }, hasTouch: touch, reducedMotion: 'reduce', colorScheme: 'light' })
         const tPage = await tCtx.newPage()
         await tPage.goto(`${origin}/?book=${encodeURIComponent(book)}`)
-        await tPage.waitForSelector('[data-page-id="layout-guard"]', { timeout: 60_000 })
+        await waitForEveryPage(tPage)
         await tPage.evaluate(async () => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))) })
         const tIssues = await tPage.evaluate((need) => {
           const bad = []

@@ -1,0 +1,26 @@
+id: 2026-12-26-ebook-layout-measured-once-drifts-between-loads
+analysis_version: 2
+title: "Hình vẽ theo số đo của trình duyệt (đường nối của bài nối Sejong, bề rộng biểu đồ) lệch vài pixel giữa các lần tải cùng một bản build"
+status: OPEN
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: async-state
+pattern: transient-state-as-stable
+symptom: |
+  Chụp cùng một bản build production của harness nhiều lần, phần lớn ảnh trùng từng pixel, nhưng thỉnh thoảng một ảnh lệch:
+  (1) `sejong/1`, 360 px, stylesheet nạp theo thứ tự đảo: hai đường nối của bài nối ở trang `sj-lay-04` có `x1` 66,1 px thay vì
+  68,5 px (1 trong 3 lần chụp); (2) một biểu đồ của `topik/topik-2-recipe` có bề rộng khác nhau giữa hai lần tải.
+detection: |
+  Lệnh `pnpm --filter @memox/ebook-templates run shots` so ảnh và cây DOM giữa các lần chạy, trong lúc lấy bằng chứng cho các bước
+  dời file của đợt trả nợ guard. Chụp lại cùng bản build thì ảnh trùng, nên không phải do thay đổi mã của bước đang kiểm.
+# Chưa phân tích nguyên nhân gốc. Điều đã đọc được: `recompute` của `packages/ebook-templates/src/series/sejong/ui/match.tsx` chỉ
+# theo dõi bảng nối và cột trái, không đo lại khi phông hay stylesheet đổi kích thước cột phải sau lần đo đầu. Biểu đồ: chưa đọc.
+prevention:
+  - type: process
+    what: "Mục còn mở. Khi `shots --compare` báo lệch ở đường nối hoặc biểu đồ, chụp lại cùng bản build trước khi kết luận là hồi quy; chỗ lệch lặp lại ổn định mới là lỗi của thay đổi."
+files:
+  - packages/ebook-templates/src/series/sejong/ui/match.tsx
+  - packages/ebook-templates/tests/layout/layout-shots.mjs
+tags: [ebooks, sejong, match-lines, chart, measurement, flaky-picture]

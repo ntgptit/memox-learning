@@ -17,7 +17,7 @@ import { APP_DIR, browserLaunchOptions, requirePlaywright } from '../../../../sc
 
 import { LAYOUT_BOOKS } from './books.mjs'
 import { compareOrders, compareShotIndexes, shotKey } from './shot-index.ts'
-import { reverseStylesheets } from './state-styles.mjs'
+import { reverseStylesheets, waitForEveryPage } from './state-styles.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const CWD = process.env.INIT_CWD ?? process.cwd()
@@ -117,7 +117,7 @@ async function openBook(book, scheme, order) {
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto(`${origin}/?book=${encodeURIComponent(book)}`)
   if (scheme === 'dark') await page.evaluate(() => document.documentElement.classList.add('dark'))
-  await page.waitForSelector('[data-page-id="layout-guard"]', { timeout: 60_000 })
+  await waitForEveryPage(page)
   await settle(page)
   if (errors.length > 0) throw new Error(`${book}: ${errors.join(' | ')}`)
   if (order === 'reversed') {

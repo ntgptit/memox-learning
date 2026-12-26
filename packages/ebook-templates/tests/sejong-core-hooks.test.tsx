@@ -10,6 +10,7 @@ import { EbookChapterRenderer, type EbookRuntimeHost } from '../src/core/rendere
 import type { EbookChapterDocument } from '../src/core/schema/index.ts'
 import { loadVolumeDefinition } from '../src/volumes/registry.ts'
 import { SEJONG_LAYOUT_DOCUMENT, SEJONG_LAYOUT_WRONG_ANSWERS } from './layout/sejong-layout-document.ts'
+import { SEJONG_CUT_ITEMS_ANSWERS, SEJONG_CUT_ITEMS_PAGES } from './layout/sejong-layout-wave3-pages.ts'
 
 afterEach(cleanup)
 
@@ -43,7 +44,7 @@ const CUT = '[data-exercise-set] .sj-fill-bank-chips-wrap[data-fill-columns="2"]
 
 /**
  * What the Sejong stylesheets said with a utility class of Core's markup, and the hook of Core they say it with now. `drawn` is
- * false for the one path no page of the two documents draws.
+ * false for the one path no page of the three documents draws.
  */
 const PATHS: readonly { readonly before: string; readonly hook: string; readonly drawn?: false }[] = [
   { before: `.sj-ft-single [data-numbered-row] .flex${PICTURE_AND_BLANK}`, hook: `.sj-ft-single [data-numbered-row] :is([data-row-body], [data-item-line])${PICTURE_AND_BLANK}` },
@@ -82,7 +83,11 @@ const PATHS: readonly { readonly before: string; readonly hook: string; readonly
 
 async function renderSejong(): Promise<HTMLElement[]> {
   const volume = await loadVolumeDefinition('sejong/1')
-  const documents: readonly [EbookChapterDocument, EbookRuntimeHost['answers']][] = [[SEJONG_LAYOUT_DOCUMENT, SEJONG_LAYOUT_WRONG_ANSWERS], [SEJONG_1_PROBE_DOCUMENT, {}]]
+  const documents: readonly [EbookChapterDocument, EbookRuntimeHost['answers']][] = [
+    [SEJONG_LAYOUT_DOCUMENT, SEJONG_LAYOUT_WRONG_ANSWERS],
+    [SEJONG_1_PROBE_DOCUMENT, {}],
+    [{ ...SEJONG_LAYOUT_DOCUMENT, pages: SEJONG_CUT_ITEMS_PAGES }, SEJONG_CUT_ITEMS_ANSWERS],
+  ]
   return documents.map(([document, answers]) => render(<EbookChapterRenderer document={{ ...document, templateKey: 'sejong/1' }} host={hostWith(answers)} volume={volume} mode="crafted" activePageId={null} />).container)
 }
 
