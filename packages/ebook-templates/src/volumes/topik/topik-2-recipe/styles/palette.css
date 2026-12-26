@@ -17,7 +17,6 @@
   --eb-notebook-rule: #d5d4dc;
   --eb-memo-bg: #f2f7da;
   --eb-memo-border: #d3dca2;
-  --eb-memo-tape: rgba(77, 76, 120, 0.22);
   --tr-hanji: #b8bdcd;
   --tr-hanji-fiber: #9fa5b9;
   --tr-lattice: #b8987e;
@@ -47,11 +46,6 @@
   --tr-cover-ink: #ffffff;
   --tr-cover-bar: #c4c4c4;
   --tr-cover-bar-ink: #1d1d21;
-  --tr-cover-muted: #d6d8da;
-  --tr-cover-accent: #e7c3b6;
-  --tr-cover-edge: #4b5257;
-  --tr-cover-soft: #2b3034;
-  --tr-cover-field: #8d959b;
   --tr-answer: #a83947;
   --tr-source-ink: #6b6a72;
   --tr-chart-tag-bg: #525256;
@@ -60,7 +54,6 @@
   --tr-pill-ink: #ffffff;
   --tr-recipe-ink: #3f3f44;
   --eb-chart-edge: #3a3a3d;
-  --tr-num-scrim: color-mix(in srgb, var(--eb-badge-bg) 68%, transparent);
   --tr-spine-shadow: rgba(29, 29, 33, 0.08);
   --tr-wongoji-border: #c8c6ca;
   --tr-wongoji-bg: #ffffff;
@@ -94,7 +87,6 @@
   --eb-notebook-rule: #3a3940;
   --eb-memo-bg: #2a2d1b;
   --eb-memo-border: #4b5029;
-  --eb-memo-tape: rgba(163, 162, 214, 0.28);
   --tr-hanji: #33334a;
   --tr-hanji-fiber: #45455f;
   --tr-lattice: #8b7361;
@@ -132,7 +124,6 @@
   --tr-pill-ink: #18181b;
   --tr-recipe-ink: #d6d5dc;
   --eb-chart-edge: #ecebef;
-  --tr-num-scrim: color-mix(in srgb, var(--eb-badge-bg) 62%, transparent);
   --tr-spine-shadow: rgba(0, 0, 0, 0.34);
   --tr-wongoji-border: #4c4a52;
   --tr-wongoji-bg: #1e1d20;
@@ -155,7 +146,6 @@
   --eb-ink-accent: #5c3c51;
   --eb-subbar: #e6dde8;
   --eb-subbar-ink: #2a1d27;
-  --eb-memo-tape: rgba(110, 74, 98, 0.22);
   --tr-hanji: #c8bbcc;
   --tr-hanji-fiber: #b0a1b5;
 }
@@ -169,7 +159,6 @@
   --eb-ink-accent: #e2bdd5;
   --eb-subbar: #3a2b36;
   --eb-subbar-ink: #f1eaf0;
-  --eb-memo-tape: rgba(207, 163, 191, 0.28);
   --tr-hanji: #3d2c38;
   --tr-hanji-fiber: #523d4b;
 }
@@ -183,7 +172,6 @@
   --eb-ink-accent: #445530;
   --eb-subbar: #dbe6d6;
   --eb-subbar-ink: #1c2619;
-  --eb-memo-tape: rgba(83, 102, 64, 0.22);
   --tr-hanji: #b2c8ac;
   --tr-hanji-fiber: #98b190;
 }
@@ -197,7 +185,6 @@
   --eb-ink-accent: #c3d9ab;
   --eb-subbar: #2c3627;
   --eb-subbar-ink: #edf2e9;
-  --eb-memo-tape: rgba(169, 195, 143, 0.28);
   --tr-hanji: #2e3a28;
   --tr-hanji-fiber: #40503a;
 }
@@ -211,7 +198,6 @@
   --eb-ink-accent: #5e4647;
   --eb-subbar: #eadcd9;
   --eb-subbar-ink: #2c1e1e;
-  --eb-memo-tape: rgba(112, 88, 89, 0.22);
   --tr-hanji: #d7beb9;
   --tr-hanji-fiber: #c1a59f;
 }
@@ -225,7 +211,6 @@
   --eb-ink-accent: #e4c7c3;
   --eb-subbar: #3a2c2c;
   --eb-subbar-ink: #f3eceb;
-  --eb-memo-tape: rgba(216, 181, 176, 0.28);
   --tr-hanji: #3f2f2e;
   --tr-hanji-fiber: #54403e;
 }
