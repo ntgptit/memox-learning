@@ -40,7 +40,7 @@ export function GameCard({ deckName, onSpeak, onEdit, size = 'session', stacked 
           )}
         </span>
       </StudyCardHeader>
-      <div data-slot="game-card-body" className="flex flex-1 flex-col py-2 md:py-4">{children}</div>
+      <div data-slot="game-card-body" className="flex flex-1 flex-col text-center">{children}</div>
     </StudyCard>
   )
 }

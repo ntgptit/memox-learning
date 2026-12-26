@@ -39,8 +39,8 @@ const RULE: Readonly<Record<StudyCardSize, string>> = {
   hero: '-mx-5.5 mt-1.5 md:-mx-8.5 md:mt-2',
   stage: '-mx-6 mt-2',
   laptop: '-mx-5 mt-2',
-  session: '-mx-5.5 mt-1.5 md:-mx-8.5 md:mt-2',
-  game: '-mx-5.5 mt-1.5 md:-mx-8.5 md:mt-2',
+  session: '-mx-5.5 mt-1.5 mb-2.5 md:-mx-8.5 md:mt-2 md:mb-3.5',
+  game: '-mx-5.5 mt-1.5 mb-2.5 md:-mx-8.5 md:mt-2 md:mb-3.5',
   small: '-mx-5 mt-2',
   compact: 'hidden',
 }
@@ -54,12 +54,12 @@ const HEADER: Readonly<Record<StudyCardSize, string>> = {
   compact: 'hidden',
 }
 const READING: Readonly<Record<StudyCardSize, string>> = {
-  hero: 'mt-1.5 last:mb-auto type-body md:mt-2.5',
-  stage: 'mt-2 last:mb-auto type-body',
-  laptop: 'mt-1.5 text-center last:mb-auto type-meta',
-  session: 'mt-1.5 last:mb-auto type-body md:mt-2.5',
-  game: 'mt-1.5 last:mb-auto type-body md:mt-2.5',
-  small: 'mt-1.5 last:mb-auto type-meta',
+  hero: 'mt-1.5 type-body md:mt-2.5',
+  stage: 'mt-2 type-body',
+  laptop: 'mt-1.5 type-meta',
+  session: 'mt-1.5 type-body md:mt-2.5',
+  game: 'mt-1.5 type-body md:mt-2.5',
+  small: 'mt-1.5 type-meta',
   compact: 'hidden',
 }
 const FOOTER: Readonly<Record<StudyCardSize, string>> = {
@@ -103,25 +103,25 @@ const WORD_FIT: Readonly<Record<StudyCardSize, FitTextRange>> = {
   laptop: { phone: { max: 2.5, min: 1.625 }, desktop: { max: 3.5, min: 2 } },
   session: { phone: { max: 4, min: 2 }, desktop: { max: 6, min: 3.5 } },
   game: { phone: { max: 2.75, min: 2 }, desktop: { max: 5.5, min: 3.5 } },
-  small: { phone: { max: 2.875, min: 1.75 }, desktop: { max: 2.875, min: 1.75 } },
+  small: { phone: { max: 2.5, min: 1.75 }, desktop: { max: 2.5, min: 1.75 } },
   compact: { phone: { max: 1.375, min: 1.125 }, desktop: { max: 1.375, min: 1.125 } },
 }
 const WORD: Readonly<Record<StudyCardSize, string>> = {
-  hero: 'mt-2.5 first:mt-auto last:mb-auto type-card-word-hero md:mt-7',
-  stage: 'mt-4 first:mt-auto last:mb-auto type-card-word-hero',
-  laptop: 'mt-auto w-full text-center last:mb-auto type-card-word-small',
-  session: 'mt-8 first:mt-auto last:mb-auto type-card-word-session md:mt-10',
-  game: 'mt-6 first:mt-auto last:mb-auto type-card-word-session md:mt-10',
-  small: 'mt-1.5 first:mt-auto last:mb-auto type-card-word-small',
-  compact: 'my-auto w-full text-center type-object-word',
+  hero: 'type-card-word-hero',
+  stage: 'type-card-word-hero',
+  laptop: 'type-card-word-small',
+  session: 'type-card-word-session',
+  game: 'type-card-word-session',
+  small: 'type-card-word-small',
+  compact: 'my-auto type-object-word',
 }
 
 const RESERVE: Readonly<Record<StudyCardSize, string>> = {
   hero: 'pr-5 pb-9 pl-5 md:pt-2 md:pr-8 md:pb-17 md:pl-10',
   stage: 'pt-2 pr-4 pb-8 pl-4',
   laptop: 'pt-2 pr-4 pb-6 pl-4',
-  session: 'pr-6 pb-9 pl-8 md:pt-2 md:pr-8 md:pb-17 md:pl-11',
-  game: 'pr-6 pb-9 pl-8 md:pt-2 md:pr-8 md:pb-17 md:pl-11',
+  session: 'px-7 pb-9 md:px-9.5 md:pt-2 md:pb-17',
+  game: 'px-7 pb-9 md:px-9.5 md:pt-2 md:pb-17',
   small: 'pr-5 pb-9 pl-5',
   compact: 'pt-1 pr-3 pb-4 pl-3',
 }
@@ -190,7 +190,7 @@ export function StudyCardWord({ lang, offsetPx = 0, className, children, ...prop
   const ref = useRef<HTMLParagraphElement>(null)
   useFitText(ref, WORD_FIT[size], offsetPx, typeof children === 'string' ? children : '')
   return (
-    <p ref={ref} data-slot="study-card-word" lang={lang} className={cn('overflow-x-clip text-ellipsis whitespace-nowrap break-keep', WORD[size], className)} {...props}>
+    <p ref={ref} data-slot="study-card-word" lang={lang} className={cn('mt-auto w-full overflow-x-clip text-center text-ellipsis whitespace-nowrap break-keep last:mb-auto', WORD[size], className)} {...props}>
       {children}
     </p>
   )
@@ -207,13 +207,13 @@ export function StudyCardDeck({ children }: { children: string }) {
 export function StudyCardReading({ className, ...props }: ComponentProps<'p'>) {
   const size = use(StudyCardSizeContext)
   if (size === 'compact') return null
-  return <p data-slot="study-card-reading" className={cn('truncate text-object-muted-foreground italic', READING[size], className)} {...props} />
+  return <p data-slot="study-card-reading" className={cn('truncate text-center text-object-muted-foreground italic last:mb-auto', READING[size], className)} {...props} />
 }
 
 export function StudyCardFooter({ className, ...props }: ComponentProps<'div'>) {
   const size = use(StudyCardSizeContext)
   if (size === 'compact') return null
   return (
-    <div data-slot="study-card-footer" className={cn('mt-auto flex min-w-0 items-center justify-between gap-3 *:min-w-0', FOOTER[size], className)} {...props} />
+    <div data-slot="study-card-footer" className={cn('mt-auto flex min-w-0 items-center justify-between gap-3 *:min-w-0 *:only:mx-auto', FOOTER[size], className)} {...props} />
   )
 }

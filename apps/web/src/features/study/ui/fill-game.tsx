@@ -200,7 +200,7 @@ export function FillGame({ card, deckName, position, label, check, wrongParts, o
         ) : null}
       </GameCard>
       {phase.kind === 'wrong' && !docked ? (
-        <div role="status" data-answer={result ?? undefined} className={cn('flex w-full max-w-155 flex-col gap-2 rounded-3xl border border-destructive/25 bg-destructive-muted px-5 py-4 shadow-card-rest', result === 'wrong' && ANSWER_ANIMATION_CLASS.wrong)}>
+        <div role="status" data-answer={result ?? undefined} className={cn('flex w-full max-w-155 flex-col gap-2 rounded-3xl border border-destructive/25 bg-destructive-muted px-5 py-4 text-center shadow-card-rest', result === 'wrong' && ANSWER_ANIMATION_CLASS.wrong)}>
           <p className="text-destructive type-label">{t('study.fill.wrong')}</p>
           {wrongDetail}
         </div>
@@ -225,6 +225,7 @@ export function FillGame({ card, deckName, position, label, check, wrongParts, o
               <Input
                 ref={inputRef}
                 id={inputId}
+                className="text-center"
                 lang={card.front.lang}
                 dir={card.front.dir}
                 value={typed}

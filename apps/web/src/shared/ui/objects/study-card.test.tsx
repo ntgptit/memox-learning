@@ -103,7 +103,7 @@ describe('StudyCard', () => {
       </StudyCard>,
     )
     expect(headerless.container.querySelector('[data-slot="study-card-rule"]')).toBeNull()
-    expect(screen.getByText('Donaudampfschifffahrtsgesellschaft')).toHaveClass('first:mt-auto')
+    expect(screen.getByText('Donaudampfschifffahrtsgesellschaft')).toHaveClass('mt-auto', 'last:mb-auto')
   })
 
   it('supports shorter 1:1 laptop hero sizing while preserving header, word, reading and footer (size laptop)', () => {
@@ -140,8 +140,27 @@ describe('StudyCard', () => {
     expect(box).toHaveClass('min-h-44', 'tall:min-h-60', 'md:min-h-60')
     expect(container.querySelector('[data-slot="study-card-face"]')).toHaveClass('relative')
     expect(container.querySelector('[data-slot="study-card-face"]')).not.toHaveClass('absolute')
-    expect(screen.getByText('떡볶이')).toHaveClass('type-card-word-session', 'mt-6')
+    expect(screen.getByText('떡볶이')).toHaveClass('type-card-word-session', 'mt-auto')
     expect(container.querySelector('[data-slot="study-card-header"]')).toHaveClass('h-11')
+  })
+
+  it.each(['hero', 'stage', 'laptop', 'session', 'game', 'small', 'compact'] as const)('puts the word in the middle of the card, across and down (size %s)', (size) => {
+    renderWithIntl(
+      <StudyCard size={size}>
+        <StudyCardHeader>Món ăn</StudyCardHeader>
+        <StudyCardWord lang="ko">국수</StudyCardWord>
+        <StudyCardReading>guk-su</StudyCardReading>
+        <StudyCardFooter>
+          <span>Nhớ nghĩa không?</span>
+        </StudyCardFooter>
+      </StudyCard>,
+    )
+    const word = screen.getByText('국수')
+    expect(word).toHaveClass('text-center')
+    expect(word.className).toMatch(/(^| )(mt-auto|my-auto)( |$)/)
+    if (size === 'compact') return
+    expect(screen.getByText('guk-su')).toHaveClass('text-center', 'last:mb-auto')
+    expect(screen.getByText('Nhớ nghĩa không?').parentElement).toHaveClass('mt-auto', '*:only:mx-auto')
   })
 
   it('leaves the cards behind out when it lies flat', () => {

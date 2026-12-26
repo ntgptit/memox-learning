@@ -78,7 +78,7 @@ describe('RecallGame (SCR-C-GAME-RECALL)', () => {
     expect(word).toHaveAttribute('aria-live', 'polite')
     expect(word.matches(':first-child')).toBe(true)
     expect(word.parentElement).toBe(container.querySelector('[data-face="back"] [data-slot="game-card-body"]'))
-    expect(word.parentElement).toHaveClass('py-2', 'md:py-4')
+    expect(word.parentElement).toHaveClass('text-center')
   })
 
   it('shows only the keys that work before and after the reveal', () => {
