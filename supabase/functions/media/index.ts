@@ -4,7 +4,7 @@
 // TypeScript, tested with Node); this file only wires it to Deno, supabase-js and fetch.
 //
 // Secrets (supabase secrets set ...): R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, MEDIA_PUBLIC_BASE_URL,
-// MEDIA_ALLOWED_ORIGINS, and optionally R2_BUCKET_DRAFT, R2_BUCKET_PUBLIC, MEDIA_CLEANUP_SECRET, CF_ZONE_ID, CF_API_TOKEN.
+// MEDIA_ALLOWED_ORIGINS, and optionally R2_BUCKET_DRAFT, R2_BUCKET_PUBLIC, R2_BUCKET_STORY_EDITIONS, MEDIA_CLEANUP_SECRET, CF_ZONE_ID, CF_API_TOKEN.
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by the platform. See docs/runbooks/media-r2.md.
 import { createClient } from '@supabase/supabase-js'
 
@@ -44,7 +44,7 @@ function build(): (request: Request) => Promise<Response> {
   const storage = new R2Storage({
     accountId: config.accountId,
     credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
-    buckets: { draft: config.draftBucket, public: config.publicBucket },
+    buckets: { draft: config.draftBucket, public: config.publicBucket, editions: config.editionsBucket },
     publicBaseUrl: config.publicBaseUrl,
     fetch: (input, init) => fetch(input, init),
     now: () => new Date(),
