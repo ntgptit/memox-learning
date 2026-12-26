@@ -10,6 +10,10 @@ begin
   if p_status is null or p_status not in ('draft', 'published', 'hidden') then
     raise exception 'unknown status %', p_status using errcode = '22023';
   end if;
+  -- The story row is the lock of everything that decides its editions (ED4): fc_stories_save_story holds it while it changes the
+  -- languages, a write to a chapter shares it. Without it each side rebuilds the editions without seeing the other. Story first,
+  -- then chapter, as fc_stories_delete_chapter and fc_stories_move_chapter do.
+  perform 1 from public.stories s join public.story_chapters c on c.story_id = s.id where c.id = p_id for share of s;
   select c.* into v_chapter from public.story_chapters c join public.stories s on s.id = c.story_id
   where c.id = p_id and c.deleted_at is null and s.deleted_at is null for update of c;
   if not found then
@@ -53,7 +57,7 @@ domain: stories
 primary_entity: story_chapter_status
 purpose: Publish, hide or (before the first publish) return a chapter to draft; true when this was its first publish, which notifies the readers of the story (ST5, STY-02, STY-45)
 reads: stories, story_chapters, story_paragraphs, media_assets, story_decks, curated_decks, curated_cards, languages, story_glossary_terms, user_story_library
-writes: story_chapters, story_glossary_terms, admin_audit_logs, notifications
+writes: story_chapters, story_glossary_terms, story_chapter_editions (by trigger), admin_audit_logs, notifications
 access: authenticated (content editor)
-sync_impact: global_story_catalogue, story_content, user_notifications
+sync_impact: global_story_catalogue, story_content, story_reading, user_notifications
 ';

@@ -103,6 +103,7 @@ Trang đề có thêm mục quản lý: "Đã tải về máy · <dung lượng>
 - Người dùng có thể đọc đáp án, đổi giờ máy hoặc sửa điểm của mình (D2, D3, D6): chỉ ảnh hưởng chính họ; kết quả không xếp hạng.
 - Bước 2 cần chủ dự án thao tác ở dashboard PowerSync. Thứ tự bắt buộc: áp migration, deploy sync rules, rồi merge client; lệch thì đồng bộ báo lỗi.
 - Lượt làm trước bản mới (đang mở trên server) được đồng bộ về máy và làm tiếp trên máy như lượt mới.
+- **Hạn mức dịch vụ** (tra trang giá 2026-12-26, gói Free; chủ dự án xác nhận trần database 500 MB, chưa xác nhận gói PowerSync): Supabase 500 MB database tính chung cả tổ chức, vượt thì request có thể bị trả 402; PowerSync 2 GB đồng bộ mỗi tháng, 500 MB lưu trên dịch vụ, 50 kết nối cùng lúc. Thiết kế thêm bảng hay cột được đồng bộ, hoặc đổi lượng dữ liệu một máy tải về, phải có bảng dung lượng đối chiếu từng hạn mức với số đo trên production (mẫu: [`stories-editions.md`](../product/features/stories-editions.md) §5.3). Số dòng không phải thước đo: tính bằng byte. Sổ lỗi `2026-12-26-story-editions-design-ignored-sync-quotas`.
 - Nguồn kỹ thuật: Sync Streams edition 3 hỗ trợ `IN (SELECT …)` nhưng mỗi dòng của subquery tạo một bucket (docs.powersync.com/sync/supported-sql, /sync/streams/bucket-count); luồng theo yêu cầu dùng `subscription.parameter(...)`; SDK web 2.6 có `db.syncStream(name, params).subscribe({ ttl })`, `waitForFirstSync()` và trạng thái `hasSynced`/`expiresAt` của từng đăng ký.
 
 ## 8. Bước 2: đã làm và việc của chủ dự án

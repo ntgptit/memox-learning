@@ -1,9 +1,10 @@
-import { StorageError, type Bucket, type CopyOptions, type ListedObject, type ObjectInfo, type ObjectStorage, type PresignedRequest } from '../storage.ts'
+import { StorageError, type Bucket, type CopyOptions, type ListedObject, type ObjectInfo, type ObjectStorage, type PresignedRequest, type PutOptions } from '../storage.ts'
 
 export interface StoredBlob {
   bytes: Uint8Array
   contentType: string
   cacheControl: string | null
+  contentEncoding: string | null
   lastModified: Date
 }
 
@@ -42,13 +43,18 @@ export class MemoryStorage implements ObjectStorage {
     throw failure.error
   }
 
-  put(bucket: Bucket, key: string, bytes: Uint8Array | string, options: { contentType: string; lastModified?: Date; cacheControl?: string | null }): void {
+  put(bucket: Bucket, key: string, bytes: Uint8Array | string, options: { contentType: string; lastModified?: Date; cacheControl?: string | null; contentEncoding?: string | null }): void {
     const data = typeof bytes === 'string' ? new TextEncoder().encode(bytes) : bytes
-    this.blobs.set(this.id(bucket, key), { bytes: data, contentType: options.contentType, cacheControl: options.cacheControl ?? null, lastModified: options.lastModified ?? this.now() })
+    this.blobs.set(this.id(bucket, key), { bytes: data, contentType: options.contentType, cacheControl: options.cacheControl ?? null, contentEncoding: options.contentEncoding ?? null, lastModified: options.lastModified ?? this.now() })
   }
 
-  putObject(bucket: Bucket, key: string, bytes: Uint8Array<ArrayBuffer>, contentType: string): Promise<void> {
-    this.put(bucket, key, bytes, { contentType })
+  putObject(bucket: Bucket, key: string, bytes: Uint8Array<ArrayBuffer>, contentType: string, options: PutOptions = {}): Promise<void> {
+    try {
+      this.maybeFail('putObject', bucket, key)
+    } catch (error) {
+      return Promise.reject(error instanceof Error ? error : new Error('put failed'))
+    }
+    this.put(bucket, key, bytes, { contentType, cacheControl: options.cacheControl ?? null, contentEncoding: options.contentEncoding ?? null })
     return Promise.resolve()
   }
 

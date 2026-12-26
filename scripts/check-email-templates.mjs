@@ -8,62 +8,106 @@ const FORBIDDEN_MOTIFS = /[\u{1F337}-\u{1F33B}\u{1F490}\u2728\u2B50\u{1F31F}]/u
 
 export const EXPECTED_TEMPLATES = {
   confirmation: {
-    requiredVars: ['ConfirmationURL', 'Email', 'SiteURL'],
+    requiredVars: ['ConfirmationURL', 'Token', 'Email', 'SiteURL'],
     requiredSubjectVars: [],
+    requiredSnippets: ['eq $lang "ko"', 'eq $lang "en"'],
   },
   recovery: {
     requiredVars: ['ConfirmationURL', 'Email', 'SiteURL'],
     requiredSubjectVars: [],
+    requiredSnippets: ['eq $lang "ko"', 'eq $lang "en"'],
   },
   invite: {
     requiredVars: ['ConfirmationURL', 'Email', 'SiteURL'],
     requiredSubjectVars: [],
+    requiredSnippets: ['eq $lang "ko"', 'eq $lang "en"', '.Data.class_name', '.Data.teacher_name'],
   },
   email_change: {
     requiredVars: ['ConfirmationURL', 'Email', 'NewEmail', 'SiteURL'],
     requiredSubjectVars: [],
+    requiredSnippets: ['eq $lang "ko"', 'eq $lang "en"'],
   },
   magic_link: {
     requiredVars: ['ConfirmationURL', 'Email', 'SiteURL'],
     requiredSubjectVars: [],
+    requiredSnippets: ['eq $lang "ko"', 'eq $lang "en"'],
   },
   reauthentication: {
     requiredVars: ['Token', 'Email', 'SiteURL'],
     requiredSubjectVars: ['Token'],
+    requiredSnippets: ['eq $lang "ko"', 'eq $lang "en"'],
   },
 }
 
-export function parseAuthEmailTemplates(tomlText) {
-  const result = {}
-  let current = null
+export const EXPECTED_NOTIFICATIONS = {
+  password_changed: {
+    requiredVars: ['Email', 'SiteURL'],
+    requiredSubjectVars: [],
+    requiredSnippets: ['eq $lang "ko"', 'eq $lang "en"'],
+  },
+  email_changed: {
+    requiredVars: ['OldEmail', 'Email', 'SiteURL'],
+    requiredSubjectVars: [],
+    requiredSnippets: ['eq $lang "ko"', 'eq $lang "en"'],
+  },
+  identity_linked: {
+    requiredVars: ['Provider', 'Email', 'SiteURL'],
+    requiredSubjectVars: [],
+    requiredSnippets: ['eq $lang "ko"', 'eq $lang "en"'],
+  },
+}
+
+export function parseAuthEmailConfig(tomlText) {
+  const templates = {}
+  const notifications = {}
+  let target = null
   for (const rawLine of tomlText.split(/\r?\n/)) {
     const line = rawLine.trim()
     if (line === '' || line.startsWith('#')) continue
     const section = /^\[([^\]]+)\]$/.exec(line)
     if (section !== null) {
-      const match = /^auth\.email\.template\.([a-z0-9_]+)$/.exec(section[1].trim())
-      current = match === null ? null : match[1]
-      if (current !== null) result[current] ??= {}
+      const name = section[1].trim()
+      const templateMatch = /^auth\.email\.template\.([a-z0-9_]+)$/.exec(name)
+      const notificationMatch = /^auth\.email\.notification\.([a-z0-9_]+)$/.exec(name)
+      if (templateMatch !== null) {
+        templates[templateMatch[1]] ??= {}
+        target = templates[templateMatch[1]]
+      } else if (notificationMatch !== null) {
+        notifications[notificationMatch[1]] ??= {}
+        target = notifications[notificationMatch[1]]
+      } else {
+        target = null
+      }
       continue
     }
-    if (current === null) continue
-    const kv = /^([a-z0-9_]+)\s*=\s*"((?:[^"\\]|\\.)*)"/.exec(line)
-    if (kv !== null) {
-      result[current][kv[1]] = kv[2].replace(/\\"/g, '"')
+    if (target === null) continue
+    const stringKv = /^([a-z0-9_]+)\s*=\s*"((?:[^"\\]|\\.)*)"/.exec(line)
+    if (stringKv !== null) {
+      target[stringKv[1]] = stringKv[2].replace(/\\"/g, '"')
+      continue
+    }
+    const boolKv = /^([a-z0-9_]+)\s*=\s*(true|false)\b/.exec(line)
+    if (boolKv !== null) {
+      target[boolKv[1]] = boolKv[2] === 'true'
     }
   }
-  return result
+  return { templates, notifications }
 }
 
-export function validateTemplateHtml(name, html, spec = EXPECTED_TEMPLATES[name]) {
+export function parseAuthEmailTemplates(tomlText) {
+  return parseAuthEmailConfig(tomlText).templates
+}
+
+export function validateTemplateHtml(name, html, spec = EXPECTED_TEMPLATES[name] ?? EXPECTED_NOTIFICATIONS[name]) {
   const errors = []
-  if (!/^<!DOCTYPE html>/i.test(html.trimStart())) {
+  const withoutLeadingGo = html.replace(/^(?:\s*\{\{[\s\S]*?\}\}\s*)+/, '')
+  if (!/^<!DOCTYPE html>/i.test(withoutLeadingGo.trimStart())) {
     errors.push(`${name}: missing <!DOCTYPE html>`)
   }
-  if (!/<html\b[^>]*\blang="vi"/i.test(html)) {
-    errors.push(`${name}: missing <html lang="vi">`)
+  if (!/<html\b[^>]*\blang="/i.test(html)) {
+    errors.push(`${name}: missing <html lang="...">`)
   }
-  if (!/<title>[^<]+<\/title>/i.test(html)) {
+  if (!/<title>[\s\S]+?<\/title>/i.test(html)) {
     errors.push(`${name}: missing non-empty <title>`)
   }
   const bytes = Buffer.byteLength(html, 'utf8')
@@ -87,20 +131,60 @@ export function validateTemplateHtml(name, html, spec = EXPECTED_TEMPLATES[name]
   if (opens !== closes) {
     errors.push(`${name}: unbalanced Go template braces ({{: ${opens}, }}: ${closes})`)
   }
-  const ifCount = (html.match(/\{\{\s*(?:if|with|range)\b/g) ?? []).length
-  const endCount = (html.match(/\{\{\s*end\s*\}\}/g) ?? []).length
-  if (ifCount !== endCount) {
-    errors.push(`${name}: unbalanced Go template blocks (if/with/range: ${ifCount}, end: ${endCount})`)
+  const blockOpens = (html.match(/\{\{-?\s*(?:if|with|range)\b/g) ?? []).length
+  const blockEnds = (html.match(/\{\{-?\s*end\s*-?\}\}/g) ?? []).length
+  if (blockOpens !== blockEnds) {
+    errors.push(`${name}: unbalanced Go template blocks (if/with/range: ${blockOpens}, end: ${blockEnds})`)
   }
   if (spec !== undefined) {
-    for (const variable of spec.requiredVars) {
+    for (const variable of spec.requiredVars ?? []) {
       const pattern = new RegExp(`\\{\\{[^}]*\\.${variable}\\b[^}]*\\}\\}`)
       if (!pattern.test(html)) {
         errors.push(`${name}: missing required Go template variable .${variable}`)
       }
     }
+    for (const snippet of spec.requiredSnippets ?? []) {
+      if (!html.includes(snippet)) {
+        errors.push(`${name}: missing required template snippet "${snippet}"`)
+      }
+    }
   }
   return errors
+}
+
+function validateSection(errors, rootDir, sectionKind, parsed, expected) {
+  for (const [name, spec] of Object.entries(expected)) {
+    const entry = parsed[name]
+    const label = `[auth.email.${sectionKind}.${name}]`
+    if (entry === undefined) {
+      errors.push(`supabase/config.toml: missing ${label}`)
+      continue
+    }
+    if (sectionKind === 'notification' && entry.enabled !== true) {
+      errors.push(`supabase/config.toml: ${label} must set enabled = true`)
+    }
+    if (typeof entry.subject !== 'string' || entry.subject.trim() === '') {
+      errors.push(`supabase/config.toml: ${label} missing subject`)
+    } else {
+      for (const variable of spec.requiredSubjectVars ?? []) {
+        const pattern = new RegExp(`\\{\\{[^}]*\\.${variable}\\b[^}]*\\}\\}`)
+        if (!pattern.test(entry.subject)) {
+          errors.push(`supabase/config.toml: ${label} subject missing .${variable}`)
+        }
+      }
+    }
+    if (typeof entry.content_path !== 'string' || entry.content_path.trim() === '') {
+      errors.push(`supabase/config.toml: ${label} missing content_path`)
+      continue
+    }
+    const filePath = resolve(rootDir, entry.content_path)
+    if (!existsSync(filePath)) {
+      errors.push(`supabase/config.toml: ${label} file not found: ${entry.content_path}`)
+      continue
+    }
+    const html = readFileSync(filePath, 'utf8')
+    errors.push(...validateTemplateHtml(name, html, spec))
+  }
 }
 
 export function checkEmailTemplates(rootDir = ROOT) {
@@ -109,35 +193,9 @@ export function checkEmailTemplates(rootDir = ROOT) {
   if (!existsSync(configPath)) {
     return ['supabase/config.toml not found']
   }
-  const templates = parseAuthEmailTemplates(readFileSync(configPath, 'utf8'))
-  for (const [name, spec] of Object.entries(EXPECTED_TEMPLATES)) {
-    const entry = templates[name]
-    if (entry === undefined) {
-      errors.push(`supabase/config.toml: missing [auth.email.template.${name}]`)
-      continue
-    }
-    if (typeof entry.subject !== 'string' || entry.subject.trim() === '') {
-      errors.push(`supabase/config.toml: [auth.email.template.${name}] missing subject`)
-    } else {
-      for (const variable of spec.requiredSubjectVars) {
-        const pattern = new RegExp(`\\{\\{[^}]*\\.${variable}\\b[^}]*\\}\\}`)
-        if (!pattern.test(entry.subject)) {
-          errors.push(`supabase/config.toml: [auth.email.template.${name}] subject missing .${variable}`)
-        }
-      }
-    }
-    if (typeof entry.content_path !== 'string' || entry.content_path.trim() === '') {
-      errors.push(`supabase/config.toml: [auth.email.template.${name}] missing content_path`)
-      continue
-    }
-    const filePath = resolve(rootDir, entry.content_path)
-    if (!existsSync(filePath)) {
-      errors.push(`supabase/config.toml: [auth.email.template.${name}] file not found: ${entry.content_path}`)
-      continue
-    }
-    const html = readFileSync(filePath, 'utf8')
-    errors.push(...validateTemplateHtml(name, html, spec))
-  }
+  const { templates, notifications } = parseAuthEmailConfig(readFileSync(configPath, 'utf8'))
+  validateSection(errors, rootDir, 'template', templates, EXPECTED_TEMPLATES)
+  validateSection(errors, rootDir, 'notification', notifications, EXPECTED_NOTIFICATIONS)
   return errors
 }
 
@@ -147,5 +205,6 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(p
     for (const error of errors) console.error(error)
     process.exit(1)
   }
-  console.log(`All ${Object.keys(EXPECTED_TEMPLATES).length} Supabase email templates passed validation.`)
+  const total = Object.keys(EXPECTED_TEMPLATES).length + Object.keys(EXPECTED_NOTIFICATIONS).length
+  console.log(`All ${total} Supabase email templates (6 auth + 3 security notifications) passed validation.`)
 }

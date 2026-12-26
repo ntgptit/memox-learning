@@ -33,7 +33,7 @@ function storage(now: Date) {
   return new R2Storage({
     accountId: 'acct',
     credentials,
-    buckets: { draft: 'sb-draft', public: 'sb-public' },
+    buckets: { draft: 'sb-draft', public: 'sb-public', editions: 'sb-editions' },
     publicBaseUrl: 'https://media.example.com',
     fetch: (() => Promise.reject(new Error('not used'))) as unknown as typeof fetch,
     now: () => now,

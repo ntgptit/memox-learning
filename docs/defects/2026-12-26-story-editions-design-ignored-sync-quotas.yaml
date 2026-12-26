@@ -1,0 +1,93 @@
+id: 2026-12-26-story-editions-design-ignored-sync-quotas
+analysis_version: 2
+title: Thiết kế bản đọc của truyện chỉ tính dung lượng database, bỏ sót hạn mức PowerSync, để toàn văn truyện nằm trong Postgres và đi qua PowerSync
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [stories, database, powersync]
+class: verification-gap
+pattern: unmeasured-assumption
+symptom: |
+  Bản thiết kế đầu của M42 (và PR #63 dựng theo nó) đặt cả tài liệu của mỗi chương vào cột jsonb của
+  story_chapter_editions và đồng bộ cột đó qua PowerSync. Với dữ liệu production, cách đó thêm khoảng 60–90 MB vào
+  database đang ở 311 MB trên trần 500 MB, thêm khoảng 93 MB vào phần PowerSync lưu (trần 500 MB), và mỗi lượt tải một bộ
+  truyện một ngôn ngữ tốn khoảng 8 MB trong 2 GB đồng bộ mỗi tháng, tức khoảng 250 lượt tải bộ cho mọi người dùng.
+  Bắt được khi PR còn mở, chưa áp gì lên production.
+detection: |
+  Chủ dự án hỏi về trần 500 MB sau khi đọc PR. Tôi đo production (chỉ đọc): pg_database_size 311 MB, hai bảng theo đoạn
+  165 MB, 694 chương hiển thị, 93 MB JSONB của 1.388 tài liệu trước nén; rồi đọc trang giá của Supabase và PowerSync và
+  thấy hai hạn mức của PowerSync (2 GB đồng bộ mỗi tháng, 500 MB lưu) chặt hơn trần database.
+reported: |
+  databasesize rơi vào khoảng 500MB là giới hạn, nếu chỉ vì như vậy lớn quá, có nên san sẻ cho R2 không?
+direct_cause: |
+  Mục dung lượng của bản thiết kế đầu chỉ có một phép đo (kích thước bảng trong Postgres và số dòng một máy tải về) và
+  kết luận "ít dòng hơn nên nhẹ hơn". Số byte đi qua PowerSync và số byte PowerSync lưu không được tính, dù một tài liệu
+  mỗi chương mang đúng lượng chữ cũ.
+why_chain:
+  - Vì sao thiết kế vượt hạn mức? Thân tài liệu nằm trong một cột được đồng bộ, nên toàn văn truyện vừa nằm thêm một bản trong Postgres vừa đi qua PowerSync cho từng người đọc.
+  - Vì sao chọn cột được đồng bộ? Tôi tối ưu cho số dòng một máy tải về (37.494 dòng xuống 251) và coi số dòng là thước đo chi phí, không đo số byte theo từng hạn mức của từng dịch vụ.
+  - Vì sao không đo theo hạn mức? Tôi không biết gói đang dùng và trần của nó, và không hỏi; bản thiết kế có mục "Ngân sách" trong phần chờ chủ dự án quyết nhưng để trống con số thay vì tra trang giá và điền.
+  - Vì sao quy trình không buộc phải có con số đó? Không tài liệu nào của repo ghi hạn mức của Supabase và PowerSync, và mẫu thiết kế không đòi bảng dung lượng theo hạn mức khi thêm dữ liệu được đồng bộ, nên việc này phụ thuộc vào người viết nhớ ra.
+root_cause: |
+  Repo không ghi hạn mức của các dịch vụ đang dùng và không đòi thiết kế đối chiếu với chúng, nên một thiết kế thêm dữ liệu
+  được đồng bộ có thể qua mọi kiểm tra mà chưa ai tính nó tốn bao nhiêu trong từng hạn mức.
+fix: |
+  Chủ dự án duyệt hướng R2 (2026-12-26). Thiết kế sửa: thân tài liệu nằm ở R2 theo mã băm, story_chapter_editions chỉ còn
+  là mục lục (băm, số byte, bản đã phát hành), phát hành không đồng bộ qua hàng chờ (ED14–ED17, §5.3 có bảng đối chiếu ba
+  hạn mức). PR #63 sửa theo: bỏ cột document và RPC trả tài liệu, thêm ba RPC (khoá đọc, hàng chờ, ghi nhận theo băm),
+  luồng story_reading chỉ đồng bộ dòng đã phát hành. Phần Edge Function và cron là WP 42.6.
+escape: |
+  Mọi kiểm tra của ta đo tính đúng (test SQL, ma trận quyền, đối chiếu schema, hàm kiểm), không kiểm tra nào đo dung lượng.
+  Tự review PR soát theo danh sách của kế hoạch, mà kế hoạch thừa hưởng lỗ hổng của thiết kế. Bước đo "dung lượng thật"
+  được xếp sau khi áp migration lên production, tức sau lúc quyết định.
+regression:
+  risk: medium
+  affected: Bảng story_chapter_editions, hàm dựng và hàm kiểm, các RPC của bản đọc, luồng story_reading, schema trên máy. Luồng story_content và màn đọc hiện tại không đổi.
+  verified: |
+    scripts/test-db.sh trong WSL qua hết trên mô hình mới. Phép thử đột biến: 10 lỗi cố ý vào hàm dựng, hàng chờ, hàm ghi
+    nhận và RPC khoá đều làm story-editions.test.sql đỏ. Test đối chiếu schema và danh sách RPC của web qua
+    (27 file, 1005 test). Sync config qua bộ phân tích của PowerSync, không có lỗi.
+  ref: supabase/tests/sql/story-editions.test.sql
+similar:
+  query: "rg -n \"\\b(body|document|document_json|translations_json|profile_json|content|state|payload|snapshot|html|text)\\b[, ]\" powersync/sync-config.yaml, rồi đo pg_total_relation_size của từng bảng trúng trên production (2026-12-26)"
+  results:
+    - where: powersync/sync-config.yaml (story_reading, story_chapter_editions)
+      action: fixed
+      note: Chỉ còn dòng mục lục đã phát hành; test đối chiếu chặn việc đồng bộ content_hash, byte_size, document.
+      ref: apps/web/src/infrastructure/powersync/schema-parity.contract.test.ts
+    - where: powersync/sync-config.yaml (story_content, story_paragraphs.body và story_paragraph_translations.body)
+      action: follow_up
+      note: 110 MB và 55 MB trong database; chữ của truyện vẫn đi qua PowerSync theo luồng cũ cho tới khi WP 42.5 bỏ luồng này.
+      ref: docs/plans/wbs.md
+    - where: powersync/sync-config.yaml (ebook_chapter_revisions.document_json, ebook_chapter_translation_revisions.translations_json)
+      action: follow_up
+      note: 18 MB và 9,6 MB trong database, đồng bộ theo từng cuốn; cùng dạng với truyện nhưng nhỏ hơn sáu lần. Ghi thành điểm chờ chủ dự án quyết, ngoài phạm vi M42.
+      ref: docs/product/features/stories-editions.md
+    - where: powersync/sync-config.yaml (exam_versions.snapshot, exam_version_contents.snapshot)
+      action: not_applicable
+      note: 2,5 MB và 1,5 MB cho 95 phiên bản đề, đồng bộ theo từng đề khi người học mở.
+    - where: powersync/sync-config.yaml (card_sides.text)
+      action: not_applicable
+      note: 5,9 MB cho 13.874 dòng; dữ liệu học của từng người, phải sửa được offline nên thuộc về PowerSync.
+    - where: powersync/sync-config.yaml (study_sessions.state, notifications.payload, support_messages.body, ebook_sheet_profiles.profile_json)
+      action: not_applicable
+      note: Mỗi bảng dưới 200 kB.
+prevention:
+  - type: test
+    what: Test đối chiếu sync config đòi luồng story_reading chỉ lấy dòng published_hash IS NOT NULL và không đồng bộ cột content_hash, byte_size, document; đưa thân tài liệu trở lại PowerSync là đỏ.
+    ref: apps/web/src/infrastructure/powersync/schema-parity.contract.test.ts
+  - type: convention
+    what: Hạn mức của Supabase và PowerSync ghi ở offline-sync.md mục 7; thiết kế thêm bảng hay cột được đồng bộ, hoặc đổi lượng dữ liệu một máy tải về, phải có bảng dung lượng đối chiếu từng hạn mức với số đo production (mẫu là stories-editions.md mục 5.3).
+    ref: docs/architecture/offline-sync.md
+  - type: process
+    what: Tiêu chí AC-ED15 của thiết kế đòi đo sau WP 5 rằng đọc một bộ truyện không làm PowerSync truyền chữ của chương.
+    ref: docs/product/features/stories-editions.md
+files:
+  - docs/product/features/stories-editions.md
+  - docs/architecture/offline-sync.md
+  - powersync/sync-config.yaml
+  - supabase/migrations/20261226100400_create_story_chapter_editions_table.sql
+  - supabase/schemas/private/functions/stories/fc_stories_rebuild_chapter_editions.sql
+refs: ["PR #63"]
+tags: [quota, powersync, r2, capacity, design, editions, free-plan]

@@ -255,7 +255,14 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           level={block.payload.level}
           label={block.payload.label}
         >
-          {block.payload.body ? <p {...explanationAttrs(host, translationKey.note(block.blockId))} className="max-w-prose whitespace-pre-line text-pretty">{renderInlineEmphasis(block.payload.body)}</p> : null}
+          {block.payload.body ? (
+            <p
+              {...explanationAttrs(host, translationKey.note(block.blockId))}
+              className={block.payload.body.includes('\n') ? 'max-w-prose whitespace-pre-line text-pretty' : 'max-w-prose text-pretty'}
+            >
+              {renderInlineEmphasis(block.payload.body)}
+            </p>
+          ) : null}
           {translated ? (
             <p
               lang={translationLangOf(host, translationKey.note(block.blockId))}

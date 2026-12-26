@@ -99,8 +99,8 @@ begin
     and m.paragraph_id = g.paragraph_id and m.start = g.start_offset and m.length = g.char_count and m.card_id = g.card_id
     and (g.meanings, g.transcription, g.part_of_speech_id) is distinct from
       (m.meanings, left(nullif(btrim(coalesce(cc.first_transcription, '')), ''), 200), cc.part_of_speech_id);
-  insert into public.story_glossary_terms (paragraph_id, chapter_id, start_offset, char_count, source, card_id, meanings, transcription, part_of_speech_id)
-  select m.paragraph_id, p_chapter_id, m.start, m.length, 'deck', m.card_id, m.meanings,
+  insert into public.story_glossary_terms (paragraph_id, chapter_id, language_id, start_offset, char_count, source, card_id, meanings, transcription, part_of_speech_id)
+  select m.paragraph_id, p_chapter_id, v_story.text_language_id, m.start, m.length, 'deck', m.card_id, m.meanings,
     left(nullif(btrim(coalesce(cc.first_transcription, '')), ''), 200), cc.part_of_speech_id
   from jsonb_to_recordset(v_matches) as m(paragraph_id uuid, start integer, length integer, card_id uuid, meanings jsonb)
     join public.curated_cards cc on cc.id = m.card_id

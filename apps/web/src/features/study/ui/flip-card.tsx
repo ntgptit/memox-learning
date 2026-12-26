@@ -110,7 +110,7 @@ export function FlipCard({ flipped, front, back, onFlip, onSwipe, onLean }: Flip
   }
 
   return (
-    <div data-part="focusmain/flip" className="relative w-full max-w-155 pr-6 pb-9 pl-8 md:pt-2 md:pr-8 md:pb-17 md:pl-11">
+    <div data-part="focusmain/flip" className="relative w-full max-w-155 px-7 pb-9 md:px-9.5 md:pt-2 md:pb-17">
       <div className="relative grid grid-cols-1 scheme-paper">
         <span aria-hidden="true" className={cn(SLAB, '-translate-x-2.5 translate-y-4 -rotate-5 bg-object-stack-back md:-translate-x-4.5 md:translate-y-7 md:-rotate-6')} />
         <span aria-hidden="true" className={cn(SLAB, 'translate-x-2 translate-y-2.5 rotate-3 bg-object-stack-front md:translate-x-3.5 md:translate-y-4 md:rotate-3')} />

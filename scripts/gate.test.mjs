@@ -29,8 +29,17 @@ test('docs-only diff runs nothing', () => {
   assert.deepEqual(ids(['docs/plans/wbs.md', 'AGENTS.md']), [])
 })
 
-test('a frontend diff runs the web steps and no database or script tests', () => {
-  assert.deepEqual(ids(['apps/web/src/features/decks/ui/a.tsx']), ['web-typecheck', 'web-lint', 'unit', 'web-build', 'web-bundle', 'registry-validate'])
+test('a frontend diff runs the web steps, the ALWAYS guard, and no database or full script tests', () => {
+  assert.deepEqual(ids(['apps/web/src/features/decks/ui/a.tsx']), [
+    'web-typecheck',
+    'web-lint',
+    'unit',
+    'web-build',
+    'web-bundle',
+    'unit-affected-guard',
+    'registry-validate',
+  ])
+  assert.ok(!ids(['apps/web/src/a.ts', 'scripts/gate.mjs']).includes('unit-affected-guard'))
 })
 
 test('a backend SQL diff runs the parity guards and test:db, no web typecheck or build', () => {
@@ -77,7 +86,7 @@ test('logic-only and test-only web diffs skip the build and the doctor', () => {
   for (const file of ['apps/web/src/features/study/domain/x.ts', 'apps/web/src/features/study/data/sql/a.sql', 'apps/web/src/features/study/hooks/use-x.ts', 'apps/web/src/features/study/stores/x.ts', 'apps/web/src/shared/lib/x.test.ts', 'apps/web/e2e/a.spec.ts']) {
     assert.equal(isLogicOnly(file), true, file)
   }
-  assert.deepEqual(ids(['apps/web/src/features/study/domain/x.ts']), ['web-typecheck', 'web-lint', 'unit', 'registry-validate'])
+  assert.deepEqual(ids(['apps/web/src/features/study/domain/x.ts']), ['web-typecheck', 'web-lint', 'unit', 'unit-affected-guard', 'registry-validate'])
 })
 
 test('anything that can reach the bundle keeps the build and the doctor', () => {
