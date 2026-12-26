@@ -1,0 +1,60 @@
+id: 2026-12-26-gate-ran-while-worktree-switched-branches
+analysis_version: 2
+title: Agent đổi nhánh trong worktree lúc pnpm gate đang chạy, nên kết quả gate không còn chắc là của commit sắp merge
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [tooling, scripts]
+class: verification-gap
+pattern: implicit-state-clobbered
+symptom: |
+  Trước khi gộp PR #63 (M42, WP 42.1), `pnpm gate --keep-going` đang chạy trong worktree `stories-editions` trên commit
+  `886efc0`. Trong lúc đó chính phiên agent chạy `git switch` sang nhánh của PR #68 trong cùng worktree để đọc danh sách
+  file migration, rồi đổi lại. Các bước gate khởi động sau lúc đổi nhánh có thể đã đọc cây file của nhánh khác, nên dòng
+  "ok" của chúng không còn là bằng chứng cho commit sắp merge.
+detection: |
+  Tự thấy ngay sau khi đổi nhánh: lệnh gate còn chạy nền trong cùng thư mục. Đối chiếu log: bước edge báo 276 test, bằng số
+  test của nhánh server (nhánh của PR #68 có 310), nên bước đó đã chạy trên đúng cây; các bước còn lại không có dấu hiệu
+  nào phân biệt được hai cây.
+direct_cause: |
+  `scripts/gate.mjs` đọc cây làm việc trong suốt lượt chạy (mỗi bước là một tiến trình con đọc file lúc nó bắt đầu) và không
+  ghi lại HEAD. `git switch` thay cây làm việc ngay dưới chân các bước chưa chạy.
+why_chain:
+  - Vì sao kết quả gate không chắc? Cây làm việc là trạng thái ngầm mà mọi bước của gate đọc, và một lệnh khác đã ghi đè nó giữa lượt chạy.
+  - Vì sao agent đổi nhánh? Cần danh sách và nội dung migration của nhánh kia để chuẩn bị bước áp, và chọn cách quen tay (`git switch` rồi đọc file) thay cho `git show <ref>:<path>` và `git ls-tree`, vốn không đụng cây làm việc.
+  - Vì sao không có gì chặn? Gate chạy nền nên không khoá gì; `gate.mjs` không so HEAD lúc bắt đầu với lúc kết thúc, và không luật nào của repo nói một worktree đang chạy kiểm chứng thì không được đổi nhánh. Việc này phụ thuộc vào người chạy nhớ ra.
+root_cause: |
+  Lượt kiểm chứng dài chạy nền dựa vào cây làm việc không đổi, nhưng không công cụ hay luật nào giữ điều đó: gate không ghi
+  và không kiểm HEAD, nên một lệnh git khác trong cùng worktree làm hỏng bằng chứng mà không báo gì.
+fix: |
+  Không đổi code. Chạy lại trên đúng commit `886efc0`, sau khi gate đã xong và không đụng worktree trong lúc chạy:
+  `pnpm --filter @memox/edge-functions run check` (20 file, 276 test qua) và
+  `pnpm --filter @memox/web exec vitest run src/infrastructure/supabase` (4 file, 23 test qua); `scripts/test-db.sh` trong WSL
+  chạy riêng sau đó và qua. Từ đó tới hết phiên, đọc nhánh khác bằng `git show <ref>:<path>`.
+regression:
+  risk: none
+  affected: Không đổi code hay cấu hình; chỉ chạy lại kiểm chứng.
+  verified: Hai lệnh chạy lại và test-db trong WSL đều qua trên 886efc0 trước khi PR #63 được gộp (eee0652).
+similar:
+  query: "rg -n \"rev-parse\" scripts/gate.mjs scripts/test-db.sh scripts/unit-affected.mjs scripts/verify-site.mjs (2026-12-26): tìm lượt kiểm chứng dài nào ghi hoặc kiểm commit nó chạy trên đó"
+  results:
+    - where: scripts/gate.mjs
+      action: follow_up
+      note: Không ghi HEAD. Guard đề xuất, chờ chủ dự án quyết vì đổi hành vi của gate; ghi HEAD lúc bắt đầu, so lại lúc kết thúc, khác thì báo đỏ với lời "cây làm việc đã đổi trong lúc chạy".
+      ref: docs/defects/2026-12-26-gate-ran-while-worktree-switched-branches.yaml
+    - where: scripts/test-db.sh
+      action: not_applicable
+      note: Chỉ in HEAD khi ghi snapshot ma trận quyền. Lượt chạy trong phiên này nằm ở WSL và worktree không bị đụng trong lúc nó chạy.
+    - where: scripts/verify-site.mjs, scripts/unit-affected.mjs
+      action: not_applicable
+      note: Không chạy trong lúc đổi nhánh ở phiên này; cùng điểm yếu về nguyên tắc, guard ở gate.mjs phủ đường dùng chính (unit-affected chạy bên trong gate).
+prevention:
+  - type: process
+    what: Khi một lượt gate, test hay build đang chạy trong một worktree, không chạy `git switch`, `git checkout`, `git merge` hay `git stash` ở worktree đó. Cần đọc nhánh khác thì dùng `git show <ref>:<path>`, `git ls-tree -r <ref>`, `git diff <a> <b>`; cần cây file của nhánh khác thì dùng worktree khác.
+  - type: process
+    what: Lỡ đổi cây làm việc giữa lượt chạy thì coi mọi bước khởi động sau thời điểm đó là chưa chạy, chạy lại chúng trên đúng commit và ghi rõ trong báo cáo; không dùng dòng "ok" cũ.
+files:
+  - scripts/gate.mjs
+refs: ["PR #63", "PR #68"]
+tags: [gate, worktree, git-switch, verification]
