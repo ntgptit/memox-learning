@@ -1,13 +1,23 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "study-bloom",
+  "name": "memox-learning",
   "compatibility_date": "2026-12-01",
+  "routes": [
+    {
+      "pattern": "memoxlearning.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.memoxlearning.com",
+      "custom_domain": true
+    }
+  ],
   // Static SPA: Cloudflare serves apps/web/dist and falls back to index.html for client-side routes.
   "assets": {
     "directory": "./apps/web/dist",
     "not_found_handling": "single-page-application"
   },
-  // Workers Logs: keep invocation logs in the Cloudflare dashboard (Workers > study-bloom > Logs).
+  // Workers Logs: keep invocation logs in the Cloudflare dashboard (Workers > memox-learning > Logs).
   "observability": {
     "logs": {
       "enabled": true,
