@@ -12,7 +12,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings",
+    "lint": "oxlint --deny-warnings && pnpm run --silent guard",
+    "guard": "node --experimental-strip-types --no-warnings tests/series-conformance-cli.ts",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test"
   },

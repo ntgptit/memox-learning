@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join, relative, sep } from 'node:path'
+import { join } from 'node:path'
 
 import { parseCssRules } from './architecture-guard-css.ts'
 
@@ -52,10 +51,6 @@ function loadTs(repoRoot: string): TsApi {
   const req = createRequire(join(repoRoot, 'apps/web/package.json'))
   cachedTs = req('@typescript/typescript6') as TsApi
   return cachedTs
-}
-
-function toPosix(p: string): string {
-  return p.split(sep).join('/')
 }
 
 function stripCssComments(css: string): string {
@@ -140,6 +135,25 @@ function privatePrefixRe(prefixes: readonly string[]): RegExp {
   return new RegExp(`(?<![a-zA-Z0-9_-])(?:--|data-)?(?:${prefixes.map(escapeForRegExp).join('|')})[a-z0-9_-]+(?![a-zA-Z0-9_-])`, 'g')
 }
 
+const NAME_RUN = /[a-zA-Z0-9_-]+/g
+
+/**
+ * Finds the private names of the books in a line: a name counts when it stands alone, with no letter, digit, `_` or `-` on
+ * either side. Names are made of those characters, so each one is a whole run of them, and a run is looked up in a set. A name
+ * with any other character (none is produced today) falls back to one expression that tries every name.
+ */
+function privateNamesOf(tokens: { classes: ReadonlySet<string>; dataAttrs: ReadonlySet<string> }): (line: string) => string[] {
+  const all = [...tokens.classes, ...tokens.dataAttrs]
+  if (all.length === 0) return () => []
+  if (all.every((name) => /^[a-zA-Z0-9_-]+$/.test(name))) {
+    const known = new Set(all)
+    return (line) => (line.match(NAME_RUN) ?? []).filter((run) => known.has(run))
+  }
+  const pattern = all.sort((a, b) => b.length - a.length).map(escapeForRegExp)
+  const anyName = new RegExp(`(?<![a-zA-Z0-9_-])(${pattern.join('|')})(?![a-zA-Z0-9_-])`, 'g')
+  return (line) => [...line.matchAll(anyName)].map((match) => match[1]!)
+}
+
 export function checkCorePrivateTokens(
   relPath: string,
   content: string,
@@ -150,22 +164,15 @@ export function checkCorePrivateTokens(
   const volumeLiteral = volumeLiteralRe(books.series)
   const privatePrefix = privatePrefixRe(books.prefixes)
   const lines = content.split(/\r?\n/)
-  const tokenPattern = [...tokens.classes, ...tokens.dataAttrs]
-    .sort((a, b) => b.length - a.length)
-    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  const tokenRe = tokenPattern.length > 0 ? new RegExp(`(?<![a-zA-Z0-9_-])(${tokenPattern.join('|')})(?![a-zA-Z0-9_-])`, 'g') : null
+  const names = privateNamesOf(tokens)
 
   lines.forEach((line, idx) => {
     const trimmed = line.trim()
     if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) return
     const matchedOnLine = new Set<string>()
-    if (tokenRe !== null) {
-      for (const m of line.matchAll(tokenRe)) {
-        if (m[1]) {
-          matchedOnLine.add(m[1])
-          violations.push(`${relPath}:${String(idx + 1)}: private token "${m[1]}"`)
-        }
-      }
+    for (const name of names(line)) {
+      matchedOnLine.add(name)
+      violations.push(`${relPath}:${String(idx + 1)}: private token "${name}"`)
     }
     for (const m of line.matchAll(privatePrefix)) {
       if (m[0] && !matchedOnLine.has(m[0])) {
@@ -482,16 +489,4 @@ export function checkImportsCanBeFollowed(relPath: string, source: string): stri
   if (/(?<![.\w$])import\s*\(\s*(?!(['"])[^'"\n]*\1\s*\))/.test(code)) violations.push(`${relPath}: has an import() whose target is not one plain string; the guards follow only the imports they can read`)
   if (/\bimport\.meta\.glob\b/.test(code)) violations.push(`${relPath}: uses import.meta.glob; the guards follow only the imports they can read`)
   return violations
-}
-
-export function countFileLines(filePath: string): number {
-  return readFileSync(filePath, 'utf8').split(/\r?\n/).length
-}
-
-export function checkLineCountCap(relPath: string, lineCount: number, cap: number): string[] {
-  return lineCount > cap ? [`${relPath}: ${String(lineCount)} lines > cap ${String(cap)}`] : []
-}
-
-export function formatRel(root: string, filePath: string): string {
-  return toPosix(relative(root, filePath))
 }

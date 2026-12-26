@@ -112,15 +112,46 @@ export function checkCoreCssContainment(rel: string, css: string): string[] {
   return violations
 }
 
+/** The files of apps/web/src the fixtures rule reads: production code, so no test and nothing of the dev pages. */
+export function isWebProductionSource(rel: string): boolean {
+  return CODE_RE.test(rel) && !/\.test\.tsx?$/.test(rel) && !/\/dev[/._]/.test(rel)
+}
+
 export function checkWebImportsFixtures(rel: string, source: string): string[] {
-  if (!CODE_RE.test(rel) || /\.test\.tsx?$/.test(rel) || /\/dev[/._]/.test(rel)) return []
+  if (!isWebProductionSource(rel)) return []
   return source.includes('ebook-templates/fixtures') || source.includes('ebook-templates/dev-fixtures') ? [`${rel}: imports ebook-templates fixtures in production code`] : []
+}
+
+const textIds = new Map<string, number>()
+/** A short name for a text, the same for two files with the same content. */
+function idOf(text: string): number {
+  let id = textIds.get(text)
+  if (id === undefined) {
+    id = textIds.size
+    textIds.set(text, id)
+  }
+  return id
+}
+
+const answers = new Map<string, readonly string[]>()
+/**
+ * The findings of one check on one file, computed once in a run: the tree of main the guard also reads is mostly the files of
+ * this tree. `inputs` are the texts the answer depends on (the file, and whatever else the check reads).
+ */
+function once(check: string, rel: string, inputs: readonly string[], compute: () => string[]): readonly string[] {
+  const key = `${check}\n${rel}\n${inputs.map(idOf).join(',')}`
+  let found = answers.get(key)
+  if (found === undefined) {
+    found = compute().map(byFile)
+    answers.set(key, found)
+  }
+  return found
 }
 
 /** Every whole-tree check of ADR-0011, by rule. No allowance is applied here: the baseline and the comparison with main decide what is new. */
 export function collectArchitectureGuard(input: ArchitectureGuardInput): Record<ArchitectureRuleId, string[]> {
   const found = Object.fromEntries(ARCHITECTURE_RULE_IDS.map((rule) => [rule, [] as string[]])) as Record<ArchitectureRuleId, string[]>
-  const add = (rule: ArchitectureRuleId, messages: readonly string[]) => found[rule].push(...messages.map(byFile))
+  const add = (rule: ArchitectureRuleId, file: GuardSource, compute: () => string[], ...alsoReads: string[]) => found[rule].push(...once(rule, file.rel, [file.text, ...alsoReads], compute))
   const isCode = (file: GuardSource) => CODE_RE.test(file.rel)
   const isCss = (file: GuardSource) => file.rel.endsWith('.css')
   const inCore = (file: GuardSource) => file.rel.startsWith('src/core/')
@@ -132,27 +163,29 @@ export function collectArchitectureGuard(input: ArchitectureGuardInput): Record<
     books,
   )
   const primitives = input.files.find((file) => file.rel === PRIMITIVES_CSS)?.text ?? ''
+  const schemes = input.lightSchemes.join(' ')
+  const names = JSON.stringify([[...privateTokens.classes].sort(), [...privateTokens.dataAttrs].sort(), books])
 
   for (const file of input.files) {
-    if (isCode(file)) add('layer-imports', checkLayerImports(file.rel, file.text))
-    if (isCode(file) || isCss(file)) add('imports-followable', checkImportsCanBeFollowed(file.rel, file.text))
+    if (isCode(file)) add('layer-imports', file, () => checkLayerImports(file.rel, file.text))
+    if (isCode(file) || isCss(file)) add('imports-followable', file, () => checkImportsCanBeFollowed(file.rel, file.text))
     if (isCss(file)) {
-      add('volume-css-scope', checkVolumeCssScoping(file.rel, file.text))
-      add('dark-on-light-paper', checkDarkSelectorsSpareLightPaper(file.rel, file.text, input.lightSchemes))
-      if (file.rel.startsWith('src/core/styles/')) add('core-css-containment', checkCoreCssContainment(file.rel, file.text))
+      add('volume-css-scope', file, () => checkVolumeCssScoping(file.rel, file.text))
+      add('dark-on-light-paper', file, () => checkDarkSelectorsSpareLightPaper(file.rel, file.text, input.lightSchemes), schemes)
+      if (file.rel.startsWith('src/core/styles/')) add('core-css-containment', file, () => checkCoreCssContainment(file.rel, file.text))
       if (inBook(file)) {
-        add('css-dom-coupling', checkBookCssDomCoupling(file.rel, file.text))
-        add('css-specificity-tie', checkBookCssCoreSpecificityTies(primitives, file.rel, file.text))
+        add('css-dom-coupling', file, () => checkBookCssDomCoupling(file.rel, file.text))
+        add('css-specificity-tie', file, () => checkBookCssCoreSpecificityTies(primitives, file.rel, file.text), primitives)
       }
     }
-    if (inCore(file) && (isCode(file) || isCss(file))) add('core-names-book', checkCorePrivateTokens(file.rel, file.text, privateTokens, books))
+    if (inCore(file) && (isCode(file) || isCss(file))) add('core-names-book', file, () => checkCorePrivateTokens(file.rel, file.text, privateTokens, books), names)
     if (inCore(file) && isCode(file)) {
       const options = file.rel === READING_KIT ? { allowedStringValues: READING_KIT_APPEARANCES } : undefined
-      add('core-reads-appearance', checkAppearanceInterpretationAst(input.repoRoot, file.rel, file.text, options))
-      add('strategy-flags', checkStrategyBooleanMembersAst(input.repoRoot, file.rel, file.text))
+      add('core-reads-appearance', file, () => checkAppearanceInterpretationAst(input.repoRoot, file.rel, file.text, options))
+      add('strategy-flags', file, () => checkStrategyBooleanMembersAst(input.repoRoot, file.rel, file.text))
     }
-    if (inBook(file) && isCode(file)) add('book-reads-children', checkSeriesNoChildPropsAccessAst(input.repoRoot, file.rel, file.text))
+    if (inBook(file) && isCode(file)) add('book-reads-children', file, () => checkSeriesNoChildPropsAccessAst(input.repoRoot, file.rel, file.text))
   }
-  for (const file of input.webFiles) add('web-imports-fixtures', checkWebImportsFixtures(file.rel, file.text))
+  for (const file of input.webFiles) add('web-imports-fixtures', file, () => checkWebImportsFixtures(file.rel, file.text))
   return found
 }

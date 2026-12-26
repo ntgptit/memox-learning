@@ -58,7 +58,7 @@ function scanTree(extra: Record<string, string | null> = {}, prefixes: Record<st
       mkdirSync(dirname(join(root, rel)), { recursive: true })
       writeFileSync(join(root, rel), text)
     }
-    return collectSeriesConformance(root, prefixes)
+    return collectSeriesConformance(root, prefixes, { webFiles: [], lightSchemes: ['scheme-paper', 'scheme-sepia'] })
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -220,8 +220,8 @@ describe('adding a book (ADR-0014), on a tree built for the test', () => {
     })
 
     it('lets the files of a series trade a violation, and lets the count fall', () => {
-      const debt = scanTree({ 'src/series/demo/styles/old.css': '[data-book="demo/vol-1"] .demo-old { display: grid; }\n' }).violations
-      const moved = scanTree({ 'src/series/demo/styles/new.css': '[data-book="demo/vol-1"] .demo-old { display: grid; }\n' }).violations
+      const debt = scanTree({ 'src/series/demo/styles/old.css': '[data-ebook-root][data-book="demo/vol-1"] .demo-old { display: grid; }\n' }).violations
+      const moved = scanTree({ 'src/series/demo/styles/new.css': '[data-ebook-root][data-book="demo/vol-1"] .demo-old { display: grid; }\n' }).violations
       expect(addedSince(moved, debt, [])).toEqual([])
       expect(addedSince(before, debt, [])).toEqual([])
       expect(addedSince(debt, before, [])).toEqual(['series-targets-one-volume: demo: was 0, now 1'])

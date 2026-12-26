@@ -232,10 +232,29 @@ export function checkDarkSelectorsSpareLightPaper(relPath: string, css: string, 
   return violations
 }
 
+interface CoreRuleSubject {
+  readonly rule: CssRule
+  readonly subject: string
+  readonly keys: readonly string[]
+}
+
+let coreSubjectsOf: { readonly css: string; readonly rules: readonly CoreRuleSubject[] } | null = null
+
+/** The rules of Core a book rule can tie with, each with the subject it styles. Kept for the stylesheet read last: every book file is checked against the same one. */
+function coreRuleSubjects(coreCss: string): readonly CoreRuleSubject[] {
+  if (coreSubjectsOf?.css === coreCss) return coreSubjectsOf.rules
+  const rules = parseCssRules(coreCss)
+    .filter((rule) => !rule.selector.startsWith(':where(') && !rule.selector.includes('[data-study-guide'))
+    .map((rule) => {
+      const subject = lastCompound(rule.selector)
+      return { rule, subject, keys: subjectTokens(subject) }
+    })
+  coreSubjectsOf = { css: coreCss, rules }
+  return rules
+}
+
 export function checkBookCssCoreSpecificityTies(coreCss: string, bookRelPath: string, bookCss: string): string[] {
-  const coreRules = parseCssRules(coreCss).filter(
-    (rule) => !rule.selector.startsWith(':where(') && !rule.selector.includes('[data-study-guide'),
-  )
+  const coreRules = coreRuleSubjects(coreCss)
   const bookRules = parseCssRules(bookCss.replaceAll(LIGHT_PAPER_EXCLUSION, ''))
   const violations: string[] = []
 
@@ -252,9 +271,7 @@ export function checkBookCssCoreSpecificityTies(coreCss: string, bookRelPath: st
     const bookKeys = subjectTokens(bookSubj)
     if (bookKeys.length === 0) continue
 
-    for (const coreRule of coreRules) {
-      const coreSubj = lastCompound(coreRule.selector)
-      const coreKeys = subjectTokens(coreSubj)
+    for (const { rule: coreRule, subject: coreSubj, keys: coreKeys } of coreRules) {
       if (!bookKeys.some((k) => coreKeys.includes(k))) continue
       if (isMutuallyExclusiveSubject(bookSubj, coreSubj)) continue
       const overlapping = bookRule.props.filter((bp) =>

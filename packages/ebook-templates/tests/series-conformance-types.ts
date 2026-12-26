@@ -32,6 +32,22 @@ export const SERIES_RULE_IDS = [
 ] as const
 
 export type SeriesRuleId = (typeof SERIES_RULE_IDS)[number]
+
+/**
+ * The rules no baseline and no exception can excuse: one finding fails the guard. They are the checks of ADR-0011 that never had
+ * an allowance; the three that had one (css-dom-coupling, core-names-book, css-specificity-tie) carry their debt in the baseline.
+ */
+export const ABSOLUTE_RULE_IDS: readonly SeriesRuleId[] = [
+  'layer-imports',
+  'volume-css-scope',
+  'web-imports-fixtures',
+  'core-css-containment',
+  'core-reads-appearance',
+  'strategy-flags',
+  'book-reads-children',
+  'dark-on-light-paper',
+  'imports-followable',
+]
 export type SeriesViolations = Record<SeriesRuleId, string[]>
 
 export interface SeriesException {

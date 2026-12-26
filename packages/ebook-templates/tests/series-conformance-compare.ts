@@ -1,4 +1,4 @@
-import { SERIES_RULE_IDS, type SeriesException, type SeriesRuleId, type SeriesViolations } from './series-conformance-types.ts'
+import { ABSOLUTE_RULE_IDS, SERIES_RULE_IDS, type SeriesException, type SeriesRuleId, type SeriesViolations } from './series-conformance-types.ts'
 
 const MIN_REASON_LENGTH = 20
 
@@ -55,6 +55,10 @@ export function validateExceptions(exceptions: readonly SeriesException[], viola
     seen.add(label)
     if (!(SERIES_RULE_IDS as readonly string[]).includes(exception.rule)) {
       problems.push(`${label}: unknown rule; use one of ${SERIES_RULE_IDS.join(', ')}`)
+      continue
+    }
+    if (ABSOLUTE_RULE_IDS.includes(exception.rule as SeriesRuleId)) {
+      problems.push(`${label}: this rule takes no exception; fix the finding`)
       continue
     }
     if (!violations[exception.rule as SeriesRuleId].some((message) => pathKeyOf(message) === exception.path)) {
