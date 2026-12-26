@@ -5949,10 +5949,12 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   Phạm vi guard là một danh sách tên viết tay: thêm bộ, hay thêm luật dồn mã về một chỗ, không làm phạm vi đổi theo, và không
   phép đo nào báo phần chưa phủ.
 - **Cách sửa:**
-  Luật 9 của ADR-0014 trong `tests/series-conformance-checks.ts` (`overgrownBookFiles`): mọi file code và CSS dưới `src/series/`
+  Luật 9 của ADR-0014 trong `tests/series-conformance-compare.ts` (`overgrownBookFiles`): mọi file code và CSS dưới `src/series/`
   và `src/volumes/` không quá 300 dòng; file đã dài hơn thì mức là số dòng của chính file đó trên cây mã `main` ở điểm rẽ nhánh,
   nên không có bảng số nào để nhánh tự nâng. File ở đường dẫn mới không thừa kế mức. `collectPrivateStyleTokens` của G-a dựng
   danh sách thuộc tính `data-…` riêng của sách từ tiền tố và tên thư mục của các bộ thay cho `kgiu|tr|kg|topik` viết cứng.
+  Hai file guard của PR 76 tách theo trách nhiệm trong một commit riêng, không đổi hành vi: mã luật thành năm file (24 đến 213
+  dòng), test thành ba file (143, 164, 207 dòng).
 - **Phát hiện thế nào:**
   Chủ dự án hỏi trong lúc siết guard. Chạy một script đếm dòng mọi file dưới `src`, đánh dấu file nào khớp bộ lọc của G-c trong
   `tests/architecture-guard.test.ts`: 22 file trên 300 dòng, 4 file có luật (đều ở `core/blocks`, `core/strategies`).
@@ -5967,13 +5969,14 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `fixed` packages/ebook-templates/src/series: 2 file trên 300 dòng (kit.tsx 463, hangeul-strokes.tsx 362), trước đây không luật nào đo. Luật 9 giữ ở số dòng hiện có. → packages/ebook-templates/tests/series-conformance.test.ts
   - `fixed` packages/ebook-templates/src/volumes: 6 file trên 300 dòng (TOPIK 679, 487, 331; KGIU 465, 317, 302). Luật 9 giữ ở số dòng hiện có; kit của TOPIK chuyển lên series thì phải tách vì đường dẫn mới không thừa kế mức. → packages/ebook-templates/tests/series-conformance.test.ts
   - `fixed` packages/ebook-templates/tests/architecture-guard-checks.ts: `collectPrivateStyleTokens` chỉ thu `[data-(kgiu|tr|kg|topik)-…]`: Core nêu thuộc tính riêng của một bộ thêm sau thì G-a không thấy. Nay dựng từ classPrefix và tên thư mục; có test với bộ `yonsei`. → packages/ebook-templates/tests/architecture-guard.test.ts
+  - `fixed` packages/ebook-templates/tests/series-conformance-checks.ts: Hai file guard viết trong PR 76 dài 554 và 515 dòng, và từ nay là file luật chủ dự án phải tự duyệt. Tách thành series-conformance-{types,css,rules,compare,checks}.ts và ba file test; đối chiếu trước và sau: 32 tên test và 128 câu expect giống hệt, mã luật giống từng dòng (chỉ khác import). → packages/ebook-templates/tests/series-conformance-rules.ts
   - `follow_up` packages/ebook-templates/src/core: 10 file trên 300 dòng ngoài phạm vi G-c (schema/blocks.ts 2.126, styles/primitives.css 1.156, schema/document.ts 1.066, study-guide/context.tsx 623, schema/grading.ts 603…). Mở rộng G-c ra cả Core sẽ chặn việc thêm kiểu khối vào blocks.ts cho tới khi tách file, nên đó là quyết định của chủ dự án; đã ghi ở mục giới hạn của ADR-0014 và báo trong phiên. → docs/architecture/decisions/0014-ebook-series-conformance.md
   - `not_applicable` scripts/check-structure.mjs: Đã đo: 551 dòng, một file cho mọi luật cấu trúc của repo, có từ trước PR 76 (PR chỉ thêm BK1). Không thuộc mã sách; file luật này nay chỉ vào main khi chủ dự án duyệt nên cỡ của nó được báo cho chủ dự án, không tự tách trong PR này.
 - **Phòng ngừa:**
   - `guard`: Test `lets no file of a series or a volume grow past 300 lines…` so số dòng mọi file code và CSS của series và tập với cây mã của main; không có bảng số trên nhánh. (`packages/ebook-templates/tests/series-conformance.test.ts`)
-  - `test`: Hai ca trên cây mã dựng riêng: mức 300 và mức thừa kế từ main; chỉ đo file của sách, không đo Core. Một ca G-a với bộ thêm sau (`yonsei`, tiền tố `ys-`). (`packages/ebook-templates/tests/series-conformance.test.ts`)
+  - `test`: Hai ca trên cây mã dựng riêng: mức 300 và mức thừa kế từ main; chỉ đo file của sách, không đo Core. Một ca G-a với bộ thêm sau (`yonsei`, tiền tố `ys-`). (`packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`)
   - `process`: Khi viết hay sửa một guard có phạm vi là thư mục: đo số file của vùng nó nói tới mà bộ lọc thật sự phủ, ghi con số vào báo cáo; tìm chỗ tương tự bằng câu hỏi 'guard nào lấy phạm vi bằng tên viết tay', trên mọi file test chứ không riêng `*-checks.ts`.
-- **File liên quan:** `packages/ebook-templates/tests/series-conformance-checks.ts`, `packages/ebook-templates/tests/series-conformance.test.ts`, `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `docs/architecture/decisions/0014-ebook-series-conformance.md`
+- **File liên quan:** `packages/ebook-templates/tests/series-conformance-checks.ts`, `packages/ebook-templates/tests/series-conformance-compare.ts`, `packages/ebook-templates/tests/series-conformance-rules.ts`, `packages/ebook-templates/tests/series-conformance.test.ts`, `packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`, `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `docs/architecture/decisions/0014-ebook-series-conformance.md`
 - **Tham chiếu:** PR #76; ADR-0014
 - **Thẻ:** `ebooks`, `architecture-guard`, `series-conformance`, `file-size`, `line-cap`
 
@@ -6047,7 +6050,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   Guard được kiểm bằng các vi phạm đã biết, không được kiểm bằng cách đóng vai người bị nó chặn; và nó lấy chuẩn so từ file mà chính
   thay đổi đang bị kiểm có thể sửa.
 - **Cách sửa:**
-  Trong `tests/series-conformance-checks.ts`: thêm luật chỗ đặt file (`checkSourceLayout`, không baseline, không ngoại lệ); luật 6
+  Trong `tests/series-conformance-rules.ts` (lúc sửa còn là một file `series-conformance-checks.ts`): thêm luật chỗ đặt file (`checkSourceLayout`, không baseline, không ngoại lệ); luật 6
   cấm series đọc `templateKey`, `data-book`, `dataset.book`; luật 3 cấm `=>`, `function`, `class` trong ba file của tập và cấm lấy
   giá trị từ Core ngoài `core/schema/`; Core CSS chỉ có class `eb-` và không có `[data-book=…]` kèm giá trị. Test mới chạy chính bộ
   luật trên cây mã `src/` của `main` tại điểm rẽ nhánh (`git archive`) và so tổng theo luật và theo bộ, dùng ngoại lệ đã có trên
@@ -6077,13 +6080,13 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `fixed` packages/ebook-templates/tests/architecture-guard-checks.ts (collectPrivateStyleTokens): Lượt rà đầu bỏ sót một danh sách viết cứng nữa (`kgiu|tr|kg|topik`); tìm ra và sửa ở mục 2026-12-26-ebook-file-size-cap-covered-one-series. → packages/ebook-templates/tests/architecture-guard.test.ts
   - `not_applicable` docs/architecture/decisions/0014-ebook-series-conformance.md: Một đường còn xanh là quyết định của người, không phải lỗi của máy kiểm: dựng lại cả kit trong thư mục series dưới tên trung tính. Đã ghi vào mục giới hạn của ADR và báo chủ dự án.
 - **Phòng ngừa:**
-  - `test`: Khối `adding a book (ADR-0014)` dựng một cây mã nhỏ rồi thử từng cách thêm sách: 4 cách đúng phải sạch, 20 cách sai phải có vi phạm ở đúng luật, 4 cách đặt sai chỗ phải có lỗi layout, và bộ một tập phải bật luật khi có tập thứ hai. (`packages/ebook-templates/tests/series-conformance.test.ts`)
+  - `test`: Khối `adding a book (ADR-0014)` dựng một cây mã nhỏ rồi thử từng cách thêm sách: 4 cách đúng phải sạch, 20 cách sai phải có vi phạm ở đúng luật, 4 cách đặt sai chỗ phải có lỗi layout, và bộ một tập phải bật luật khi có tập thứ hai. (`packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`)
   - `guard`: Test `adds no violation to the ones main had when this branch left it` so với cây mã của main bằng chính bộ luật hiện tại, nên baseline và exceptions của nhánh không quyết định kết quả. (`packages/ebook-templates/tests/series-conformance.test.ts`)
   - `guard`: Luật BK1 của check-structure (trong pnpm lint của web) cấm `[data-book=…]` kèm giá trị trong apps/web/src. (`scripts/check-structure.mjs`)
   - `guard`: Test `starts no series that main does not know` đỏ khi một bộ sinh ra trên nhánh mà main chưa có thư mục hay dòng classPrefix của nó; mở bộ là một PR riêng do chủ dự án duyệt. (`packages/ebook-templates/tests/series-conformance.test.ts`)
   - `guard`: Hook PreToolUse rule-files-merge.py buộc hộp xác nhận của chủ dự án cho lệnh merge PR và lệnh push vào main khi diff đụng file luật (series-conformance.json, tests/series-conformance*, check-structure.mjs, chính hook và settings.json); Reviewer ĐẠT không đủ. (`.claude/hooks/rule-files-merge.py`)
   - `process`: Guard mới chỉ coi là xong sau một lượt 'thử phá': liệt kê bước kế tiếp dễ nhất của người bị chặn, áp lên cây mã thật, mọi kịch bản xanh phải thành test hoặc thành giới hạn ghi trong ADR.
-- **File liên quan:** `packages/ebook-templates/tests/series-conformance-checks.ts`, `packages/ebook-templates/tests/series-conformance.test.ts`, `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `packages/ebook-templates/series-conformance.json`, `scripts/check-structure.mjs`, `scripts/check-structure.test.mjs`, `.claude/hooks/rule-files-merge.py`, `.claude/hooks/test_rule_files_merge.py`, `.claude/settings.json`
+- **File liên quan:** `packages/ebook-templates/tests/series-conformance-checks.ts`, `packages/ebook-templates/tests/series-conformance-rules.ts`, `packages/ebook-templates/tests/series-conformance-compare.ts`, `packages/ebook-templates/tests/series-conformance.test.ts`, `packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`, `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `packages/ebook-templates/series-conformance.json`, `scripts/check-structure.mjs`, `scripts/check-structure.test.mjs`, `.claude/hooks/rule-files-merge.py`, `.claude/hooks/test_rule_files_merge.py`, `.claude/settings.json`
 - **Tham chiếu:** PR #76; ADR-0014
 - **Thẻ:** `ebooks`, `architecture-guard`, `series-conformance`, `baseline`, `bypass`, `rule-files`, `merge-hook`
 

@@ -33,7 +33,7 @@ root_cause: |
   Guard được kiểm bằng các vi phạm đã biết, không được kiểm bằng cách đóng vai người bị nó chặn; và nó lấy chuẩn so từ file mà chính
   thay đổi đang bị kiểm có thể sửa.
 fix: |
-  Trong `tests/series-conformance-checks.ts`: thêm luật chỗ đặt file (`checkSourceLayout`, không baseline, không ngoại lệ); luật 6
+  Trong `tests/series-conformance-rules.ts` (lúc sửa còn là một file `series-conformance-checks.ts`): thêm luật chỗ đặt file (`checkSourceLayout`, không baseline, không ngoại lệ); luật 6
   cấm series đọc `templateKey`, `data-book`, `dataset.book`; luật 3 cấm `=>`, `function`, `class` trong ba file của tập và cấm lấy
   giá trị từ Core ngoài `core/schema/`; Core CSS chỉ có class `eb-` và không có `[data-book=…]` kèm giá trị. Test mới chạy chính bộ
   luật trên cây mã `src/` của `main` tại điểm rẽ nhánh (`git archive`) và so tổng theo luật và theo bộ, dùng ngoại lệ đã có trên
@@ -86,7 +86,7 @@ similar:
 prevention:
   - type: test
     what: "Khối `adding a book (ADR-0014)` dựng một cây mã nhỏ rồi thử từng cách thêm sách: 4 cách đúng phải sạch, 20 cách sai phải có vi phạm ở đúng luật, 4 cách đặt sai chỗ phải có lỗi layout, và bộ một tập phải bật luật khi có tập thứ hai."
-    ref: packages/ebook-templates/tests/series-conformance.test.ts
+    ref: packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
   - type: guard
     what: "Test `adds no violation to the ones main had when this branch left it` so với cây mã của main bằng chính bộ luật hiện tại, nên baseline và exceptions của nhánh không quyết định kết quả."
     ref: packages/ebook-templates/tests/series-conformance.test.ts
@@ -103,7 +103,10 @@ prevention:
     what: "Guard mới chỉ coi là xong sau một lượt 'thử phá': liệt kê bước kế tiếp dễ nhất của người bị chặn, áp lên cây mã thật, mọi kịch bản xanh phải thành test hoặc thành giới hạn ghi trong ADR."
 files:
   - packages/ebook-templates/tests/series-conformance-checks.ts
+  - packages/ebook-templates/tests/series-conformance-rules.ts
+  - packages/ebook-templates/tests/series-conformance-compare.ts
   - packages/ebook-templates/tests/series-conformance.test.ts
+  - packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
   - packages/ebook-templates/tests/architecture-guard-checks.ts
   - packages/ebook-templates/tests/architecture-guard.test.ts
   - packages/ebook-templates/series-conformance.json
