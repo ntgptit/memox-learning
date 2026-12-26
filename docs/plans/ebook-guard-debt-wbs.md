@@ -151,16 +151,16 @@ Hai file không phải strategy đang nằm trong `core/strategies/`, nên `core
 
 **Kết quả G2 (2026-12-26):** guard 825, không có dòng `ties/loses to Core` nào. 360 ảnh và 24 cây DOM của sáu tập trùng bản gốc; 384 ảnh và cây DOM giống nhau ở hai thứ tự stylesheet, trước cũng như sau khi sửa. Vì không hình nào đổi, commit mang loại `refactor`, không phải `fix`.
 
-### G3 — TOPIK: 122 → 0 ⬜
+### G3 — TOPIK: 122 → 0 ✅
 
 Sách đang phát hành. Fixture: `fixtures/topik-recipe-showcase.ts`, `fixtures/topik-recipe-sample.ts`.
 
 **T1 — 104 chỗ ngang (825 → 721).** `styles/blocks.css` (48 selector gốc), `exam.css` (50), `page.css` (40), `recipe.css` (27).
 
-- [ ] **G3.1** Chụp `before`. Viết P5 vào `layout-check.mjs` cho ba chỗ guard nêu tên, đo ở nghỉ, hover, được chọn, được chọn + hover, khoá: `.eb-choice-btn.tr-exam-choice` (`border-width`, `border-color`, `background-color`), `.eb-choice-btn.tr-exam-choice.eb-choice-selected` (`border-color`, `background-color`), `.tr-visual-option .eb-option-badge` trong `.eb-choice-selected` (`border`, `background-color`, `color`). Giá trị kỳ vọng là giá trị đo được hôm nay.
-- [ ] **G3.2** Thay cả 165 tiền tố `[data-book^="topik/"]` bằng `[data-ebook-root][data-book^="topik/"]`.
-- [ ] **G3.3** Guard còn báo chỗ nào thì xử lý theo quy tắc ở mục 4 (ba chỗ ở G3.1 chắc chắn còn: sau khi cộng, chúng ngang (0,4,0) với `[data-ebook-root] .eb-choice-btn:hover:not(:disabled)`).
-- [ ] **G3.4** P2 trùng, P3 không lệch, P5 xanh, guard 721. Commit.
+- [x] **G3.1** Chụp `before`. Viết P5 vào `layout-check.mjs` cho ba chỗ guard nêu tên, đo ở nghỉ, hover, được chọn, được chọn + hover, khoá: `.eb-choice-btn.tr-exam-choice` (`border-width`, `border-color`, `background-color`), `.eb-choice-btn.tr-exam-choice.eb-choice-selected` (`border-color`, `background-color`), `.tr-visual-option .eb-option-badge` trong `.eb-choice-selected` (`border`, `background-color`, `color`). Giá trị kỳ vọng là giá trị đo được hôm nay.
+- [x] **G3.2** Thay cả 165 tiền tố `[data-book^="topik/"]` bằng `[data-ebook-root][data-book^="topik/"]`.
+- [x] **G3.3** Guard còn báo chỗ nào thì xử lý theo quy tắc ở mục 4 (ba chỗ ở G3.1 chắc chắn còn: sau khi cộng, chúng ngang (0,4,0) với `[data-ebook-root] .eb-choice-btn:hover:not(:disabled)`).
+- [x] **G3.4** P2 trùng, P3 không lệch, P5 xanh, guard 721. Commit.
 
 **T2 — 5 selector bám cấu trúc DOM của Core (721 → 716).**
 
@@ -170,14 +170,23 @@ Sách đang phát hành. Fixture: `fixtures/topik-recipe-showcase.ts`, `fixtures
 | `.eb-artifact-sms-bubble > p:not(.eb-muted-ink)` (`page.css:21`) | `data-artifact-line-text=""` | `<p>` chữ in, `core/blocks/artifact-card-extra.tsx:52` |
 | `[data-example-captioned] > div:not(.tr-example)` và `… p` (`recipe.css:20`, `27`) | `data-example-caption=""` | phần tử của từng dòng chú thích, `core/blocks/content/example-box.tsx:250` |
 
-- [ ] **G3.5** Test trước (`tests/core-neutral-hooks.test.tsx`): render artifact `browser-window`, `email`, `sms` và một `example-box` có chú thích, khẳng định hook có mặt đúng tại phần tử mà selector cũ chọn. Đỏ, rồi thêm hook.
-- [ ] **G3.6** Đổi năm selector sang hook. P4 cho năm cặp cũ/mới; P1 chỉ lệch đúng hai thuộc tính mới; P2 trùng. Guard 716. Commit.
+- [x] **G3.5** Test trước (`tests/core-neutral-hooks.test.tsx`): render artifact `browser-window`, `email`, `sms` và một `example-box` có chú thích, khẳng định hook có mặt đúng tại phần tử mà selector cũ chọn. Đỏ, rồi thêm hook.
+- [x] **G3.6** Đổi năm selector sang hook. P4 cho năm cặp cũ/mới; P1 chỉ lệch đúng hai thuộc tính mới; P2 trùng. Guard 716. Commit.
 
 **T3 — 13 token palette (716 → 703).**
 
-- [ ] **G3.7** Mười token biểu đồ (`--eb-chart-print-bar-1..4`, `--eb-chart-print-pie-1..6`): Core có đọc, nhưng bằng tên ghép lúc chạy ở `core/blocks/chart-geometry.ts:60` và `:65` nên guard và `rg` đều không thấy. Viết test đặc tả trước: `printBarColour(0..7)`, `printPieColour(0..11)` trả đúng chuỗi hiện tại. Rồi đổi sang bảng hằng viết đủ tên (`'var(--eb-chart-print-bar-1, '` …). Test vẫn xanh.
-- [ ] **G3.8** `--eb-banner`, `--eb-subbar`, `--eb-subbar-ink`: không file nào của Core, của bộ TOPIK hay của `apps/web/src` đọc (đã `rg`: chỉ `series/korean-general/styles/series.css` và hai file CSS của Sejong đọc). Xoá mọi dòng gán ba token này khỏi `volumes/topik/topik-2-recipe/styles/palette.css`. P2 trùng.
-- [ ] **G3.9** Guard 703. Q6: `css-specificity-tie`, `css-dom-coupling` thành tuyệt đối. `pnpm gate`. Commit. Rút đề xuất `task_481673fc` (cùng việc).
+- [x] **G3.7** Mười token biểu đồ (`--eb-chart-print-bar-1..4`, `--eb-chart-print-pie-1..6`): Core có đọc, nhưng bằng tên ghép lúc chạy ở `core/blocks/chart-geometry.ts:60` và `:65` nên guard và `rg` đều không thấy. Viết test đặc tả trước: `printBarColour(0..7)`, `printPieColour(0..11)` trả đúng chuỗi hiện tại. Rồi đổi sang bảng hằng viết đủ tên (`'var(--eb-chart-print-bar-1, '` …). Test vẫn xanh.
+- [x] **G3.8** `--eb-banner`, `--eb-subbar`, `--eb-subbar-ink`: không file nào của Core, của bộ TOPIK hay của `apps/web/src` đọc (đã `rg`: chỉ `series/korean-general/styles/series.css` và hai file CSS của Sejong đọc). Xoá mọi dòng gán ba token này khỏi `volumes/topik/topik-2-recipe/styles/palette.css`. P2 trùng.
+- [x] **G3.9** Guard 703. Q6: `css-specificity-tie`, `css-dom-coupling` thành tuyệt đối. `pnpm gate`. Commit. Rút đề xuất `task_481673fc` (cùng việc).
+
+**Kết quả G3 (2026-12-26):** guard 703; `css-specificity-tie` và `css-dom-coupling` thành luật tuyệt đối. Khác kế hoạch ở bốn chỗ:
+
+- **Trang trạng thái.** Harness tĩnh (không giữ đáp án) và fixture không có câu chọn tranh, nên thêm `tests/layout/topik-layout-pages.ts`: một trang có lựa chọn chữ và lựa chọn tranh đã được chọn sẵn. P5 đo trên trang này (`tests/layout/state-styles.mjs`).
+- **Thêm một chỗ ngang.** Sau khi cộng tiền tố, `.eb-audio-capsule` của bộ ngang ba luật trạng thái của Core. TOPIK vẽ audio bằng `tr-headphone-btn` và không bao giờ dựng capsule, nên hai luật `.eb-audio-capsule`, `.eb-audio-badge` bị xoá thay vì loại trừ trạng thái.
+- **T2 không cần hook mới cho chú thích.** Core đã đặt `data-line-role="caption"` và `data-slot="source-text"`; chỉ bong bóng SMS thiếu `data-artifact-line-text`.
+- **T3 đụng test.** `--eb-banner` của TOPIK được test ghim là "dải màu bản in" và dùng để đo tương phản, trong khi dải thật vẽ bằng `--tr-hanji` (sáng: cùng giá trị; tối: khác). Test chuyển sang `--tr-hanji`; `expectPaletteMeetsAa` nhận `{ band, subbar }`.
+
+Phủ của harness: 122 trên 158 selector của TOPIK chọn được phần tử; 36 selector còn lại (artifact email, sms, vài biến thể trang) chỉ có lập luận về độ ưu tiên và test jsdom. Phép đảo thứ tự stylesheet của công cụ được sửa thành đảo thật ở gói này (bản G0 chỉ đưa stylesheet đầu xuống cuối).
 
 ### G4 — Sejong: 98 → 0 ⬜
 

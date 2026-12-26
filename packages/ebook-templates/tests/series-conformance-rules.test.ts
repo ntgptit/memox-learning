@@ -232,9 +232,9 @@ describe('series conformance (ADR-0014): the rules, each on a sample', () => {
     expect(applyExceptions(found, [{ ...ok, rule: 'volume-imports' }])['volume-files']).toHaveLength(1)
   })
 
-  it('takes no exception for a rule that has no baseline either: the nine checks of ADR-0011 that never had an allowance, the rules whose debt reached zero (core-names-book, core-strategy-from-kit), and two of ADR-0016', () => {
+  it('takes no exception for a rule that has no baseline either: the nine checks of ADR-0011 that never had an allowance, the rules whose debt reached zero (core-names-book, core-strategy-from-kit, css-dom-coupling, css-specificity-tie), and two of ADR-0016', () => {
     expect([...ABSOLUTE_RULE_IDS].sort()).toEqual(
-      ['book-reads-children', 'core-css-containment', 'core-names-book', 'core-reads-appearance', 'core-strategy-from-kit', 'dark-on-light-paper', 'grade-only-in-grading', 'imports-followable', 'kit-built-by-builder', 'layer-imports', 'strategy-flags', 'volume-css-scope', 'web-imports-fixtures'],
+      ['book-reads-children', 'core-css-containment', 'core-names-book', 'core-reads-appearance', 'core-strategy-from-kit', 'css-dom-coupling', 'css-specificity-tie', 'dark-on-light-paper', 'grade-only-in-grading', 'imports-followable', 'kit-built-by-builder', 'layer-imports', 'strategy-flags', 'volume-css-scope', 'web-imports-fixtures'],
     )
     const none = Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, [] as string[]])) as SeriesViolations
     for (const rule of ABSOLUTE_RULE_IDS) {

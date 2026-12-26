@@ -52,17 +52,28 @@ export function chartColour(index: number): string {
   return `var(--eb-chart-${String((index % CHART_PALETTE_SIZE) + 1)})`
 }
 
-const PRINT_BAR_TONES = 4
-const PRINT_PIE_TONES = 6
+/**
+ * The print tones a book may set, each written out as the start of the var() that reads it: a name put together at run time is one
+ * no search and no guard can find, and a palette that sets it would look like it sets a token nobody reads.
+ */
+const PRINT_BAR_TONES = ['var(--eb-chart-print-bar-1, ', 'var(--eb-chart-print-bar-2, ', 'var(--eb-chart-print-bar-3, ', 'var(--eb-chart-print-bar-4, '] as const
+const PRINT_PIE_TONES = [
+  'var(--eb-chart-print-pie-1, ',
+  'var(--eb-chart-print-pie-2, ',
+  'var(--eb-chart-print-pie-3, ',
+  'var(--eb-chart-print-pie-4, ',
+  'var(--eb-chart-print-pie-5, ',
+  'var(--eb-chart-print-pie-6, ',
+] as const
 
 /** A bar of a printed chart: the tone the book sets for print, else the colour of the series. */
 export function printBarColour(index: number): string {
-  return `var(--eb-chart-print-bar-${String((index % PRINT_BAR_TONES) + 1)}, ${chartColour(index)})`
+  return `${PRINT_BAR_TONES[index % PRINT_BAR_TONES.length]!}${chartColour(index)})`
 }
 
 /** A slice of a printed pie chart: the tone the book sets for print, else the colour of the series. */
 export function printPieColour(index: number): string {
-  return `var(--eb-chart-print-pie-${String((index % PRINT_PIE_TONES) + 1)}, ${chartColour(index)})`
+  return `${PRINT_PIE_TONES[index % PRINT_PIE_TONES.length]!}${chartColour(index)})`
 }
 
 export function estimateTextWidth(text: string, fontSize: number): number {

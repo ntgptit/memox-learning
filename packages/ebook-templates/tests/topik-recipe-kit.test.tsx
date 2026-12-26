@@ -15,6 +15,8 @@ afterEach(cleanup)
 
 const BOOK = 'topik/topik-2-recipe'
 const PRINT_BANDS = { primary: '#b8bdcd', secondary: '#c8bbcc', tertiary: '#b2c8ac', quaternary: '#d7beb9' } as const
+/** The band of a chapter opener is the hanji texture (series/topik/ui/ornaments.tsx), and the series has no sub-part bar. */
+const TOPIK_BAND = { band: '--tr-hanji', subbar: false } as const
 const volumeDir = join(dirname(fileURLToPath(import.meta.url)), '../src/volumes/topik/topik-2-recipe')
 const seriesDir = join(dirname(fileURLToPath(import.meta.url)), '../src/series/topik')
 
@@ -51,8 +53,8 @@ describe('topik/topik-2-recipe kit', () => {
 
   it('keeps the level bands of the print and passes WCAG AA in light and dark', () => {
     for (const mode of paletteModes(readVolumePalette(BOOK), BOOK, ['primary', 'secondary', 'tertiary', 'quaternary'])) {
-      if (!mode.dark) expect(mode.tokens['--eb-banner'], `${mode.name} print band`).toBe(PRINT_BANDS[mode.accent])
-      expectPaletteMeetsAa(mode)
+      if (!mode.dark) expect(mode.tokens['--tr-hanji'], `${mode.name} print band`).toBe(PRINT_BANDS[mode.accent])
+      expectPaletteMeetsAa(mode, TOPIK_BAND)
     }
   })
 

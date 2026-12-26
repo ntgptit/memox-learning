@@ -63,8 +63,8 @@ describe('Core v2 100% kit adoption & TOPIK II strategies (IMPL-06, IMPL-07)', (
     const css = readVolumePalette(BOOK)
     const modes = paletteModes(css, BOOK, ['primary', 'secondary', 'tertiary', 'quaternary'])
     const quatLight = modes.find((m) => m.name === 'light-quaternary')
-    expect(quatLight?.tokens['--eb-banner']).toBe('#d7beb9')
-    for (const mode of modes) expectPaletteMeetsAa(mode)
+    expect(quatLight?.tokens['--tr-hanji']).toBe('#d7beb9')
+    for (const mode of modes) expectPaletteMeetsAa(mode, { band: '--tr-hanji', subbar: false })
   })
 
   it('renders wongojiWriteStrategy with 1 real textarea, 20-cell grid, newline-free countChars, and no notebook wrapper', async () => {

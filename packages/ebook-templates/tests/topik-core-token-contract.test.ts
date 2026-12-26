@@ -50,6 +50,33 @@ describe('tokens Core reads and the TOPIK book sets', () => {
     expect(printPieColour(7)).toBe('var(--eb-chart-print-pie-2, var(--eb-chart-8))')
   })
 
+  it('reads four bar tones and six pie tones in turn, each over the colour of its own series', () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map(printBarColour)).toEqual([
+      'var(--eb-chart-print-bar-1, var(--eb-chart-1))',
+      'var(--eb-chart-print-bar-2, var(--eb-chart-2))',
+      'var(--eb-chart-print-bar-3, var(--eb-chart-3))',
+      'var(--eb-chart-print-bar-4, var(--eb-chart-4))',
+      'var(--eb-chart-print-bar-1, var(--eb-chart-5))',
+      'var(--eb-chart-print-bar-2, var(--eb-chart-6))',
+      'var(--eb-chart-print-bar-3, var(--eb-chart-7))',
+      'var(--eb-chart-print-bar-4, var(--eb-chart-8))',
+    ])
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(printPieColour)).toEqual([
+      'var(--eb-chart-print-pie-1, var(--eb-chart-1))',
+      'var(--eb-chart-print-pie-2, var(--eb-chart-2))',
+      'var(--eb-chart-print-pie-3, var(--eb-chart-3))',
+      'var(--eb-chart-print-pie-4, var(--eb-chart-4))',
+      'var(--eb-chart-print-pie-5, var(--eb-chart-5))',
+      'var(--eb-chart-print-pie-6, var(--eb-chart-6))',
+      'var(--eb-chart-print-pie-1, var(--eb-chart-7))',
+      'var(--eb-chart-print-pie-2, var(--eb-chart-8))',
+      'var(--eb-chart-print-pie-3, var(--eb-chart-1))',
+      'var(--eb-chart-print-pie-4, var(--eb-chart-2))',
+      'var(--eb-chart-print-pie-5, var(--eb-chart-3))',
+      'var(--eb-chart-print-pie-6, var(--eb-chart-4))',
+    ])
+  })
+
   it('sets every arrow colour the evidence overlay reads', () => {
     const arrows = tokensRead(fileText('src/core/study-guide/evidence-overlay.tsx'), '--eb-evidence-arrow')
     expect(arrows).toEqual(['--eb-evidence-arrow', '--eb-evidence-arrow-correct', '--eb-evidence-arrow-write'])

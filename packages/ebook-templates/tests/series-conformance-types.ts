@@ -39,10 +39,10 @@ export type SeriesRuleId = (typeof SERIES_RULE_IDS)[number]
 
 /**
  * The rules no baseline and no exception can excuse: one finding fails the guard. They are the checks of ADR-0011 that never had
- * an allowance, core-names-book since Core stopped naming any book (2026-12-26; the two that still have an allowance,
- * css-dom-coupling and css-specificity-tie, carry their debt in the baseline), the two rules of ADR-0016 the tree kept from
- * their first day, and core-strategy-from-kit since the aside context and the capsule view left core/strategies (2026-12-26).
- * A rule joins this list in the change that takes its last finding out of the baseline.
+ * an allowance, the two rules of ADR-0016 the tree kept from their first day, and the rules whose debt reached zero, each from the
+ * change that took its last finding out of the baseline (all 2026-12-26): core-names-book since Core stopped naming any book,
+ * core-strategy-from-kit since the aside context and the capsule view left core/strategies, css-specificity-tie and
+ * css-dom-coupling since the TOPIK series outranks Core by its selectors and holds on to hooks of Core, not to its tags.
  */
 export const ABSOLUTE_RULE_IDS: readonly SeriesRuleId[] = [
   'layer-imports',
@@ -52,6 +52,8 @@ export const ABSOLUTE_RULE_IDS: readonly SeriesRuleId[] = [
   'core-names-book',
   'core-reads-appearance',
   'core-strategy-from-kit',
+  'css-dom-coupling',
+  'css-specificity-tie',
   'strategy-flags',
   'book-reads-children',
   'dark-on-light-paper',

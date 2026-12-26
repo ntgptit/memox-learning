@@ -1,12 +1,9 @@
 [data-book="topik/topik-2-recipe"] {
-  --eb-banner: #b8bdcd;
   --eb-banner-text: #1c1d30;
   --eb-accent: #4d4c78;
   --eb-badge-bg: #464569;
   --eb-accent-soft: #e9eaf2;
   --eb-ink-accent: #464569;
-  --eb-subbar: #d7d9e8;
-  --eb-subbar-ink: #1c1d30;
   --eb-surface-soft: #f3f3f4;
   --eb-paper: #ffffff;
   --eb-paper-edge: #dedde2;
@@ -69,14 +66,11 @@
 }
 
 .dark [data-book="topik/topik-2-recipe"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
-  --eb-banner: #3a3958;
   --eb-banner-text: #ffffff;
   --eb-accent: #a3a2d6;
   --eb-badge-bg: #4a4970;
   --eb-accent-soft: #26253a;
   --eb-ink-accent: #bdbbea;
-  --eb-subbar: #2b2b40;
-  --eb-subbar-ink: #ecebf2;
   --eb-surface-soft: #222226;
   --eb-paper: #18181b;
   --eb-paper-edge: #34333a;
@@ -138,79 +132,61 @@
 }
 
 [data-book="topik/topik-2-recipe"][data-chapter-accent="secondary"] {
-  --eb-banner: #c8bbcc;
   --eb-banner-text: #2a1d27;
   --eb-accent: #6e4a62;
   --eb-badge-bg: #533849;
   --eb-accent-soft: #f2eaf0;
   --eb-ink-accent: #5c3c51;
-  --eb-subbar: #e6dde8;
-  --eb-subbar-ink: #2a1d27;
   --tr-hanji: #c8bbcc;
   --tr-hanji-fiber: #b0a1b5;
 }
 
 .dark [data-book="topik/topik-2-recipe"][data-chapter-accent="secondary"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
-  --eb-banner: #4a3443;
   --eb-banner-text: #ffffff;
   --eb-accent: #cfa3bf;
   --eb-badge-bg: #5f4256;
   --eb-accent-soft: #33242e;
   --eb-ink-accent: #e2bdd5;
-  --eb-subbar: #3a2b36;
-  --eb-subbar-ink: #f1eaf0;
   --tr-hanji: #3d2c38;
   --tr-hanji-fiber: #523d4b;
 }
 
 [data-book="topik/topik-2-recipe"][data-chapter-accent="tertiary"] {
-  --eb-banner: #b2c8ac;
   --eb-banner-text: #1c2619;
   --eb-accent: #536640;
   --eb-badge-bg: #4a5a36;
   --eb-accent-soft: #ecf2e8;
   --eb-ink-accent: #445530;
-  --eb-subbar: #dbe6d6;
-  --eb-subbar-ink: #1c2619;
   --tr-hanji: #b2c8ac;
   --tr-hanji-fiber: #98b190;
 }
 
 .dark [data-book="topik/topik-2-recipe"][data-chapter-accent="tertiary"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
-  --eb-banner: #34422c;
   --eb-banner-text: #ffffff;
   --eb-accent: #a9c38f;
   --eb-badge-bg: #4a5a36;
   --eb-accent-soft: #252e20;
   --eb-ink-accent: #c3d9ab;
-  --eb-subbar: #2c3627;
-  --eb-subbar-ink: #edf2e9;
   --tr-hanji: #2e3a28;
   --tr-hanji-fiber: #40503a;
 }
 
 [data-book="topik/topik-2-recipe"][data-chapter-accent="quaternary"] {
-  --eb-banner: #d7beb9;
   --eb-banner-text: #2c1e1e;
   --eb-accent: #705859;
   --eb-badge-bg: #5d4748;
   --eb-accent-soft: #f5ecea;
   --eb-ink-accent: #5e4647;
-  --eb-subbar: #eadcd9;
-  --eb-subbar-ink: #2c1e1e;
   --tr-hanji: #d7beb9;
   --tr-hanji-fiber: #c1a59f;
 }
 
 .dark [data-book="topik/topik-2-recipe"][data-chapter-accent="quaternary"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
-  --eb-banner: #4c3837;
   --eb-banner-text: #ffffff;
   --eb-accent: #d8b5b0;
   --eb-badge-bg: #61494a;
   --eb-accent-soft: #312525;
   --eb-ink-accent: #e4c7c3;
-  --eb-subbar: #3a2c2c;
-  --eb-subbar-ink: #f3eceb;
   --tr-hanji: #3f2f2e;
   --tr-hanji-fiber: #54403e;
 }
