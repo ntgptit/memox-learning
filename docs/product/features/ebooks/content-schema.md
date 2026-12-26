@@ -214,7 +214,7 @@ Mọi trường bổ sung đều là `optional()` trên `schemaVersion: 1`, khô
   - `exercise-fill.payload.itemNumbers?: 'none'`: bài đoạn văn liền mạch, sách không đánh số từng câu.
   - `materialBlockIds` dùng được thêm ở `exercise-table` và `exercise-set`, cùng luật C14.
   - `continuedPrompt: true` ở kiểu `textbook`: đề lặp lại chỉ còn cho trình đọc màn hình.
-  - `section-heading` cấp 3 có `badge` trong bộ `korean-general`: vẽ số bài thay cho dấu ▶; dùng khi đề chung đứng trước nhiều bài `(1)`, `(2)`.
+  - `section-heading` cấp 3 có `badge` và `appearance: 'exercise-number'` trong bộ `korean-general`: vẽ số bài thay cho dấu ▶ (không khai `appearance` thì giữ dấu ▶, như Quyển 5, 6); dùng khi đề chung đứng trước nhiều bài `(1)`, `(2)`.
   - `grammar-box.payload.tableBlockId?`: bảng dạng ngữ pháp (`cue-table` đứng ngay sau hộp, cùng trang) được vẽ giữa phần giải thích và câu ví dụ.
   - `grammar-box.payload.examplesOnNextPage?: true`: trang in hết ở phần giải thích; câu ví dụ không vẽ ở trang này và phải có trong một `example-box` của trang sau (ID dòng mới). `examples` vẫn bắt buộc để client cũ đọc được.
 - **K24 — Bỏ qua khoảng trắng khi chấm (`ignoreWhitespace?: boolean`):** trường tuỳ chọn mặc định tắt, đặt cạnh `ignorePunctuation` trên mục `exercise-fill` và ô `input` của `exercise-table`, đưa vào `diffExerciseSemantics`. Khi bật và bài làm chỉ khớp sau khi bỏ hết khoảng trắng (không khớp theo dấu cách gốc), kết quả vẫn là `correct` kèm `matchedNormalizedForm` và giao diện hiển thị dòng nhỏ `ebook.exercise.spacingNote` (dùng lại kiểu `.eb-revealed-answer` và nối `aria-describedby`); gõ toàn dấu cách vẫn là `unanswered`.

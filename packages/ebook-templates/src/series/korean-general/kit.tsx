@@ -245,9 +245,9 @@ const seriesCoreKit: EbookCoreKit = {
 
   ChapterHeader: SeriesChapterHeader,
 
-  SectionHeading: ({ title, subtitle, translation, badge, level = 2 }) => {
+  SectionHeading: ({ title, subtitle, translation, badge, level = 2, appearance }) => {
     const resolvedSub = subtitle ?? translation
-    if (level === 3 && badge) {
+    if (level === 3 && badge && appearance === 'exercise-number') {
       return (
         <div data-section-level="3" data-numbered-prompt="" className="flex items-start gap-3">
           <span data-exercise-number={badge} className="eb-exercise-number shrink-0">{badge}</span>

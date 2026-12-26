@@ -123,12 +123,18 @@ describe('printed number of an exercise', () => {
 
   it('draws the prompt of an exercise split over two pages as a numbered heading and hides the repeated prompt', async () => {
     const { container } = await draw([
-      { blockId: 'head', kind: 'section-heading', payload: { title: 'READ', level: 3, badge: '2' } },
+      { blockId: 'head', kind: 'section-heading', appearance: 'exercise-number', payload: { title: 'READ', level: 3, badge: '2' } },
       { blockId: 'ex', kind: 'exercise-choice', exerciseVersion: 1, payload: { prompt: 'READ', continuedPrompt: true, items: [choice('i1', 'ONE')] } },
     ])
     expect(container.querySelector('h3')?.textContent).toBe('READ')
     expect(container.querySelector('[data-exercise-number]')?.textContent).toBe('2')
     expect(container.querySelector('[data-continued-prompt="hidden"]')?.className).toBe('sr-only')
+  })
+
+  it('keeps the arrow of a level 3 heading that does not ask for a number, as books 5 and 6 publish it', async () => {
+    const { container } = await draw([{ blockId: 'head', kind: 'section-heading', payload: { title: 'READ', level: 3, badge: '2' } }])
+    expect(container.querySelector('[data-exercise-number]')).toBeNull()
+    expect(container.textContent).toContain('▶')
   })
 
   it('numbers a drill as well', async () => {
