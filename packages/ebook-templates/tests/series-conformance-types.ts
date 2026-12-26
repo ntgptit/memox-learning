@@ -42,7 +42,8 @@ export type SeriesRuleId = (typeof SERIES_RULE_IDS)[number]
  * an allowance, the two rules of ADR-0016 the tree kept from their first day, and the rules whose debt reached zero, each from the
  * change that took its last finding out of the baseline (all 2026-12-26): core-names-book since Core stopped naming any book,
  * core-strategy-from-kit since the aside context and the capsule view left core/strategies, css-specificity-tie and
- * css-dom-coupling since the TOPIK series outranks Core by its selectors and holds on to hooks of Core, not to its tags.
+ * css-dom-coupling since the TOPIK series outranks Core by its selectors and holds on to hooks of Core, not to its tags,
+ * naming-prefix since the Sejong stylesheets pick the boxes of Core by the role Core names on them, not by a utility class.
  */
 export const ABSOLUTE_RULE_IDS: readonly SeriesRuleId[] = [
   'layer-imports',
@@ -54,6 +55,7 @@ export const ABSOLUTE_RULE_IDS: readonly SeriesRuleId[] = [
   'core-strategy-from-kit',
   'css-dom-coupling',
   'css-specificity-tie',
+  'naming-prefix',
   'strategy-flags',
   'book-reads-children',
   'dark-on-light-paper',

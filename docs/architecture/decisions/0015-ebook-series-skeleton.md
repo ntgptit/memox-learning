@@ -108,3 +108,8 @@ Bốn luật dùng chung cơ chế của ADR-0014: vi phạm có sẵn ghi vào 
 ### 2026-12-26: guard là một lệnh trong lint (ADR-0016)
 
 Bốn luật của ADR này giữ nguyên. [ADR-0016](0016-ebook-guard-one-lint-command-and-pattern-rules.md) đổi nơi chúng chạy: lệnh `pnpm --filter @memox/ebook-templates run guard` trong `lint` của package thay cho file test `series-conformance.test.ts`, và lệnh ghi baseline là `pnpm --filter @memox/ebook-templates run guard --update-baseline`. Cùng ADR đó thêm luật `volume-kit-from-door`: tập không chỉ import qua cửa của bộ (`series-door`) mà còn phải nhận kit của bộ nguyên vẹn, không ghép lại trong `index.ts`.
+
+## Cập nhật 2026-12-26: `sejong` đã vào khung
+
+Bộ `sejong` hết nợ ở cả bốn luật của khung (gói G4 của [`docs/plans/ebook-guard-debt-wbs.md`](../../plans/ebook-guard-debt-wbs.md)): 25 file rời vào `model/`, `ui/`, `strategies/`; cửa `index.ts` chỉ nạp phông, nạp `styles/series.css` và export `sejongSeriesKit`; tập `sejong/1` chỉ import cửa. Ba chỗ không phải dời nguyên file: strategy bố cục trang tách khỏi `frames.tsx` thành `strategies/page-layout-strategy.tsx`, hàm tách số đầu câu thành `model/prompt-number.ts`, `block-lookup.ts` thành `ui/block-lookup.tsx` vì giữ một React context. Chỉ còn `korean-grammar-in-use` mang nợ của khung.
+
