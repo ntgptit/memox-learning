@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """PreToolUse hook: a merge into main that changes the repo's rule files asks the owner (owner, 2026-12-26).
 
-The rule files are the ones that decide what a pull request may do: the ebook series guard and its config (ADR-0014),
-the structure checker of the web app, and this hook with its registration. A branch that edits them edits its own
+The rule files are the ones that decide what a pull request may do: the guard of the ebook package with its config (the
+series rules of ADR-0014 and ADR-0015, the layer and pattern rules of ADR-0011 and ADR-0016), the structure checker of the
+web app, and this hook with its registration. A branch that edits them edits its own
 referee, so a Reviewer session's PASS is not enough for that merge: only the owner approves it (AGENTS.md, "Merge và CI").
 
 The hook looks at the two ways a branch reaches main: a pull request merged through GitHub (`gh api -X PUT
@@ -24,7 +25,10 @@ PROTECTED_FILES = {
     ".claude/hooks/rule-files-merge.py",
     ".claude/settings.json",
 }
-PROTECTED_PREFIXES = ("packages/ebook-templates/tests/series-conformance",)
+PROTECTED_PREFIXES = (
+    "packages/ebook-templates/tests/series-conformance",
+    "packages/ebook-templates/tests/architecture-guard",
+)
 
 MERGE_TOOL = "mcp__github__merge_pull_request"
 PR_MERGE_API = re.compile(r"repos/([\w.-]+/[\w.-]+)/pulls/(\d+)/(?:ccr/auto_merge|merge)(?![\w/])")

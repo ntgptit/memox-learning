@@ -78,8 +78,11 @@ class ProtectedTest(unittest.TestCase):
     def test_the_rule_files_are_protected(self):
         files = [
             RULE_FILE,
-            "packages/ebook-templates/tests/series-conformance.test.ts",
+            "packages/ebook-templates/tests/series-conformance-cli.ts",
             "packages/ebook-templates/tests/series-conformance-rules.ts",
+            "packages/ebook-templates/tests/architecture-guard.test.ts",
+            "packages/ebook-templates/tests/architecture-guard-scan.ts",
+            "packages/ebook-templates/tests/architecture-guard-checks.ts",
             "scripts/check-structure.mjs",
             ".claude/hooks/rule-files-merge.py",
             ".claude/settings.json",
@@ -89,7 +92,8 @@ class ProtectedTest(unittest.TestCase):
     def test_the_code_and_the_other_tests_of_a_book_are_not(self):
         files = [
             BOOK_FILE,
-            "packages/ebook-templates/tests/architecture-guard.test.ts",
+            "packages/ebook-templates/tests/schema.test.ts",
+            "packages/ebook-templates/tests/layout/layout-check.mjs",
             "scripts/check-structure.test.mjs",
             "scripts/check-ui.mjs",
             ".claude/hooks/defect-log-stop.py",

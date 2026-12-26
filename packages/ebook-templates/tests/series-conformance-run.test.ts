@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -194,5 +194,15 @@ describe('rewriting the baseline (ADR-0016)', () => {
 
     const grown = treeOnMain({ [CONFIG_FILE]: unlisted }, { [LOOSE_FILE]: 'export const extra = 1\n' })
     expect(failed(updateSeriesBaseline(join(grown, PKG)))).toEqual(['update'])
+  })
+})
+
+describe('where the guard runs', () => {
+  it('is the last thing lint of the package does, so `pnpm lint`, `pnpm check` and the gate all run it', () => {
+    const scripts = (JSON.parse(readFileSync(resolve(import.meta.dirname, '../package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts
+    expect(scripts.guard).toBe('node --experimental-strip-types --no-warnings tests/series-conformance-cli.ts')
+    expect(scripts.lint?.split('&&').map((part) => part.trim())).toEqual(['oxlint --deny-warnings', 'pnpm run --silent guard'])
+    const gate = readFileSync(resolve(import.meta.dirname, '../../../scripts/gate.mjs'), 'utf8')
+    expect(gate).toMatch(/step\('ebook-templates-lint', [^\n]*\['--filter', EBOOK_TEMPLATES, 'run', 'lint'\]/)
   })
 })
