@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  checkRegistryImports,
   checkSeriesDoor,
   checkSeriesLayers,
   checkSeriesLayout,
@@ -169,6 +170,31 @@ describe('the skeleton of a series (ADR-0015)', () => {
       expect(checkSeriesDoor('src/volumes/demo/vol-1/manifest.ts', "import { DEMO_CARD_TYPE_ID } from '../../../series/demo/schema.ts'\nimport { CORE } from '../../../core/schema/index.ts'\n")).toEqual([])
       expect(checkSeriesDoor('src/volumes/demo/vol-1/styles/palette.css', '[data-book="demo/vol-1"] { --eb-accent: #123; }\n')).toEqual([])
       expect(checkSeriesDoor('src/series/demo/kit.tsx', "import { DemoBanner } from './ui/banner.tsx'\n")).toEqual([])
+    })
+  })
+
+  describe('series-door: the registry', () => {
+    const REGISTRY = 'src/volumes/registry.ts'
+    const CLEAN = "import type { EbookVolumeManifest } from '../core/kit/contract.ts'\nimport { manifest } from './demo/vol-1/manifest.ts'\n\nexport const load = async () => (await import('./demo/vol-1/index.ts')).volume\nexport const manifests: EbookVolumeManifest[] = [manifest]\n"
+
+    it('accepts Core, the manifest of a volume at once and the index.ts of a volume through import()', () => {
+      expect(checkRegistryImports(REGISTRY, CLEAN)).toEqual([])
+    })
+
+    it('checks registry.ts only', () => {
+      expect(checkRegistryImports('src/volumes/demo/vol-1/index.ts', "import '../../series/demo/kit.tsx'\n")).toEqual([])
+    })
+
+    it.each<[string, string, RegExp]>([
+      ['a file of a series, loaded with every book', "import '../series/demo/kit.tsx'\n", /^src\/volumes\/registry\.ts: imports "\.\.\/series\/demo\/kit\.tsx"; the registry reaches a series only through its volumes/],
+      ['the door of a series', "import { demoSeriesKit } from '../series/demo/index.ts'\n", /the registry reaches a series only through its volumes/],
+      ['a file of a series through import()', "export const kit = () => import('../series/demo/kit.tsx')\n", /the registry reaches a series only through its volumes/],
+      ['the index.ts of a volume at once, which loads its kit with every book', "import './demo/vol-1/index.ts'\n", /^src\/volumes\/registry\.ts: imports "\.\/demo\/vol-1\/index\.ts" at once; the registry loads the manifest\.ts of a volume at once and its index\.ts through import\(\)/],
+      ['the palette of a volume', "import './demo/vol-1/styles/palette.css'\n", /at once; the registry loads the manifest\.ts of a volume at once/],
+      ['a manifest through import()', "export const late = () => import('./demo/vol-1/manifest.ts')\n", /through import\(\); the registry loads the manifest\.ts of a volume at once and its index\.ts through import\(\)/],
+      ['a package', "import { z } from 'zod'\n", /^src\/volumes\/registry\.ts: imports "zod"; the registry imports only Core and the volumes/],
+    ])('rejects %s', (_name, extra, message) => {
+      expect(checkRegistryImports(REGISTRY, CLEAN + extra)).toEqual([expect.stringMatching(message)])
     })
   })
 

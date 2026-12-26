@@ -108,6 +108,21 @@ export function addedSince(now: SeriesViolations, before: SeriesViolations, exce
   return compareTotals(totals(now), totals(before))
 }
 
+/**
+ * What a rewritten baseline is held to, by rule and by series: the baseline of the file, and, for a rule the file does not
+ * list yet (a rule the guard has just gained), what the tree the branch left main with holds under that rule. With no such
+ * tree (`atBranchPoint` null) a new rule has no first numbers to take, and is returned in `unseeded`.
+ */
+export function baselineCeiling(baseline: Partial<Counts>, atBranchPoint: Counts | null): { ceiling: Counts; unseeded: SeriesRuleId[] } {
+  const listed = (rule: SeriesRuleId) => baseline[rule] !== undefined
+  const fromFile = totalsBySeries(Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, baseline[rule] ?? {}])) as Counts)
+  const fromMain = atBranchPoint === null ? null : totalsBySeries(atBranchPoint)
+  return {
+    ceiling: Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, listed(rule) ? fromFile[rule] : (fromMain?.[rule] ?? {})])) as Counts,
+    unseeded: fromMain === null ? SERIES_RULE_IDS.filter((rule) => !listed(rule)) : [],
+  }
+}
+
 export function compareTotals(now: Counts, before: Counts): string[] {
   const grew: string[] = []
   for (const rule of SERIES_RULE_IDS) {

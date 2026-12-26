@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { type SeriesConformanceScan, collectSeriesConformance } from './series-conformance-checks.ts'
-import { addedSince, applyExceptions, compareTotals, compareWithBaseline, countByPath, overgrownBookFiles, totalsBySeries, unregisteredSeries, validateExceptions } from './series-conformance-compare.ts'
+import { addedSince, applyExceptions, baselineCeiling, compareTotals, compareWithBaseline, countByPath, overgrownBookFiles, totalsBySeries, unregisteredSeries, validateExceptions } from './series-conformance-compare.ts'
 import { checkPrefixRegistry } from './series-conformance-rules.ts'
 import { SERIES_RULE_IDS, type SeriesConformanceConfig, type SeriesViolations } from './series-conformance-types.ts'
 
@@ -99,8 +99,11 @@ describe('series conformance (ADR-0014)', () => {
   })
 
   if (updateBaseline) {
-    it('rewrites the baseline: counts may move between the files of a series, the total of a series never grows', () => {
-      const grew = compareTotals(totalsBySeries(actual), totalsBySeries(config.baseline))
+    it('rewrites the baseline: counts may move between the files of a series, the total of a series never grows, and a rule the file does not list yet starts from what main holds under it', () => {
+      const onMain = branchPoint.state === 'found' ? applyExceptions(branchPoint.scan.violations, branchPoint.exceptions) : null
+      const { ceiling, unseeded } = baselineCeiling(config.baseline, onMain && (Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, countByPath(onMain[rule])])) as SeriesConformanceConfig['baseline']))
+      expect(unseeded, `a rule new to the baseline takes its first numbers from the tree of ${BASE_REF}, which could not be read`).toEqual([])
+      const grew = compareTotals(totalsBySeries(actual), ceiling)
       expect(grew, 'a baseline never grows: fix the violation, or add an exception with an ADR (ADR-0014)').toEqual([])
       writeFileSync(configFile, `${JSON.stringify({ ...config, baseline: actual }, null, 2)}\n`)
     })

@@ -1,7 +1,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { compareTotals, compareWithBaseline, totalsBySeries } from './series-conformance-compare.ts'
+import { baselineCeiling, compareTotals, compareWithBaseline, totalsBySeries } from './series-conformance-compare.ts'
 import { checkCoreClassNames, checkNamingPrefix, checkSeriesTargetsOneVolume, checkVolumeCssTokensOnly, checkVolumeFile, checkVolumeImports, checkVolumeTokenTable } from './series-conformance-rules.ts'
 import { SERIES_RULE_IDS, type SeriesConformanceConfig } from './series-conformance-types.ts'
 
@@ -174,5 +174,26 @@ describe('series conformance (ADR-0014): the rules, each on a sample', () => {
 
     const grown = actualOf({ 'volume-files': { 'src/volumes/demo/vol-1/kit/a.tsx': 4, 'src/series/other/x.css': 4, 'src/core/styles/a.css': 1 }, 'naming-prefix': { 'src/series/new/x.css': 1 } })
     expect(compareTotals(totalsBySeries(grown), totalsBySeries(before))).toEqual(['naming-prefix: new: was 0, now 1', 'volume-files: demo: was 3, now 4'])
+  })
+
+  it('holds a rewritten baseline to the file, and a rule the file does not list yet to what the tree of main holds under it', () => {
+    const { 'series-layout': _unlisted, ...file } = actualOf({ 'volume-files': { 'src/volumes/demo/vol-1/kit/a.tsx': 2 } })
+    const onMain = actualOf({ 'volume-files': { 'src/volumes/demo/vol-1/kit/a.tsx': 9 }, 'series-layout': { 'src/series/demo/a.tsx': 2, 'src/series/demo/b.tsx': 1, 'src/series/other/x.css': 4 } })
+
+    const { ceiling, unseeded } = baselineCeiling(file, onMain)
+    expect(unseeded).toEqual([])
+    expect(ceiling['volume-files']).toEqual({ demo: 2 })
+    expect(ceiling['series-layout']).toEqual({ demo: 3, other: 4 })
+
+    const cleaned = totalsBySeries(actualOf({ 'volume-files': { 'src/volumes/demo/vol-1/kit/a.tsx': 2 }, 'series-layout': { 'src/series/other/y.css': 4 } }))
+    expect(compareTotals(cleaned, ceiling)).toEqual([])
+    const grown = totalsBySeries(actualOf({ 'volume-files': { 'src/volumes/demo/vol-1/kit/a.tsx': 3 }, 'series-layout': { 'src/series/demo/a.tsx': 4, 'src/series/fresh/a.tsx': 1 } }))
+    expect(compareTotals(grown, ceiling)).toEqual(['series-layout: demo: was 3, now 4', 'series-layout: fresh: was 0, now 1', 'volume-files: demo: was 2, now 3'])
+  })
+
+  it('gives a rule new to the baseline no first numbers when the tree of main cannot be read', () => {
+    const { 'series-layout': _unlisted, ...file } = actualOf({})
+    expect(baselineCeiling(file, null).unseeded).toEqual(['series-layout'])
+    expect(baselineCeiling(actualOf({}), null).unseeded).toEqual([])
   })
 })

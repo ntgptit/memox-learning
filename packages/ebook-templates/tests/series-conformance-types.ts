@@ -5,6 +5,10 @@ export const SERIES_RULE_IDS = [
   'volume-token-table',
   'naming-prefix',
   'series-targets-one-volume',
+  'series-layout',
+  'series-door',
+  'series-layers',
+  'series-names',
 ] as const
 
 export type SeriesRuleId = (typeof SERIES_RULE_IDS)[number]

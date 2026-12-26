@@ -466,6 +466,24 @@ export function extractSpecifiers(source: string): Array<{ specifier: string; dy
   return results
 }
 
+/**
+ * Imports the boundary checks cannot follow, which would let a file reach across Core, a series or a volume unseen:
+ * an import() whose target is not one plain string, import.meta.glob, and in CSS an @import of anything but a file of its own folder.
+ */
+export function checkImportsCanBeFollowed(relPath: string, source: string): string[] {
+  if (relPath.endsWith('.css')) {
+    return [...source.replace(/\/\*[\s\S]*?\*\//g, ' ').matchAll(/@import\s+([^;]+);/g)]
+      .map((match) => match[1]!.trim())
+      .filter((target) => !/^(['"])\.\/[\w.-]+\.css\1$/.test(target))
+      .map((target) => `${relPath}: has @import ${target}; a stylesheet imports only files of its own folder (@import './name.css')`)
+  }
+  const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ' ')
+  const violations: string[] = []
+  if (/(?<![.\w$])import\s*\(\s*(?!(['"])[^'"\n]*\1\s*\))/.test(code)) violations.push(`${relPath}: has an import() whose target is not one plain string; the guards follow only the imports they can read`)
+  if (/\bimport\.meta\.glob\b/.test(code)) violations.push(`${relPath}: uses import.meta.glob; the guards follow only the imports they can read`)
+  return violations
+}
+
 export function countFileLines(filePath: string): number {
   return readFileSync(filePath, 'utf8').split(/\r?\n/).length
 }

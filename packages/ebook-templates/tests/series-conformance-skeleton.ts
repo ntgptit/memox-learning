@@ -119,6 +119,30 @@ export function checkSeriesDoor(rel: string, source: string): string[] {
   return violations
 }
 
+const REGISTRY = 'src/volumes/registry.ts'
+const REGISTRY_LOADS = 'the registry loads the manifest.ts of a volume at once and its index.ts through import(), so that no kit is loaded before its book is opened'
+
+/** registry.ts, the one file every new book edits, reaches a book only through the two files of its volume: never a series, never a whole volume at once. */
+export function checkRegistryImports(rel: string, source: string): string[] {
+  if (rel !== REGISTRY) return []
+  const violations: string[] = []
+  for (const { specifier, dynamic } of extractSpecifiers(source)) {
+    if (!specifier.startsWith('.')) {
+      violations.push(`${rel}: imports "${specifier}"; the registry imports only Core and the volumes`)
+      continue
+    }
+    const target = posix.normalize(posix.join(posix.dirname(rel), specifier))
+    if (target.startsWith('src/core/')) continue
+    if (target.startsWith('src/series/')) {
+      violations.push(`${rel}: imports "${specifier}"; the registry reaches a series only through its volumes`)
+      continue
+    }
+    if (volumeRef(target)?.inner === (dynamic ? 'index.ts' : 'manifest.ts')) continue
+    violations.push(`${rel}: imports "${specifier}" ${dynamic ? 'through import()' : 'at once'}; ${REGISTRY_LOADS}`)
+  }
+  return violations
+}
+
 function withoutComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
 }

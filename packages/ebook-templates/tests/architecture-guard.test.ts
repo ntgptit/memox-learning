@@ -10,6 +10,7 @@ import {
   checkAppearanceInterpretationAst,
   checkBookCssDomCoupling,
   checkCorePrivateTokens,
+  checkImportsCanBeFollowed,
   checkLineCountCap,
   checkSeriesNoChildPropsAccessAst,
   checkStrategyBooleanMembersAst,
@@ -569,5 +570,27 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
         expect(typeof strat?.id, `${name}: strategies.${strategyKey}.id must be string`).toBe('string')
       }
     }
+  })
+
+  it('follows every import of src/: no computed import(), no import.meta.glob, no @import that leaves its folder', () => {
+    const code = (source: string) => checkImportsCanBeFollowed('src/series/demo/ui/a.tsx', source)
+    expect(code("import { a } from './a.ts'\nexport const lazy = () => import('./b.ts')\nexport type Node = import('react').ReactNode\n")).toEqual([])
+    expect(code('// import(name) and import.meta.glob are named in a comment only\nexport const a = 1\n')).toEqual([])
+    expect(code('export const lazy = (name: string) => import(`./${name}.ts`)\n')).toEqual([expect.stringContaining('has an import() whose target is not one plain string')])
+    expect(code("export const lazy = (name: string) => import('./' + name)\n")).toHaveLength(1)
+    expect(code('export const kit = await import(`../kit.tsx`)\n')).toHaveLength(1)
+    expect(code("export const parts = import.meta.glob('./*.tsx', { eager: true })\n")).toEqual([expect.stringContaining('uses import.meta.glob')])
+
+    const css = (source: string) => checkImportsCanBeFollowed('src/series/demo/styles/series.css', source)
+    expect(css("@import './page.css';\n@import \"./blocks.css\";\n/* @import '../../other/styles/series.css'; */\n.demo-a { color: red; }\n")).toEqual([])
+    expect(css("@import '../../other/styles/series.css';\n")).toEqual([expect.stringContaining("has @import '../../other/styles/series.css'")])
+    expect(css("@import url('./page.css');\n")).toHaveLength(1)
+    expect(css("@import './sub/page.css';\n")).toHaveLength(1)
+    expect(css("@import '@fontsource/hi-melody/400.css';\n")).toHaveLength(1)
+
+    const violations = walk(srcRoot)
+      .filter((file) => CODE_EXT.has(extname(file)) || extname(file) === '.css')
+      .flatMap((file) => checkImportsCanBeFollowed(formatRel(pkgRoot, file), readFileSync(file, 'utf8')))
+    expect(violations).toEqual([])
   })
 })

@@ -15,10 +15,13 @@ import {
   checkVolumeTokenTable,
   volumeRef,
 } from './series-conformance-rules.ts'
+import { checkRegistryImports, checkSeriesDoor, checkSeriesLayers, checkSeriesLayout, checkSeriesNames, strategySlotsOf } from './series-conformance-skeleton.ts'
 import { SERIES_RULE_IDS, type SeriesViolations } from './series-conformance-types.ts'
 
 const CODE_RE = /\.(?:tsx?|jsx?|mjs|cjs)$/
 const BOOK_FILE_RE = /^src\/(?:series|volumes)\/.+\.(?:css|tsx?)$/
+/** Where Core names the strategies a kit may fill; a file in strategies/ of a series is named after one of them (ADR-0015). */
+const STRATEGY_CONTRACTS = 'src/core/strategies/contracts.ts'
 
 function lineCount(text: string): number {
   return text.split('\n').length - (text.endsWith('\n') ? 1 : 0)
@@ -68,9 +71,11 @@ export function collectSeriesConformance(pkgRoot: string, classPrefix: Readonly<
   const isCss = (file: SourceFile) => file.rel.endsWith('.css')
   const isCode = (file: SourceFile) => CODE_RE.test(file.rel)
   const coreSources = files.filter((file) => file.rel.startsWith('src/core/') && (isCss(file) || isCode(file)))
+  const strategySlots = strategySlotsOf(files.find((file) => file.rel === STRATEGY_CONTRACTS)?.text ?? '')
 
   for (const file of files) {
     if (file.rel.startsWith('src/volumes/') && volumeRef(file.rel) === null) violations['volume-files'].push(...checkVolumeFile(file.rel))
+    violations['series-door'].push(...checkRegistryImports(file.rel, file.text))
   }
   for (const file of coreSources.filter(isCss)) {
     violations['naming-prefix'].push(...checkCoreClassNames(file.rel, file.text))
@@ -82,6 +87,14 @@ export function collectSeriesConformance(pkgRoot: string, classPrefix: Readonly<
     const volumeFiles = files.filter((file) => volumeRef(file.rel)?.series === name)
     const prefix = classPrefix[name]
 
+    const seriesDir = `src/series/${name}/`
+    const everySeriesFile = files.filter((file) => file.rel.startsWith(seriesDir))
+    for (const file of everySeriesFile) {
+      violations['series-layout'].push(...checkSeriesLayout(file.rel))
+      if (isCode(file)) violations['series-layers'].push(...checkSeriesLayers(file.rel, file.text))
+    }
+    violations['series-names'].push(...checkSeriesNames({ series: name, files: new Map(everySeriesFile.map((file) => [file.rel.slice(seriesDir.length), file.text])), strategySlots }))
+
     const volumes = series.get(name) ?? []
     for (const file of seriesFiles) violations['series-targets-one-volume'].push(...checkSeriesTargetsOneVolume(file.rel, file.text, name, volumes))
     if (prefix !== undefined) {
@@ -91,6 +104,7 @@ export function collectSeriesConformance(pkgRoot: string, classPrefix: Readonly<
       violations['volume-files'].push(...checkVolumeFile(file.rel))
       if (isCss(file)) violations['volume-css-tokens-only'].push(...checkVolumeCssTokensOnly(file.rel, file.text))
       if (isCode(file)) violations['volume-imports'].push(...checkVolumeImports(file.rel, file.text))
+      if (isCode(file)) violations['series-door'].push(...checkSeriesDoor(file.rel, file.text))
     }
     const sharedSources = [...coreSources, ...seriesFiles].map((file) => file.text)
     for (const volume of volumes) {
@@ -107,6 +121,9 @@ export function collectSeriesConformance(pkgRoot: string, classPrefix: Readonly<
     violations,
     sizes: Object.fromEntries(files.filter((file) => BOOK_FILE_RE.test(file.rel)).map((file) => [file.rel, lineCount(file.text)])),
     layout: checkSourceLayout(files.map((file) => file.rel), series),
-    problems: checkPrefixRegistry(seriesKeys, classPrefix),
+    problems: [
+      ...checkPrefixRegistry(seriesKeys, classPrefix),
+      ...(strategySlots.length === 0 ? [`${STRATEGY_CONTRACTS}: no key of interface EbookStrategies could be read; the names of the files in strategies/ are checked against them`] : []),
+    ],
   }
 }
