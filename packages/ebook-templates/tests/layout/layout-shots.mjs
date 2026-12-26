@@ -5,7 +5,7 @@
 //   pnpm --filter @memox/ebook-templates run shots --compare-orders <dir> [--books a,b]
 //   pnpm --filter @memox/ebook-templates run shots --equivalent <pairs.json> --out <dir> [--reuse]
 // A run draws every book in light and dark, at every width, with the stylesheets in the order the build loads them (normal) and
-// with the stylesheets of the lazy chunks moved to the top of <head> (reversed), the order the web app has been seen to use.
+// with the stylesheets in the opposite order (reversed): the lazy chunk of a book ahead of Core, a palette ahead of its series.
 // --equivalent reads [{ "book", "before", "after" }] and checks that both selectors pick the very same elements of that book.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -17,6 +17,7 @@ import { APP_DIR, browserLaunchOptions, requirePlaywright } from '../../../../sc
 
 import { LAYOUT_BOOKS } from './books.mjs'
 import { compareOrders, compareShotIndexes, shotKey } from './shot-index.ts'
+import { reverseStylesheets } from './state-styles.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const CWD = process.env.INIT_CWD ?? process.cwd()
@@ -112,12 +113,7 @@ async function openBook(book, scheme, order) {
   await settle(page)
   if (errors.length > 0) throw new Error(`${book}: ${errors.join(' | ')}`)
   if (order === 'reversed') {
-    const sheets = await page.evaluate(() => {
-      const name = (sheet) => (sheet.getAttribute('href') ?? '<style>').replace(/^.*\//, '')
-      const before = [...document.head.querySelectorAll('link[rel="stylesheet"], style')]
-      for (const sheet of before.slice(1).reverse()) document.head.insertBefore(sheet, document.head.firstChild)
-      return { before: before.map(name), after: [...document.head.querySelectorAll('link[rel="stylesheet"], style')].map(name) }
-    })
+    const sheets = await reverseStylesheets(page)
     if (sheets.before.length < 2) throw new Error(`${book}: one stylesheet only, so there is no order to reverse`)
     if (scheme === 'light') console.log(`${book}: stylesheets ${sheets.before.join(', ')}; reversed to ${sheets.after.join(', ')}`)
   }

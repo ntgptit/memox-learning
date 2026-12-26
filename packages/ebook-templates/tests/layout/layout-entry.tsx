@@ -21,12 +21,13 @@ import { loadVolumeDefinition } from '../../src/volumes/registry.ts'
 
 import { LAYOUT_ASSETS, LAYOUT_PAGE, LAYOUT_TRANSLATIONS_VI } from './layout-document.ts'
 import { SEJONG_LAYOUT_DOCUMENT, SEJONG_LAYOUT_TRANSLATIONS_VI, SEJONG_LAYOUT_WRONG_ANSWERS } from './sejong-layout-document.ts'
+import { TOPIK_LAYOUT_ANSWERS, TOPIK_LAYOUT_PAGES } from './topik-layout-pages.ts'
 
 const templateKey = new URLSearchParams(location.search).get('book') ?? 'korean-general/book-1'
 const isTopik = templateKey.startsWith('topik/')
 const isSejong = templateKey.startsWith('sejong/')
 const base = isSejong ? SEJONG_LAYOUT_DOCUMENT : isTopik ? TOPIK_RECIPE_SHOWCASE_DOCUMENT : KOREAN_GENERAL_UNIT1_DOCUMENT
-const extraPages = isSejong || isTopik ? [] : [BOOK3_ARTIFACT_PAGE, BOOK456_SCHEMA_A_PAGE, BOOK456_SCHEMA_B_PAGE, BOOK456_ARTIFACT_PAGE]
+const extraPages = isSejong ? [] : isTopik ? TOPIK_LAYOUT_PAGES : [BOOK3_ARTIFACT_PAGE, BOOK456_SCHEMA_A_PAGE, BOOK456_SCHEMA_B_PAGE, BOOK456_ARTIFACT_PAGE]
 
 const chapter: EbookChapterDocument = {
   ...base,
@@ -68,7 +69,7 @@ const host: EbookRuntimeHost = {
     Textarea: () => null,
   },
   resolveMediaUrl: picture,
-  answers: isSejong ? SEJONG_LAYOUT_WRONG_ANSWERS : {},
+  answers: isSejong ? SEJONG_LAYOUT_WRONG_ANSWERS : isTopik ? TOPIK_LAYOUT_ANSWERS : {},
   onAnswerChange: ignore,
   onCheckBlock: ignore,
   onRequestResetBlock: ignore,

@@ -11,6 +11,7 @@ import { APP_DIR, browserLaunchOptions, requirePlaywright } from '../../../../sc
 import { collectReadingReport, READING_RULES } from '../../../../tools/ebook-pipeline/reading-rules.mjs'
 
 import { LAYOUT_BOOKS } from './books.mjs'
+import { collectStateStyles } from './state-styles.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '../../../..')
@@ -154,6 +155,7 @@ try {
       }
       if (shots !== undefined) await page.locator('[data-page-id="layout-guard"]').screenshot({ path: join(shots, `${book.replaceAll('/', '-')}-${String(width)}.png`) })
     }
+    failures.push(...(await collectStateStyles(page, book)))
     await page.close()
     if (book.startsWith('sejong/')) {
       const cCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', colorScheme: 'light', contrast: 'more' })
