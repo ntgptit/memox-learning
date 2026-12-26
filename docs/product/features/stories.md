@@ -4,7 +4,7 @@
 
 > **Nhớ chỗ đang đọc (M28, chủ dự án duyệt RP1–RP6 2026-12-13):** STY-16..19, AC-ST16..AC-ST23; sửa STY-12, STY-13. Kế hoạch: [`2026-12-13-stories-reading-position.md`](../../plans/2026-12-13-stories-reading-position.md). Đã cài đặt 2026-12-13 (§14 I71–I77); AC-ST23 BLOCKED tới khi thử trên Android thật.
 
-> **Bản ngôn ngữ (M42, chủ dự án duyệt thiết kế 2026-12-26, đang cài đặt):** [`stories-editions.md`](stories-editions.md) cho đọc trọn vẹn một truyện bằng bất kỳ ngôn ngữ nào đã dịch. Phần đọc là bảng `story_chapter_editions` (mỗi chương, mỗi ngôn ngữ một tài liệu), dựng lại từ các bảng theo đoạn của tài liệu này; luật STY-90–STY-103 thay một phần STY-51, STY-71, STY-74, STY-79 khi WP tương ứng lên production (WBS 42.1–42.5).
+> **Bản ngôn ngữ (M42, chủ dự án duyệt thiết kế 2026-12-26, đang cài đặt):** [`stories-editions.md`](stories-editions.md) cho đọc trọn vẹn một truyện bằng bất kỳ ngôn ngữ nào đã dịch. Phần đọc là một tài liệu cho mỗi chương, mỗi ngôn ngữ, dựng lại từ các bảng theo đoạn của tài liệu này: chữ nằm ở R2, bảng `story_chapter_editions` chỉ giữ chỉ mục (băm, số byte, bản đã phát hành); luật STY-90–STY-105 thay một phần STY-51, STY-71, STY-74, STY-79 khi WP tương ứng lên production (WBS 42.1–42.6).
 
 > **Đa ngôn ngữ (M25, đã cài đặt 2026-12-12, WBS 25.1–25.8):** [`stories-multilingual.md`](stories-multilingual.md) cho một truyện nhiều ngôn ngữ dịch. Luật STY-70–STY-89 ở tài liệu đó thay một phần ST12, STY-05, STY-50, STY-51, STY-55, STY-56, STY-60, STY-65, STY-66, STY-67 (đánh dấu "Thay một phần" ngay tại từng luật dưới đây); quyết định khi cài đặt ở §12, I59 trở đi. Bước thu hẹp (WBS 25.8: xoá `stories.translation_language_id`, `story_glossary_terms.meaning`) đã áp lên production 2026-12-12.
 
