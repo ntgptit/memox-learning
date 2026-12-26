@@ -1,0 +1,96 @@
+id: 2026-12-26-ebook-file-size-cap-covered-one-series
+analysis_version: 2
+title: "Luật cỡ file 300 dòng của ebook chỉ phủ một bộ: file của series và tập khác phình không ai chặn (kit 463 dòng, CSS 679 dòng)"
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [ebooks]
+class: verification-gap
+pattern: verification-scope-gap
+symptom: |
+  Đếm dòng mọi file `.css`, `.ts`, `.tsx` dưới `packages/ebook-templates/src`: 8 file của series và tập vượt 300 dòng
+  (`volumes/topik/topik-2-recipe/kit/recipe.css` 679, `kit.tsx` 487, `ranking-table.tsx` 331;
+  `volumes/korean-grammar-in-use/beginner/styles/palette.css` 465, `beginner/kit/kit.tsx` 317, `advanced/kit/kit.tsx` 302;
+  `series/korean-general/kit.tsx` 463, `hangeul-strokes.tsx` 362) và không file nào trong đó có luật cỡ. ADR-0014 dồn mọi hình của
+  bộ nhiều tập về `series/<bộ>/`, nên các file series lớn dần theo từng cuốn sách mà gate vẫn xanh. Cùng lượt đo: 10 file của Core
+  trên 300 dòng cũng không có mức (`core/schema/blocks.ts` 2.126), và hai file guard vừa viết trong PR 76 dài 554 và 515 dòng.
+detection: |
+  Chủ dự án hỏi trong lúc siết guard. Chạy một script đếm dòng mọi file dưới `src`, đánh dấu file nào khớp bộ lọc của G-c trong
+  `tests/architecture-guard.test.ts`: 22 file trên 300 dòng, 4 file có luật (đều ở `core/blocks`, `core/strategies`).
+direct_cause: |
+  Bộ lọc của G-c viết cứng bốn chỗ: `src/core/blocks/`, `src/core/strategies/`, `src/core/primitives/book-cue-table.tsx` và
+  `src/series/korean-grammar-in-use/`. Bộ khác (`series/korean-general`), mọi `volumes/**` và phần còn lại của Core nằm ngoài.
+why_chain:
+  - "G-c được viết trong đợt tách kit của KGIU, nên phạm vi của nó là 'những thư mục vừa tách', không phải 'mọi mã của sách'."
+  - "ADR-0014 thêm luật về hướng (hình dồn về series) mà không xét hệ quả về cỡ: luật làm file series lớn lên, và không có luật cỡ nào ở đó."
+  - "Lượt rà 'guard viết cứng tên bộ' của mục 2026-12-26-ebook-series-guard-bypassable-when-adding-book chỉ tìm mẫu `kgiu-|topik\\/|korean-general\\/` trong `tests/*-checks.ts`; đường dẫn `korean-grammar-in-use/` nằm trong `architecture-guard.test.ts` nên không hiện ra, cùng với danh sách `kgiu|tr|kg|topik` trong `collectPrivateStyleTokens`."
+  - "Quy trình: phạm vi của một guard được khai bằng danh sách thư mục có tên bộ, và không có phép đo nào hỏi 'luật này phủ bao nhiêu file của vùng nó nói tới'; công thức tìm chỗ tương tự viết theo chuỗi đã thấy chứ không theo câu hỏi đó."
+root_cause: |
+  Phạm vi guard là một danh sách tên viết tay: thêm bộ, hay thêm luật dồn mã về một chỗ, không làm phạm vi đổi theo, và không
+  phép đo nào báo phần chưa phủ.
+fix: |
+  Luật 9 của ADR-0014 trong `tests/series-conformance-compare.ts` (`overgrownBookFiles`): mọi file code và CSS dưới `src/series/`
+  và `src/volumes/` không quá 300 dòng; file đã dài hơn thì mức là số dòng của chính file đó trên cây mã `main` ở điểm rẽ nhánh,
+  nên không có bảng số nào để nhánh tự nâng. File ở đường dẫn mới không thừa kế mức. `collectPrivateStyleTokens` của G-a dựng
+  danh sách thuộc tính `data-…` riêng của sách từ tiền tố và tên thư mục của các bộ thay cho `kgiu|tr|kg|topik` viết cứng.
+  Hai file guard của PR 76 tách theo trách nhiệm trong một commit riêng, không đổi hành vi: mã luật thành năm file (24 đến 213
+  dòng), test thành ba file (143, 164, 207 dòng).
+reported: |
+  Có file nào làm phình quá lớn, gây khó validate không?
+escape: |
+  Gate xanh vì G-c chỉ đo bốn chỗ nó liệt kê. Lượt thử phá 27 kịch bản của PR 76 chỉ hỏi "đặt hình sai chỗ", không hỏi "đặt đúng
+  chỗ nhưng gom vào một file". Bản tự review của tôi không đếm dòng, kể cả cho hai file guard tôi vừa viết.
+regression:
+  risk: medium
+  affected: "Mọi thay đổi dưới src/series và src/volumes của packages/ebook-templates: 8 file đang trên 300 dòng không được dài thêm (nhánh đang làm dở thêm dòng vào các file đó sẽ đỏ ở gate sau khi gộp main, phải tách file trước); file mới phải vừa 300 dòng. G-a: tập thuộc tính riêng thu được trên cây mã thật không đổi (26 trước, 26 sau)."
+  verified: "Trên cây mã thật: thêm 2 dòng vào series/korean-general/kit.tsx thì đỏ, file mới 301 dòng trong series thì đỏ, trả lại thì xanh; hai test trên cây mã dựng riêng; toàn bộ test của @memox/ebook-templates."
+  ref: packages/ebook-templates/tests/series-conformance.test.ts
+similar:
+  query: "node: đếm dòng mọi file .css/.ts/.tsx dưới packages/ebook-templates/src, đánh dấu file khớp bộ lọc G-c; rg -n \"korean-grammar-in-use|korean-general|topik\" packages/ebook-templates/tests/*guard*.ts packages/ebook-templates/tests/series-conformance*.ts (guard nào lấy phạm vi bằng tên bộ); wc -l trên các file luật."
+  results:
+    - where: packages/ebook-templates/src/series
+      action: fixed
+      note: "2 file trên 300 dòng (kit.tsx 463, hangeul-strokes.tsx 362), trước đây không luật nào đo. Luật 9 giữ ở số dòng hiện có."
+      ref: packages/ebook-templates/tests/series-conformance.test.ts
+    - where: packages/ebook-templates/src/volumes
+      action: fixed
+      note: "6 file trên 300 dòng (TOPIK 679, 487, 331; KGIU 465, 317, 302). Luật 9 giữ ở số dòng hiện có; kit của TOPIK chuyển lên series thì phải tách vì đường dẫn mới không thừa kế mức."
+      ref: packages/ebook-templates/tests/series-conformance.test.ts
+    - where: packages/ebook-templates/tests/architecture-guard-checks.ts
+      action: fixed
+      note: "`collectPrivateStyleTokens` chỉ thu `[data-(kgiu|tr|kg|topik)-…]`: Core nêu thuộc tính riêng của một bộ thêm sau thì G-a không thấy. Nay dựng từ classPrefix và tên thư mục; có test với bộ `yonsei`."
+      ref: packages/ebook-templates/tests/architecture-guard.test.ts
+    - where: packages/ebook-templates/tests/series-conformance-checks.ts
+      action: fixed
+      note: "Hai file guard viết trong PR 76 dài 554 và 515 dòng, và từ nay là file luật chủ dự án phải tự duyệt. Tách thành series-conformance-{types,css,rules,compare,checks}.ts và ba file test; đối chiếu trước và sau: 32 tên test và 128 câu expect giống hệt, mã luật giống từng dòng (chỉ khác import)."
+      ref: packages/ebook-templates/tests/series-conformance-rules.ts
+    - where: packages/ebook-templates/src/core
+      action: follow_up
+      note: "10 file trên 300 dòng ngoài phạm vi G-c (schema/blocks.ts 2.126, styles/primitives.css 1.156, schema/document.ts 1.066, study-guide/context.tsx 623, schema/grading.ts 603…). Mở rộng G-c ra cả Core sẽ chặn việc thêm kiểu khối vào blocks.ts cho tới khi tách file, nên đó là quyết định của chủ dự án; đã ghi ở mục giới hạn của ADR-0014 và báo trong phiên."
+      ref: docs/architecture/decisions/0014-ebook-series-conformance.md
+    - where: scripts/check-structure.mjs
+      action: not_applicable
+      note: "Đã đo: 551 dòng, một file cho mọi luật cấu trúc của repo, có từ trước PR 76 (PR chỉ thêm BK1). Không thuộc mã sách; file luật này nay chỉ vào main khi chủ dự án duyệt nên cỡ của nó được báo cho chủ dự án, không tự tách trong PR này."
+prevention:
+  - type: guard
+    what: "Test `lets no file of a series or a volume grow past 300 lines…` so số dòng mọi file code và CSS của series và tập với cây mã của main; không có bảng số trên nhánh."
+    ref: packages/ebook-templates/tests/series-conformance.test.ts
+  - type: test
+    what: "Hai ca trên cây mã dựng riêng: mức 300 và mức thừa kế từ main; chỉ đo file của sách, không đo Core. Một ca G-a với bộ thêm sau (`yonsei`, tiền tố `ys-`)."
+    ref: packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
+  - type: process
+    what: "Khi viết hay sửa một guard có phạm vi là thư mục: đo số file của vùng nó nói tới mà bộ lọc thật sự phủ, ghi con số vào báo cáo; tìm chỗ tương tự bằng câu hỏi 'guard nào lấy phạm vi bằng tên viết tay', trên mọi file test chứ không riêng `*-checks.ts`."
+files:
+  - packages/ebook-templates/tests/series-conformance-checks.ts
+  - packages/ebook-templates/tests/series-conformance-compare.ts
+  - packages/ebook-templates/tests/series-conformance-rules.ts
+  - packages/ebook-templates/tests/series-conformance.test.ts
+  - packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
+  - packages/ebook-templates/tests/architecture-guard-checks.ts
+  - packages/ebook-templates/tests/architecture-guard.test.ts
+  - docs/architecture/decisions/0014-ebook-series-conformance.md
+refs:
+  - "PR #76"
+  - "ADR-0014"
+tags: [ebooks, architecture-guard, series-conformance, file-size, line-cap]

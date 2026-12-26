@@ -1,0 +1,121 @@
+id: 2026-12-26-ebook-series-guard-bypassable-when-adding-book
+analysis_version: 2
+title: "Guard tập theo bộ (ADR-0014) bản đầu còn bảy đường vòng khi thêm sách: thư mục mới, đọc templateKey, component trong index.ts, Core, baseline và ngoại lệ tự sửa, CSS ở web"
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: verification-gap
+pattern: verification-scope-gap
+symptom: |
+  Guard `series-conformance` vừa viết (commit b0a864a, chưa merge) xanh với 9 trên 20 cách "thêm Quyển 7 sai kiểu" áp lên cây mã
+  thật: kit của tập đặt ở thư mục mới `src/extras/`; series đọc `templateKey` bằng `endsWith`, bằng chữ số cuối, hoặc ghi nó ra DOM
+  cho CSS chọn; `index.ts` của tập tự định nghĩa component qua `createElement` do series re-export; tập tự ghép component của Core
+  vào kit bằng `{ ...kit, X }`; CSS của Core khoá vào `[data-book="…"]`; kit riêng trong tập kèm một dòng `exceptions` và một ADR
+  agent tự viết; CSS theo sách đặt ở `apps/web/src/index.css` (lint của web xanh). Sửa tay số trong `baseline` cho bộ đã có nợ
+  (KGIU) cũng làm test xanh.
+detection: |
+  Chủ dự án yêu cầu kiểm kỹ rằng việc thêm sách sau này không phá được kiến trúc. Viết script áp từng kịch bản lên cây mã thật,
+  chạy năm file test guard của package rồi hoàn nguyên; kịch bản nào xanh là lỗ. Lượt đầu: 7 lỗ trong package, 2 điểm chỉ người
+  quyết được, cộng lỗ phía web và lỗ baseline của KGIU tìm ra ở lượt sau.
+direct_cause: |
+  Bốn giả định của bản đầu: (1) chỉ quét `src/series` và `src/volumes`, nên thư mục khác dưới `src/` và `apps/web` nằm ngoài tầm;
+  (2) luật 6 bắt chuỗi khoá `<bộ>/<tập>` và tên thư mục tập trong dấu nháy, không bắt việc đọc `templateKey` rồi suy ra tập;
+  (3) luật 3 bắt `defineEbookKit(`/`extendEbookKit(` và import package, không bắt định nghĩa hàm hay ghép kit bằng object spread;
+  (4) test so cây mã với `series-conformance.json` của chính nhánh, nên ai sửa được file đó thì sửa được kết quả.
+why_chain:
+  - "Mỗi luật được viết từ một vi phạm đã thấy (PR 74: `kit/` trong tập, class `b4-*`, selector `[data-book=…]`), nên bắt đúng hình dạng đã thấy chứ không bắt mục đích 'tập không tự vẽ, series không biết tập nào'."
+  - "Các ca thử của bản đầu là ca 'vi phạm cố ý' cho từng luật; không có ca nào đi từ phía người thêm sách: 'tôi bị chặn ở đây thì bước kế tiếp dễ nhất là gì'."
+  - "Guard dùng dữ liệu do nhánh tự mang (baseline, ngoại lệ) làm chuẩn so, và guard G-a cũ viết cứng tên ba bộ hiện có: cả hai đều đúng hôm nay nhưng không còn đúng khi thêm sách, tức đúng lúc guard cần có tác dụng."
+  - "Quy trình viết guard của repo chưa có bước 'thử phá': guard được coi là xong khi các ca vi phạm cố ý đỏ và cây mã hiện tại xanh."
+root_cause: |
+  Guard được kiểm bằng các vi phạm đã biết, không được kiểm bằng cách đóng vai người bị nó chặn; và nó lấy chuẩn so từ file mà chính
+  thay đổi đang bị kiểm có thể sửa.
+fix: |
+  Trong `tests/series-conformance-rules.ts` (lúc sửa còn là một file `series-conformance-checks.ts`): thêm luật chỗ đặt file (`checkSourceLayout`, không baseline, không ngoại lệ); luật 6
+  cấm series đọc `templateKey`, `data-book`, `dataset.book`; luật 3 cấm `=>`, `function`, `class` trong ba file của tập và cấm lấy
+  giá trị từ Core ngoài `core/schema/`; Core CSS chỉ có class `eb-` và không có `[data-book=…]` kèm giá trị. Test mới chạy chính bộ
+  luật trên cây mã `src/` của `main` tại điểm rẽ nhánh (`git archive`) và so tổng theo luật và theo bộ, dùng ngoại lệ đã có trên
+  `main`: sửa baseline hay tự thêm ngoại lệ trên nhánh không còn làm test xanh. G-a của `architecture-guard` đọc tên bộ từ
+  `src/volumes/` và tiền tố từ `classPrefix` thay cho danh sách viết cứng. `scripts/check-structure.mjs` thêm luật BK1 cho
+  `apps/web/src`.
+  Siết thêm sau khi chủ dự án chốt (2026-12-26): (a) bộ mới phải có trên `main` trước khi có tập đầu tiên: test
+  `starts no series that main does not know` đỏ với bộ mà cây mã ở điểm rẽ không có thư mục và `classPrefix` của `main` không
+  có dòng (`unregisteredSeries`); (b) thay đổi đụng file luật chỉ vào `main` khi chủ dự án đồng ý: hook `PreToolUse`
+  `.claude/hooks/rule-files-merge.py` trả `ask` cho lệnh merge PR và lệnh push vào `main` khi diff đụng file luật; (c) BK1 không
+  nhận baseline (`NO_BASELINE` trong `scripts/check-structure.mjs`), vì thêm một dòng vào `structure-baseline.json` từng đủ để miễn.
+regression:
+  risk: medium
+  affected: "Mọi thay đổi trong packages/ebook-templates/src (test so với main), mọi file .css/.ts/.tsx của apps/web/src (BK1), và mọi file của src/core (G-a nay biết mọi bộ, kể cả bộ thêm sau)."
+  verified: "Hai đường đúng (tập mới ba file; hình mới ở series cho cả bộ) vẫn xanh trên cây mã thật và trên cây mã dựng cho test; toàn bộ test của @memox/ebook-templates xanh; check-structure xanh trên repo (0 vi phạm BK1 hiện có); danh sách cho phép của G-a không đổi số nào."
+  ref: packages/ebook-templates/tests/series-conformance.test.ts
+similar:
+  query: "Chạy 27 kịch bản thêm sách (script áp file lên cây mã thật, chạy tests/series-conformance, architecture-guard, css-variables-guard, volumes, dev-markers-guard rồi hoàn nguyên); rg -n \"kgiu-|topik\\\\/|korean-general\\\\/\" packages/ebook-templates/tests/*-checks.ts để tìm guard viết cứng tên bộ."
+  results:
+    - where: packages/ebook-templates/tests/series-conformance-checks.ts
+      action: fixed
+      note: "Lượt đầu, 20 cách sai: 9 xanh. Sau bản sửa đầu, 27 kịch bản: 2 cách đúng xanh, 22 cách sai đỏ, 3 cách còn xanh (component trong Core chưa nối vào đâu, kit dựng lại trong series dưới tên trung tính, bộ mới một tập). Sau khi thêm luật bộ mới phải có trên main: 23 đỏ, còn 2 cách xanh là hai giới hạn ghi ở ADR-0014."
+      ref: packages/ebook-templates/tests/series-conformance.test.ts
+    - where: packages/ebook-templates/tests/architecture-guard-checks.ts
+      action: fixed
+      note: "G-a viết cứng `topik/topik-2-recipe`, `korean-grammar-in-use/…`, `korean-general/book-<một chữ số>` và tiền tố `kgiu-`: bộ mới và `book-10` lọt. Nay dựng biểu thức từ thư mục và từ classPrefix."
+      ref: packages/ebook-templates/tests/architecture-guard.test.ts
+    - where: scripts/check-structure.mjs
+      action: fixed
+      note: "Không có luật nào cho CSS theo sách ở apps/web/src; thêm BK1, thử `[data-book=\"korean-general/book-7\"]` trong index.css: đỏ."
+      ref: scripts/check-structure.test.mjs
+    - where: packages/ebook-templates/src/core
+      action: not_applicable
+      note: "Component riêng của một sách đặt trong Core vẽ bằng class Tailwind nên không luật CSS nào bắt; đã xét: nó chỉ vẽ riêng cho một tập khi được nối, và ba đường nối đều đỏ (tập lấy giá trị từ Core, series hỏi tập nào, Core nêu tên sách). Ghi là giới hạn trong ADR-0014."
+    - where: packages/ebook-templates/series-conformance.json
+      action: fixed
+      note: "Khai một tập thành bộ mới một tập (tự thêm dòng classPrefix trên nhánh của sách) từng xanh. Chủ dự án chốt siết: bộ mới phải có dòng classPrefix trên main trước; test so với main đỏ khi bộ sinh ra trên nhánh."
+      ref: packages/ebook-templates/tests/series-conformance.test.ts
+    - where: scripts/structure-baseline.json
+      action: fixed
+      note: "BK1 dùng chung cơ chế baseline của check-structure: thêm `BK1: [apps/web/src/index.css]` vào file baseline là hết đỏ. Nay BK1 không nhận baseline; thử trên repo thật: có dòng baseline vẫn đỏ."
+      ref: scripts/check-structure.test.mjs
+    - where: packages/ebook-templates/tests/architecture-guard-checks.ts (collectPrivateStyleTokens)
+      action: fixed
+      note: "Lượt rà đầu bỏ sót một danh sách viết cứng nữa (`kgiu|tr|kg|topik`); tìm ra và sửa ở mục 2026-12-26-ebook-file-size-cap-covered-one-series."
+      ref: packages/ebook-templates/tests/architecture-guard.test.ts
+    - where: docs/architecture/decisions/0014-ebook-series-conformance.md
+      action: not_applicable
+      note: "Một đường còn xanh là quyết định của người, không phải lỗi của máy kiểm: dựng lại cả kit trong thư mục series dưới tên trung tính. Đã ghi vào mục giới hạn của ADR và báo chủ dự án."
+prevention:
+  - type: test
+    what: "Khối `adding a book (ADR-0014)` dựng một cây mã nhỏ rồi thử từng cách thêm sách: 4 cách đúng phải sạch, 20 cách sai phải có vi phạm ở đúng luật, 4 cách đặt sai chỗ phải có lỗi layout, và bộ một tập phải bật luật khi có tập thứ hai."
+    ref: packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
+  - type: guard
+    what: "Test `adds no violation to the ones main had when this branch left it` so với cây mã của main bằng chính bộ luật hiện tại, nên baseline và exceptions của nhánh không quyết định kết quả."
+    ref: packages/ebook-templates/tests/series-conformance.test.ts
+  - type: guard
+    what: "Luật BK1 của check-structure (trong pnpm lint của web) cấm `[data-book=…]` kèm giá trị trong apps/web/src."
+    ref: scripts/check-structure.mjs
+  - type: guard
+    what: "Test `starts no series that main does not know` đỏ khi một bộ sinh ra trên nhánh mà main chưa có thư mục hay dòng classPrefix của nó; mở bộ là một PR riêng do chủ dự án duyệt."
+    ref: packages/ebook-templates/tests/series-conformance.test.ts
+  - type: guard
+    what: "Hook PreToolUse rule-files-merge.py buộc hộp xác nhận của chủ dự án cho lệnh merge PR và lệnh push vào main khi diff đụng file luật (series-conformance.json, tests/series-conformance*, check-structure.mjs, chính hook và settings.json); Reviewer ĐẠT không đủ."
+    ref: .claude/hooks/rule-files-merge.py
+  - type: process
+    what: "Guard mới chỉ coi là xong sau một lượt 'thử phá': liệt kê bước kế tiếp dễ nhất của người bị chặn, áp lên cây mã thật, mọi kịch bản xanh phải thành test hoặc thành giới hạn ghi trong ADR."
+files:
+  - packages/ebook-templates/tests/series-conformance-checks.ts
+  - packages/ebook-templates/tests/series-conformance-rules.ts
+  - packages/ebook-templates/tests/series-conformance-compare.ts
+  - packages/ebook-templates/tests/series-conformance.test.ts
+  - packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
+  - packages/ebook-templates/tests/architecture-guard-checks.ts
+  - packages/ebook-templates/tests/architecture-guard.test.ts
+  - packages/ebook-templates/series-conformance.json
+  - scripts/check-structure.mjs
+  - scripts/check-structure.test.mjs
+  - .claude/hooks/rule-files-merge.py
+  - .claude/hooks/test_rule_files_merge.py
+  - .claude/settings.json
+refs:
+  - "PR #76"
+  - "ADR-0014"
+tags: [ebooks, architecture-guard, series-conformance, baseline, bypass, rule-files, merge-hook]

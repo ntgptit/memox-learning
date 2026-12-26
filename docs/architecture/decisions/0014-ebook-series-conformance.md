@@ -1,0 +1,103 @@
+# 0014 — Trong một bộ sách, mỗi tập chỉ là bảng màu
+
+- Trạng thái: Accepted (chủ dự án, 2026-12-26, duyệt trong phiên sau khi revert [#74](https://github.com/ntgptit/memox-learning/pull/74) bằng [#75](https://github.com/ntgptit/memox-learning/pull/75)).
+- Phạm vi: `packages/ebook-templates/src/`, và một luật ở `apps/web/src` (BK1). Sửa mục EB3 (Cấp 2 và Cấp 3) của [`architecture.md`](../../product/features/ebooks/architecture.md); bổ sung cho [ADR-0011](0011-ebook-core-factory-and-strategy.md), không thay nó.
+
+## Bối cảnh
+
+Năm tập của bộ Tiếng Hàn tổng hợp dùng chung kit của series, mỗi tập chỉ có một bảng màu khoảng 100 dòng. PR #74 dựng cho riêng Quyển 4 một kit vẽ theo bản in: 96 file, 8.853 dòng, mọi selector khoá vào `[data-book="korean-general/book-4"]`, class `b4-*`, năm phông mới. Không tập nào khác dùng lại được dòng nào.
+
+PR đó qua 17/17 bước của `pnpm gate`. Guard cũ giữ Core khỏi sách và giữ các tập khỏi nhau, nhưng không có luật nào giữ **một tập theo bộ của nó**; EB3 còn cho mỗi tập có `kit/` riêng. Việc "tập này cần hình riêng" vì thế do agent tự quyết, và chỉ lộ ra khi đã tốn công.
+
+## Quyết định
+
+Luật 1–4 áp cho mọi bộ có **từ hai tập** dưới `src/volumes/<bộ>/`. Luật 5–9 áp cho mọi bộ, kể cả bộ một tập (hiện là `topik` và `sejong`); luật 5–7 áp cả cho Core.
+
+| # | Luật | Mã trong guard |
+|---|---|---|
+| 1 | Thư mục của một tập chỉ có `index.ts`, `manifest.ts`, `styles/palette.css`. Không `kit/`, `model/`, `custom-blocks/`, `sheet/`. `src/volumes/<bộ>/` chỉ chứa thư mục tập, không chứa file. | `volume-files` |
+| 2 | CSS của tập chỉ gán token (`--tên: giá trị`). Không thuộc tính vẽ, không `@font-face`, `@keyframes`, `@import`. | `volume-css-tokens-only` |
+| 3 | Code của tập chỉ **khai báo**: import series của chính nó và file của chính nó; từ Core chỉ lấy kiểu (`import type`) và hằng của `src/core/schema/`; không import package (phông, React, zod); không gọi `defineEbookKit` hay `extendEbookKit`; không định nghĩa hàm, component hay class (`=>`, `function`, `class`). Kit dựng ở series. | `volume-imports` |
+| 4 | Tập chỉ đặt token mà Core hoặc series khai hay đọc, và phải đặt mọi token mà Core hoặc series đọc không kèm giá trị dự phòng. | `volume-token-table` |
+| 5 | Class và token trong CSS của một bộ mang tiền tố của bộ (khai ở `classPrefix`) hoặc `eb-` của Core. Mỗi bộ một tiền tố, không trùng. Class trong CSS của Core mang `eb-`. | `naming-prefix` |
+| 6 | Series vẽ cho cả bộ và **không hỏi mình đang vẽ tập nào**: CSS chỉ chọn `[data-book^="<bộ>/"]` và không chọn thuộc tính nào có giá trị là tên một tập (thư mục tập đặt tên bằng số, như `sejong/1`, chỉ được nhận ra qua khoá đầy đủ `<bộ>/<tập>`, vì `="1"` là giá trị thường); code không nêu khoá `<bộ>/<tập>` hay tên thư mục của một tập trong dấu nháy (trừ `customTypeId` dạng `<bộ>/<tập>:<tên>` đã nằm trong dữ liệu phát hành), không đọc `templateKey`, `data-book`, `dataset.book`. CSS của Core không có `[data-book=…]` kèm giá trị. | `series-targets-one-volume` |
+| 7 | Chỗ đặt file: `src/` chỉ có `core/`, `series/`, `volumes/`, `css.d.ts`; `src/series/<bộ>/` chỉ tồn tại khi có `src/volumes/<bộ>/`; `src/series/` và `src/volumes/` không chứa file lẻ (trừ `volumes/registry.ts`). | `layout`: không baseline, không ngoại lệ |
+| 8 | **Bộ mới có trên `main` trước khi có tập đầu tiên** (chủ dự án 2026-12-26): tên bộ phải đã là thư mục `src/volumes/<bộ>/` trên `main`, hoặc đã có dòng `classPrefix` trên `main`. Mở bộ mới là một PR riêng chỉ thêm dòng `classPrefix`, nêu vì sao đây là bộ mới chứ không phải một tập của bộ đã có; chủ dự án duyệt. | so với `main`: không baseline, không ngoại lệ |
+| 9 | File code và CSS dưới `src/series/` và `src/volumes/` **không quá 300 dòng**; file đã dài hơn trên `main` không được dài thêm. File ở đường dẫn mới không thừa kế mức của file cũ. Luật này do PR 76 thêm sau câu hỏi của chủ dự án về file phình (2026-12-26); có hiệu lực khi chủ dự án duyệt PR đó. | so với `main`: không bảng số, không ngoại lệ |
+
+Luật 6 chặn đường vòng: dời kit riêng của một tập vào thư mục series mà vẫn khoá vào tập đó. Luật 7 chặn việc đặt kit ở một thư mục guard không quét. Luật 8 chặn việc khai một tập thành "bộ mới một tập" để thoát luật 1–4. Luật 9 giữ cho hình dồn về series không gom thành file không ai đọc hết được.
+
+Máy kiểm: `packages/ebook-templates/tests/series-conformance.test.ts` (chạy trong `pnpm gate`, vùng `ebook-templates`). Mã luật và test chia theo trách nhiệm, mỗi file dưới 300 dòng: `series-conformance-types.ts` (kiểu và mã luật), `-css.ts` (đọc CSS), `-rules.ts` (từng luật), `-compare.ts` (baseline, ngoại lệ, so với `main`), `-checks.ts` (quét cây mã); test: `series-conformance.test.ts` (cây mã thật và file cấu hình), `-rules.test.ts` (từng luật trên mẫu), `-adding-a-book.test.ts` (các cách thêm sách trên cây mã dựng riêng). Cấu hình ở `packages/ebook-templates/series-conformance.json`:
+
+- `classPrefix`: tiền tố của từng bộ, và là sổ đăng ký bộ. Một dòng được khai trước khi bộ có thư mục; bộ có thư mục mà chưa có dòng thì guard đỏ (luật 8 đòi dòng đó đã ở trên `main`).
+- `baseline`: số vi phạm đang có, theo luật và theo file. **Chỉ được giảm.** `UPDATE_EBOOK_SERIES_BASELINE=1` ghi lại baseline: số được dời giữa các file của một bộ, tổng của một bộ theo từng luật không được tăng.
+- `exceptions`: mỗi dòng `{ rule, path, adr, reason }`. Guard đòi luật có thật, đường dẫn còn vi phạm, lý do đủ dài và file `docs/architecture/decisions/<adr>-*.md` tồn tại.
+
+### So với `main`, không so với file cấu hình
+
+Baseline và ngoại lệ là file agent sửa được, nên guard không tin chúng. Mỗi lần chạy, test lấy cây mã `src/` ở commit mà nhánh rẽ khỏi `origin/main` (`git merge-base`, `git archive`), chạy **chính bộ luật hiện tại** trên cây đó, rồi so tổng vi phạm theo từng luật và từng bộ. Nhánh làm tổng nào tăng thì đỏ, dù baseline của nhánh ghi số nào.
+
+Ngoại lệ dùng khi so là ngoại lệ **đã có trên `main`**. Một dòng `exceptions` viết cùng nhánh với đoạn code nó xin miễn không có tác dụng: ngoại lệ phải vào `main` trước, trong một thay đổi riêng chỉ gồm ADR và dòng đó.
+
+Hai luật nữa dùng chính phép so này, nên không có số nào để nhánh tự sửa:
+
+- Luật 8: bộ nào có ở cây mã hiện tại mà cây ở điểm rẽ không có thư mục, và `classPrefix` của `main` ở điểm rẽ không có dòng, thì đỏ. Tự thêm dòng `classPrefix` trên nhánh của sách không có tác dụng.
+- Luật 9: mức của một file là 300 dòng, hoặc số dòng file đó có ở điểm rẽ nếu lớn hơn. File rút ngắn rồi vào `main` thì mức tự hạ theo.
+
+Không có git hoặc không có `origin/main` thì ba test này hiện là bỏ qua (kèm lý do trong tên test); `pnpm gate` tự `git fetch origin main` nên trong gate chúng luôn chạy.
+
+### Ai được đổi luật
+
+Chủ dự án chốt 2026-12-26: thay đổi đụng **file luật** chỉ vào `main` khi chủ dự án đồng ý trong phiên. Phiên Reviewer ĐẠT không đủ, vì nhánh sửa file luật là nhánh tự sửa trọng tài của mình. File luật chủ dự án nêu: `packages/ebook-templates/series-conformance.json`, mọi file `packages/ebook-templates/tests/series-conformance*`, `scripts/check-structure.mjs`. PR 76 tính thêm hai file giữ luật này, `.claude/hooks/rule-files-merge.py` và `.claude/settings.json` (nơi đăng ký hook): không có chúng thì một nhánh gỡ hook rồi mới sửa luật. Hệ quả: mọi thay đổi `.claude/settings.json` (quyền, hook, plugin) cũng cần chủ dự án đồng ý lúc merge. Guard của ADR-0011 (`tests/architecture-guard*.ts`) chưa nằm trong danh sách.
+
+Hook `PreToolUse` `.claude/hooks/rule-files-merge.py` nhìn hai đường một nhánh vào `main`: merge PR qua GitHub (`gh api -X PUT …/pulls/<n>/merge`, `…/ccr/auto_merge`, `gh pr merge`, tool merge của GitHub MCP) và `git push` có đích là `main`. Nó liệt kê file thay đổi; có file luật thì trả `ask`, hộp xác nhận hiện cho chủ dự án kể cả khi phiên tự duyệt công cụ. Không liệt kê được file thì cũng hỏi. Vì mở bộ mới (luật 8) và thêm ngoại lệ đều là sửa `series-conformance.json`, cả hai đều đi qua hộp này.
+
+Hook chỉ chạy trong phiên Claude Code nạp `.claude/settings.json` của repo. Merge bằng nút trên GitHub là do chính chủ dự án bấm. Agent khác (Codex…) chỉ có lời dặn ở `AGENTS.md`. GitHub không ép được bằng CODEOWNERS vì PR mở bằng tài khoản của chính chủ dự án, và `main` chưa bật branch protection.
+
+### Hai guard đi kèm
+
+- G-a của ADR-0011 (Core không biết sách nào) trước đây viết cứng tên ba bộ và tiền tố `kgiu-`. Nay đọc tên bộ từ `src/volumes/` và tiền tố từ `classPrefix`, nên bộ thêm sau cũng được giữ khỏi Core: khoá `<bộ>/<tập>`, class `<tiền tố>…`, thuộc tính `data-<tiền tố>…`, token `--<tiền tố>…`, và thuộc tính `[data-<tiền tố hoặc tên bộ>-…]` mà CSS của bộ chọn. PR 77 (bộ `sejong`) từng phải nối tay `sj` vào bốn danh sách; bốn kiểm tra PR đó thêm vẫn giữ. Áp cho mọi tiền tố thì lộ 12 chỗ Core đang đọc token `--tr-…` của TOPIK (`chart-marks.tsx`, `chart-pie.tsx`, `chart-svg.tsx`, `evidence-overlay.tsx`, `primitives.css`): ghi thành nợ có đếm trong bảng cho phép của G-a, số không được tăng.
+- `scripts/check-structure.mjs`, luật **BK1** (trong `pnpm lint` của web): `apps/web/src` không có `[data-book=…]` kèm giá trị trong CSS hay code. Guard của package không nhìn thấy `apps/web`, nên hình riêng của một sách không được đặt ở đó. BK1 sạch từ lúc thêm nên **không nhận baseline**: một dòng `BK1` trong `scripts/structure-baseline.json` không miễn được gì.
+
+### Một tập cần khác đi thì làm ở đâu
+
+1. Khác **màu, cỡ, khoảng cách**: series đọc một token, tập gán giá trị.
+2. Khác **hình hay bố cục**: viết component ở series, mọi tập dùng được. Dữ liệu chương chọn nó bằng `appearance`, hoặc `index.ts` của tập truyền một lựa chọn có tên cho hàm dựng kit của series (`createXKit({ opener: 'ring' })`). Tên lựa chọn nói về hình, không nói về tập.
+3. Không làm được bằng hai cách trên: viết ADR nêu vì sao, rồi thêm một dòng `exceptions`, **trong một PR riêng vào `main` trước PR của sách**. Chủ dự án duyệt ADR đó; agent không tự thêm ngoại lệ, và máy không nhận ngoại lệ viết cùng nhánh với sách.
+
+Bộ một tập viết kit trong tập như cũ. Khi thêm tập thứ hai, việc đầu tiên của thay đổi đó là chuyển kit lên `src/series/<bộ>/`, vì luật 1–4 bật ngay lúc ấy; file chuyển sang đường dẫn mới phải vừa 300 dòng (luật 9), nên kit của `topik` (ba file 679, 487, 331 dòng) phải tách khi chuyển.
+
+Sách thuộc một bộ chưa có: mở bộ trước bằng PR riêng (luật 8), rồi mới viết tập đầu tiên trên nhánh rẽ từ `main` đã có dòng đó.
+
+## Phương án đã loại
+
+| Phương án | Vì sao loại |
+|---|---|
+| Giữ EB3, chỉ dặn trong skill và tài liệu | Lời dặn đã có ("rút phần thật sự dùng chung lên series") và #74 vẫn xảy ra; không có gì đỏ khi làm trái |
+| Chỉ dùng trần số dòng cho mỗi tập, thay cho luật 1–4 | Chặn được cỡ, không chặn được hướng: kit riêng 300 dòng vẫn là kit riêng, và dời sang series là qua trần. Luật 9 dùng trần theo file để giữ cỡ, đi kèm chứ không thay luật về hướng |
+| Ép "file luật do chủ dự án duyệt" bằng CODEOWNERS và branch protection của GitHub | PR mở bằng tài khoản của chủ dự án nên GitHub không cho chính người đó duyệt; bật branch protection là việc đổi cấu hình repo, chặn cả cách Lead đang merge. Hook trong repo làm được ngay và đảo được |
+| Ghi mức dòng của từng file vào một bảng (như `PREEXISTING_LINE_CAPS` của G-c) | Bảng số nằm trên nhánh thì nhánh tự nâng được; so với số dòng trên `main` thì không có gì để sửa |
+| So kit của các tập bằng `===` | Loại luôn cách đúng là series cho tập chọn biến thể có tên |
+| Cho tập có `kit/` nhưng buộc khai trong một danh sách | Danh sách chỉ ghi lại, không buộc hình mới đi qua series nên tập sau vẫn không dùng lại được |
+
+## Hệ quả
+
+- Một tập mới của bộ đã có là ba file; hình mới của một tập tự động có cho cả bộ.
+- Chạy guard trên cây mã của #74 (commit `51369ed`), riêng Quyển 4 vượt baseline: 56 file ngoài ba file được phép, 2.616 khai báo CSS ngoài token, 30 import, 6 token, 474 tên không mang tiền tố của bộ. PR đó không qua được gate.
+- Bộ Tiếng Hàn tổng hợp ở mức 0 cho cả sáu luật (đã xoá `book-1/model/tokens.ts`, file không ai import). Guard có một test giữ riêng mức 0 này.
+- Bộ Sejong (`sejong/1`, vào `main` bằng PR 77 trước khi guard có mặt) là bộ một tập, kit nằm trong tập. Baseline ghi 10 chỗ `naming-prefix`: CSS của series chọn class tiện ích `.flex`, `.grid` không mang tiền tố. Khi có tập thứ hai, kit phải lên `src/series/sejong/` như mọi bộ.
+- Bộ Korean Grammar in Use dựng trước luật nên nằm trong baseline: 4 file kit trong tập, 262 khai báo CSS ngoài token, 19 import, 30 token lệch, 221 chỗ series nhắm riêng một tập (gồm 2 chỗ `audio-disc.tsx` đọc `templateKey`). Core có 3 class `tr-*` của TOPIK trong `primitives.css`. Số chỉ được giảm; chưa có kế hoạch dọn.
+- Mức giống bản in của một tập không còn là việc agent tự quyết trong lúc dựng: cần hình riêng thì đi đường 2 (cả bộ hưởng) hoặc đường 3 (chủ dự án duyệt).
+- `sheet/` (Mức 1) và `custom-blocks/` của EB3 không còn đặt trong tập của bộ nhiều tập; đặt ở series hoặc xin ngoại lệ.
+- Phông của bộ import ở series. `apps/web/vite.config.ts` gom chunk phông theo tên gói phông, không theo nơi import, nên phông vẫn nạp lười; phông mới vẫn cần một dòng chunk ở đó.
+- Đã thử phá guard bằng 27 kịch bản thêm sách trên cây mã thật (2026-12-26, chạy lại sau khi thêm luật 8 và 9): 2 cách đúng (tập mới ba file; hình mới ở series cho cả bộ) vẫn xanh, 23 cách sai đỏ, 2 cách còn xanh là hai giới hạn ghi dưới đây (kit dựng lại trong series dưới tên trung tính; component đặt trong Core chưa nối vào đâu). Lượt trước luật 8, cách "khai một tập thành bộ mới một tập" còn xanh. Các cách đó nằm lại thành test trên cây mã dựng riêng, `series-conformance-adding-a-book.test.ts`.
+- Giới hạn của máy kiểm, phần còn lại do người duyệt PR xem:
+  - Guard buộc **đường đi** (hình mới nằm ở series, mang tiền tố của bộ, không khoá vào một tập), không đánh giá một biến thể có đáng thêm hay không. Dựng lại nguyên một kit cho một tập **bên trong** thư mục series, đặt tên trung tính rồi để tập đó chọn, vẫn qua guard: mã ấy dùng lại được cho tập khác, nhưng công bỏ ra thì như một kit riêng. Danh sách `appearance` được phép theo bộ ở phía dữ liệu chưa có.
+  - Khai một tập thành **bộ mới một tập** (ví dụ `korean-general-print/book-7`) trên nhánh của sách nay đỏ (luật 8). Máy vẫn không phân biệt được bộ mới thật với bộ mới để né luật: việc đó chuyển sang chủ dự án, lúc duyệt PR mở bộ.
+  - Luật 9 chỉ đo cỡ file ở `src/series/` và `src/volumes/`. Core chỉ có G-c của ADR-0011 phủ `core/blocks/`, `core/strategies/` và một primitive; 10 file Core khác trên 300 dòng (lớn nhất `core/schema/blocks.ts`, 2.126 dòng) chưa có mức nào. Tách một file dài thành nhiều file ngắn là qua luật 9, và đó là kết quả luật muốn; nó không nói mã có đáng viết hay không.
+  - Hook giữ file luật chỉ chạy trong phiên Claude Code nạp `.claude/settings.json` của repo, và chỉ nhận ra lệnh merge viết theo các dạng nêu ở mục "Ai được đổi luật". Một lệnh merge viết dạng khác (script tự gọi API GitHub, công cụ khác) không bị hỏi; phần đó còn là lời dặn ở `AGENTS.md`.
+  - Bộ đặt tên tập bằng số (`sejong/1`) không có lưới phụ của luật 6: series nhận một lựa chọn từ tập rồi chọn `[data-x="2"]` thì máy không phân biệt được với một giá trị thường. Các lưới chính vẫn áp dụng (chỉ `[data-book^="<bộ>/"]`, không đọc `templateKey`, `data-book`, `dataset.book`, không nêu khoá `<bộ>/<tập>`). Bộ mới nên đặt tên tập có chữ.
+  - Core vẽ bằng class Tailwind, không cần file CSS, nên một component đặt trong Core không bị luật nào về CSS bắt. Nó chỉ vẽ riêng cho một tập khi được nối vào, và ba đường nối đều bị chặn: tập không lấy giá trị từ Core (luật 3), series không hỏi tập nào (luật 6), Core không nêu tên sách (G-a). Còn lại: Core tự suy ra sách mà không nêu tên.
+  - Sửa chính guard (`tests/series-conformance*.ts`, `scripts/check-structure.mjs`) thì không luật nào trong guard bắt được; các test "vi phạm cố ý" đỏ khi một luật bị gỡ, và thay đổi đó chỉ vào `main` khi chủ dự án đồng ý (mục "Ai được đổi luật"). Xoá ref `origin/main` làm ba test so với `main` chuyển sang bỏ qua, có ghi trong tên test; `pnpm gate` tự fetch lại.
+  - Baseline đếm theo file và tổng theo bộ: đổi một vi phạm lấy một vi phạm khác cùng luật trong cùng bộ không làm số tăng.
+- Rollback: xoá hai file `tests/series-conformance*.ts` và `series-conformance.json`, gỡ luật BK1 khỏi `scripts/check-structure.mjs`, xoá `.claude/hooks/rule-files-merge.py` cùng test và mục đăng ký của nó trong `.claude/settings.json`, khôi phục đoạn EB3 cũ và dòng "File luật" của `AGENTS.md`. Không có dữ liệu hay sách đã phát hành nào phụ thuộc.

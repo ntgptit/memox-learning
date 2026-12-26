@@ -64,12 +64,14 @@ flowchart TD
 
 ### Cấp 2 — `Series` (Cấp bộ sách — chống trừu tượng hóa sớm)
 - Chứa các primitive và khung trang **thực sự giống nhau** giữa nhiều tập cùng bộ giáo trình.
-- **Quy tắc chống trừu tượng hóa sớm:** Tập 1 viết độc lập, **chưa tạo `src/series/`**. Chỉ từ Tập 2–3 trở đi mới rút phần thật sự dùng chung lên `src/series/<series-id>/kit/` và ghép vào từng tập bằng **object spread** (`kit: { ...seriesKit, DialogueItem: Vol2DialogueItem }`), tuyệt đối không dùng kế thừa class.
+- **Quy tắc chống trừu tượng hóa sớm:** Tập 1 viết độc lập, **chưa tạo `src/series/`**.
+- **Từ tập thứ hai, mỗi tập chỉ là bảng màu ([ADR-0014](../../../architecture/decisions/0014-ebook-series-conformance.md), chủ dự án 2026-12-26, thay câu "rút phần thật sự dùng chung" và cách ghép `{ ...seriesKit, DialogueItem: Vol2DialogueItem }` trước đây):** việc đầu tiên khi thêm tập thứ hai là chuyển cả kit lên `src/series/<series-id>/`. Mọi component, CSS vẽ hình và phông của bộ nằm ở series và phục vụ mọi tập; tập khác nhau bằng token, bằng `appearance` trong dữ liệu, hoặc bằng lựa chọn có tên mà `index.ts` của tập truyền cho hàm dựng kit của series. Series không nhắm riêng một tập (CSS chỉ chọn `[data-book^="<series>/"]`, code không nêu khoá của một tập). Không dùng kế thừa class.
 
 ### Cấp 3 — `Volume` (Cấp từng tập — plugin độc lập theo `templateKey`)
 Mỗi tập đăng ký trong `src/volumes/registry.ts` với khóa có namespace bất biến theo ấn bản `templateKey = "<series>/<volume>[@<edition>]"` và khai báo metadata tương thích:
 - `templateKey`, `templateVersion` (số nguyên; Studio ghi đúng số này vào `min_template_version` của revision khi xuất bản; phải tăng cả khi chỉ tăng `payloadVersion` của `custom-block` hoặc thêm giá trị cho một trường đóng, xem [`content-schema.md`](content-schema.md) §3.1), `kitVersion`, `supportedSchemaVersions`, `supportedBlockKinds`, `modes`, `sheetPageKinds?`.
-- **Thành phần bên trong `src/volumes/<series>/<volume>/`:**
+- **Bộ có từ hai tập:** thư mục của tập chỉ có `index.ts`, `manifest.ts`, `styles/palette.css` (chỉ gán token); các mục 2–5 dưới đây khi đó đặt ở `src/series/<series>/`. Máy kiểm: `tests/series-conformance.test.ts`; vi phạm cũ và ngoại lệ (phải có ADR) ghi ở `packages/ebook-templates/series-conformance.json`.
+- **Thành phần bên trong `src/volumes/<series>/<volume>/` của bộ một tập:**
   1. `styles/palette.css`: màu trích từ PDF, **bắt buộc scope dưới `[data-book="<templateKey>"]`**; tên `@keyframes` và `@font-face` có tiền tố theo `templateKey`; mọi `id` bên trong `<svg>` (`<defs>`, `<pattern>`, `<clipPath>`) **bắt buộc có tiền tố theo từng instance (`useId()`)** để mở 2 preview cùng một `templateKey` cũng không đụng ID.
   2. `model/tokens.ts`: thông số đo/chuẩn hóa của tập.
   3. `kit/`: triển khai đủ `coreKit` + các `optionalCapabilities` mà tập dùng theo chuẩn Mức 1.5.
@@ -104,6 +106,7 @@ Chi tiết cấu trúc dữ liệu và revision bất biến nằm tại [`conte
   - Package import ngược `apps/web`, Supabase, PowerSync hoặc TanStack Router,
   - `./schema` import React,
   - Chuỗi UI cứng chưa qua `t()`, CSS thiếu scope `[data-book=...]`, hoặc `fixtures` lọt vào bundle production.
+- **Kiểm tập theo bộ (`series-conformance`, ADR-0014):** sáu luật `volume-files`, `volume-css-tokens-only`, `volume-imports`, `volume-token-table`, `naming-prefix`, `series-targets-one-volume` luật chỗ đặt file (`layout`, không baseline, không ngoại lệ), và hai luật so với `main`: bộ mới phải có dòng `classPrefix` trên `main` trước khi có tập đầu tiên, file code và CSS của series và tập không quá 300 dòng (file đã dài hơn trên `main` không dài thêm); baseline chỉ được giảm. Test chạy cùng bộ luật trên cây mã của `main` lúc nhánh rẽ ra và đỏ khi nhánh thêm vi phạm, dù baseline hay `exceptions` của nhánh ghi gì; ngoại lệ phải vào `main` trước, trong PR riêng. Phía web: luật BK1 của `scripts/check-structure.mjs` cấm `[data-book=…]` kèm giá trị trong `apps/web/src`.
 
 ### 3.3 Cổng giao tiếp 1 chiều (`EbookRuntimeHost`) & Control Adapter
 - **Phân trách nhiệm rõ ràng:** `Core` thực hiện logic chấm bài thuần và dựng trạng thái hiển thị; `features/ebooks` chịu trách nhiệm lưu bền vững xuống PowerSync, gọi RPC, quản lý đối tượng audio thật và hiển thị hộp thoại xác nhận mất dữ liệu (`ConfirmDialog` cho thao tác đặt lại bài làm theo `AGENTS.md`).

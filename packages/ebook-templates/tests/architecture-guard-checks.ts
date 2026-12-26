@@ -77,10 +77,27 @@ const STANDARD_NON_CORE_CLASSES = new Set([
   'not',
 ])
 
+export interface KnownBooks {
+  readonly series: readonly string[]
+  readonly prefixes: readonly string[]
+}
+
+const escapeForRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const NEVER_MATCHES = /(?!)/g
+
+/** `[data-<prefix or folder of a series>-…]`: an attribute a series named after itself. */
+function privateDataAttrRe(books: KnownBooks): RegExp {
+  const owners = [...books.prefixes.map((prefix) => prefix.replace(/-$/, '')), ...books.series].filter((name) => name !== '')
+  if (owners.length === 0) return NEVER_MATCHES
+  return new RegExp(`\\[(data-(?:${owners.map(escapeForRegExp).join('|')})-[a-z0-9_-]*)`, 'g')
+}
+
 export function collectPrivateStyleTokens(
   coreCssContents: readonly string[],
   bookCssContents: readonly string[],
+  books: KnownBooks,
 ): { classes: Set<string>; dataAttrs: Set<string> } {
+  const privateDataAttr = privateDataAttrRe(books)
   const coreClasses = new Set<string>()
   for (const css of coreCssContents) {
     const clean = stripCssComments(css)
@@ -102,7 +119,7 @@ export function collectPrivateStyleTokens(
       if (cls.startsWith('eb-') || cls.startsWith('ebook-') || coreClasses.has(cls) || STANDARD_NON_CORE_CLASSES.has(cls)) continue
       classes.add(cls)
     }
-    for (const m of strippedRules.matchAll(/\[(data-(?:kgiu|tr|kg|topik|sj)-[a-z0-9_-]*)/g)) {
+    for (const m of strippedRules.matchAll(privateDataAttr)) {
       if (m[1]) dataAttrs.add(m[1])
     }
   }
@@ -110,15 +127,28 @@ export function collectPrivateStyleTokens(
   return { classes, dataAttrs }
 }
 
-const VOLUME_TEMPLATE_LITERAL_RE = /\b(?:topik\/topik-2-recipe(?::[a-z0-9-]+)?|korean-grammar-in-use\/[a-z-]+|korean-general\/book-\d|sejong\/[a-z0-9-]+)\b/g
-const PRIVATE_SERIES_PREFIX_RE = /(?<![a-zA-Z0-9_-])(?:kgiu-|sj-|data-sj-|--sj-)[a-z0-9_-]+(?![a-zA-Z0-9_-])/g
+/** The books Core must not know: the folders of src/volumes/ and the class prefixes of series-conformance.json. */
+
+function volumeLiteralRe(series: readonly string[]): RegExp {
+  if (series.length === 0) return NEVER_MATCHES
+  return new RegExp(`(?<![\\w/.-])(?:${series.map(escapeForRegExp).join('|')})/[a-z0-9][a-z0-9-]*(?::[a-z0-9-]+)?(?![\\w-])`, 'g')
+}
+
+/** A name a series owns: its class `sj-x`, its attribute `data-sj-x`, its token `--sj-x`. `rounded-tr-lg` is not one. */
+function privatePrefixRe(prefixes: readonly string[]): RegExp {
+  if (prefixes.length === 0) return NEVER_MATCHES
+  return new RegExp(`(?<![a-zA-Z0-9_-])(?:--|data-)?(?:${prefixes.map(escapeForRegExp).join('|')})[a-z0-9_-]+(?![a-zA-Z0-9_-])`, 'g')
+}
 
 export function checkCorePrivateTokens(
   relPath: string,
   content: string,
   tokens: { classes: ReadonlySet<string>; dataAttrs: ReadonlySet<string> },
+  books: KnownBooks,
 ): string[] {
   const violations: string[] = []
+  const volumeLiteral = volumeLiteralRe(books.series)
+  const privatePrefix = privatePrefixRe(books.prefixes)
   const lines = content.split(/\r?\n/)
   const tokenPattern = [...tokens.classes, ...tokens.dataAttrs]
     .sort((a, b) => b.length - a.length)
@@ -137,12 +167,12 @@ export function checkCorePrivateTokens(
         }
       }
     }
-    for (const m of line.matchAll(PRIVATE_SERIES_PREFIX_RE)) {
+    for (const m of line.matchAll(privatePrefix)) {
       if (m[0] && !matchedOnLine.has(m[0])) {
         violations.push(`${relPath}:${String(idx + 1)}: private token "${m[0]}"`)
       }
     }
-    for (const m of line.matchAll(VOLUME_TEMPLATE_LITERAL_RE)) {
+    for (const m of line.matchAll(volumeLiteral)) {
       violations.push(`${relPath}:${String(idx + 1)}: volume literal "${m[0]}"`)
     }
   })
@@ -419,6 +449,21 @@ export function checkSeriesNoChildPropsAccessAst(repoRoot: string, relPath: stri
   }
   visit(sf)
   return violations
+}
+
+export function extractSpecifiers(source: string): Array<{ specifier: string; dynamic: boolean }> {
+  const results: Array<{ specifier: string; dynamic: boolean }> = []
+  const staticRe = /(?:import|export)\s+(?:type\s+)?(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/g
+  for (const match of source.matchAll(staticRe)) {
+    const spec = match[1]
+    if (spec !== undefined) results.push({ specifier: spec, dynamic: false })
+  }
+  const dynamicRe = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
+  for (const match of source.matchAll(dynamicRe)) {
+    const spec = match[1]
+    if (spec !== undefined) results.push({ specifier: spec, dynamic: true })
+  }
+  return results
 }
 
 export function countFileLines(filePath: string): number {

@@ -55,6 +55,22 @@ test('N1: kebab-case; routes and generated files are exempt', () => {
   assert.deepEqual(rules({ 'routes/_app/$deckId.tsx': '', 'app/routeTree.gen.ts': '' }), [])
 })
 
+// ADR-0014: the look of a book lives in packages/ebook-templates; the series guard there cannot see apps/web.
+test('BK1: the web app never selects one ebook', () => {
+  const bk1 = (files) => rules(files).filter((rule) => rule === 'BK1')
+  assert.deepEqual(bk1({ 'index.css': '[data-ebook-root][data-book="korean-general/book-7"] .eb-page { padding: 0; }' }), ['BK1'])
+  assert.deepEqual(bk1({ 'features/a/index.ts': '', 'features/a/ui/reader.css': "[data-book^='korean-general/'] .eb-page { padding: 0; }" }), ['BK1'])
+  assert.deepEqual(bk1({ 'features/a/index.ts': '', 'features/a/ui/reader.tsx': "const own = root.querySelector('[data-book$=\"-7\"]')" }), ['BK1'])
+  assert.deepEqual(bk1({ 'index.css': '[data-ebook-root][data-book] .eb-page { padding: 0; }' }), [])
+  assert.deepEqual(bk1({ 'features/a/index.ts': '', 'features/a/ui/reader.tsx': '', 'features/a/ui/reader.test.tsx': "root.querySelector('[data-book=\"x/y\"]')" }), [])
+})
+
+test('BK1 takes no baseline: a listed path is still a new violation', () => {
+  const result = compareToBaseline([{ rule: 'BK1', path: 'index.css' }, { rule: 'L1', path: 'a.ts' }], { BK1: ['index.css'], L1: ['a.ts'] })
+  assert.deepEqual(result.fresh, [{ rule: 'BK1', path: 'index.css' }])
+  assert.equal(result.grandfathered, 1)
+})
+
 test('D1: domain has no React', () => {
   assert.deepEqual(rules({ 'features/a/index.ts': '', 'features/a/domain/x.ts': "import { useState } from 'react'" }), ['D1'])
   assert.deepEqual(rules({ 'features/a/index.ts': '', 'features/a/domain/x.tsx': '' }), ['D1'])

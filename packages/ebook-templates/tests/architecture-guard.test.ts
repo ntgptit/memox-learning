@@ -15,6 +15,7 @@ import {
   checkStrategyBooleanMembersAst,
   collectPrivateStyleTokens,
   countFileLines,
+  extractSpecifiers,
   formatRel,
 } from './architecture-guard-checks.ts'
 import { checkBookCssCoreSpecificityTies, checkDarkSelectorsSpareLightPaper, LIGHT_PAPER_EXCLUSION, splitTopLevelSelectors } from './architecture-guard-css.ts'
@@ -39,21 +40,6 @@ function walk(dir: string, out: string[] = []): string[] {
 
 function toPosix(p: string): string {
   return p.split(sep).join('/')
-}
-
-export function extractSpecifiers(source: string): Array<{ specifier: string; dynamic: boolean }> {
-  const results: Array<{ specifier: string; dynamic: boolean }> = []
-  const staticRe = /(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/g
-  for (const match of source.matchAll(staticRe)) {
-    const spec = match[1]
-    if (spec !== undefined) results.push({ specifier: spec, dynamic: false })
-  }
-  const dynamicRe = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
-  for (const match of source.matchAll(dynamicRe)) {
-    const spec = match[1]
-    if (spec !== undefined) results.push({ specifier: spec, dynamic: true })
-  }
-  return results
 }
 
 function resolveRelativeTarget(fromFile: string, specifier: string): string | null {
@@ -190,6 +176,16 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
       { specifier: '../../volumes/korean-general/book-1/index.ts', dynamic: false },
       { specifier: '../volumes/korean-general/book-1/index.ts', dynamic: true },
     ])
+    const sideEffectsFirst = `
+      import '@fontsource/noto-serif-kr/400.css'
+      import '../../../series/korean-general/series.css'
+      import type { EbookVolumeDefinition } from '../../../core/kit/contract.ts'
+    `
+    expect(extractSpecifiers(sideEffectsFirst).map((entry) => entry.specifier)).toEqual([
+      '@fontsource/noto-serif-kr/400.css',
+      '../../../series/korean-general/series.css',
+      '../../../core/kit/contract.ts',
+    ])
   })
 
   it('prevents core/strategies from importing registry, series, volumes, or core/kit (preventing ESM cycles)', () => {
@@ -267,10 +263,18 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
         return rel.startsWith('src/series/') || rel.startsWith('src/volumes/')
       })
       .map((file) => readFileSync(file, 'utf8'))
-    const privateTokens = collectPrivateStyleTokens(coreCss, bookCss)
+    const conformance = JSON.parse(readFileSync(resolve(pkgRoot, 'series-conformance.json'), 'utf8')) as { classPrefix: Record<string, string> }
+    const books = {
+      series: readdirSync(resolve(pkgRoot, 'src/volumes'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name),
+      prefixes: Object.values(conformance.classPrefix),
+    }
+    const privateTokens = collectPrivateStyleTokens(coreCss, bookCss, books)
 
     const PREEXISTING_CORE_TOKEN_ALLOWLIST: Readonly<Record<string, number>> = {
       'src/core/blocks/artifact-surfaces.tsx': 1,
+      'src/core/blocks/chart-marks.tsx': 1,
+      'src/core/blocks/chart-pie.tsx': 1,
+      'src/core/blocks/chart-svg.tsx': 2,
       'src/core/blocks/content-blocks.tsx': 1,
       'src/core/primitives/book-table-notes.tsx': 2,
       'src/core/renderer/ebook-chapter-renderer.tsx': 1,
@@ -280,8 +284,9 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
       'src/core/strategies/chart-print.tsx': 1,
       'src/core/strategies/page-layout.tsx': 6,
       'src/core/study-guide/context.tsx': 1,
+      'src/core/study-guide/evidence-overlay.tsx': 3,
       'src/core/study-guide/item-ownership.ts': 1,
-      'src/core/styles/primitives.css': 11,
+      'src/core/styles/primitives.css': 16,
     }
     const coreFiles = srcFiles.filter((file) => {
       const rel = formatRel(pkgRoot, file)
@@ -290,7 +295,7 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     const unexpected: string[] = []
     for (const file of coreFiles) {
       const rel = formatRel(pkgRoot, file)
-      const hits = checkCorePrivateTokens(rel, readFileSync(file, 'utf8'), privateTokens)
+      const hits = checkCorePrivateTokens(rel, readFileSync(file, 'utf8'), privateTokens, books)
       const allowed = PREEXISTING_CORE_TOKEN_ALLOWLIST[rel] ?? 0
       if (hits.length > allowed) {
         unexpected.push(...hits)
@@ -298,20 +303,45 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     }
     expect(unexpected).toEqual([])
     expect(
-      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div className="kgiu-speech-bubble" />', privateTokens),
+      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div className="kgiu-speech-bubble" />', privateTokens, books),
     ).toHaveLength(1)
     expect(
-      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div className="sj-topic-tab" />', privateTokens),
+      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div className="sj-topic-tab" />', privateTokens, books),
     ).toHaveLength(1)
     expect(
-      checkCorePrivateTokens('src/core/styles/fake.css', '.x { color: var(--sj-coral-ink); }', privateTokens),
+      checkCorePrivateTokens('src/core/styles/fake.css', '.x { color: var(--sj-coral-ink); }', privateTokens, books),
     ).toHaveLength(1)
     expect(
-      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div data-sj-page="vocab" />', privateTokens),
+      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div data-sj-page="vocab" />', privateTokens, books),
     ).toHaveLength(1)
     expect(
-      checkCorePrivateTokens('src/core/blocks/fake.tsx', 'const key = "sejong/1"', privateTokens),
+      checkCorePrivateTokens('src/core/blocks/fake.tsx', 'const key = "sejong/1"', privateTokens, books),
     ).toHaveLength(1)
+  })
+
+  it('knows the books by the folders and the prefixes they have today, not by a list written into the guard (G-a)', () => {
+    const none = { classes: new Set<string>(), dataAttrs: new Set<string>() }
+    const books = { series: ['yonsei', 'korean-general'], prefixes: ['ys-', 'kg-'] }
+    const check = (line: string) => checkCorePrivateTokens('src/core/blocks/fake.tsx', line, none, books)
+    expect(check("if (key === 'yonsei/book-1') return null")).toEqual(['src/core/blocks/fake.tsx:1: volume literal "yonsei/book-1"'])
+    expect(check("if (key === 'korean-general/book-10') return null")).toEqual(['src/core/blocks/fake.tsx:1: volume literal "korean-general/book-10"'])
+    expect(check("const id = 'yonsei/book-1:dialogue-box'")).toEqual(['src/core/blocks/fake.tsx:1: volume literal "yonsei/book-1:dialogue-box"'])
+    expect(check('<div className="ys-dialogue" />')).toEqual(['src/core/blocks/fake.tsx:1: private token "ys-dialogue"'])
+    expect(check('<td data-ys-rank="1" style={{ color: "var(--ys-ink)" }} className="eb-keys-row" />')).toEqual([
+      'src/core/blocks/fake.tsx:1: private token "data-ys-rank"',
+      'src/core/blocks/fake.tsx:1: private token "--ys-ink"',
+    ])
+    expect(check('<div className="rounded-ys-lg border-kg-2 eb-keys-row" style={{ color: "var(--eb-ys-ink)" }} />')).toEqual([])
+    expect(check("import { x } from './books/yonsei.ts'")).toEqual([])
+  })
+
+  it('takes the private data attributes of a series from its prefix and its folder, so a series added later is covered (G-a)', () => {
+    const books = { series: ['yonsei'], prefixes: ['ys-'] }
+    const css = '[data-ebook-root][data-book^="yonsei/"] [data-ys-mode="drill"] .ys-card[data-slot="title"] { color: red; } [data-yonsei-part] { color: blue; }'
+    const tokens = collectPrivateStyleTokens([], [css], books)
+    expect([...tokens.dataAttrs].sort()).toEqual(['data-yonsei-part', 'data-ys-mode'])
+    expect(checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div data-ys-mode="drill" />', tokens, books)).toEqual(['src/core/blocks/fake.tsx:1: private token "data-ys-mode"'])
+    expect(collectPrivateStyleTokens([], [css], { series: [], prefixes: [] }).dataAttrs.size).toBe(0)
   })
 
   it('forbids reading appearance semantics anywhere in src/core via strict allowlist (G-b / UO2-48)', () => {

@@ -71,6 +71,7 @@ Phiên con không dùng chung task list; Lead giữ danh sách việc và trạn
   - Ghi vào wbs, DESIGN hay sổ lỗi: "Lead quyết, Reviewer `<session>` đạt". Không ghi là chủ dự án quyết.
   - Hết chỗ cho phiên mới thì phiên con vẫn làm theo phương án Lead chọn, vì việc đó đảo được. Reviewer chạy ngay khi có chỗ; KHÔNG ĐẠT thì sửa theo.
   - Riêng việc không đảo được, như merge `main`, phải chờ Reviewer ĐẠT rồi mới làm.
+  - Ngoại lệ (chủ dự án 2026-12-26): nhánh đụng **file luật** (danh sách ở `AGENTS.md`, mục "Merge và CI") thì Reviewer không trả ĐẠT cho việc merge, vì nhánh đó tự sửa trọng tài của mình; Lead hỏi chủ dự án trong phiên và nêu rõ file luật nào đổi. Hook `.claude/hooks/rule-files-merge.py` buộc hộp xác nhận ở lệnh merge PR và lệnh push vào `main`. Brief cho Reviewer ghi sẵn điều này.
 
   Ngoài phạm vi luật này, vẫn như cũ:
   - Subagent trong phiên (`Agent`, `Task`, `Workflow`): hook vẫn bật hộp hỏi.
@@ -95,7 +96,7 @@ Phiên con không dùng chung task list; Lead giữ danh sách việc và trạn
   3. Spec fail thì chạy lại riêng với `--workers=2 --retries=1`. Visual chạy riêng `visual.ts` + `visual-decks.spec.ts` với cả hai project visual.
   4. Báo ba nhóm: (A) lỗi thật (fail cả hai lần), (B) flaky (chỉ fail lần đầu), (C) visual lệch lặp lại, kèm hash đã chạy.
   QA không sửa code, không cập nhật baseline, không merge. Lead duyệt từng ảnh lệch rồi tự chụp lại baseline. Lỗi chỉ xảy ra dưới tải vẫn phải tìm nguyên nhân gốc, không chấp nhận "flaky" làm kết luận cho lỗi lặp lại.
-- **Chỉ Lead merge vào `main` (chủ dự án, 2026-11-16).** Phiên con và mọi phiên khác, kể cả phiên chạy trên máy chủ dự án, chỉ tạo PR rồi báo Lead. Lead chạy gate hoặc nhờ QA, review, và chỉ merge khi chủ dự án đồng ý trong phiên hoặc phiên Reviewer ĐẠT (chủ dự án 2026-12-10, luật Reviewer ở trên). Merge xong thì theo dõi bản deploy Cloudflare Workers (`memox-learning`, `https://memoxlearning.com`; Vercel đã tạm dừng từ 2026-12-26).
+- **Chỉ Lead merge vào `main` (chủ dự án, 2026-11-16).** Phiên con và mọi phiên khác, kể cả phiên chạy trên máy chủ dự án, chỉ tạo PR rồi báo Lead. Lead chạy gate hoặc nhờ QA, review, và chỉ merge khi chủ dự án đồng ý trong phiên hoặc phiên Reviewer ĐẠT (chủ dự án 2026-12-10, luật Reviewer ở trên); nhánh đụng file luật thì chỉ chủ dự án đồng ý mới merge (2026-12-26). Merge xong thì theo dõi bản deploy Cloudflare Workers (`memox-learning`, `https://memoxlearning.com`; Vercel đã tạm dừng từ 2026-12-26).
 - **Sửa một lần ở mảnh dùng chung.** Lỗi giao diện lặp ở nhiều màn (cỡ nút, viền ô rỗng, z-index toast…) thì sửa ở mảnh dùng chung hoặc primitive (ghi `local_patches`) và thêm guard vào `apps/web/src/ui-guard.test.ts` chặn tái phạm. Không vá từng màn.
 
 **B. CLI tương tác trên máy (`claude` trong terminal, có thể điều khiển từ điện thoại bằng `/remote-control`): agent teams thật.** Nói với Lead, ví dụ "Tạo agent team: một teammate dùng agent type `sa-ba` tên `ba`, một teammate `ui-developer` tên `ui`, một teammate `tester` tên `qa` để làm …". Model của teammate lấy theo thứ tự: model ghi trong lời yêu cầu → `model` của file agent → `CLAUDE_CODE_SUBAGENT_MODEL` → model của Lead; việc ở cột Haiku giao bằng cách ghi rõ trong lời yêu cầu, ví dụ "teammate `ui-developer` dùng Haiku để sửa chuỗi i18n". Không chạy với `claude -p` hay Agent SDK.

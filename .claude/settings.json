@@ -36,6 +36,16 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/vercel-preview-deploy.py"
           }
         ]
+      },
+      {
+        "matcher": "Bash|mcp__github__merge_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/rule-files-merge.py",
+            "timeout": 60
+          }
+        ]
       }
     ],
     "Stop": [
