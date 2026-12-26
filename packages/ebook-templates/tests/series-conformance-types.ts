@@ -1,4 +1,4 @@
-/** The rules of ADR-0011 (the layers and the patterns of Core), found by architecture-guard-scan.ts. */
+/** The rules of ADR-0011 (the layers and the patterns of Core) and of ADR-0016 (what keeps the patterns from being walked around), found by architecture-guard-scan.ts. */
 export const ARCHITECTURE_RULE_IDS = [
   'layer-imports',
   'volume-css-scope',
@@ -12,6 +12,10 @@ export const ARCHITECTURE_RULE_IDS = [
   'css-specificity-tie',
   'dark-on-light-paper',
   'imports-followable',
+  'kit-built-by-builder',
+  'volume-kit-from-door',
+  'core-strategy-from-kit',
+  'grade-only-in-grading',
 ] as const
 
 export type ArchitectureRuleId = (typeof ARCHITECTURE_RULE_IDS)[number]
@@ -35,7 +39,8 @@ export type SeriesRuleId = (typeof SERIES_RULE_IDS)[number]
 
 /**
  * The rules no baseline and no exception can excuse: one finding fails the guard. They are the checks of ADR-0011 that never had
- * an allowance; the three that had one (css-dom-coupling, core-names-book, css-specificity-tie) carry their debt in the baseline.
+ * an allowance (the three that had one, css-dom-coupling, core-names-book and css-specificity-tie, carry their debt in the
+ * baseline), and the two rules of ADR-0016 the tree kept from their first day.
  */
 export const ABSOLUTE_RULE_IDS: readonly SeriesRuleId[] = [
   'layer-imports',
@@ -47,6 +52,8 @@ export const ABSOLUTE_RULE_IDS: readonly SeriesRuleId[] = [
   'book-reads-children',
   'dark-on-light-paper',
   'imports-followable',
+  'kit-built-by-builder',
+  'grade-only-in-grading',
 ]
 export type SeriesViolations = Record<SeriesRuleId, string[]>
 

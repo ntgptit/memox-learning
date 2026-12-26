@@ -11,6 +11,7 @@ import {
   extractSpecifiers,
 } from './architecture-guard-checks.ts'
 import { checkBookCssCoreSpecificityTies, checkDarkSelectorsSpareLightPaper, splitTopLevelSelectors } from './architecture-guard-css.ts'
+import { GRADING_FILE, checkCoreStrategySource, checkGradeMinting, checkKitCasts, checkVolumeKit, gradeStatusesOf } from './architecture-guard-patterns.ts'
 import { ARCHITECTURE_RULE_IDS, type ArchitectureRuleId } from './series-conformance-types.ts'
 
 export interface GuardSource {
@@ -166,8 +167,18 @@ export function collectArchitectureGuard(input: ArchitectureGuardInput): Record<
   const schemes = input.lightSchemes.join(' ')
   const names = JSON.stringify([[...privateTokens.classes].sort(), [...privateTokens.dataAttrs].sort(), books])
 
+  const grading = input.files.find((file) => file.rel === GRADING_FILE)?.text
+  const statuses = gradeStatusesOf(grading ?? '')
+  if (grading !== undefined && statuses.length === 0) found['grade-only-in-grading'].push(`${GRADING_FILE}: the statuses of EbookItemGradeStatus could not be read; the rule is checked against them`)
+
   for (const file of input.files) {
-    if (isCode(file)) add('layer-imports', file, () => checkLayerImports(file.rel, file.text))
+    if (isCode(file)) {
+      add('layer-imports', file, () => checkLayerImports(file.rel, file.text))
+      add('kit-built-by-builder', file, () => checkKitCasts(input.repoRoot, file.rel, file.text))
+      add('volume-kit-from-door', file, () => checkVolumeKit(input.repoRoot, file.rel, file.text))
+      add('core-strategy-from-kit', file, () => checkCoreStrategySource(input.repoRoot, file.rel, file.text))
+      add('grade-only-in-grading', file, () => checkGradeMinting(input.repoRoot, file.rel, file.text, statuses), statuses.join(' '))
+    }
     if (isCode(file) || isCss(file)) add('imports-followable', file, () => checkImportsCanBeFollowed(file.rel, file.text))
     if (isCss(file)) {
       add('volume-css-scope', file, () => checkVolumeCssScoping(file.rel, file.text))

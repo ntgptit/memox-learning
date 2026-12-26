@@ -304,7 +304,7 @@ describe('the skeleton of a series (ADR-0015), on a tree built for the test', ()
   it('counts the faults of the skeleton by series against the tree the branch started from, like every other rule', () => {
     const before = scanTree().violations
     const after = scanTree({ 'src/series/demo/banner.tsx': DEMO_BANNER, ...demoVolume('vol-3'), 'src/volumes/demo/vol-3/index.ts': "import { demoSeriesKit } from '../../../series/demo/kit.tsx'\n\nexport const volume = { kit: demoSeriesKit }\n" }).violations
-    expect(addedSince(after, before, [])).toEqual(['series-door: demo: was 0, now 1', 'series-layout: demo: was 0, now 1'])
+    expect(addedSince(after, before, [])).toEqual(['series-door: demo: was 0, now 1', 'series-layout: demo: was 0, now 1', 'volume-kit-from-door: demo: was 0, now 1'])
   })
 
   it('reports a tree whose strategy slots it cannot read, instead of letting every strategy file through', () => {

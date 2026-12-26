@@ -96,6 +96,11 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     expect(check("if (key === 'yonsei/book-1') return null")).toEqual(['src/core/blocks/fake.tsx:1: volume literal "yonsei/book-1"'])
     expect(check("if (key === 'korean-general/book-10') return null")).toEqual(['src/core/blocks/fake.tsx:1: volume literal "korean-general/book-10"'])
     expect(check("const id = 'yonsei/book-1:dialogue-box'")).toEqual(['src/core/blocks/fake.tsx:1: volume literal "yonsei/book-1:dialogue-box"'])
+    expect(check("if (key.startsWith('yonsei/')) return null")).toEqual(['src/core/blocks/fake.tsx:1: series literal "yonsei/"'])
+    expect(check('if (key.startsWith(`korean-general/`)) return null')).toEqual(['src/core/blocks/fake.tsx:1: series literal "korean-general/"'])
+    expect(check('.eb-page[data-book^="yonsei/"] { color: red; }')).toEqual(['src/core/blocks/fake.tsx:1: series literal "yonsei/"'])
+    expect(check("if (key.startsWith('yonsei-extra/')) return null")).toEqual([])
+    expect(check("const font = new URL('../fonts/yonsei/regular.woff2', import.meta.url)")).toEqual([])
     expect(check('<div className="ys-dialogue" />')).toEqual(['src/core/blocks/fake.tsx:1: private token "ys-dialogue"'])
     expect(check('<td data-ys-rank="1" style={{ color: "var(--ys-ink)" }} className="eb-keys-row" />')).toEqual([
       'src/core/blocks/fake.tsx:1: private token "data-ys-rank"',

@@ -175,6 +175,18 @@
       "src/series/topik/styles/recipe.css": 17
     },
     "dark-on-light-paper": {},
-    "imports-followable": {}
+    "imports-followable": {},
+    "kit-built-by-builder": {},
+    "volume-kit-from-door": {
+      "src/volumes/korean-grammar-in-use/advanced/index.ts": 1,
+      "src/volumes/korean-grammar-in-use/beginner/index.ts": 1,
+      "src/volumes/korean-grammar-in-use/intermediate/index.ts": 1,
+      "src/volumes/sejong/1/index.ts": 1
+    },
+    "core-strategy-from-kit": {
+      "src/core/blocks/content-blocks.tsx": 1,
+      "src/core/primitives/book-audio-capsule.tsx": 1
+    },
+    "grade-only-in-grading": {}
   }
 }

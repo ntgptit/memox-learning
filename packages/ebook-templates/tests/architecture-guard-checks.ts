@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { parseCssRules } from './architecture-guard-css.ts'
 
-interface TsApi {
+export interface TsApi {
   readonly ScriptTarget: { readonly Latest: number }
   readonly ScriptKind: { readonly TSX: number; readonly TS: number }
   readonly SyntaxKind: Record<string, number>
@@ -34,7 +34,7 @@ interface TsApi {
   isStringLiteral(node: TsNode): node is TsNode & { readonly text: string }
 }
 
-interface TsNode {
+export interface TsNode {
   readonly kind: number
   readonly pos: number
   readonly end: number
@@ -46,7 +46,7 @@ interface TsNode {
 
 let cachedTs: TsApi | null = null
 
-function loadTs(repoRoot: string): TsApi {
+export function loadTs(repoRoot: string): TsApi {
   if (cachedTs !== null) return cachedTs
   const req = createRequire(join(repoRoot, 'apps/web/package.json'))
   cachedTs = req('@typescript/typescript6') as TsApi
@@ -124,9 +124,11 @@ export function collectPrivateStyleTokens(
 
 /** The books Core must not know: the folders of src/volumes/ and the class prefixes of series-conformance.json. */
 
+/** `<series>/<volume>` with or without `:<custom type>`, and `<series>/` alone: Core that asks which series a key belongs to knows a book. */
+
 function volumeLiteralRe(series: readonly string[]): RegExp {
   if (series.length === 0) return NEVER_MATCHES
-  return new RegExp(`(?<![\\w/.-])(?:${series.map(escapeForRegExp).join('|')})/[a-z0-9][a-z0-9-]*(?::[a-z0-9-]+)?(?![\\w-])`, 'g')
+  return new RegExp(`(?<![\\w/.-])(?:${series.map(escapeForRegExp).join('|')})/(?:[a-z0-9][a-z0-9-]*(?::[a-z0-9-]+)?)?(?![\\w-])`, 'g')
 }
 
 /** A name a series owns: its class `sj-x`, its attribute `data-sj-x`, its token `--sj-x`. `rounded-tr-lg` is not one. */
@@ -180,7 +182,7 @@ export function checkCorePrivateTokens(
       }
     }
     for (const m of line.matchAll(volumeLiteral)) {
-      violations.push(`${relPath}:${String(idx + 1)}: volume literal "${m[0]}"`)
+      violations.push(`${relPath}:${String(idx + 1)}: ${m[0].endsWith('/') ? 'series' : 'volume'} literal "${m[0]}"`)
     }
   })
 

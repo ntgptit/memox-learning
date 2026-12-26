@@ -13,8 +13,9 @@ const CLEAN: Record<string, string> = {
   'src/core/blocks/a.tsx': 'export const A = 1\n',
   'src/core/strategies/contracts.ts': 'export interface DemoStrategy { readonly id: string }\n',
   'src/series/demo/kit.tsx': "import { A } from '../../core/blocks/a.tsx'\nexport const demoSeriesKit = A\n",
+  'src/series/demo/index.ts': "export { demoSeriesKit } from './kit.tsx'\n",
   'src/series/demo/styles/series.css': '[data-ebook-root][data-book^="demo/"] .demo-card { color: var(--eb-ink); }\n',
-  'src/volumes/demo/v1/index.ts': "import { demoSeriesKit } from '../../../series/demo/kit.tsx'\nexport const volume = { kit: demoSeriesKit }\n",
+  'src/volumes/demo/v1/index.ts': "import { demoSeriesKit } from '../../../series/demo/index.ts'\nexport const volume = { kit: demoSeriesKit }\n",
   'src/volumes/demo/v1/styles/palette.css': '[data-ebook-root][data-book="demo/v1"] { --eb-ink: #111; }\n',
 }
 
@@ -44,6 +45,10 @@ const FAULTS: Record<ArchitectureRuleId, { rel: string; text: string; web?: true
   'css-specificity-tie': { rel: 'src/series/demo/styles/series.css', text: '[data-book="demo/a"] .eb-blank-input { font-size: 20px; }\n' },
   'dark-on-light-paper': { rel: 'src/series/demo/styles/series.css', text: '.dark [data-ebook-root][data-book^="demo/"] .demo-card { color: white; }\n' },
   'imports-followable': { rel: 'src/core/blocks/b.tsx', text: "export const all = import.meta.glob('./*.tsx')\n" },
+  'kit-built-by-builder': { rel: 'src/series/demo/kit.tsx', text: 'export const demoSeriesKit = {} as EbookTemplateKit\n' },
+  'volume-kit-from-door': { rel: 'src/volumes/demo/v1/index.ts', text: "import { demoSeriesKit } from '../../../series/demo/index.ts'\nexport const volume = { kit: { ...demoSeriesKit } }\n" },
+  'core-strategy-from-kit': { rel: 'src/core/blocks/b.tsx', text: "export { demoStrategy } from '../strategies/contracts.ts'\n" },
+  'grade-only-in-grading': { rel: 'src/series/demo/ui/quiz.tsx', text: "export const grade = (itemId: string, ok: boolean) => ({ itemId, status: ok ? 'correct' : 'incorrect' })\n" },
 }
 
 describe('the checks of ADR-0011 as rule ids (collectArchitectureGuard)', () => {
