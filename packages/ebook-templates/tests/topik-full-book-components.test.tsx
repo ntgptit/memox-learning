@@ -26,12 +26,10 @@ import {
 } from '../src/core/schema/index.ts'
 import { loadVolumeDefinition } from '../src/volumes/registry.ts'
 import { topikRecipeManifest } from '../src/volumes/topik/topik-2-recipe/manifest.ts'
-import {
-  TOPIK_LEVEL_OPENER_TYPE_ID,
-  TOPIK_LISTENING_TRANSCRIPT_TYPE_ID,
-  TOPIK_Q53_INFOGRAPHIC_TYPE_ID,
-  TOPIK_RECIPE_PATTERN_TYPE_ID,
-} from '../src/series/topik/custom-blocks.schema.ts'
+import { TOPIK_LEVEL_OPENER_TYPE_ID } from '../src/series/topik/blocks/level-opener.schema.ts'
+import { TOPIK_LISTENING_TRANSCRIPT_TYPE_ID } from '../src/series/topik/blocks/listening-transcript.schema.ts'
+import { TOPIK_Q53_INFOGRAPHIC_TYPE_ID } from '../src/series/topik/blocks/q53-infographic.schema.ts'
+import { TOPIK_RECIPE_PATTERN_TYPE_ID } from '../src/series/topik/blocks/recipe-pattern.schema.ts'
 
 afterEach(cleanup)
 

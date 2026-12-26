@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 
-import { AudioTrigger } from '../../core/blocks/audio-trigger.tsx'
-import { useKit } from '../../core/kit/context.tsx'
-import type { EbookCustomBlockRenderProps } from '../../core/kit/contract.ts'
-import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import { translationKey } from '../../core/schema/index.ts'
-import { useStudyGuide } from '../../core/study-guide/index.ts'
-import { listeningTranscriptDataSchema } from './custom-blocks.schema.ts'
+import { AudioTrigger } from '../../../core/blocks/audio-trigger.tsx'
+import { useKit } from '../../../core/kit/context.tsx'
+import type { EbookCustomBlockRenderProps } from '../../../core/kit/contract.ts'
+import { renderInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import { translationKey } from '../../../core/schema/index.ts'
+import { useStudyGuide } from '../../../core/study-guide/index.ts'
+import { listeningTranscriptDataSchema } from './listening-transcript.schema.ts'
 
 export function renderListeningTranscript({
   blockId,

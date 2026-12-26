@@ -1,4 +1,4 @@
-import '../../../series/topik/custom-blocks.schema.ts'
+import '../../../series/topik/schema.ts'
 
 import type { EbookVolumeManifest } from '../../../core/kit/contract.ts'
 import { CORE_BLOCK_KINDS } from '../../../core/schema/index.ts'

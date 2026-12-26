@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 
-import { ChartBlockView } from '../../core/blocks/chart-block.tsx'
-import type { EbookCustomBlockRenderProps } from '../../core/kit/contract.ts'
-import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import { translationKey } from '../../core/schema/index.ts'
-import { q53InfographicDataSchema, type Q53InfographicData } from './custom-blocks.schema.ts'
+import { ChartBlockView } from '../../../core/blocks/chart-block.tsx'
+import type { EbookCustomBlockRenderProps } from '../../../core/kit/contract.ts'
+import { renderInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import { translationKey } from '../../../core/schema/index.ts'
+import { q53InfographicDataSchema, type Q53InfographicData } from './q53-infographic.schema.ts'
 
 type Panel = Q53InfographicData['panels'][number]
 

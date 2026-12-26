@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 
-import type { EbookCustomBlockRenderProps } from '../../core/kit/contract.ts'
-import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import { translationKey } from '../../core/schema/index.ts'
-import { levelOpenerDataSchema } from './custom-blocks.schema.ts'
+import type { EbookCustomBlockRenderProps } from '../../../core/kit/contract.ts'
+import { renderInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import { translationKey } from '../../../core/schema/index.ts'
+import { levelOpenerDataSchema } from './level-opener.schema.ts'
 
 export function renderLevelOpener({
   blockId,

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 
-import type { EbookCustomBlockRenderProps } from '../../core/kit/contract.ts'
-import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import { translationKey } from '../../core/schema/index.ts'
-import { recipePatternDataSchema } from './custom-blocks.schema.ts'
-import { PotIcon } from './ui/ornaments.tsx'
+import type { EbookCustomBlockRenderProps } from '../../../core/kit/contract.ts'
+import { renderInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import { translationKey } from '../../../core/schema/index.ts'
+import { recipePatternDataSchema } from './recipe-pattern.schema.ts'
+import { PotIcon } from '../ui/ornaments.tsx'
 
 function SpeakerBust({ speaker, label }: { speaker: 'male' | 'female'; label?: string }): ReactNode {
   const defaultName = speaker === 'male' ? '남자' : '여자'
