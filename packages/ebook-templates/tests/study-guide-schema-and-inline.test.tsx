@@ -452,10 +452,10 @@ describe('strict schema, migrator hardening, grading cleanup, and dark-mode char
 
     for (const selector of ['[data-book="topik/topik-2-recipe"] {', `${darkBlock('[data-book="topik/topik-2-recipe"]')} {`]) {
       const block = readBlock(selector)
-      expect(luminance(tokenHex(block, '--tr-bar-2'))).toBeGreaterThan(luminance(tokenHex(block, '--tr-bar-1')))
-      expect(luminance(tokenHex(block, '--tr-bar-3'))).toBeGreaterThan(luminance(tokenHex(block, '--tr-bar-1')))
-      expect(luminance(tokenHex(block, '--tr-bar-1'))).toBeGreaterThan(luminance(tokenHex(block, '--tr-bar-4')))
-      const pies = [1, 2, 3, 4, 5, 6].map((i) => luminance(tokenHex(block, `--tr-pie-${String(i)}`)))
+      expect(luminance(tokenHex(block, '--eb-chart-print-bar-2'))).toBeGreaterThan(luminance(tokenHex(block, '--eb-chart-print-bar-1')))
+      expect(luminance(tokenHex(block, '--eb-chart-print-bar-3'))).toBeGreaterThan(luminance(tokenHex(block, '--eb-chart-print-bar-1')))
+      expect(luminance(tokenHex(block, '--eb-chart-print-bar-1'))).toBeGreaterThan(luminance(tokenHex(block, '--eb-chart-print-bar-4')))
+      const pies = [1, 2, 3, 4, 5, 6].map((i) => luminance(tokenHex(block, `--eb-chart-print-pie-${String(i)}`)))
       for (let i = 1; i < pies.length; i += 1) {
         expect(pies[i]!).toBeGreaterThan(pies[i - 1]!)
       }

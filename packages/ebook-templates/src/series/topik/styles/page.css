@@ -6,12 +6,16 @@
   --tr-exam-size: var(--text-sm);
   --tr-exam-leading: 1.45;
   --eb-callout-ink: var(--tr-answer);
+  --eb-font-sans: var(--tr-sans);
+  --eb-evidence-arrow-correct: var(--tr-answer);
+  --eb-chart-caption-badge-bg: var(--tr-chart-tag-bg);
+  --eb-chart-caption-badge-ink: var(--tr-chart-tag-ink);
 }
 
 [data-book^="topik/"] .tr-serif,
 [data-book^="topik/"] [data-block-kind="reading-passage"],
 [data-book^="topik/"] [data-block-kind="dialogue"],
-[data-book^="topik/"] [data-artifact-variant="chalkboard-poster"] [data-artifact-lines] p:not(.tr-translation-vi),
+[data-book^="topik/"] [data-artifact-variant="chalkboard-poster"] [data-artifact-lines] p:not(.eb-translation-line),
 [data-book^="topik/"] [data-artifact-variant="browser-window"] [data-artifact-lines] > div > span > span:first-child,
 [data-book^="topik/"] [data-artifact-variant="email"] [data-artifact-lines] > div > span > span:first-child,
 [data-book^="topik/"] [data-artifact-variant="sms"] .eb-artifact-sms-bubble > p:not(.eb-muted-ink) {
@@ -34,6 +38,7 @@
 [data-book^="topik/"] .tr-heading-vi,
 [data-book^="topik/"] .tr-recipe-vi,
 [data-book^="topik/"] .tr-translation-vi,
+[data-book^="topik/"] p.eb-translation-line,
 [data-book^="topik/"] .eb-muted-ink {
   font-family: var(--tr-sans);
 }

@@ -58,6 +58,39 @@
   color: var(--eb-ink-accent);
 }
 
+@media (max-width: 639px) {
+  [data-book^="topik/"] table[data-mobile-stack="true"][data-tr-ranking="true"] > tbody > tr > td[data-col-idx="0"],
+  [data-book^="topik/"] table[data-mobile-stack="true"][data-tr-ranking="true"] > tbody > tr > td[data-col-idx="0"].tr-rank-first {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    min-width: auto;
+    background-color: transparent;
+  }
+
+  [data-book^="topik/"] table[data-mobile-stack="true"][data-tr-ranking="true"] > tbody > tr > td[data-col-idx="0"] .tr-rank-num {
+    background-color: color-mix(in srgb, var(--tr-ranking-tint, var(--eb-accent-soft)) 82%, var(--eb-paper));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tr-ranking, var(--eb-accent)) 36%, transparent);
+  }
+
+  [data-book^="topik/"] table[data-mobile-stack="true"][data-tr-ranking="true"] > tbody > tr > td[data-col-idx="1"] {
+    flex: 1 1 0%;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  [data-book^="topik/"] table[data-mobile-stack="true"][data-tr-ranking="true"] > tbody > tr > td[data-col-idx="rest"][data-col-last="true"] {
+    margin-top: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border-left: 2px solid var(--tr-ranking, var(--eb-accent));
+    background-color: color-mix(in srgb, var(--eb-surface-soft) 55%, transparent);
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+}
+
 [data-book^="topik/"] .tr-folio {
   color: var(--eb-ink);
 }
@@ -105,11 +138,6 @@
 [data-book^="topik/"] .tr-exam-cover-skills {
   background-color: var(--tr-cover-bar);
   color: var(--tr-cover-bar-ink);
-}
-
-[data-book^="topik/"] .tr-chart-caption-badge {
-  background-color: var(--tr-chart-tag-bg);
-  color: var(--tr-chart-tag-ink);
 }
 
 [data-book^="topik/"] [data-tr-exam-item] + [data-tr-exam-item] {

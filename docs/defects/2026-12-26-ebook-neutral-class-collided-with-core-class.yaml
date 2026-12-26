@@ -1,0 +1,88 @@
+id: 2026-12-26-ebook-neutral-class-collided-with-core-class
+analysis_version: 2
+title: "Đổi class nhãn chú thích biểu đồ bản in sang tên trung tính trùng class Core đã có luật, khiến luật của bộ TOPIK hoà độ ưu tiên với Core"
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area:
+- ebooks
+class: ui-regression
+pattern: verification-scope-gap
+recurrence_of: 2026-12-23-ebook-css-load-order-specificity-tie
+symptom: |
+  Trong lúc rút tên TOPIK khỏi Core (Bước 2 của kế hoạch `core-names-book`), class `tr-chart-caption-badge` của biểu đồ bản in
+  (`core/strategies/chart-print.tsx`) được đổi thành `eb-chart-caption-badge`. Trên bản build production của trang mẫu TOPIK,
+  khi stylesheet của sách đứng trước stylesheet của Core, nền nhãn chú thích biểu đồ đổi từ xám `--tr-chart-tag-bg` sang
+  màu mực `--eb-ink` (trang `sc-p4`, vùng 163×24 px, ở 360 và 1440 px, sáng và tối). Ở thứ tự nạp còn lại ảnh không đổi.
+  Lỗi chưa vào commit nào.
+detection: |
+  Chụp từng trang của trang mẫu `tests/layout` trên bản build production (`vite build` + `vite preview`) trước và sau khi sửa,
+  ở 360/1440 px, sáng/tối, và thêm một lượt dời stylesheet của chunk sách lên đầu `<head>`; so mã băm từng ảnh. 4 trong 96 ảnh
+  TOPIK khác nhau, đều ở lượt đảo thứ tự, đều ở trang `sc-p4`.
+direct_cause: |
+  Core đã có class `eb-chart-caption-badge` cho biểu đồ bản màn hình (`core/strategies/chart-screen.tsx`) kèm luật
+  `[data-ebook-root] .eb-chart-caption-badge { background-color: var(--eb-ink); color: var(--eb-paper) }` (0,2,0). Sau khi đổi tên,
+  luật của bộ `[data-book^="topik/"] .eb-chart-caption-badge` (0,2,0) đặt đúng hai thuộc tính đó với cùng độ ưu tiên, nên luật
+  nào nạp sau thì thắng.
+why_chain:
+- "Nhãn đổi màu vì hai luật cùng độ ưu tiên (0,2,0) đặt `background-color` và `color` cho cùng một class; thứ tự nạp stylesheet quyết định."
+- "Hai luật đụng nhau vì tên trung tính mới trùng một class Core đã dùng và đã có luật; tên được chọn mà không tra tên đó trong Core trước."
+- "Số phát hiện của guard không báo gì: luật `css-specificity-tie` ghi mọi selector có độ ưu tiên <= (0,2,0) bằng một dòng chung rồi bỏ qua phép so với luật Core cụ thể, và baseline đếm theo file, nên một dòng 'có thể hoà' đổi thành một lần hoà thật mà tổng không đổi (125 -> 124, một dòng bớt một dòng thêm trong cùng file)."
+- "Quy trình đổi tên chỉ có bước đếm phát hiện trước/sau; không có bước tra va chạm tên, và không có test nào nối tên class/token Core đọc với tên bộ sách đặt."
+root_cause: |
+  Việc đặt tên trung tính cho thứ Core vẽ không có bước tra tên đó đã tồn tại trong Core chưa, và guard `css-specificity-tie`
+  không tách được một lần hoà thật khỏi nợ chung "<= (0,2,0)" nên so số phát hiện trước/sau không lộ ra.
+fix: |
+  Nhãn chú thích được tô bằng token thay vì bằng selector của sách: Core đọc
+  `var(--eb-chart-caption-badge-bg, var(--eb-ink))` và `var(--eb-chart-caption-badge-ink, var(--eb-paper))` (mặc định cũ giữ nguyên
+  cho mọi sách khác), bộ TOPIK gán hai token đó ở khối gốc của `series/topik/styles/page.css` từ `--tr-chart-tag-bg` và
+  `--tr-chart-tag-ink`, và luật `[data-book^="topik/"] .eb-chart-caption-badge` bị xoá. Không còn hai selector tranh nhau nên
+  thứ tự nạp không còn ý nghĩa.
+escape: |
+  Guard của mục trước (`checkBookCssCoreSpecificityTies`) thấy selector mới nhưng xếp nó vào dòng chung "<= (0,2,0) có thể hoà"
+  thay cho dòng của selector cũ cùng file, nên tổng theo file và theo bộ không tăng và lệnh guard vẫn xanh. Unit test không vẽ
+  CSS. Ảnh ở thứ tự nạp thường (sách sau Core) giống hệt trước khi sửa. Chỉ lượt ảnh đảo thứ tự stylesheet bắt được.
+regression:
+  risk: medium
+  affected: "Nhãn chú thích của biểu đồ bản in (TOPIK) và bản màn hình (mọi sách): luật Core nay đọc token, mặc định như cũ."
+  verified: "400 ảnh từng trang trên bản build production của 6 tập (korean-general 1/3/5, topik-2-recipe, sejong/1, KGIU beginner) × 360/1440 px × sáng/tối, TOPIK thêm lượt đảo thứ tự stylesheet: 399 ảnh giống từng byte với trước khi sửa, TOPIK 96/96. Ảnh còn lại là trang nối cặp `sj-lay-04` của Sejong ở 1440 px, khác nhau giữa ba lần chụp trên cùng một cây mã (đường nối đo vị trí trước khi bố cục ổn định), không do thay đổi này."
+  ref: packages/ebook-templates/tests/topik-core-token-contract.test.ts
+similar:
+  query: "git grep -c -e <tên mới> 3039f62 -- packages apps/web/src tools docs (cho từng tên trung tính đặt ở Bước 2), và so 96 ảnh TOPIK ở hai thứ tự nạp stylesheet"
+  results:
+  - where: "class eb-chart-caption-badge (core/strategies/chart-print.tsx)"
+    action: fixed
+    note: "Tên đã có 2 chỗ ở Core trước khi đổi (chart-screen.tsx và primitives.css). Chuyển sang token như mô tả ở fix."
+  - where: "class eb-translation-line (core/blocks/artifact-surfaces.tsx, core/primitives/book-table-notes.tsx)"
+    action: not_applicable
+    note: "0 chỗ dùng trước khi đổi; Core không có luật CSS nào cho class này; selector của bộ là p.eb-translation-line (0,2,1)."
+  - where: "token --eb-font-sans, --eb-evidence-arrow, --eb-evidence-arrow-write, --eb-evidence-arrow-correct, --eb-chart-print-bar-N, --eb-chart-print-pie-N"
+    action: not_applicable
+    note: "0 chỗ dùng trước khi đổi. Token không tranh nhau theo độ ưu tiên selector: Core đọc kèm mặc định cũ, bộ hoặc tập gán."
+  - where: "12 selector bảng xếp hạng và 2 luật dải chú giải dời từ primitives.css sang series/topik/styles/"
+    action: not_applicable
+    note: "Selector phía bộ có độ ưu tiên (0,4,4) trở lên, cao hơn luật ô chung của Core (0,2,4); 96 ảnh TOPIK ở cả hai thứ tự nạp giống trước khi dời."
+  - where: packages/ebook-templates/tests/architecture-guard-css.ts
+    action: follow_up
+    ref: packages/ebook-templates/tests/architecture-guard-css.ts
+    note: "Luật css-specificity-tie dừng ở dòng chung '<= (0,2,0)' nên một lần hoà thật với luật Core cụ thể không có dòng riêng. Tách thành phát hiện riêng làm lộ các lần hoà thật đang nằm trong 123 nợ hiện có, và file này là file luật: cần chủ dự án quyết."
+prevention:
+- type: test
+  what: "tests/topik-core-token-contract.test.ts: nhãn chú thích biểu đồ được tô bằng token (Core đọc --eb-chart-caption-badge-bg/-ink, bộ TOPIK gán), và không stylesheet nào của bộ TOPIK chọn class .eb-chart-caption-badge. Cùng file nối tên token Core đọc với tên tập/bộ đặt cho màu biểu đồ in, mũi tên dẫn chứng và phông sans; đã thử hai đột biến (tập đặt lại tên cũ, Core đọc lại tên cũ), cả hai đều làm test đỏ."
+  ref: packages/ebook-templates/tests/topik-core-token-contract.test.ts
+- type: process
+  what: "Trước khi đổi một class hay token của sách sang tên eb-, tra tên đó trong Core ở commit trước khi sửa. Thứ Core đã có luật thì sách chọn bằng token có mặc định, không viết selector của sách lên class đó. Ảnh trước/sau của một thay đổi CSS giữa Core và sách chụp trên bản build ở cả hai thứ tự nạp stylesheet. Ghi ở lessons-learned.md mục 6."
+  ref: docs/product/features/ebooks/lessons-learned.md
+files:
+- packages/ebook-templates/src/core/strategies/chart-print.tsx
+- packages/ebook-templates/src/core/styles/primitives.css
+- packages/ebook-templates/src/series/topik/styles/page.css
+- packages/ebook-templates/src/series/topik/styles/exam.css
+- packages/ebook-templates/tests/topik-core-token-contract.test.ts
+tags:
+- ebook
+- css
+- specificity
+- naming
+- core-names-book

@@ -35,7 +35,6 @@
       "src/volumes/topik/topik-2-recipe": 13
     },
     "naming-prefix": {
-      "src/core/styles/primitives.css": 3,
       "src/series/sejong/styles/family-tree.css": 1,
       "src/series/sejong/styles/practice.css": 1,
       "src/series/sejong/styles/reading-ex.css": 1,
@@ -147,22 +146,14 @@
       "src/series/topik/styles/recipe.css": 2
     },
     "core-names-book": {
-      "src/core/blocks/artifact-surfaces.tsx": 1,
-      "src/core/blocks/chart-marks.tsx": 1,
-      "src/core/blocks/chart-pie.tsx": 1,
-      "src/core/blocks/chart-svg.tsx": 2,
       "src/core/blocks/content/custom.tsx": 1,
-      "src/core/primitives/book-table-notes.tsx": 2,
       "src/core/renderer/ebook-chapter-renderer.tsx": 1,
       "src/core/schema/diff-semantics.ts": 2,
       "src/core/schema/document.ts": 5,
       "src/core/schema/evidence.ts": 4,
-      "src/core/strategies/chart-print.tsx": 1,
       "src/core/strategies/page-layout.tsx": 6,
       "src/core/study-guide/context.tsx": 1,
-      "src/core/study-guide/evidence-overlay.tsx": 3,
-      "src/core/study-guide/item-ownership.ts": 1,
-      "src/core/styles/primitives.css": 16
+      "src/core/study-guide/item-ownership.ts": 1
     },
     "core-reads-appearance": {},
     "strategy-flags": {},
@@ -170,7 +161,7 @@
     "css-specificity-tie": {
       "src/series/korean-general/styles/series.css": 19,
       "src/series/topik/styles/blocks.css": 38,
-      "src/series/topik/styles/exam.css": 26,
+      "src/series/topik/styles/exam.css": 24,
       "src/series/topik/styles/page.css": 25,
       "src/series/topik/styles/recipe.css": 17
     },

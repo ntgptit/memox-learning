@@ -1784,7 +1784,7 @@ describe('TOPIK II Full-Book Components (M1-M7, P1-P3) & Round 1 Blocker Regress
 
     const chalkLines = container.querySelector('[data-block="sp-chalk"] [data-artifact-lines="paragraphs"]')
     expect(chalkLines).not.toBeNull()
-    expect(chalkLines?.querySelector('p.tr-translation-vi')?.textContent).toContain('Các bạn biết')
+    expect(chalkLines?.querySelector('p.eb-translation-line')?.textContent).toContain('Các bạn biết')
     cleanup()
   })
 

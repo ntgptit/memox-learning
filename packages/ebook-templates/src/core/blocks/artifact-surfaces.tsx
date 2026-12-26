@@ -81,7 +81,7 @@ function ChalkboardPoster({ block }: { block: ArtifactCardBlock }): ReactNode {
                   <div key={line.lineId} className="flex flex-col gap-0.5">
                     <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p>
                     {translated ? (
-                      <p lang={host.translationLang} className="tr-translation-vi whitespace-pre-line text-pretty text-xs text-[#d2d5dc]">
+                      <p lang={host.translationLang} className="eb-translation-line whitespace-pre-line text-pretty text-xs text-[#d2d5dc]">
                         {renderInlineEmphasis(translated)}
                       </p>
                     ) : null}

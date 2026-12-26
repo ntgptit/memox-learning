@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { ChartPayload, ChartSvgA11yProps } from '../strategies/contracts.ts'
-import { chartColour, chartScale, formatChartValue } from './chart-geometry.ts'
+import { chartColour, chartScale, formatChartValue, printBarColour } from './chart-geometry.ts'
 import { PointMarker, lineDash, pointShape } from './chart-marks.tsx'
 import {
   CHART_FONT,
@@ -108,7 +108,7 @@ export function VerticalChart({
           y={bar.y}
           width={bar.width}
           height={bar.height}
-          fill={print ? `var(--tr-bar-${String((bar.colourIndex % 4) + 1)}, ${chartColour(bar.colourIndex)})` : chartColour(bar.colourIndex)}
+          fill={print ? printBarColour(bar.colourIndex) : chartColour(bar.colourIndex)}
           stroke={print ? 'var(--eb-chart-edge, var(--eb-ink))' : undefined}
           strokeWidth={print ? 1 : undefined}
         />
@@ -249,7 +249,7 @@ export function HorizontalChart({
                     y={yBar + 1}
                     width={Math.max(0, xEnd - xStart)}
                     height={barHeight - 2}
-                    fill={print ? `var(--tr-bar-${String((plotted.colourIndex % 4) + 1)}, ${chartColour(plotted.colourIndex)})` : chartColour(plotted.colourIndex)}
+                    fill={print ? printBarColour(plotted.colourIndex) : chartColour(plotted.colourIndex)}
                     stroke={print ? 'var(--eb-chart-edge, var(--eb-ink))' : undefined}
                     strokeWidth={print ? 1 : undefined}
                   />

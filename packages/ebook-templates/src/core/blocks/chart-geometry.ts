@@ -52,6 +52,19 @@ export function chartColour(index: number): string {
   return `var(--eb-chart-${String((index % CHART_PALETTE_SIZE) + 1)})`
 }
 
+const PRINT_BAR_TONES = 4
+const PRINT_PIE_TONES = 6
+
+/** A bar of a printed chart: the tone the book sets for print, else the colour of the series. */
+export function printBarColour(index: number): string {
+  return `var(--eb-chart-print-bar-${String((index % PRINT_BAR_TONES) + 1)}, ${chartColour(index)})`
+}
+
+/** A slice of a printed pie chart: the tone the book sets for print, else the colour of the series. */
+export function printPieColour(index: number): string {
+  return `var(--eb-chart-print-pie-${String((index % PRINT_PIE_TONES) + 1)}, ${chartColour(index)})`
+}
+
 export function estimateTextWidth(text: string, fontSize: number): number {
   let width = 0
   for (const char of text) width += /[ᄀ-ᇿ㄰-㆏가-힯　-鿿]/.test(char) ? fontSize : fontSize * 0.6

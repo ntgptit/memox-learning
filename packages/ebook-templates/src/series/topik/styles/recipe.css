@@ -80,6 +80,21 @@
   color: var(--tr-pill-ink);
 }
 
+@media (min-width: 640px) {
+  [data-book^="topik/"] [data-region-aside] > [data-block] + [data-block] .tr-haeseol[data-aside-continuation="true"] {
+    margin-top: calc(var(--spacing) * -4);
+    padding-top: calc(var(--spacing) * 4);
+  }
+}
+
+@media (max-width: 639px) {
+  [data-book^="topik/"] [data-region-aside] > [data-block] + [data-block] .tr-haeseol {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--eb-paper-edge) 80%, transparent);
+  }
+}
+
 [data-book^="topik/"] .tr-tip-band {
   background-color: var(--eb-badge-bg);
   color: var(--eb-badge-ink);

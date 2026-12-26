@@ -304,10 +304,10 @@ export function EvidenceOverlay({
             const isFocused = activeAnchorId !== null && isActive
             const strokeColor =
               link.tone === 'writing'
-                ? 'var(--tr-arrow-write, #615b78)'
+                ? 'var(--eb-evidence-arrow-write, #615b78)'
                 : link.verdict === 'correct'
-                  ? 'var(--tr-answer, #a83947)'
-                  : 'var(--tr-arrow, #8c6676)'
+                  ? 'var(--eb-evidence-arrow-correct, #a83947)'
+                  : 'var(--eb-evidence-arrow, #8c6676)'
 
             return (
               <g

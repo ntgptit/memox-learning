@@ -38,7 +38,7 @@ Toàn bộ số đo dưới đây lấy trực tiếp từ 18 trang scan bản i
 | Dẫn chứng đa sắc `🅐` / `not A` | `p092`, `p093` | `#4f4a82` | `--eb-evidence-a: #47437a` (7.9:1) | `#b2afe8` | Xanh chàm (huy hiệu `🅐` + mệnh đề tùy chọn) |
 | Dẫn chứng đa sắc `🅑` / `not B` | `p092`, `p093`, `p240` | `#94b989` (scan mảnh) | `--eb-evidence-b: #3f6f39` (5.6:1) | `#9bd492` | Xanh lá xô thơm (tăng độ đậm chữ để đạt WCAG AA 4.5:1) |
 | Dẫn chứng đa sắc `🅒` / `not C` | `p092`, `p093` | `#ad6986` | `--eb-evidence-c: #934565` (6.2:1) | `#e5a1bd` | Hồng tím rượu vang |
-| Mũi tên cong đọc / viết | `p127`, `p134` | `#bc9fb0` / `#595471` | `--tr-arrow: #8c6676` / `--tr-arrow-write: #615b78` | `#c8a5b4` / `#a9a3c4` | Nét mảnh `1px`, chấm tròn gốc `r=1.5px`, đầu mũi tên chữ V hở |
+| Mũi tên cong đọc / viết | `p127`, `p134` | `#bc9fb0` / `#595471` | `--eb-evidence-arrow: #8c6676` / `--eb-evidence-arrow-write: #615b78` | `#c8a5b4` / `#a9a3c4` | Nét mảnh `1px`, chấm tròn gốc `r=1.5px`, đầu mũi tên chữ V hở |
 | Khung ngoặc đỉnh `예상문제` | `p128`, `p136` | `#c66e77` / chữ `#c86e7a` | viền `#c66e77`, chữ `#a84a55` (5.2:1) | `#dfa0a8` | Ngoặc mở `┌──────────┐` dày `1.5px`, chân đứng `~40px` |
 | Tai nghe nghe (`CD TRACK`) | `p131`, `p055` | vòm `#4a4648`, đệm tai `#a04042` | vòm `--eb-ink-muted` / `#4a4648`, đệm tai `#a83e40` | vòm `#c4c2cc`, đệm `#f08f8a` | **Hai tông màu**: vòm & số track màu than, CHỈ 2 ốp tai màu đỏ gạch |
 | Thanh cột biểu đồ `p127` Q2 | `p127` | cột đậm `#7f7f7f`, nhạt `#cacaca` | `--eb-chart-1: #3f3f44`, `--eb-chart-2: #8e8e93`, `--eb-chart-3: #5b5b60`, `--eb-chart-4: #747478` | `#e4e4e9` / `#919194` / `#b1b1b4` / `#d2d2d5` | Dịu hơn `#171719` nhưng vẫn đạt **≥ 3:1 với giấy** + khoảng cách `oklab ≥ 0.08` & neutral gap `≥ 0.10` (`chart-palette.test.ts`) |
@@ -178,7 +178,7 @@ export const ebookEvidenceLinkSchema = z.object({
    - **Cung phải từ cuối dòng (`side: 'right'`):** xuất phát từ `option-end:<itemId>:<optionId>` (ngay sau chữ `...반을 넘는다.`) hoặc từ mép phải cụm trong 원고지, vồng rộng sang phải rồi uốn trái trỏ vào mép phải nhãn biểu đồ (`근무 조건 48%` trên `p127` hoặc `변화 이유` / `이용 목적` trên `p135`).
    - **Cung đi lên (`side: 'top'`):** dùng cho các cụm `(결혼문화연구소)`, `(20대 이상 성인 남녀 3,000명)` ở dòng đầu 원고지 `p134` vồng nhẹ lên hộp thông tin phía trên.
 2. **Nét vẽ & đầu mũi tên chuẩn in:**
-   - Đường cong: `stroke="var(--tr-arrow)"` (hoặc `--tr-arrow-write`), `strokeWidth="1.1"`, `fill="none"`.
+   - Đường cong: `stroke="var(--eb-evidence-arrow)"` (hoặc `--eb-evidence-arrow-write`; mũi tên của đáp án đúng đọc `--eb-evidence-arrow-correct`, bộ TOPIK gán bằng `--tr-answer`), `strokeWidth="1.1"`, `fill="none"`.
    - Gốc: chấm tròn đặc `<circle r="1.75" fill="currentColor" />`.
    - Đích: đầu chữ V hở (`M -5.5 -3.5 L 0 0 L -5.5 3.5`, `fill="none"`, `strokeWidth="1.2"`, xoay theo tiếp tuyến cuối đường cong Bézier!).
    - Nhãn `(O)` / `(X)`: chữ sans `11px`, đặt ở điểm lệch ngoài đường cong (không đè đường nét), với nền viền trắng halo `paint-order: stroke; stroke: var(--eb-paper); stroke-width: 3px` để luôn sắc nét.
