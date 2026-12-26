@@ -1,0 +1,101 @@
+id: 2026-12-26-ebook-guard-let-pattern-bypasses-through
+analysis_version: 2
+title: "Guard ebook giữ import và thư mục nhưng 5 trong 13 phép phá design pattern (Abstract Factory, Builder, Strategy, chuỗi chấm điểm) đi qua typecheck, lint và test"
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [ebooks]
+class: verification-gap
+pattern: verification-scope-gap
+reported: |
+  "Trước khi fix, tao hỏi lại rằng: lint dù bắt đúng lỗi import và folder, nhưng có đang giữ được kiến trúc của các design pattern:
+  Abstract Factory + strategy + builder + chain of resposibilty pattern không?"
+symptom: |
+  Sau khi guard của bộ sách (ADR-0014, ADR-0015) và guard của Core (ADR-0011) đã thành một lệnh trong lint, một thay đổi vẫn có thể
+  phá bốn pattern của Core mà mọi kiểm tra đều xanh. Năm cách đo được trên cây mã thật:
+  (1) tập tự ghép lại kit trong `index.ts` (`kit: { ...topikSeriesKit, strategies: { ... } }`);
+  (2) kit viết tay, không gọi `defineEbookKit`;
+  (3) Core rẽ nhánh theo tên bộ (`key.startsWith('topik/')`);
+  (4) block của Core import thẳng một strategy cụ thể từ `core/strategies/`;
+  (5) component của bộ tự tạo kết quả chấm `{ itemId, status: ... ? 'correct' : 'incorrect' }`.
+detection: |
+  Trả lời câu hỏi của chủ dự án bằng phép đo, không bằng suy luận: 13 phép sửa cố ý, mỗi phép phá một pattern, chạy typecheck,
+  oxlint và các test của guard rồi ghi lại nguyên văn file đã lưu. Kết quả: 8 phép bị bắt, 5 phép lọt (năm phép ở mục triệu chứng).
+  Tám phép bị bắt: kit thiếu sản phẩm bắt buộc, Core import component của một bộ, kit có khoá gốc lạ, kit thiếu strategy bắt buộc,
+  cờ boolean trên Strategy, Core rẽ nhánh theo khoá `<bộ>/<tập>`, bộ rẽ nhánh theo tên tập, đổi thứ tự chuỗi chấm.
+direct_cause: |
+  Không luật nào của guard hỏi về pattern. Cụ thể: kiểu `EbookTemplateKit` chỉ là ba trường nên mọi object đủ ba trường là một kit;
+  `series-door` kiểm tập import qua cửa của bộ chứ không kiểm tập làm gì với kit nhận được; `core-names-book` chỉ khớp khoá đủ
+  `<bộ>/<tập>`; `layer-imports` cấm Core import bộ và tập nhưng cho mọi file của Core import `core/strategies/`; và không có luật nào
+  về nơi tạo `EbookItemGradeResult`.
+why_chain:
+  - "Guard được viết từ các lỗi đã gặp (kit trong tập, import vượt cửa, file sai chỗ), tức là từ ranh giới file; mỗi luật trả lời 'file này có được nằm đây, có được import kia không'."
+  - "ADR-0011 mô tả bốn pattern bằng lời và bằng cấu trúc thư mục, nhưng không viết ra với từng pattern 'vi phạm trông thế nào trong code', nên không có gì để chuyển thành luật."
+  - "Lượt thử phá của ADR-0014 và ADR-0015 chỉ gồm các phép lách luật đã viết (thêm file, đổi import); không có phép nào giữ đúng mọi luật thư mục mà phá ý đồ của pattern."
+  - "Quy trình viết guard không có bước 'liệt kê bất biến của thiết kế rồi thử phá từng bất biến'; guard được coi là đủ khi các luật của nó có ca vi phạm cố ý, tức là chỉ đo luật đã nghĩ ra."
+root_cause: |
+  Guard được dựng từ ranh giới file và từ lỗi đã gặp, còn bốn pattern của ADR-0011 chỉ tồn tại ở dạng lời. Không có bước nào đổi
+  từng bất biến của thiết kế thành một phép phá đo được, nên không ai biết luật nào còn thiếu.
+fix: |
+  ADR-0016, năm luật trong `tests/architecture-guard-patterns.ts`, chạy trong lệnh guard của package (lint):
+  Builder: kiểu `EbookTemplateKit` mang dấu chỉ `core/kit/builder.ts` gán được (kit viết tay không qua typecheck), luật
+  `kit-built-by-builder` cấm ép kiểu thành kit, và `isBuiltEbookKit` cho test đòi kit của mọi tập đã đăng ký là kit do builder dựng.
+  Abstract Factory: `volume-kit-from-door`. Strategy: `core-names-book` bắt cả tên bộ đứng một mình, `core-strategy-from-kit` chỉ cho
+  Core import kiểu từ `core/strategies/`. Chuỗi chấm: `grade-only-in-grading`.
+  Lượt thử phá trên code cuối của đợt, dòng tổng của hai script: 25 phép pattern (13 phép ban đầu và 12 biến thể), bắt 25, lọt 0,
+  trong đó lint bắt 22; 40 phép cấu trúc, đỏ 40. Hai biến thể pattern và sáu phép cấu trúc cuối thêm vào ở lượt tự review (mục
+  `2026-12-26-ebook-guard-read-one-spelling-of-an-import`).
+escape: |
+  Typecheck: kit là kiểu cấu trúc ba trường nên object viết tay hợp lệ. Lint và guard: chỉ có luật về import và vị trí file. Test:
+  test chạy thật trên mọi tập đã đăng ký chỉ kiểm khoá gốc của kit và sáu strategy bắt buộc, không kiểm kit do ai dựng. Review: các
+  lượt thử phá trước chỉ thử lách luật đã có, và báo cáo "29 phép, 29 đỏ" được đọc như "kiến trúc được giữ".
+regression:
+  risk: low
+  affected: "Kiểu EbookTemplateKit thêm một trường chỉ có trong kiểu; builder.ts thêm isBuiltEbookKit và một WeakSet. Không có gì đổi lúc chạy: Object.keys và Object.getOwnPropertySymbols của một kit như cũ."
+  verified: "tsc --noEmit của package xanh mà không phải sửa kit, tập hay test nào; lint; 105 file test, 1396 ca của package; test mới khẳng định kit không có symbol riêng lúc chạy."
+  ref: packages/ebook-templates/tests/architecture-guard-patterns.test.ts
+similar:
+  query: "Lượt thử phá pattern trên cây mã thật: 25 phép sửa cố ý, mỗi phép chạy tsc --noEmit, oxlint, lệnh guard và ba file test của guard. Thêm: rg 'EbookTemplateKit|defineEbookKit|extendEbookKit' apps/web/src; rg -U object mang itemId và status trong apps/web/src/features/ebooks; lệnh guard trên cây mã thật với năm luật mới."
+  results:
+    - where: packages/ebook-templates/src/volumes/korean-grammar-in-use (beginner, intermediate, advanced)
+      action: follow_up
+      note: "Ba tập đặt kit từ ./kit/kit.tsx của chính tập, không từ cửa của bộ (volume-kit-from-door 3). Là phần nợ kit riêng trong tập đã đếm ở ADR-0014; ghi vào baseline, chỉ được giảm, chờ chủ dự án quyết đợt sửa nợ."
+      ref: packages/ebook-templates/series-conformance.json
+    - where: packages/ebook-templates/src/volumes/sejong/1/index.ts
+      action: follow_up
+      note: "Import series/sejong/kit.tsx thay vì cửa index.ts (volume-kit-from-door 1); bộ chưa vào khung của ADR-0015. Trong baseline."
+      ref: packages/ebook-templates/series-conformance.json
+    - where: packages/ebook-templates/src/core/blocks/content-blocks.tsx, packages/ebook-templates/src/core/primitives/book-audio-capsule.tsx
+      action: follow_up
+      note: "Import giá trị từ core/strategies (useAsideContinuation, BookAudioCapsuleView): một context và một view đặt nhầm thư mục strategy, không phải Core chọn thay kit (core-strategy-from-kit 2). Trong baseline; dời file là việc của đợt sửa nợ."
+      ref: packages/ebook-templates/series-conformance.json
+    - where: packages/ebook-templates/src (kit-built-by-builder, grade-only-in-grading)
+      action: not_applicable
+      note: "Lệnh guard trên cây mã thật: 0 chỗ ép kiểu thành kit ngoài builder, 0 chỗ tạo kết quả chấm ngoài grading.ts. Hai luật thành luật tuyệt đối."
+    - where: apps/web/src
+      action: not_applicable
+      note: "Không file nào nhắc EbookTemplateKit, defineEbookKit hay extendEbookKit. features/ebooks/domain/ebook-answer-session.ts đọc status để ghi isCorrect (so sánh), không tạo status."
+prevention:
+  - type: guard
+    what: "Năm luật có mã trong lệnh guard của package (lint, gate): kit-built-by-builder, volume-kit-from-door, core-names-book (thêm dạng tên bộ), core-strategy-from-kit, grade-only-in-grading. Hai luật sạch từ đầu không nhận baseline hay ngoại lệ."
+    ref: packages/ebook-templates/tests/architecture-guard-patterns.ts
+  - type: test
+    what: "Mỗi luật có ca vi phạm và ca sạch; kit viết tay không qua typecheck (@ts-expect-error trong test); kit của mọi tập đã đăng ký và kit đọc mặc định phải là kit do builder dựng."
+    ref: packages/ebook-templates/tests/architecture-guard-patterns.test.ts
+  - type: process
+    what: "Thêm pattern, ô strategy hay bất biến mới cho Core thì viết phép phá trước (một thay đổi giữ đúng mọi luật thư mục mà phá ý đồ), thấy nó lọt, rồi mới viết luật; ADR-0016 mục 'Lượt thử phá' liệt kê các phép và mục 'Điều các luật này không giữ' liệt kê chỗ luật cú pháp không thấy."
+    ref: docs/architecture/decisions/0016-ebook-guard-one-lint-command-and-pattern-rules.md
+files:
+  - packages/ebook-templates/tests/architecture-guard-patterns.ts
+  - packages/ebook-templates/tests/architecture-guard-patterns.test.ts
+  - packages/ebook-templates/tests/architecture-guard-scan.ts
+  - packages/ebook-templates/tests/architecture-guard-checks.ts
+  - packages/ebook-templates/tests/series-conformance-types.ts
+  - packages/ebook-templates/src/core/kit/builder.ts
+  - packages/ebook-templates/src/core/kit/contract.ts
+  - packages/ebook-templates/series-conformance.json
+refs:
+  - "ADR-0016"
+  - "commit c12b5f9"
+tags: [ebooks, guard, design-patterns, builder, abstract-factory, strategy, grading, lint]

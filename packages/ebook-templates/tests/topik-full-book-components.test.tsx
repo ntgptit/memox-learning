@@ -26,12 +26,10 @@ import {
 } from '../src/core/schema/index.ts'
 import { loadVolumeDefinition } from '../src/volumes/registry.ts'
 import { topikRecipeManifest } from '../src/volumes/topik/topik-2-recipe/manifest.ts'
-import {
-  TOPIK_LEVEL_OPENER_TYPE_ID,
-  TOPIK_LISTENING_TRANSCRIPT_TYPE_ID,
-  TOPIK_Q53_INFOGRAPHIC_TYPE_ID,
-  TOPIK_RECIPE_PATTERN_TYPE_ID,
-} from '../src/volumes/topik/topik-2-recipe/model/custom-blocks.schema.ts'
+import { TOPIK_LEVEL_OPENER_TYPE_ID } from '../src/series/topik/blocks/level-opener.schema.ts'
+import { TOPIK_LISTENING_TRANSCRIPT_TYPE_ID } from '../src/series/topik/blocks/listening-transcript.schema.ts'
+import { TOPIK_Q53_INFOGRAPHIC_TYPE_ID } from '../src/series/topik/blocks/q53-infographic.schema.ts'
+import { TOPIK_RECIPE_PATTERN_TYPE_ID } from '../src/series/topik/blocks/recipe-pattern.schema.ts'
 
 afterEach(cleanup)
 
@@ -1786,7 +1784,7 @@ describe('TOPIK II Full-Book Components (M1-M7, P1-P3) & Round 1 Blocker Regress
 
     const chalkLines = container.querySelector('[data-block="sp-chalk"] [data-artifact-lines="paragraphs"]')
     expect(chalkLines).not.toBeNull()
-    expect(chalkLines?.querySelector('p.tr-translation-vi')?.textContent).toContain('Các bạn biết')
+    expect(chalkLines?.querySelector('p.eb-translation-line')?.textContent).toContain('Các bạn biết')
     cleanup()
   })
 

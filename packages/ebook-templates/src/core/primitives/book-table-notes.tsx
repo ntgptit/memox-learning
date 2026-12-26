@@ -41,7 +41,7 @@ export function BookTableRowNote({
   return (
     <tr data-table-row-note="" className={rowClassName}>
       <td colSpan={columnCount - coveredColumns} className={cellClassName}>
-        <p lang={translationLang} className="tr-translation-vi eb-muted-ink sticky left-2 max-w-[calc(100cqi-2rem)] text-pretty text-xs font-normal leading-5 sm:left-4">
+        <p lang={translationLang} className="eb-translation-line eb-muted-ink sticky left-2 max-w-[calc(100cqi-2rem)] text-pretty text-xs font-normal leading-5 sm:left-4">
           {renderInlineEmphasis(note)}
         </p>
       </td>
@@ -67,7 +67,7 @@ export function mergeRowNotesIntoLastCell(
       cellIdx === lastVisibleIdx ? (
         <div key={`row-note-${String(rowIdx)}`} data-cue-cell-stack="" className="flex flex-col gap-0.5">
           <div>{cell}</div>
-          <p lang={translationLang} className="tr-translation-vi eb-muted-ink text-pretty text-xs font-normal leading-5">{renderInlineEmphasis(note)}</p>
+          <p lang={translationLang} className="eb-translation-line eb-muted-ink text-pretty text-xs font-normal leading-5">{renderInlineEmphasis(note)}</p>
         </div>
       ) : (
         cell

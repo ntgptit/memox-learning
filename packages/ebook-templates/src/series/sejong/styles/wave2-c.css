@@ -111,7 +111,7 @@
 
 @media (min-width: 640px) {
   [data-ebook-root][data-book^="sejong/"] [data-block-kind="vocab-grid"][data-appearance="sj-number-tiles"] { padding: calc(4 * var(--sj-pt)) calc(10 * var(--sj-pt)); }
-  [data-ebook-root][data-book^="sejong/"] [data-block-kind="vocab-grid"][data-appearance="sj-number-tiles"] .grid { row-gap: calc(5 * var(--sj-pt)); column-gap: calc(18 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="vocab-grid"][data-appearance="sj-number-tiles"] [data-vocab-cells] { row-gap: calc(5 * var(--sj-pt)); column-gap: calc(18 * var(--sj-pt)); }
   [data-ebook-root][data-book^="sejong/"] [data-block-kind="vocab-grid"][data-appearance="sj-number-tiles"] .sj-vocab-media [data-media-slot] { width: calc(28 * var(--sj-pt)); height: calc(28 * var(--sj-pt)); border-radius: calc(4 * var(--sj-pt)); }
   [data-ebook-root][data-book^="sejong/"] [data-block-kind="vocab-grid"][data-appearance="sj-number-tiles"] .sj-vocab-term { font-size: calc(11.5 * var(--sj-pt) * var(--eb-font-scale, 1)); }
   [data-ebook-root][data-book^="sejong/"] .sj-clock-wrap { gap: calc(10 * var(--sj-pt)); padding-left: calc(14 * var(--sj-pt)); }

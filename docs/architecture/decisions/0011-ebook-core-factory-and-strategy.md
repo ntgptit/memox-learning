@@ -14,7 +14,7 @@ Sau khi xuất bản 6 cuốn **Tiếng Hàn tổng hợp** (`korean-general/boo
 ## Quyết định
 
 1. **Giữ Headless Core cố định cho hành vi và dữ liệu:** toàn bộ Zod schema (`./schema`), chấm bài, lưu đáp án qua `EbookRuntimeHost`, kiểm tra thiếu media, i18n và ARIA nằm ở Core. **Không** đẩy logic bài tập sang từng cuốn sách.
-2. **Hoàn thiện Abstract Factory bằng Composition + Functional Builder:** mọi `EbookTemplateKit` được khởi tạo qua `defineEbookKit` / `extendEbookKit`, gồm 3 phần: `coreKit`, `optionalCapabilities` và `strategies` (bắt buộc khai báo tường minh cho **100% kit**: `koreanGeneralSeriesKit`, `topikRecipeKit`, `fallbackReadingKit`). Xóa các cờ rẽ nhánh `asideColumn` và `chartStyle`. **Không dùng kế thừa `class extends`** ở tầng UI React.
+2. **Hoàn thiện Abstract Factory bằng Composition + Functional Builder:** mọi `EbookTemplateKit` được khởi tạo qua `defineEbookKit` / `extendEbookKit`, gồm 3 phần: `coreKit`, `optionalCapabilities` và `strategies` (bắt buộc khai báo tường minh cho **100% kit**: `koreanGeneralSeriesKit`, `topikSeriesKit`, `fallbackReadingKit`). Xóa các cờ rẽ nhánh `asideColumn` và `chartStyle`. **Không dùng kế thừa `class extends`** ở tầng UI React.
 3. **Tách 5 Strategy độc lập (`core/strategies/`):** `PageLayoutStrategy`, `ChartRenderStrategy`, `QuestionPresentationStrategy`, `WriteSurfaceStrategy`, `AudioTriggerStrategy`. Mọi file mới/được tách trong `core/blocks/` và `core/strategies/` giới hạn ≤ 300 dòng.
 4. **Dùng Grading Guard Chain ở tầng domain thuần (`core/schema/grading.ts`):** mọi dạng bài đi qua chung thứ tự bất biến `context → missing media (unavailable_media) → ungraded (draft/omit) → unanswered → evaluate`. Không dùng Chain of Responsibility ở tầng render JSX (giữ `switch (block.kind)` + `assertNever`).
 5. **Mở rộng `CHAPTER_ACCENTS` thêm `quaternary`:** tương thích ngược hoàn toàn với dữ liệu cũ, đáp ứng sách 4 cấp như TOPIK II (3급–6급).
@@ -51,3 +51,13 @@ Trong đợt xây bộ ba cuốn **Korean Grammar in Use**, một số kiểu tr
    - **G-c:** khóa giới hạn dòng (≤ 300 dòng cho file mới/được tách ở `core/blocks/`, `core/strategies/`, `primitives/book-cue-table.tsx` và `series/korean-grammar-in-use/*.{ts,tsx,css}`; `exercise-session.tsx` ≤ 328; `content-blocks.tsx` ≤ 1.261).
    - **G-d (AST TypeScript):** cấm thành viên kiểu `boolean` trên mọi interface `*Strategy`.
    - **G-e:** mở rộng cấm `:has(> div` sang cả `series/` và cấm selector `.eb-… > thẻ`, `[data-block-kind…] > thẻ` trong CSS của series và volume.
+
+## Sửa đổi
+
+### 2026-12-26: guard thành luật có mã, thêm năm luật giữ pattern (ADR-0016)
+
+[ADR-0016](0016-ebook-guard-one-lint-command-and-pattern-rules.md) không đổi kiến trúc của ADR này; nó đổi máy giữ kiến trúc đó:
+
+- Các guard G-a đến G-e và các luật ranh giới ở trên không còn là vòng lặp trong `architecture-guard.test.ts`. Chúng là mười hai luật có mã của lệnh `pnpm --filter @memox/ebook-templates run guard` (trong `lint` của package), nợ cũ ghi trong `packages/ebook-templates/series-conformance.json` và so với cây mã của `main`. File test chỉ còn ca mẫu của từng phép kiểm.
+- G-c (cỡ file) dùng luật 9 của [ADR-0014](0014-ebook-series-conformance.md): 300 dòng, hoặc số dòng file đó có trên `main` nếu lớn hơn; không còn mức gõ tay theo tên file.
+- Đo bằng 13 phép sửa cố ý cho thấy 5 phép phá pattern đi qua mọi guard. Năm luật mới đóng chúng: kit chỉ là thứ `defineEbookKit` trả về (Builder), tập nhận kit của bộ nguyên vẹn (Abstract Factory), Core không gọi tên bộ và chỉ lấy strategy qua kit (Strategy), chỉ `core/schema/grading.ts` tạo kết quả chấm (Guard Chain).

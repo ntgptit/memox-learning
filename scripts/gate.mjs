@@ -114,8 +114,8 @@ export function planGate(areas, { unitArgs = [], webBuild = true } = {}) {
   }
   if (has('ebook-templates')) {
     steps.push(step('ebook-templates-typecheck', 'ebook-templates: typecheck', 'pnpm', ['--filter', EBOOK_TEMPLATES, 'run', 'typecheck']))
-    steps.push(step('ebook-templates-lint', 'ebook-templates: lint', 'pnpm', ['--filter', EBOOK_TEMPLATES, 'run', 'lint']))
-    steps.push(step('ebook-templates-test', 'ebook-templates: unit tests & dependency guard', 'pnpm', ['--filter', EBOOK_TEMPLATES, 'run', 'test'], { group: CPU_GROUP }))
+    steps.push(step('ebook-templates-lint', 'ebook-templates: lint + structure and pattern rules', 'pnpm', ['--filter', EBOOK_TEMPLATES, 'run', 'lint']))
+    steps.push(step('ebook-templates-test', 'ebook-templates: unit tests', 'pnpm', ['--filter', EBOOK_TEMPLATES, 'run', 'test'], { group: CPU_GROUP }))
   }
   // Real Chromium, synthetic content, no backend: the misalignments jsdom cannot see. About 10 s.
   if (has('ebook-templates') || has('ebook-layout')) {

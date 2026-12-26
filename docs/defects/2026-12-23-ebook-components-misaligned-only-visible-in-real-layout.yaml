@@ -67,6 +67,7 @@ files:
   - packages/ebook-templates/src/core/kit/context.tsx
   - packages/ebook-templates/src/core/primitives/book-table-notes.tsx
   - packages/ebook-templates/src/core/primitives/book-table-stack.ts
-  - packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/ranking-table.tsx
+  - packages/ebook-templates/src/series/topik/ui/ranking-table.tsx
+  - packages/ebook-templates/src/series/topik/ui/ranking-table-layouts.tsx
   - packages/ebook-templates/src/series/korean-general/kit.tsx
 tags: [ebook, layout, table, alignment, mobile, grid]

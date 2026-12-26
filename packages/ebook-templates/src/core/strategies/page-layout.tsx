@@ -1,186 +1,82 @@
 import type { ReactNode } from 'react'
 
+import { AsideContinuationProvider } from '../primitives/aside-context.tsx'
 import { renderInlineEmphasis } from '../primitives/book-inline-text.tsx'
 import type { EbookBlock } from '../schema/index.ts'
 import { useStudyGuide } from '../study-guide/index.ts'
-import { AsideContinuationProvider } from './aside-context.tsx'
+import {
+  asideNoteInfo,
+  blockHasPrompt,
+  isContinuationPassageBlock,
+  nextRowHasExplicitContinuationAside,
+  pairAsideRows,
+  resolveAsideRows,
+  type AsidePairingOptions,
+  type DerivedFrame,
+} from './aside-rows.ts'
 import type { PageLayoutStrategy } from './contracts.ts'
 import { createStackedPageLayout, DefaultFrameGroup, groupFrameRuns, type FrameRenderProps } from './page-frames.tsx'
 
-export { createStackedPageLayout, DefaultFrameGroup, groupFrameRuns, type FrameRenderProps }
+export { createStackedPageLayout, DefaultFrameGroup, groupFrameRuns, type DerivedFrame, type FrameRenderProps }
 
-interface PairedRow {
-  key: string
-  mains: EbookBlock[]
-  aside: EbookBlock[]
-  recipeGroup?: boolean
-  headerCapTitle?: string
+/** The names a book gives the parts of the split layout that its own stylesheet draws; Core adds the layout classes. */
+export interface SplitAsideClassNames {
+  /** The row that holds the main column and the aside; replaces the grid of Core. */
+  readonly grid?: string
+  /** Added to an aside that the aside of the next row continues. */
+  readonly asideBridge?: string
+  /** The rail Core draws in the aside where no note stands: beside a heading that took the cap, and beside a passage the next note continues. */
+  readonly rail?: string
+  /** Added to the rail beside the heading, where a run of notes opens. */
+  readonly railStart?: string
+  /** The title of the note, printed on the rail beside the heading. */
+  readonly railTitle?: string
 }
 
-interface ResolvedAsideRow {
-  row: PairedRow
-  rowContinues: boolean
-  asideStates: Array<{ block: EbookBlock; isContinuation: boolean }>
+export interface DerivedFrameRenderProps {
+  readonly blocks: readonly EbookBlock[]
+  readonly children: ReactNode
 }
 
-function isTipNote(block: EbookBlock): boolean {
-  return block.kind === 'page-note' && block.payload.tone === 'tip' && block.region !== 'right-col'
+export interface SplitAsideLayoutOptions extends AsidePairingOptions {
+  readonly classNames?: SplitAsideClassNames
+  /** Draws a derived frame that has no aside; without it the blocks of the frame are stacked. */
+  readonly renderFrame?: (props: DerivedFrameRenderProps) => ReactNode
 }
 
-function isRecipeHeading(block: EbookBlock): boolean {
-  return block.kind === 'section-heading' && block.region !== 'right-col' && (block.payload.level === 3 || block.payload.title.includes(' | '))
+const RAIL_COLUMN = 'hidden min-w-0 flex-col sm:flex'
+const RAIL_START = 'relative flex-1 border-l sm:rounded-tl-[20px] sm:border-t sm:pl-6'
+const RAIL_TITLE =
+  'inline-block rounded-[calc(0.5lh+0.125rem)] px-3 py-0.5 text-xs font-bold leading-4 sm:absolute sm:top-0 sm:left-5 sm:-translate-y-1/2'
+const RAIL_CONTINUED = 'flex-1 border-l sm:pl-6'
+
+function joinNames(...names: ReadonlyArray<string | undefined>): string {
+  return names.filter((name) => name !== undefined && name !== '').join(' ')
 }
 
-function isContinuationPassageBlock(block: EbookBlock): boolean {
-  if (block.region === 'right-col') return false
-  if (block.kind === 'reading-passage' || block.kind === 'dialogue' || block.kind === 'example-box') return true
-  return block.kind === 'section-heading' && (block.payload.level ?? 2) >= 2
-}
-
-function blockHasPrompt(block: EbookBlock | undefined): boolean {
-  if (block === undefined) return false
-  if (
-    block.kind === 'exercise-choice' ||
-    block.kind === 'exercise-fill' ||
-    block.kind === 'exercise-match' ||
-    block.kind === 'exercise-order' ||
-    block.kind === 'exercise-write' ||
-    block.kind === 'exercise-table' ||
-    block.kind === 'exercise-set'
-  ) {
-    return typeof block.payload.prompt === 'string' && block.payload.prompt.trim().length > 0
-  }
-  return false
-}
-
-function asideNoteInfo(block: EbookBlock): { isInfoNote: boolean; title?: string; explicitContinuation: boolean } {
-  if (block.kind !== 'page-note') return { isInfoNote: false, explicitContinuation: false }
-  if (block.payload.tone !== 'info') return { isInfoNote: false, explicitContinuation: false }
-  const trimmed = block.payload.title?.trim()
-  return {
-    isInfoNote: true,
-    title: trimmed && trimmed.length > 0 ? trimmed : undefined,
-    explicitContinuation: block.payload.continuation === true,
-  }
-}
-
-function pairAsideRows(
-  blocks: readonly EbookBlock[],
-  options: { alignHeadingWithAside: boolean; groupRecipeExample: boolean },
-): PairedRow[] {
-  const rows: PairedRow[] = []
-  for (let idx = 0; idx < blocks.length; idx += 1) {
-    const block = blocks[idx]!
-    const last = rows.at(-1)
-    if (block.region === 'right-col' && last !== undefined && last.mains[0]?.region !== 'right-col') {
-      last.aside.push(block)
-      continue
-    }
-    if (options.groupRecipeExample && isTipNote(block)) {
-      const next = blocks[idx + 1]
-      if (next !== undefined && next.kind === 'example-box' && next.region !== 'right-col') {
-        rows.push({ key: block.blockId, mains: [block, next], aside: [], recipeGroup: true })
-        idx += 1
-        continue
-      }
-    }
-    rows.push({ key: block.blockId, mains: [block], aside: [] })
-  }
-
-  if (!options.alignHeadingWithAside) return rows
-
-  const aligned: PairedRow[] = []
-  for (let idx = 0; idx < rows.length; idx += 1) {
-    const row = rows[idx]!
-    const next = rows[idx + 1]
-    const prevHadAside =
-      aligned.at(-1) !== undefined && (aligned.at(-1)!.aside.length > 0 || aligned.at(-1)!.headerCapTitle !== undefined)
-    if (
-      !prevHadAside &&
-      row.aside.length === 0 &&
-      row.mains.length === 1 &&
-      isRecipeHeading(row.mains[0]!) &&
-      next !== undefined &&
-      next.aside.length > 0
-    ) {
-      const firstInfo = asideNoteInfo(next.aside[0]!)
-      if (firstInfo.isInfoNote && firstInfo.title !== undefined && !firstInfo.explicitContinuation) {
-        aligned.push({ ...row, headerCapTitle: firstInfo.title })
-        continue
-      }
-    }
-    aligned.push(row)
-  }
-  return aligned
-}
-
-function nextRowHasExplicitContinuationAside(resolved: readonly ResolvedAsideRow[], fromIdx: number): boolean {
-  for (let cursor = fromIdx + 1; cursor < resolved.length; cursor += 1) {
-    const entry = resolved[cursor]!
-    if (entry.asideStates.length > 0) {
-      const first = entry.asideStates[0]!
-      return asideNoteInfo(first.block).explicitContinuation
-    }
-    if (entry.row.headerCapTitle !== undefined || entry.row.recipeGroup) return false
-    if (!entry.row.mains.every(isContinuationPassageBlock)) return false
-  }
-  return false
+function StackedFrame({ children }: DerivedFrameRenderProps): ReactNode {
+  return <div className="flex flex-col gap-4">{children}</div>
 }
 
 export const stackedPageLayout: PageLayoutStrategy = createStackedPageLayout()
 
-export function createSplitAsidePageLayout(options?: {
-  gridClassName?: string
-  asideBridgeClassName?: string
-  alignHeadingWithAside?: boolean
-  groupRecipeExample?: boolean
-  recipeGroupClassName?: string
-}): PageLayoutStrategy {
-  const gridClassName =
-    options?.gridClassName ?? 'eb-region-row grid gap-4 sm:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)] sm:gap-6'
-  const asideBridgeClassName = options?.asideBridgeClassName ?? ''
-  const alignHeadingWithAside = options?.alignHeadingWithAside === true
-  const groupRecipeExample = options?.groupRecipeExample === true
-  const recipeGroupClassName =
-    options?.recipeGroupClassName ?? 'tr-recipe-card flex flex-col gap-4 rounded-3xl px-4 py-5 sm:px-7 sm:py-6'
+export function createSplitAsidePageLayout(options?: SplitAsideLayoutOptions): PageLayoutStrategy {
+  const names = options?.classNames
+  const gridClassName = names?.grid ?? 'eb-region-row grid gap-4 sm:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)] sm:gap-6'
+  const asideBridgeClassName = names?.asideBridge ?? ''
+  const railColumnClassName = joinNames(RAIL_COLUMN, asideBridgeClassName)
+  const railStartClassName = joinNames(names?.rail, names?.railStart, RAIL_START)
+  const railTitleClassName = joinNames(names?.railTitle, RAIL_TITLE)
+  const railContinuedClassName = joinNames(names?.rail, RAIL_CONTINUED)
+  const Frame = options?.renderFrame ?? StackedFrame
 
   return {
     id: 'split-aside',
     Render: ({ blocks, renderBlock }): ReactNode => {
       const studyGuide = useStudyGuide()
       const collapseLockedAside = studyGuide.mode === 'after-check' && !studyGuide.anyUnlocked
-      const rows = pairAsideRows(blocks, { alignHeadingWithAside, groupRecipeExample })
-      let inRun = false
-      let activeAsideTitle: string | undefined
+      const resolved = resolveAsideRows(pairAsideRows(blocks, options ?? {}))
 
-      const resolved: ResolvedAsideRow[] = rows.map((row) => {
-        if (row.headerCapTitle !== undefined) {
-          inRun = true
-          activeAsideTitle = row.headerCapTitle
-          return { row, rowContinues: false, asideStates: [] }
-        }
-        if (row.aside.length === 0) {
-          inRun = false
-          activeAsideTitle = undefined
-          return { row, rowContinues: false, asideStates: [] }
-        }
-        const rowContinues = inRun
-        inRun = true
-        const asideStates = row.aside.map((block) => {
-          const info = asideNoteInfo(block)
-          const isContinuation =
-            info.isInfoNote &&
-            (info.explicitContinuation || (info.title !== undefined && activeAsideTitle === info.title))
-          if (info.isInfoNote) {
-            if (info.title !== undefined) activeAsideTitle = info.title
-            else if (!info.explicitContinuation) activeAsideTitle = undefined
-          } else {
-            activeAsideTitle = undefined
-          }
-          return { block, isContinuation }
-        })
-        return { row, rowContinues, asideStates }
-      })
 
       return (
         <>
@@ -193,9 +89,6 @@ export function createSplitAsidePageLayout(options?: {
                   </div>
                 )
               }
-              const asideClassName = asideBridgeClassName
-                ? `hidden min-w-0 flex-col sm:flex ${asideBridgeClassName}`
-                : 'hidden min-w-0 flex-col sm:flex'
               return (
                 <div
                   key={row.key}
@@ -208,15 +101,10 @@ export function createSplitAsidePageLayout(options?: {
                     data-region-aside=""
                     data-aside-frame="start"
                     data-aside-bridge-next="true"
-                    className={asideClassName}
+                    className={railColumnClassName}
                   >
-                    <div
-                      aria-hidden="true"
-                      className="tr-haeseol tr-haeseol-start relative flex-1 border-l sm:rounded-tl-[20px] sm:border-t sm:pl-6"
-                    >
-                      <span className="tr-haeseol-pill inline-block rounded-[calc(0.5lh+0.125rem)] px-3 py-0.5 text-xs font-bold leading-4 sm:absolute sm:top-0 sm:left-5 sm:-translate-y-1/2">
-                        {renderInlineEmphasis(row.headerCapTitle)}
-                      </span>
+                    <div aria-hidden="true" className={railStartClassName}>
+                      <span className={railTitleClassName}>{renderInlineEmphasis(row.headerCapTitle)}</span>
                     </div>
                   </div>
                 </div>
@@ -224,11 +112,11 @@ export function createSplitAsidePageLayout(options?: {
             }
 
             if (asideStates.length === 0) {
-              if (row.recipeGroup) {
+              if (row.derivedFrame) {
                 return (
-                  <div key={row.key} data-tr-recipe-group="" className={recipeGroupClassName}>
+                  <Frame key={row.key} blocks={row.mains}>
                     {row.mains.map((block) => renderBlock(block))}
-                  </div>
+                  </Frame>
                 )
               }
               if (
@@ -236,9 +124,6 @@ export function createSplitAsidePageLayout(options?: {
                 row.mains.every(isContinuationPassageBlock) &&
                 nextRowHasExplicitContinuationAside(resolved, idx)
               ) {
-                const railClassName = asideBridgeClassName
-                  ? `hidden min-w-0 flex-col sm:flex ${asideBridgeClassName}`
-                  : 'hidden min-w-0 flex-col sm:flex'
                 return (
                   <div
                     key={row.key}
@@ -253,9 +138,9 @@ export function createSplitAsidePageLayout(options?: {
                       data-region-aside=""
                       data-aside-frame="continuation"
                       data-aside-bridge-next="true"
-                      className={railClassName}
+                      className={railColumnClassName}
                     >
-                      <div aria-hidden="true" className="tr-haeseol flex-1 border-l sm:pl-6" />
+                      <div aria-hidden="true" className={railContinuedClassName} />
                     </div>
                   </div>
                 )

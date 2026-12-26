@@ -1,0 +1,79 @@
+id: 2026-12-26-ebook-split-file-left-doc-line-refs-stale
+analysis_version: 2
+title: "Tài liệu và skill ebook dẫn `content-blocks.tsx:1244–1249` và `blocks.ts:21-25`: dòng đã lệch từ trước trên main, rồi lần tách file Core dời hẳn đoạn mã sang file khác mà ba tài liệu vẫn trỏ chỗ cũ"
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks, process]
+class: verification-gap
+pattern: shared-change-unchecked-consumers
+recurrence_of: 2026-12-26-ebook-guard-test-deleted-left-defect-refs-dangling
+symptom: |
+  Ba tài liệu mà agent số hoá sách làm theo (`docs/product/features/ebooks/digitization-rules.md`, `content-schema.md` và skill
+  `ebook-production`) chỉ nhánh khoá lời thoại nghe của Core ở `core/blocks/content-blocks.tsx:1244–1249`. Trên `main` file đó có
+  1.163 dòng và đoạn mã nằm ở dòng 1148; sau commit `3039f62` (tách file) file còn 150 dòng và đoạn mã ở
+  `core/blocks/content/custom.tsx`. Tài liệu thiết kế `ebook-study-guide-annotations-design.md` dẫn `exerciseItemSourceFields` ở
+  `core/schema/blocks.ts:21-25`; trên `main` hai dòng đó là `blockBaseSchema`, sau khi tách thì symbol nằm ở
+  `core/schema/blocks/base.ts:38`. Người đọc mở đúng chỗ được dẫn thì không thấy luật chống lộ lời thoại mà tài liệu đang nói tới.
+detection: |
+  Khi cập nhật tài liệu cho bước gỡ tên TOPIK khỏi Core, chạy `rg` tên hằng cũ trên `docs` và `.claude/skills` thì thấy ba dòng còn
+  dẫn `content-blocks.tsx:1244–1249`. So với `git show defaf01:…/content-blocks.tsx | wc -l` (1.163) mới biết tham chiếu đã vượt quá
+  cuối file từ trước khi tách.
+direct_cause: |
+  Số dòng được chép vào tài liệu ngày 2026-12-23 (commit `3d8c3f1`) và không ai sửa khi file đổi. Lần tách file ở commit `3039f62`
+  dời đoạn mã sang `core/blocks/content/custom.tsx` và `core/schema/blocks/base.ts` nhưng giữ lại hai file cũ làm cửa, nên lượt
+  `rg` tên file cũ vẫn thấy file tồn tại và không báo gì.
+why_chain:
+  - "Vì sao tài liệu trỏ sai chỗ: tham chiếu là `file:dòng`, một dạng lệch ngay khi có ai thêm hay bớt dòng phía trên, và ở đây file bị tách hẳn."
+  - "Vì sao lần tách file không sửa: phép soát của bước tách chỉ tìm tên file bị xoá hay đổi tên; hai file cũ còn nguyên tên (làm cửa xuất lại), nên không lọt vào phép soát. Lời dặn của mục sổ lỗi trước (`rg` đường dẫn cũ trong cùng commit) chỉ nói tới file bị xoá hoặc đổi tên."
+  - "Vì sao không máy nào bắt: guard duy nhất về đường dẫn là `defect_log check`, chỉ đọc `ref` của sổ lỗi. Không phép kiểm nào đọc đường dẫn nguồn trong `docs/product/features/ebooks`, `docs/architecture/ebook-*.md` hay skill, dù đó là các file agent làm theo từng chữ."
+  - "Vì sao điều đó đáng kể: tài liệu là nguồn sự thật của quy trình số hoá, nên một tham chiếu sai trong luật chống lộ đáp án khiến người kiểm không tìm được nhánh mã phải đối chiếu; tính đúng của nó lại chỉ dựa vào việc có người nhớ soát."
+root_cause: |
+  Đường dẫn nguồn (kèm số dòng) trong tài liệu sống của ebook không có máy kiểm nào đọc; phép soát bằng tay chỉ nhắm vào file bị xoá
+  hay đổi tên, nên việc tách một file mà giữ tên cũ làm cửa đi qua mà không ai nhìn lại các tham chiếu dòng.
+fix: |
+  Bốn tham chiếu sửa về chỗ hiện tại: `core/blocks/content/custom.tsx:60–64` (ba tài liệu) và `core/schema/blocks/base.ts:38`.
+  Thêm `packages/ebook-templates/tests/docs-source-paths.test.ts`: đọc mọi đường dẫn `core/…`, `series/…`, `volumes/…` viết trong
+  dấu backtick ở tài liệu ebook, tài liệu thiết kế `ebook-*.md`, skill `ebook-production` và README của pipeline (93 tham chiếu trên
+  21 file lúc ghi), đỏ khi file không còn hoặc số dòng được dẫn vượt quá cuối file.
+escape: |
+  Không tới người dùng: tài liệu nội bộ. Bỏ lọt qua ba commit của nhánh vì bước kiểm của mỗi commit là tsc, oxlint, guard và vitest
+  của package, không lệnh nào đọc tài liệu; guard của mục sổ lỗi trước chỉ phủ `ref` trong `docs/defects`.
+regression:
+  risk: low
+  affected: "Chỉ chữ trong bốn tài liệu và một file test mới của package; test đọc file bằng fs, không đụng mã sản phẩm."
+  verified: "Test mới xanh trên cây hiện tại (3 ca); viết lại `content-blocks.tsx:1244–1249` và một file không tồn tại vào skill thì 2 ca đỏ, trả lại thì xanh. node scripts/check-structure.mjs xanh."
+similar:
+  query: "python3 scratch: quét regex `((packages/ebook-templates/)?(src/)?(core|series|volumes)/….(ts|tsx|css))(:N(–M)?)?` trong dấu backtick trên docs/product/features/ebooks/*.md, docs/architecture/ebook-*.md, .claude/skills/ebook-production/SKILL.md, tools/ebook-pipeline/README.md, AGENTS.md, apps/web/src/features/ebooks/AGENTS.md; với mỗi kết quả kiểm file tồn tại và dòng cuối ≤ số dòng của file"
+  results:
+    - where: docs/product/features/ebooks (7 file), docs/architecture/ebook-core-strategy-design.md, docs/architecture/ebook-study-guide-annotations-design.md, .claude/skills/ebook-production/SKILL.md
+      action: fixed
+      note: "93 tham chiếu, sau khi sửa bốn chỗ trên: 0 file không còn, 0 dòng vượt cuối file. Test mới giữ con số này."
+    - where: AGENTS.md
+      action: not_applicable
+      note: "Một kết quả, `core/media-types.ts`, là file của Edge Function media (`supabase/functions/media/core/`), không phải của gói ebook; file đó tồn tại."
+    - where: docs/architecture/decisions/0011, 0014, 0015, 0016
+      action: not_applicable
+      note: "Bản ghi quyết định kể lại trạng thái lúc ghi (ví dụ `core/schema/blocks.ts`, 2.126 dòng); không sửa lịch sử, và test mới cố ý bỏ thư mục decisions ra ngoài."
+    - where: tham chiếu dòng còn trong file nhưng không còn đúng đoạn mã (file không bị tách, chỉ thêm bớt dòng)
+      action: not_applicable
+      note: "Máy chỉ bắt được dòng vượt cuối file, không biết dòng được dẫn còn là đoạn mã đó hay không. Bốn tham chiếu có số dòng đang có trong tài liệu đã được mở ra đối chiếu bằng tay trong lần sửa này; giới hạn này ghi ở phần prevention."
+prevention:
+  - type: test
+    what: "Tài liệu sống của ebook dẫn tới file nguồn không còn, hoặc dẫn một dòng vượt quá cuối file, thì test của package đỏ. Chạy trong `pnpm --filter @memox/ebook-templates run test` và vùng ebook-templates của gate, tức là đúng lúc một thay đổi dời hay tách file của package."
+    ref: packages/ebook-templates/tests/docs-source-paths.test.ts
+  - type: convention
+    what: "Tài liệu dẫn mã bằng tên file kèm tên symbol (`isAfterCheckBlock` trong `core/blocks/content/custom.tsx`); số dòng chỉ thêm khi thật cần, vì máy chỉ bắt được số dòng vượt cuối file chứ không bắt được số dòng lệch trong file."
+  - type: process
+    what: "Tách một file mà giữ tên cũ làm cửa: `rg` cả tên file cũ kèm dấu hai chấm (`tên-file.tsx:`) và tên các symbol đã dời trên docs, .claude, tools, không chỉ tìm file bị xoá."
+files:
+  - docs/product/features/ebooks/digitization-rules.md
+  - docs/product/features/ebooks/content-schema.md
+  - docs/architecture/ebook-study-guide-annotations-design.md
+  - .claude/skills/ebook-production/SKILL.md
+  - packages/ebook-templates/tests/docs-source-paths.test.ts
+refs:
+  - "commit 3039f62"
+  - "commit 3d8c3f1"
+tags: [ebooks, docs, stale-path, line-reference, file-split]

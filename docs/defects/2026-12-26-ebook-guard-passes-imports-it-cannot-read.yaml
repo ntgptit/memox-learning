@@ -1,0 +1,87 @@
+id: 2026-12-26-ebook-guard-passes-imports-it-cannot-read
+analysis_version: 2
+title: "Guard ebook cho qua import mà nó không đọc được (import() tính toán, import.meta.glob, @import sang thư mục khác) và không có luật nào cho registry.ts"
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: verification-gap
+pattern: evidence-misleading
+recurrence_of: 2026-12-26-ebook-guard-missed-side-effect-imports
+symptom: |
+  Trên cây mã thật của `packages/ebook-templates`, 9 trong 29 phép sửa cố ý vẫn để cả hai guard xanh
+  (`tests/series-conformance.test.ts`, `tests/architecture-guard.test.ts`):
+  - `src/volumes/registry.ts` import thường `../series/topik/kit.tsx`, `../series/topik/ui/ornaments.tsx` hoặc
+    `./topik/topik-2-recipe/index.ts`: kit, phông và CSS của một bộ sẽ nạp cùng mọi cuốn sách (3 phép);
+  - `import()` với chuỗi template trong tập, trong `ui/` của bộ và trong Core, và `import.meta.glob` trong tập (4 phép);
+  - CSS của bộ `@import` CSS của bộ khác, hoặc bảng màu của một tập (2 phép).
+  Ba loại này đi qua được cả trên `main`, không phải do luật của ADR-0015 sinh ra.
+detection: |
+  Lượt "thử phá" khi nối bốn luật của ADR-0015 vào guard: một script sửa đúng một chỗ, chạy hai file test của guard, ghi test nào
+  đỏ, rồi ghi lại nội dung cũ của file. 20 phép đỏ ngay, 9 phép xanh.
+direct_cause: |
+  Mọi luật ranh giới lặp trên kết quả của `extractSpecifiers`, hàm chỉ trả đích của `import … from '…'`, `import '…'`,
+  `export … from '…'` và `import('…')` với đúng một chuỗi thường. Dạng không có trong kết quả thì không luật nào xét. Với CSS,
+  không luật nào đọc `@import`. Với `registry.ts`: `volumeRef('src/volumes/registry.ts')` trả `null` nên luật của tập bỏ qua nó, và
+  guard của ADR-0011 xếp nó vào tầng `registry` mà không có luật nào về việc tầng này import series.
+why_chain:
+  - "Các luật ranh giới chỉ xét những import mà bộ tách import trả về; dạng nó không tách được thì không luật nào thấy."
+  - "Bộ tách import viết cho các dạng import đang có trong code, và mỗi luật được thử bằng ví dụ vi phạm viết theo đúng các dạng đó; không ca nào hỏi một file còn kéo được file kia bằng cách nào khác."
+  - "Phạm vi luật vẽ theo thư mục cần canh (Core, series, tập); `registry.ts` và CSS của series không nằm trong thư mục nào trong số đó nên rơi giữa các luật."
+  - "Yêu cầu chạy một lượt thử phá sau khi viết guard chỉ có từ mục 2026-12-26-ebook-series-guard-bypassable-when-adding-book; guard của ADR-0011 và phần đọc import của ADR-0014 viết trước đó và chưa qua lượt nào hỏi về dạng import."
+root_cause: |
+  Guard kiểm theo danh sách dạng import nó biết, thay vì từ chối dạng nó không đọc được; và luật vẽ theo thư mục, nên file nằm
+  giữa các thư mục (`registry.ts`, CSS của bộ) không thuộc luật nào. Guard xanh vì thế không nói rằng mọi đường nối giữa hai file
+  đã được xét.
+fix: |
+  1. `checkImportsCanBeFollowed` (`tests/architecture-guard-checks.ts`), chạy trên mọi file code và CSS dưới `src/`, không có
+     baseline: cấm `import()` mà đích không phải một chuỗi thường, cấm `import.meta.glob`, và `@import` chỉ được trỏ file cùng thư mục
+     (`@import './tên.css'`).
+  2. `checkRegistryImports` (`tests/series-conformance-skeleton.ts`, luật `series-door`): `registry.ts` chỉ import Core,
+     `manifest.ts` của tập (import thường) và `index.ts` của tập (qua `import()`).
+  3. Ghi vào ADR-0015 mục 4, cùng danh sách 29 phép thử.
+escape: |
+  Phòng ngừa của mục trước (một ca thử ba dòng import, và phép so số đếm của `volume-imports` với baseline) chỉ bảo vệ các dạng
+  import mà bộ tách đã biết: nó bắt được việc bộ tách đọc sót một dạng quen, không bắt được dạng bộ tách chưa từng đọc. Không có
+  bước nào hỏi "dạng import nào hàm này không trả về".
+regression:
+  risk: low
+  affected: "Mọi file dưới packages/ebook-templates/src: từ nay không được dùng import() có đích tính toán, import.meta.glob, hay @import ra ngoài thư mục của file; registry.ts không được import file của bộ hay import thường index.ts của tập."
+  verified: "Cây hiện tại không có vi phạm nào (55 @import đều dạng './tên.css'; rg không thấy import.meta.glob hay import() tính toán; registry.ts đã đúng dạng). Chạy lại 29 phép thử: 29 đỏ. Toàn bộ test của @memox/ebook-templates: 103 file, 1.345 ca xanh."
+  ref: packages/ebook-templates/tests/architecture-guard.test.ts
+similar:
+  query: "rg -n 'import\\.meta\\.glob' apps/web/src supabase/functions packages; rg -n \"(^|[^.\\w$])import\\(\\s*[^'\\\"\\s)]\" apps/web/src supabase/functions; rồi đặt ba file thử vào apps/web/src/features/decks/domain/ (import() chuỗi thường, import() chuỗi template, import.meta.glob, cả ba trỏ sang features/admin), chạy node scripts/check-structure.mjs và xoá ba file"
+  results:
+    - where: packages/ebook-templates/tests/architecture-guard-checks.ts
+      action: fixed
+      note: "checkImportsCanBeFollowed: ba dạng import không đọc được bị cấm trong toàn src/."
+      ref: packages/ebook-templates/tests/architecture-guard.test.ts
+    - where: packages/ebook-templates/tests/series-conformance-skeleton.ts
+      action: fixed
+      note: "checkRegistryImports: registry.ts có luật riêng trong series-door."
+      ref: packages/ebook-templates/tests/series-conformance-skeleton.test.ts
+    - where: scripts/check-structure.mjs
+      action: follow_up
+      note: "File thử dùng import('../../admin/index.ts') bị báo 1 vi phạm; hai file dùng chuỗi template và import.meta.glob không bị báo. rg trên apps/web/src cho 0 kết quả với cả hai dạng, nên hiện chưa có vi phạm thật; lỗ nằm ở máy kiểm. Đây là file luật chỉ chủ dự án duyệt, không sửa trong thay đổi của ebook."
+      ref: 2026-12-26-web-structure-check-misses-computed-imports
+    - where: supabase/functions
+      action: not_applicable
+      note: "rg hai dạng trên trong supabase/functions: 0 kết quả. Không sửa gì ở đây."
+prevention:
+  - type: guard
+    what: "Test 'follows every import of src/' chạy checkImportsCanBeFollowed trên mọi file code và CSS của src/, không có baseline: dạng import máy không đọc được bị từ chối thay vì được bỏ qua."
+    ref: packages/ebook-templates/tests/architecture-guard.test.ts
+  - type: guard
+    what: "Luật series-door gồm registry.ts: chỉ Core, manifest.ts (import thường) và index.ts (qua import()); có ca thử trên hàm và trên cây dựng thử."
+    ref: packages/ebook-templates/tests/series-conformance-skeleton.test.ts
+  - type: process
+    what: "Lượt thử phá của một guard mới hay một luật mới gồm câu hỏi 'file này còn kéo file kia bằng cách nào khác' (import động, glob của bundler, @import, file nằm giữa các thư mục có luật), không chỉ các dạng vi phạm đã nghĩ ra khi viết luật. Danh sách 29 phép của lần này ghi ở ADR-0015 mục 4."
+    ref: docs/architecture/decisions/0015-ebook-series-skeleton.md
+files:
+  - packages/ebook-templates/tests/architecture-guard-checks.ts
+  - packages/ebook-templates/tests/architecture-guard.test.ts
+  - packages/ebook-templates/tests/series-conformance-skeleton.ts
+  - packages/ebook-templates/tests/series-conformance-checks.ts
+  - packages/ebook-templates/src/volumes/registry.ts
+tags: [ebooks, architecture-guard, series-conformance, imports, registry]

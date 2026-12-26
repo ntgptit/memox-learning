@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 
-import { chartColour } from './chart-geometry.ts'
+import { chartColour, printBarColour } from './chart-geometry.ts'
 
 export type PointShape = 'circle' | 'square' | 'triangle' | 'diamond'
 
@@ -60,7 +60,7 @@ export function LegendSwatch({
   print?: boolean
 }): ReactNode {
   if (print) {
-    const colour = mark === 'bar' ? `var(--tr-bar-${String((colourIndex % 4) + 1)}, ${chartColour(colourIndex)})` : chartColour(colourIndex)
+    const colour = mark === 'bar' ? printBarColour(colourIndex) : chartColour(colourIndex)
     return (
       <svg aria-hidden="true" data-chart-series={colourIndex} data-chart-swatch={mark === 'line' ? 'line' : 'block'} viewBox="0 0 24 12" className="h-3 w-6 shrink-0 overflow-visible">
         {mark === 'line' ? (

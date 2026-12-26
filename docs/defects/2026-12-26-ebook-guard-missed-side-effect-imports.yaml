@@ -55,7 +55,7 @@ prevention:
     ref: packages/ebook-templates/tests/architecture-guard.test.ts
   - type: guard
     what: "Luật volume-imports của series-conformance đếm import package theo từng file và so với baseline, nên một lần bộ tách import bỏ sót làm số giảm và test 'keeps the baseline as small as the code' đỏ."
-    ref: packages/ebook-templates/tests/series-conformance.test.ts
+    ref: packages/ebook-templates/tests/series-conformance-run.ts
 files:
   - packages/ebook-templates/tests/architecture-guard-checks.ts
   - packages/ebook-templates/tests/architecture-guard.test.ts

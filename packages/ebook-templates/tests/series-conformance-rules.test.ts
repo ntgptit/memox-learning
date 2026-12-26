@@ -1,9 +1,9 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { compareTotals, compareWithBaseline, totalsBySeries } from './series-conformance-compare.ts'
-import { checkCoreClassNames, checkNamingPrefix, checkSeriesTargetsOneVolume, checkVolumeCssTokensOnly, checkVolumeFile, checkVolumeImports, checkVolumeTokenTable } from './series-conformance-rules.ts'
-import { SERIES_RULE_IDS, type SeriesConformanceConfig } from './series-conformance-types.ts'
+import { applyExceptions, baselineCeiling, compareTotals, compareWithBaseline, totalsBySeries, validateExceptions } from './series-conformance-compare.ts'
+import { checkCoreClassNames, checkNamingPrefix, checkPrefixRegistry, checkSeriesTargetsOneVolume, checkSourceLayout, checkVolumeCssTokensOnly, checkVolumeFile, checkVolumeImports, checkVolumeTokenTable } from './series-conformance-rules.ts'
+import { ABSOLUTE_RULE_IDS, SERIES_RULE_IDS, type SeriesConformanceConfig, type SeriesViolations } from './series-conformance-types.ts'
 
 function actualOf(part: Partial<SeriesConformanceConfig['baseline']>): SeriesConformanceConfig['baseline'] {
   return { ...(Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, {}])) as SeriesConformanceConfig['baseline']), ...part }
@@ -21,6 +21,15 @@ describe('series conformance (ADR-0014): the rules, each on a sample', () => {
     expect(checkVolumeFile('src/volumes/demo/vol-1/sheet/profile.ts')).toHaveLength(1)
     expect(checkVolumeFile('src/volumes/demo/shared-kit.tsx')).toHaveLength(1)
     expect(checkVolumeFile('src/volumes/registry.ts')).toEqual([])
+  })
+
+  it('layout: src/ holds core/, series/, volumes/, css.d.ts and the ./schema door, and no other file or folder', () => {
+    const volumes = new Map([['demo', ['v1']]])
+    const tree = ['src/core/schema/index.ts', 'src/series/demo/kit.tsx', 'src/volumes/demo/v1/index.ts', 'src/volumes/registry.ts', 'src/css.d.ts']
+    expect(checkSourceLayout([...tree, 'src/schema.ts'], volumes)).toEqual([])
+    expect(checkSourceLayout([...tree, 'src/renderer.ts'], volumes)).toEqual([expect.stringContaining('src/renderer.ts: src/ holds core/, series/, volumes/, css.d.ts and schema.ts')])
+    expect(checkSourceLayout([...tree, 'src/schema/index.ts'], volumes)).toEqual([expect.stringContaining('src/schema: src/ holds')])
+    expect(checkSourceLayout([...tree, 'src/volumes/schema.ts'], volumes)).toEqual([expect.stringContaining('src/volumes/ holds registry.ts and one folder per series')])
   })
 
   it('volume-css-tokens-only: a volume stylesheet assigns tokens and draws nothing', () => {
@@ -174,5 +183,64 @@ describe('series conformance (ADR-0014): the rules, each on a sample', () => {
 
     const grown = actualOf({ 'volume-files': { 'src/volumes/demo/vol-1/kit/a.tsx': 4, 'src/series/other/x.css': 4, 'src/core/styles/a.css': 1 }, 'naming-prefix': { 'src/series/new/x.css': 1 } })
     expect(compareTotals(totalsBySeries(grown), totalsBySeries(before))).toEqual(['naming-prefix: new: was 0, now 1', 'volume-files: demo: was 3, now 4'])
+  })
+
+  it('holds a rewritten baseline to the file, and a rule the file does not list yet to what the tree of main holds under it', () => {
+    const { 'series-layout': _unlisted, ...file } = actualOf({ 'volume-files': { 'src/volumes/demo/vol-1/kit/a.tsx': 2 } })
+    const onMain = actualOf({ 'volume-files': { 'src/volumes/demo/vol-1/kit/a.tsx': 9 }, 'series-layout': { 'src/series/demo/a.tsx': 2, 'src/series/demo/b.tsx': 1, 'src/series/other/x.css': 4 } })
+
+    const { ceiling, unseeded } = baselineCeiling(file, onMain)
+    expect(unseeded).toEqual([])
+    expect(ceiling['volume-files']).toEqual({ demo: 2 })
+    expect(ceiling['series-layout']).toEqual({ demo: 3, other: 4 })
+
+    const cleaned = totalsBySeries(actualOf({ 'volume-files': { 'src/volumes/demo/vol-1/kit/a.tsx': 2 }, 'series-layout': { 'src/series/other/y.css': 4 } }))
+    expect(compareTotals(cleaned, ceiling)).toEqual([])
+    const grown = totalsBySeries(actualOf({ 'volume-files': { 'src/volumes/demo/vol-1/kit/a.tsx': 3 }, 'series-layout': { 'src/series/demo/a.tsx': 4, 'src/series/fresh/a.tsx': 1 } }))
+    expect(compareTotals(grown, ceiling)).toEqual(['series-layout: demo: was 3, now 4', 'series-layout: fresh: was 0, now 1', 'volume-files: demo: was 2, now 3'])
+  })
+
+  it('gives a rule new to the baseline no first numbers when the tree of main cannot be read', () => {
+    const { 'series-layout': _unlisted, ...file } = actualOf({})
+    expect(baselineCeiling(file, null).unseeded).toEqual(['series-layout'])
+    expect(baselineCeiling(actualOf({}), null).unseeded).toEqual([])
+  })
+
+  it('declares one prefix per series, and no two owners share one', () => {
+    expect(checkPrefixRegistry(['demo', 'other'], { demo: 'demo-' })).toHaveLength(1)
+    expect(checkPrefixRegistry(['demo'], { demo: 'demo-', soon: 'soon-' })).toEqual([])
+    expect(checkPrefixRegistry(['demo'], { demo: 'demo-', soon: 'demo-' })).toHaveLength(1)
+    expect(checkPrefixRegistry(['demo'], { demo: 'eb-' })).toHaveLength(1)
+    expect(checkPrefixRegistry(['demo'], { demo: 'demo' })).toHaveLength(1)
+    expect(checkPrefixRegistry(['demo', 'other'], { demo: 'dm-', other: 'dm-' })).toHaveLength(1)
+    expect(checkPrefixRegistry(['demo', 'other'], { demo: 'demo-', other: 'oth-' })).toEqual([])
+  })
+
+  it('accepts an exception only with a known rule, a path that still breaks it, a reason and an existing ADR', () => {
+    const none = Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, [] as string[]])) as SeriesViolations
+    const found = { ...none, 'volume-files': ['src/volumes/demo/vol-1/sheet/profile.ts: a volume holds only …'] }
+    const ok = { rule: 'volume-files', path: 'src/volumes/demo/vol-1/sheet/profile.ts', adr: '0014', reason: 'Trang luyện viết nét chữ cần hồ sơ hình học riêng của tập.' }
+    expect(validateExceptions([ok], found, () => true)).toEqual([])
+    expect(validateExceptions([{ ...ok, rule: 'anything' }], found, () => true)).toHaveLength(1)
+    expect(validateExceptions([{ ...ok, path: 'src/volumes/demo/vol-1/kit/kit.tsx' }], found, () => true)).toHaveLength(1)
+    expect(validateExceptions([{ ...ok, adr: '14' }], found, () => true)).toHaveLength(1)
+    expect(validateExceptions([ok], found, () => false)).toHaveLength(1)
+    expect(validateExceptions([{ ...ok, reason: 'cần' }], found, () => true)).toHaveLength(1)
+    expect(validateExceptions([ok, ok], found, () => true)).toHaveLength(1)
+
+    expect(applyExceptions(found, [ok])['volume-files']).toEqual([])
+    expect(applyExceptions(found, [{ ...ok, rule: 'volume-imports' }])['volume-files']).toHaveLength(1)
+  })
+
+  it('takes no exception for a rule that has no baseline either: the nine checks of ADR-0011 that never had an allowance, the rules whose debt reached zero (core-names-book, core-strategy-from-kit, css-dom-coupling, css-specificity-tie, naming-prefix), and two of ADR-0016', () => {
+    expect([...ABSOLUTE_RULE_IDS].sort()).toEqual(
+      ['book-reads-children', 'core-css-containment', 'core-names-book', 'core-reads-appearance', 'core-strategy-from-kit', 'css-dom-coupling', 'css-specificity-tie', 'dark-on-light-paper', 'grade-only-in-grading', 'imports-followable', 'kit-built-by-builder', 'layer-imports', 'naming-prefix', 'strategy-flags', 'volume-css-scope', 'web-imports-fixtures'],
+    )
+    const none = Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, [] as string[]])) as SeriesViolations
+    for (const rule of ABSOLUTE_RULE_IDS) {
+      const path = 'src/core/blocks/all.ts'
+      const problems = validateExceptions([{ rule, path, adr: '0016', reason: 'The blocks of this folder are listed by the bundler.' }], { ...none, [rule]: [`${path}: a finding`] }, () => true)
+      expect(problems, rule).toEqual([`exception ${rule} @ ${path}: this rule takes no exception; fix the finding`])
+    }
   })
 })

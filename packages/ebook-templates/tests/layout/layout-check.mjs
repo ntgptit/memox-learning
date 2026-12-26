@@ -10,9 +10,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { APP_DIR, browserLaunchOptions, requirePlaywright } from '../../../../scripts/browser-check.mjs'
 import { collectReadingReport, READING_RULES } from '../../../../tools/ebook-pipeline/reading-rules.mjs'
 
+import { LAYOUT_BOOKS } from './books.mjs'
+import { collectStateStyles, waitForEveryPage } from './state-styles.mjs'
+
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '../../../..')
-const BOOKS = ['korean-general/book-1', 'korean-general/book-2', 'korean-general/book-3', 'korean-general/book-4', 'korean-general/book-5', 'korean-general/book-6', 'topik/topik-2-recipe', 'sejong/1']
+const BOOKS = LAYOUT_BOOKS
 const WIDTHS = [360, 1440]
 /** Cards per row are the last resort: only the tables that stay too wide after shrinking may use them, and only on a phone. */
 const STACKED = { 360: ['lay-column-groups', 'lay-chart'], 1440: [] }
@@ -75,8 +78,10 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(`${origin}/?book=${encodeURIComponent(book)}`)
-    await page.waitForSelector('[data-page-id="layout-guard"]', { timeout: 60_000 }).catch(() => undefined)
+    await waitForEveryPage(page).catch(() => undefined)
     if (errors.length > 0) throw new Error(`${book}: ${errors.join(' | ')}`)
+    const pending = await page.evaluate(() => document.querySelectorAll('[data-page-pending]').length)
+    if (pending > 0) throw new Error(`${book}: ${String(pending)} page(s) were never drawn, so the book cannot be measured`)
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 })
       await page.evaluate(async () => {
@@ -152,12 +157,14 @@ try {
       }
       if (shots !== undefined) await page.locator('[data-page-id="layout-guard"]').screenshot({ path: join(shots, `${book.replaceAll('/', '-')}-${String(width)}.png`) })
     }
+    failures.push(...(await collectStateStyles(page, book)))
     await page.close()
     if (book.startsWith('sejong/')) {
       const cCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', colorScheme: 'light', contrast: 'more' })
       const cPage = await cCtx.newPage()
       await cPage.goto(`${origin}/?book=${encodeURIComponent(book)}`)
-      await cPage.waitForSelector('[data-page-id="layout-guard"]', { timeout: 60_000 })
+      await waitForEveryPage(cPage)
+      await cPage.evaluate(async () => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))) })
       const cIssues = await cPage.evaluate(() => {
         const parse = (s) => (s.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
         const lum = ([r, g, b]) => [r, g, b].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0)
@@ -176,7 +183,7 @@ try {
         const tCtx = await browser.newContext({ viewport: { width: w, height: 1400 }, hasTouch: touch, reducedMotion: 'reduce', colorScheme: 'light' })
         const tPage = await tCtx.newPage()
         await tPage.goto(`${origin}/?book=${encodeURIComponent(book)}`)
-        await tPage.waitForSelector('[data-page-id="layout-guard"]', { timeout: 60_000 })
+        await waitForEveryPage(tPage)
         await tPage.evaluate(async () => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))) })
         const tIssues = await tPage.evaluate((need) => {
           const bad = []

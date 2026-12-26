@@ -2,6 +2,7 @@ import type { EbookAnswerState } from '../../src/core/renderer/index.ts'
 import type { EbookChapterDocument } from '../../src/core/schema/index.ts'
 import { SEJONG_LAYOUT_WAVE1_PAGES } from './sejong-layout-wave1-pages.ts'
 import { SEJONG_LAYOUT_WAVE2_PAGES } from './sejong-layout-wave2-pages.ts'
+import { SEJONG_LAYOUT_WAVE3_ANSWERS, SEJONG_LAYOUT_WAVE3_PAGES } from './sejong-layout-wave3-pages.ts'
 
 export const SEJONG_LAYOUT_DOCUMENT: EbookChapterDocument = {
   schemaVersion: 1,
@@ -216,6 +217,7 @@ export const SEJONG_LAYOUT_DOCUMENT: EbookChapterDocument = {
     },
     ...SEJONG_LAYOUT_WAVE1_PAGES,
     ...SEJONG_LAYOUT_WAVE2_PAGES,
+    ...SEJONG_LAYOUT_WAVE3_PAGES,
   ],
 }
 
@@ -286,4 +288,5 @@ export const SEJONG_LAYOUT_WRONG_ANSWERS: Readonly<Record<string, EbookAnswerSta
   'sjl-lset:sjl-lc1': { value: { kind: 'choice', optionIds: ['o2'] }, exerciseVersion: 1, checked: true },
   'sjl-cg:sjl-cg1-b': { value: { kind: 'text', value: '오답' }, exerciseVersion: 1, checked: true },
   'sjl-ox:sjl-ox1': { value: { kind: 'choice', optionIds: ['sjl-ox1-x'] }, exerciseVersion: 1, checked: true },
+  ...SEJONG_LAYOUT_WAVE3_ANSWERS,
 }

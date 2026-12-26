@@ -36,7 +36,7 @@ export function NumberedRow({
   return (
     <div data-numbered-row="" className={`flex items-baseline gap-2 ${className ?? ''}`}>
       <span className="shrink-0">{number}</span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{children}</div>
+      <div data-row-body="" className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{children}</div>
     </div>
   )
 }

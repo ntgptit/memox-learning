@@ -1,10 +1,9 @@
-import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join, relative, sep } from 'node:path'
+import { join } from 'node:path'
 
 import { parseCssRules } from './architecture-guard-css.ts'
 
-interface TsApi {
+export interface TsApi {
   readonly ScriptTarget: { readonly Latest: number }
   readonly ScriptKind: { readonly TSX: number; readonly TS: number }
   readonly SyntaxKind: Record<string, number>
@@ -35,7 +34,7 @@ interface TsApi {
   isStringLiteral(node: TsNode): node is TsNode & { readonly text: string }
 }
 
-interface TsNode {
+export interface TsNode {
   readonly kind: number
   readonly pos: number
   readonly end: number
@@ -47,15 +46,11 @@ interface TsNode {
 
 let cachedTs: TsApi | null = null
 
-function loadTs(repoRoot: string): TsApi {
+export function loadTs(repoRoot: string): TsApi {
   if (cachedTs !== null) return cachedTs
   const req = createRequire(join(repoRoot, 'apps/web/package.json'))
   cachedTs = req('@typescript/typescript6') as TsApi
   return cachedTs
-}
-
-function toPosix(p: string): string {
-  return p.split(sep).join('/')
 }
 
 function stripCssComments(css: string): string {
@@ -129,15 +124,36 @@ export function collectPrivateStyleTokens(
 
 /** The books Core must not know: the folders of src/volumes/ and the class prefixes of series-conformance.json. */
 
+/** `<series>/<volume>` with or without `:<custom type>`, and `<series>/` alone: Core that asks which series a key belongs to knows a book. */
+
 function volumeLiteralRe(series: readonly string[]): RegExp {
   if (series.length === 0) return NEVER_MATCHES
-  return new RegExp(`(?<![\\w/.-])(?:${series.map(escapeForRegExp).join('|')})/[a-z0-9][a-z0-9-]*(?::[a-z0-9-]+)?(?![\\w-])`, 'g')
+  return new RegExp(`(?<![\\w/.-])(?:${series.map(escapeForRegExp).join('|')})/(?:[a-z0-9][a-z0-9-]*(?::[a-z0-9-]+)?)?(?![\\w-])`, 'g')
 }
 
 /** A name a series owns: its class `sj-x`, its attribute `data-sj-x`, its token `--sj-x`. `rounded-tr-lg` is not one. */
 function privatePrefixRe(prefixes: readonly string[]): RegExp {
   if (prefixes.length === 0) return NEVER_MATCHES
   return new RegExp(`(?<![a-zA-Z0-9_-])(?:--|data-)?(?:${prefixes.map(escapeForRegExp).join('|')})[a-z0-9_-]+(?![a-zA-Z0-9_-])`, 'g')
+}
+
+const NAME_RUN = /[a-zA-Z0-9_-]+/g
+
+/**
+ * Finds the private names of the books in a line: a name counts when it stands alone, with no letter, digit, `_` or `-` on
+ * either side. Names are made of those characters, so each one is a whole run of them, and a run is looked up in a set. A name
+ * with any other character (none is produced today) falls back to one expression that tries every name.
+ */
+function privateNamesOf(tokens: { classes: ReadonlySet<string>; dataAttrs: ReadonlySet<string> }): (line: string) => string[] {
+  const all = [...tokens.classes, ...tokens.dataAttrs]
+  if (all.length === 0) return () => []
+  if (all.every((name) => /^[a-zA-Z0-9_-]+$/.test(name))) {
+    const known = new Set(all)
+    return (line) => (line.match(NAME_RUN) ?? []).filter((run) => known.has(run))
+  }
+  const pattern = all.sort((a, b) => b.length - a.length).map(escapeForRegExp)
+  const anyName = new RegExp(`(?<![a-zA-Z0-9_-])(${pattern.join('|')})(?![a-zA-Z0-9_-])`, 'g')
+  return (line) => [...line.matchAll(anyName)].map((match) => match[1]!)
 }
 
 export function checkCorePrivateTokens(
@@ -150,22 +166,15 @@ export function checkCorePrivateTokens(
   const volumeLiteral = volumeLiteralRe(books.series)
   const privatePrefix = privatePrefixRe(books.prefixes)
   const lines = content.split(/\r?\n/)
-  const tokenPattern = [...tokens.classes, ...tokens.dataAttrs]
-    .sort((a, b) => b.length - a.length)
-    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  const tokenRe = tokenPattern.length > 0 ? new RegExp(`(?<![a-zA-Z0-9_-])(${tokenPattern.join('|')})(?![a-zA-Z0-9_-])`, 'g') : null
+  const names = privateNamesOf(tokens)
 
   lines.forEach((line, idx) => {
     const trimmed = line.trim()
     if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) return
     const matchedOnLine = new Set<string>()
-    if (tokenRe !== null) {
-      for (const m of line.matchAll(tokenRe)) {
-        if (m[1]) {
-          matchedOnLine.add(m[1])
-          violations.push(`${relPath}:${String(idx + 1)}: private token "${m[1]}"`)
-        }
-      }
+    for (const name of names(line)) {
+      matchedOnLine.add(name)
+      violations.push(`${relPath}:${String(idx + 1)}: private token "${name}"`)
     }
     for (const m of line.matchAll(privatePrefix)) {
       if (m[0] && !matchedOnLine.has(m[0])) {
@@ -173,7 +182,7 @@ export function checkCorePrivateTokens(
       }
     }
     for (const m of line.matchAll(volumeLiteral)) {
-      violations.push(`${relPath}:${String(idx + 1)}: volume literal "${m[0]}"`)
+      violations.push(`${relPath}:${String(idx + 1)}: ${m[0].endsWith('/') ? 'series' : 'volume'} literal "${m[0]}"`)
     }
   })
 
@@ -466,14 +475,25 @@ export function extractSpecifiers(source: string): Array<{ specifier: string; dy
   return results
 }
 
-export function countFileLines(filePath: string): number {
-  return readFileSync(filePath, 'utf8').split(/\r?\n/).length
-}
-
-export function checkLineCountCap(relPath: string, lineCount: number, cap: number): string[] {
-  return lineCount > cap ? [`${relPath}: ${String(lineCount)} lines > cap ${String(cap)}`] : []
-}
-
-export function formatRel(root: string, filePath: string): string {
-  return toPosix(relative(root, filePath))
+/**
+ * Imports the boundary checks cannot follow, which would let a file reach across Core, a series or a volume unseen:
+ * an import() whose target is not one plain string, import.meta.glob, a relative import that names a folder or leaves the
+ * extension out (the bundler would look for the file itself), and in CSS an @import of anything but a file of its own folder.
+ */
+export function checkImportsCanBeFollowed(relPath: string, source: string): string[] {
+  if (relPath.endsWith('.css')) {
+    return [...source.replace(/\/\*[\s\S]*?\*\//g, ' ').matchAll(/@import\s+([^;]+);/g)]
+      .map((match) => match[1]!.trim())
+      .filter((target) => !/^(['"])\.\/[\w.-]+\.css\1$/.test(target))
+      .map((target) => `${relPath}: has @import ${target}; a stylesheet imports only files of its own folder (@import './name.css')`)
+  }
+  const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ' ')
+  const violations: string[] = []
+  if (/(?<![.\w$])import\s*\(\s*(?!(['"])[^'"\n]*\1\s*\))/.test(code)) violations.push(`${relPath}: has an import() whose target is not one plain string; the guards follow only the imports they can read`)
+  if (/\bimport\.meta\.glob\b/.test(code)) violations.push(`${relPath}: uses import.meta.glob; the guards follow only the imports they can read`)
+  for (const { specifier } of extractSpecifiers(code)) {
+    if (!specifier.startsWith('.') || /[^/]\.[A-Za-z0-9]+(?:\?[\w=&-]+)?$/.test(specifier)) continue
+    violations.push(`${relPath}: imports "${specifier}", which names no file; write the file with its extension ("./x/index.ts"), the guards follow only the imports they can read`)
+  }
+  return violations
 }

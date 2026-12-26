@@ -63,7 +63,7 @@ Regenerate a slot that fails; keep the old file aside (`<batch>-rN/`).
 
 ## App kit decisions (PLT-03, 2026-12-18)
 
-These apply to the app kit (`packages/ebook-templates/src/volumes/topik/topik-2-recipe/`), not to generated art.
+These apply to the app kit (`packages/ebook-templates/src/series/topik/`, with the palette in `src/volumes/topik/topik-2-recipe/styles/palette.css`), not to generated art.
 
 - **명조 (serif) font.** The repo ships no Korean serif webfont, and adding one is a bundle decision outside the pilot. The kit sets `--tr-serif` to a system serif stack (Noto Serif KR, Nanum Myeongjo, AppleMyungjo, Batang, then generic serif) for the recipe card, example frame and text options, the parts the print sets in 명조. Headings and UI stay in the app sans.
 - **6급 colours.** Measured from print p239/p240: dark `#705859`, band `#D7BEB9`. The app cannot show them yet: a fourth `chapterAccent` value is a schema change (TR-G11, blocked). The kit keeps three accents until TR-G11 lands.

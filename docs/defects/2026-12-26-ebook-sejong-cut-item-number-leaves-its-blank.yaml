@@ -1,0 +1,29 @@
+id: 2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank
+analysis_version: 2
+title: "Sejong: số câu của mục điền có ảnh cắt (hai cột, có ô từ) đè lên viền ô trống ở màn rộng, và rơi xuống dưới ô sau khi chấm"
+status: OPEN
+kind: technical
+found_by: gate
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  Bộ `sejong`, phần điền của một `exercise-set` có `columns: 2`, `wordBank` và ảnh cắt (`data-sj-cut="true"`), từ 640 px trở lên:
+  số câu ("1)", "2)") được đặt tuyệt đối cách mép trái hàng 6pt nên nằm đè lên viền trái của ô trống thay vì nằm trong phần đệm
+  18pt của ô. Sau khi chấm, hàng cao thêm một dòng dấu chấm bài, số câu (neo theo đáy hàng) rơi xuống cạnh dấu đó, rời khỏi ô.
+  Luật dễ đọc báo `sejong/1 1440px number-inset: 10.5 "1)"` và `"2)"`.
+detection: |
+  Trang harness vẽ trạng thái này lần đầu (2026-12-26), và `layout-check.mjs` sau khi chờ đủ trang. Lặp lại: thêm
+  `SEJONG_CUT_ITEMS_PAGES` (`packages/ebook-templates/tests/layout/sejong-layout-wave3-pages.ts`) vào `SEJONG_LAYOUT_DOCUMENT`
+  rồi chạy `node tests/layout/layout-check.mjs --book sejong/1`: 2 lỗi `number-inset` ở trang `sj-cut-01`.
+# Chưa phân tích nguyên nhân gốc và chưa sửa: hình có từ lúc bộ Sejong vào `main` (commit 89ace7d), không do đợt trả nợ guard gây
+# ra (ảnh trước và sau đợt này trùng). Sửa cần đối chiếu trang in của sách (ngoài git, EB8) để biết số câu nằm trong hay ngoài ô.
+# Các rule liên quan: `packages/ebook-templates/src/series/sejong/styles/wave2-a.css`, nhóm `.sj-single-blank-wrap[data-sj-cut="true"]`.
+prevention:
+  - type: process
+    what: "Mục còn mở. Trang `SEJONG_CUT_ITEMS_PAGES` để ngoài harness cho tới khi sửa; bản sửa đưa trang đó vào `SEJONG_LAYOUT_WAVE3_PAGES` để luật `number-inset` của gate giữ nó."
+files:
+  - packages/ebook-templates/src/series/sejong/styles/wave2-a.css
+  - packages/ebook-templates/tests/layout/sejong-layout-wave3-pages.ts
+tags: [ebooks, sejong, number-inset, cut-picture, layout-guard]

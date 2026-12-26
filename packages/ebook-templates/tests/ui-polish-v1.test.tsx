@@ -15,11 +15,8 @@ import {
   ebookChapterDocumentSchema,
   type EbookChapterDocument,
 } from '../src/core/schema/index.ts'
-import {
-  HANGEUL_JAMO_LIST,
-  HANGEUL_STROKE_DIAGRAMS,
-  HangeulStrokeDiagram,
-} from '../src/series/korean-general/hangeul-strokes.tsx'
+import { HANGEUL_JAMO_LIST, HANGEUL_STROKE_DIAGRAMS } from '../src/series/korean-general/model/hangeul-strokes.ts'
+import { HangeulStrokeDiagram } from '../src/series/korean-general/ui/hangeul-stroke-diagram.tsx'
 import { loadVolumeDefinition } from '../src/volumes/registry.ts'
 
 afterEach(cleanup)
@@ -178,7 +175,7 @@ describe('Book 1 Ebook UI Polish v1', () => {
   })
 
   it('includes archaic-jamo-capable Hangul fallbacks in korean-general series.css', () => {
-    const css = readFileSync(join(pkgRoot, 'src/series/korean-general/series.css'), 'utf8')
+    const css = readFileSync(join(pkgRoot, 'src/series/korean-general/styles/series.css'), 'utf8')
     expect(css).toContain('"Noto Sans KR"')
     expect(css).toContain('"Apple SD Gothic Neo"')
     expect(css).toContain('"Malgun Gothic"')

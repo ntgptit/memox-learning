@@ -16,8 +16,8 @@ import type {
   EbookTemplateKit,
   HangeulStrokeRow,
 } from '../../core/kit/contract.ts'
-import { HangeulStrokeDiagram } from './hangeul-strokes.tsx'
-import { splitTipTitle } from './tip-title.ts'
+import { HangeulStrokeDiagram } from './ui/hangeul-stroke-diagram.tsx'
+import { splitTipTitle } from './model/tip-title.ts'
 
 const koreanGeneralTranslations: TranslationStrategy = { id: 'korean-general-translations', fillSentences: 'without-answer', titles: 'below' }
 

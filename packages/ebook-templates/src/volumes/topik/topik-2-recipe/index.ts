@@ -1,31 +1,13 @@
-import '@fontsource/noto-serif-kr/400.css'
-import '@fontsource/noto-serif-kr/700.css'
-import './kit/recipe.css'
+import { topikSeriesCustomBlockRenderers, topikSeriesKit } from '../../../series/topik/index.ts'
 import './styles/palette.css'
 
 import type { EbookVolumeDefinition } from '../../../core/kit/contract.ts'
-import { topikRecipeKit } from './kit/kit.tsx'
-import { renderLevelOpener } from './kit/level-opener.tsx'
-import { renderListeningTranscript } from './kit/listening-transcript.tsx'
-import { renderQ53Infographic } from './kit/q53-infographic.tsx'
-import { renderRecipePattern } from './kit/recipe-pattern.tsx'
 import { topikRecipeManifest } from './manifest.ts'
-import {
-  TOPIK_LEVEL_OPENER_TYPE_ID,
-  TOPIK_LISTENING_TRANSCRIPT_TYPE_ID,
-  TOPIK_Q53_INFOGRAPHIC_TYPE_ID,
-  TOPIK_RECIPE_PATTERN_TYPE_ID,
-} from './model/custom-blocks.schema.ts'
 
 export { topikRecipeManifest } from './manifest.ts'
 
 export const topikRecipeVolume: EbookVolumeDefinition = {
   ...topikRecipeManifest,
-  kit: topikRecipeKit,
-  customBlockRenderers: {
-    [TOPIK_Q53_INFOGRAPHIC_TYPE_ID]: renderQ53Infographic,
-    [TOPIK_LEVEL_OPENER_TYPE_ID]: renderLevelOpener,
-    [TOPIK_RECIPE_PATTERN_TYPE_ID]: renderRecipePattern,
-    [TOPIK_LISTENING_TRANSCRIPT_TYPE_ID]: renderListeningTranscript,
-  },
+  kit: topikSeriesKit,
+  customBlockRenderers: topikSeriesCustomBlockRenderers,
 }

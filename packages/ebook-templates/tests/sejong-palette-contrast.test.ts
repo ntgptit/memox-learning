@@ -9,6 +9,8 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const SEJONG_STYLES = resolve(HERE, '../src/series/sejong/styles')
 
 const ROOT = '[data-ebook-root][data-book="sejong/1"]'
+/** The series paints its title band with --eb-banner and draws no sub-part bar. */
+const SEJONG_AA = { subbar: false } as const
 const SECONDARY_ROOT = `${ROOT}[data-chapter-accent="secondary"]`
 
 const SEJONG_LIGHT_PRINT_EXCEPTIONS = new Set<string>([
@@ -50,20 +52,20 @@ describe('Sejong 1 palette WCAG AA contrast', () => {
   const darkSecondary = tokensOf(css, darkBlock(SECONDARY_ROOT))
 
   it('meets WCAG AA across light/dark and primary/secondary --eb-* tokens', () => {
-    expectPaletteMeetsAa({ name: 'sejong-1 light-primary', accent: 'primary', dark: false, tokens: lightBase })
-    expectPaletteMeetsAa({ name: 'sejong-1 dark-primary', accent: 'primary', dark: true, tokens: darkBase })
+    expectPaletteMeetsAa({ name: 'sejong-1 light-primary', accent: 'primary', dark: false, tokens: lightBase }, SEJONG_AA)
+    expectPaletteMeetsAa({ name: 'sejong-1 dark-primary', accent: 'primary', dark: true, tokens: darkBase }, SEJONG_AA)
     expectPaletteMeetsAa({
       name: 'sejong-1 light-secondary',
       accent: 'secondary',
       dark: false,
       tokens: { ...lightBase, ...lightSecondary },
-    })
+    }, SEJONG_AA)
     expectPaletteMeetsAa({
       name: 'sejong-1 dark-secondary',
       accent: 'secondary',
       dark: true,
       tokens: { ...darkBase, ...lightSecondary, ...darkSecondary },
-    })
+    }, SEJONG_AA)
   })
 
   it('meets WCAG AA across --sj-* pairs (with named print-fidelity exceptions in light mode only)', () => {
@@ -107,8 +109,6 @@ describe('Sejong 1 palette WCAG AA contrast', () => {
         ['--eb-ink-muted', '--sj-review-bg', 'muted/review-bg'],
         ['--sj-review-num', '--eb-paper', 'review-num/paper'],
         ['--sj-check', '--eb-paper', 'check/paper'],
-        ['--eb-ink', '--sj-appendix-band', 'ink/appendix-band'],
-        ['--eb-banner-text', '--sj-appendix-bar', 'appendix-bar'],
         ['--eb-ink', '--sj-bubble-bg', 'ink/bubble-bg'],
         ['--eb-ink-muted', '--sj-bubble-bg', 'muted/bubble-bg'],
         ['--sj-bubble-ink', '--eb-paper', 'bubble-ink/paper'],

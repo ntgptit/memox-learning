@@ -99,7 +99,7 @@ function PrintChartView({ data, titleId, renderDataTable }: ChartRenderProps) {
       {captionBadge?.source || captionBadge?.translated ? (
         <div data-chart-caption-badge="" className="flex flex-col items-end gap-0.5">
           {captionBadge.source ? (
-            <span className="tr-chart-caption-badge inline-block px-2.5 py-0.5 text-xs font-medium leading-5">
+            <span className="eb-chart-caption-badge inline-block px-2.5 py-0.5 text-xs font-medium leading-5">
               {captionBadge.source}
             </span>
           ) : null}

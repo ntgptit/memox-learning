@@ -184,7 +184,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
           className="flex items-baseline gap-2 text-base leading-relaxed"
         >
           {numberNode}
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div data-row-body="" className="flex min-w-0 flex-1 flex-col gap-1">
             {promptNode}
             {hintHead}
             {renderStandardBody()}

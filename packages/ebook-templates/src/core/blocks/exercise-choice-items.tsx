@@ -181,9 +181,9 @@ export function BinaryCompactChoiceItem({
     >
       {itemMaterialIds !== undefined && itemMaterialIds.length > 0 ? <ItemMaterials ids={itemMaterialIds} /> : null}
       <NumberedRow number={numberNode} className="min-w-0">
-        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div data-choice-body="" className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div data-choice-stem="" className="flex min-w-0 flex-col gap-1">
+            <div data-item-line="" className="flex min-w-0 flex-wrap items-center gap-2">
               {itemMedia}
               <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
               {item.audioCue ? <AudioTrigger cue={item.audioCue} ownerBlockId={blockId} /> : null}

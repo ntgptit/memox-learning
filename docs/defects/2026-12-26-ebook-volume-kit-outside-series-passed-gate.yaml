@@ -46,7 +46,7 @@ regression:
   risk: low
   affected: "Bước ebook-templates-test của gate cho mọi PR đụng packages/ebook-templates/. Không đổi code chạy trong app; file đã xoá không có nơi import."
   verified: "series-conformance.test.ts và architecture-guard.test.ts xanh; typecheck, lint và toàn bộ test của @memox/ebook-templates xanh; chạy guard trên cây mã của #74 thì đỏ ở 146 đường dẫn."
-  ref: packages/ebook-templates/tests/series-conformance.test.ts
+  ref: packages/ebook-templates/tests/series-conformance-run.ts
 similar:
   query: "pnpm --filter @memox/ebook-templates exec vitest run tests/series-conformance.test.ts (quét mọi bộ dưới src/volumes và src/series; số theo từng file ở packages/ebook-templates/series-conformance.json)"
   results:
@@ -66,13 +66,13 @@ similar:
       note: "Bộ một tập, kit viết trong tập là đúng luật; guard đã quét và chỉ áp luật tên (0 vi phạm). Luật 1–4 bật khi bộ có tập thứ hai."
 prevention:
   - type: guard
-    what: "series-conformance.test.ts chạy trong pnpm gate: sáu luật, mỗi luật có ca vi phạm cố ý, một ca tái hiện kit của #74 (cả khi dời kit đó vào series), baseline chỉ được giảm, ngoại lệ phải có ADR tồn tại, và một test giữ bộ Tiếng Hàn tổng hợp ở mức 0."
-    ref: packages/ebook-templates/tests/series-conformance.test.ts
+    what: "Guard của bộ sách chạy trong pnpm gate (từ ADR-0016 là lệnh `pnpm --filter @memox/ebook-templates run guard` trong lint của package; lúc ghi mục này là series-conformance.test.ts): sáu luật, mỗi luật có ca vi phạm cố ý, một ca tái hiện kit của #74 (cả khi dời kit đó vào series), baseline chỉ được giảm, ngoại lệ phải có ADR tồn tại, và bộ Tiếng Hàn tổng hợp giữ ở mức 0."
+    ref: packages/ebook-templates/tests/series-conformance-run.ts
   - type: convention
     what: "ADR-0014 định nghĩa tập được chứa gì và ba đường cho một tập cần khác đi (token, biến thể ở series, ngoại lệ có ADR do chủ dự án duyệt); EB3, sổ tay thiết kế, skill ebook-production và AGENTS.md dẫn tới nó."
     ref: docs/architecture/decisions/0014-ebook-series-conformance.md
 files:
-  - packages/ebook-templates/tests/series-conformance.test.ts
+  - packages/ebook-templates/tests/series-conformance-run.ts
   - packages/ebook-templates/tests/series-conformance-checks.ts
   - packages/ebook-templates/series-conformance.json
   - packages/ebook-templates/src/volumes/korean-general

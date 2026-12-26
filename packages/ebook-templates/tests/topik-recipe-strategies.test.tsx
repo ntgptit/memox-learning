@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -14,7 +14,7 @@ import { expectPaletteMeetsAa, paletteModes, readVolumePalette } from './support
 afterEach(cleanup)
 
 const BOOK = 'topik/topik-2-recipe'
-const volumeDir = join(dirname(fileURLToPath(import.meta.url)), '../src/volumes/topik/topik-2-recipe')
+const seriesStylesDir = join(dirname(fileURLToPath(import.meta.url)), '../src/series/topik/styles')
 
 function makeHost(overrides: Partial<EbookRuntimeHost> = {}): EbookRuntimeHost {
   return {
@@ -63,8 +63,8 @@ describe('Core v2 100% kit adoption & TOPIK II strategies (IMPL-06, IMPL-07)', (
     const css = readVolumePalette(BOOK)
     const modes = paletteModes(css, BOOK, ['primary', 'secondary', 'tertiary', 'quaternary'])
     const quatLight = modes.find((m) => m.name === 'light-quaternary')
-    expect(quatLight?.tokens['--eb-banner']).toBe('#d7beb9')
-    for (const mode of modes) expectPaletteMeetsAa(mode)
+    expect(quatLight?.tokens['--tr-hanji']).toBe('#d7beb9')
+    for (const mode of modes) expectPaletteMeetsAa(mode, { band: '--tr-hanji', subbar: false })
   })
 
   it('renders wongojiWriteStrategy with 1 real textarea, 20-cell grid, newline-free countChars, and no notebook wrapper', async () => {
@@ -369,8 +369,10 @@ describe('Core v2 100% kit adoption & TOPIK II strategies (IMPL-06, IMPL-07)', (
     expect(container.querySelector('[data-block="h-tab"] .tr-heading-vi')?.textContent).toBe('Câu hỏi dự đoán')
   })
 
-  it('keeps recipe.css free of :has(> div) hacks, orders Be Vietnam Pro first, and drops -webkit-text-stroke', () => {
-    const css = readFileSync(join(volumeDir, 'kit/recipe.css'), 'utf8')
+  it('keeps the series stylesheets free of :has(> div) hacks, orders Be Vietnam Pro first, and drops -webkit-text-stroke', () => {
+    const sheets = readdirSync(seriesStylesDir).filter((file) => file.endsWith('.css'))
+    expect(sheets).toEqual(expect.arrayContaining(['page.css', 'recipe.css', 'exam.css', 'blocks.css']))
+    const css = sheets.map((file) => readFileSync(join(seriesStylesDir, file), 'utf8')).join('\n')
     expect(css).not.toMatch(/:has\(\s*>\s*div/)
     expect(css).not.toContain('-webkit-text-stroke')
     const sansLine = css.split('\n').find((line) => line.includes('--tr-sans:'))

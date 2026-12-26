@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { chartColour, formatChartValue, pieSlices } from './chart-geometry.ts'
+import { formatChartValue, pieSlices, printPieColour } from './chart-geometry.ts'
 import { CHART_FONT, widestText, wrapCategoryLabel } from './chart-vertical-layout.ts'
 
 const LINE = 14
@@ -134,7 +134,7 @@ export function LabelledPieChart({
   return (
     <svg {...svgProps} data-chart-pie="labelled" viewBox={`0 0 ${String(width)} ${String(height)}`} width={width} height={height} className="mx-auto block max-w-none">
       {pieSlices(values, cx, cy, radius).map((slice) => {
-        const fill = `var(--tr-pie-${String((slice.index % 6) + 1)}, ${chartColour(slice.index)})`
+        const fill = printPieColour(slice.index)
         return slice.full ? (
           <circle key={slice.index} data-chart-mark="slice" cx={cx} cy={cy} r={radius} fill={fill} stroke="var(--eb-paper)" strokeWidth={1.5} />
         ) : (

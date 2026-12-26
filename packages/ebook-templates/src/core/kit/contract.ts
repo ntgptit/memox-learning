@@ -244,10 +244,14 @@ type OptionalWithoutDefaultKeys = 'MissingPicture' | 'SpeakingDrill' | 'Exercise
 export type ResolvedOptionalCapabilities = Required<Omit<EbookOptionalCapabilities, OptionalWithoutDefaultKeys>> &
   Pick<EbookOptionalCapabilities, OptionalWithoutDefaultKeys>
 
+declare const builtByDefineEbookKit: unique symbol
+
+/** A kit is what `defineEbookKit` returned: the mark below exists in the types only, and only the builder grants it (ADR-0016). */
 export interface EbookTemplateKit {
   readonly coreKit: EbookCoreKit
   readonly optionalCapabilities?: EbookOptionalCapabilities
   readonly strategies: EbookStrategies
+  readonly [builtByDefineEbookKit]: true
 }
 
 export interface EbookVolumeManifest {

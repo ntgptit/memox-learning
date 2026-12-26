@@ -5,14 +5,16 @@
   "type": "module",
   "description": "Semantic ebook content schema, pure grading/migration engine, core kit contracts, and lazy-loaded volume template packs for MemoX.",
   "exports": {
-    "./schema": "./src/core/schema/index.ts",
+    "./schema": "./src/schema.ts",
     "./renderer": "./src/core/renderer/index.ts",
     "./registry": "./src/volumes/registry.ts",
     "./dev-fixtures": "./fixtures/korean-general-book1-unit1.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings",
+    "lint": "oxlint --deny-warnings && pnpm run --silent guard",
+    "guard": "node --experimental-strip-types --no-warnings tests/series-conformance-cli.ts",
+    "shots": "node --experimental-strip-types --no-warnings tests/layout/layout-shots.mjs",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test"
   },

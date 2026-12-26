@@ -1,0 +1,71 @@
+id: 2026-12-26-ebook-layout-check-measures-before-pages-drawn
+analysis_version: 2
+title: "Phép đo bố cục của harness ebook đo khi Core chưa dựng xong các trang: tài liệu trên 16 trang chỉ được đo vài trang đầu"
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [ebooks]
+class: verification-gap
+pattern: transient-state-as-stable
+symptom: |
+  Thêm trang thứ 17 (`sj-lay-16`) vào tài liệu harness của Sejong thì `node tests/layout/layout-check.mjs --book sejong/1` đỏ với
+  `contrast-more CONTRAST missing idle choices`, dù các nút đó có trong tài liệu và không ai sửa CSS. Đo lại theo đúng trình tự của
+  công cụ: lúc nó chạy luật dễ đọc, 13 trong 17 trang còn là khung giữ chỗ (`data-page-pending`) ở 360 px và 12 trang ở 1440 px.
+  Với tài liệu từ 16 trang trở xuống (mọi harness trước hôm nay) không trang nào chờ, nên cổng kiểm trên `main` chưa từng đo thiếu.
+detection: |
+  Bước `layout-check` chạy tay sau khi thêm trang harness. Script Playwright ngắn đếm `[data-page-pending]` ngay sau khi trang
+  `layout-guard` hiện ra và sau từng 30 ms: số trang `.sj-page` tăng dần 4, 5, 6 ... 9 trong giây đầu.
+direct_cause: |
+  `EbookChapterRenderer` dựng dần từng trang (mỗi khung hình một trang, `PROGRESSIVE_BATCH_SIZE = 1`) khi tài liệu có hơn
+  `PROGRESSIVE_PAGE_THRESHOLD = 16` trang và không có `activePageId`. `layout-check.mjs` và `layout-shots.mjs` chỉ chờ trang
+  `layout-guard` (trang đầu) rồi đo ngay.
+why_chain:
+  - >-
+    Phép đo chạy khi phần lớn trang chưa có nội dung, vì công cụ coi "trang đầu đã hiện" là "tài liệu đã dựng xong".
+  - >-
+    Lúc viết công cụ, mọi tài liệu harness có nhiều nhất 16 trang nên Core dựng một lượt, và giả định đó luôn đúng khi chạy thử.
+  - >-
+    Không có gì buộc công cụ đo kiểm trạng thái dựng của tài liệu trước khi đo. Core có dấu `data-page-pending` cho đúng việc này
+    và ba công cụ của `tools/ebook-pipeline` đã chờ nó, nhưng harness của package viết sau và không dùng lại bước chờ đó.
+root_cause: |
+  Bước "chờ tài liệu dựng xong" không phải một hàm dùng chung của các công cụ đo: mỗi công cụ tự chờ theo cách riêng, nên công cụ
+  viết sau chờ thiếu mà không phép thử nào lộ ra cho tới khi tài liệu vượt ngưỡng dựng dần.
+fix: |
+  `tests/layout/state-styles.mjs` có `waitForEveryPage(page)`: chờ trang `layout-guard` rồi chờ tới khi không còn
+  `[data-page-pending]`. `layout-check.mjs` gọi nó ở cả ba chỗ mở trang (đo chính, `contrast-more`, màn chạm) và dừng với
+  "N page(s) were never drawn" nếu còn trang chờ; `layout-shots.mjs` gọi nó trước khi chụp. Bước chờ riêng cho nút lựa chọn thêm
+  tạm ở commit trước được gỡ.
+regression:
+  risk: low
+  affected: Hai công cụ đo của `packages/ebook-templates/tests/layout/` (bước `ebook-layout` của gate, lệnh `shots`).
+  verified: "`layout-check.mjs` trên cả 8 tập: OK. Bỏ dòng chờ trong `waitForEveryPage` thì `--book sejong/1` dừng với `13 page(s) were never drawn`. Ảnh `shots` của 8 tập trước và sau khi đổi công cụ: 1024 ảnh và cây DOM trùng."
+similar:
+  query: "rg -n 'data-page-pending|waitForSelector\\(|waitForTimeout' tools/ebook-pipeline/*.mjs packages/ebook-templates/tests/layout/*.mjs"
+  results:
+    - where: packages/ebook-templates/tests/layout/layout-check.mjs (ba chỗ mở trang)
+      action: fixed
+      note: Chờ `waitForEveryPage`, và báo lỗi khi còn trang chờ.
+    - where: packages/ebook-templates/tests/layout/layout-shots.mjs
+      action: fixed
+      note: Chờ `waitForEveryPage` trước `settle`.
+    - where: tools/ebook-pipeline/check-layout-fields.mjs, check-visible-text.mjs, audit-lab.mjs
+      action: not_applicable
+      note: Đã chờ tới khi không còn `[data-page-pending]`.
+    - where: tools/ebook-pipeline/grid-ebook.mjs, capture-pages.mjs, verify-live.mjs, verify-interactions.mjs
+      action: follow_up
+      note: Đo chương thật; chờ theo mã trang (khung giữ chỗ cũng mang `data-page-id`) hoặc theo thời gian cố định 2–3 giây, không theo trạng thái dựng. Cần Supabase và `EBOOK_WORKSPACE` để chạy thử, phiên này không có.
+      ref: docs/plans/ebook-guard-debt-wbs.md
+prevention:
+  - type: guard
+    what: "`layout-check.mjs` dừng với lỗi khi còn trang `data-page-pending` lúc đo; tài liệu harness của Sejong có 17 trang nên mọi lần chạy gate đi qua nhánh dựng dần."
+    ref: packages/ebook-templates/tests/layout/layout-check.mjs
+  - type: tooling
+    what: "Công cụ mới đo trên harness gọi `waitForEveryPage` của `tests/layout/state-styles.mjs`, không tự viết bước chờ."
+    ref: packages/ebook-templates/tests/layout/state-styles.mjs
+files:
+  - packages/ebook-templates/tests/layout/layout-check.mjs
+  - packages/ebook-templates/tests/layout/layout-shots.mjs
+  - packages/ebook-templates/tests/layout/state-styles.mjs
+  - packages/ebook-templates/src/core/renderer/ebook-chapter-renderer.tsx
+tags: [ebooks, layout-guard, progressive-mount, harness, playwright]

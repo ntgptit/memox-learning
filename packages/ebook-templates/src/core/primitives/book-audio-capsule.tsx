@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { useHost } from '../kit/context.tsx'
-import { BookAudioCapsuleView } from '../strategies/audio-capsule.tsx'
+import { BookAudioCapsuleView } from './book-audio-capsule-view.tsx'
 import { stripInlineEmphasis } from './book-inline-text.tsx'
 import type { EbookAudioCue } from '../schema/index.ts'
 

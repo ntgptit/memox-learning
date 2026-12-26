@@ -15,16 +15,24 @@ export interface EbookKitOverrides {
 
 export type DefinedEbookTemplateKit = EbookTemplateKit
 
+const builtKits = new WeakSet<object>()
+
+export function isBuiltEbookKit(value: unknown): value is EbookTemplateKit {
+  return typeof value === 'object' && value !== null && builtKits.has(value)
+}
+
 export function defineEbookKit(input: EbookKitInput): EbookTemplateKit {
   const coreKit = Object.freeze({ ...input.coreKit })
   const strategies = Object.freeze({ ...input.strategies })
   const optionalCapabilities =
     input.optionalCapabilities === undefined ? undefined : Object.freeze({ ...input.optionalCapabilities })
-  return Object.freeze(
+  const kit = Object.freeze(
     optionalCapabilities === undefined
       ? { coreKit, strategies }
       : { coreKit, optionalCapabilities, strategies },
-  )
+  ) as EbookTemplateKit
+  builtKits.add(kit)
+  return kit
 }
 
 export function extendEbookKit(base: EbookTemplateKit, overrides: EbookKitOverrides): EbookTemplateKit {

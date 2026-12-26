@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -15,7 +15,10 @@ afterEach(cleanup)
 
 const BOOK = 'topik/topik-2-recipe'
 const PRINT_BANDS = { primary: '#b8bdcd', secondary: '#c8bbcc', tertiary: '#b2c8ac', quaternary: '#d7beb9' } as const
+/** The band of a chapter opener is the hanji texture (series/topik/ui/ornaments.tsx), and the series has no sub-part bar. */
+const TOPIK_BAND = { band: '--tr-hanji', subbar: false } as const
 const volumeDir = join(dirname(fileURLToPath(import.meta.url)), '../src/volumes/topik/topik-2-recipe')
+const seriesDir = join(dirname(fileURLToPath(import.meta.url)), '../src/series/topik')
 
 function makeHost(): EbookRuntimeHost {
   return {
@@ -50,14 +53,18 @@ describe('topik/topik-2-recipe kit', () => {
 
   it('keeps the level bands of the print and passes WCAG AA in light and dark', () => {
     for (const mode of paletteModes(readVolumePalette(BOOK), BOOK, ['primary', 'secondary', 'tertiary', 'quaternary'])) {
-      if (!mode.dark) expect(mode.tokens['--eb-banner'], `${mode.name} print band`).toBe(PRINT_BANDS[mode.accent])
-      expectPaletteMeetsAa(mode)
+      if (!mode.dark) expect(mode.tokens['--tr-hanji'], `${mode.name} print band`).toBe(PRINT_BANDS[mode.accent])
+      expectPaletteMeetsAa(mode, TOPIK_BAND)
     }
   })
 
   it('shares no visual code with the korean-general series', () => {
-    const sources = ['index.ts', 'kit/kit.tsx', 'kit/ornaments.tsx', 'kit/recipe.css'].map((file) => readFileSync(join(volumeDir, file), 'utf8')).join('\n')
-    expect(sources).not.toMatch(/series\/korean-general|kg-/)
+    const files = [volumeDir, seriesDir]
+      .flatMap((dir) => readdirSync(dir, { recursive: true, withFileTypes: true }))
+      .filter((entry) => entry.isFile() && /\.(?:tsx?|css)$/.test(entry.name))
+      .map((entry) => join(entry.parentPath, entry.name))
+    expect(files.length).toBeGreaterThanOrEqual(15)
+    expect(files.map((file) => readFileSync(file, 'utf8')).join('\n')).not.toMatch(/series\/korean-general|kg-/)
   })
 
   it('draws every component of the design analysis', async () => {

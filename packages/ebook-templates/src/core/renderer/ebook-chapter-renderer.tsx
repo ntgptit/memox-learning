@@ -11,13 +11,12 @@ import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { EbookRenderProvider, useHost, useKit, type EbookChapterMeta } from '../kit/context.tsx'
 import type { EbookRenderMode, EbookVolumeDefinition } from '../kit/contract.ts'
 import { readingKitFor } from '../kit/reading/index.tsx'
-import { collectImplicitArtifactMaterialPairs, collectPageMaterialBlocks, collectReplayCues, isExerciseBlock, translationKey, type EbookBlock, type EbookChapterDocument, type EbookPageModel } from '../schema/index.ts'
+import { collectImplicitArtifactMaterialPairs, collectPageMaterialBlocks, collectReplayCues, isAfterCheckBlock, isExerciseBlock, translationKey, type EbookBlock, type EbookChapterDocument, type EbookPageModel } from '../schema/index.ts'
 import { EvidenceOverlay, StudyGuideProvider, useStudyGuide } from '../study-guide/index.ts'
 
 function BlockView({ block }: { block: EbookBlock }) {
   const studyGuide = useStudyGuide()
-  const isProtectedTranscript =
-    block.kind === 'custom' && block.payload.customTypeId === 'topik/topik-2-recipe:listening-transcript'
+  const isProtectedTranscript = isAfterCheckBlock(block)
   const isNoteOrAside =
     !isExerciseBlock(block) && (block.region === 'right-col' || block.kind === 'page-note' || isProtectedTranscript)
   const ownerId = isExerciseBlock(block)

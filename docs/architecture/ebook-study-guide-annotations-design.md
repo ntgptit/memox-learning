@@ -38,7 +38,7 @@ Toàn bộ số đo dưới đây lấy trực tiếp từ 18 trang scan bản i
 | Dẫn chứng đa sắc `🅐` / `not A` | `p092`, `p093` | `#4f4a82` | `--eb-evidence-a: #47437a` (7.9:1) | `#b2afe8` | Xanh chàm (huy hiệu `🅐` + mệnh đề tùy chọn) |
 | Dẫn chứng đa sắc `🅑` / `not B` | `p092`, `p093`, `p240` | `#94b989` (scan mảnh) | `--eb-evidence-b: #3f6f39` (5.6:1) | `#9bd492` | Xanh lá xô thơm (tăng độ đậm chữ để đạt WCAG AA 4.5:1) |
 | Dẫn chứng đa sắc `🅒` / `not C` | `p092`, `p093` | `#ad6986` | `--eb-evidence-c: #934565` (6.2:1) | `#e5a1bd` | Hồng tím rượu vang |
-| Mũi tên cong đọc / viết | `p127`, `p134` | `#bc9fb0` / `#595471` | `--tr-arrow: #8c6676` / `--tr-arrow-write: #615b78` | `#c8a5b4` / `#a9a3c4` | Nét mảnh `1px`, chấm tròn gốc `r=1.5px`, đầu mũi tên chữ V hở |
+| Mũi tên cong đọc / viết | `p127`, `p134` | `#bc9fb0` / `#595471` | `--eb-evidence-arrow: #8c6676` / `--eb-evidence-arrow-write: #615b78` | `#c8a5b4` / `#a9a3c4` | Nét mảnh `1px`, chấm tròn gốc `r=1.5px`, đầu mũi tên chữ V hở |
 | Khung ngoặc đỉnh `예상문제` | `p128`, `p136` | `#c66e77` / chữ `#c86e7a` | viền `#c66e77`, chữ `#a84a55` (5.2:1) | `#dfa0a8` | Ngoặc mở `┌──────────┐` dày `1.5px`, chân đứng `~40px` |
 | Tai nghe nghe (`CD TRACK`) | `p131`, `p055` | vòm `#4a4648`, đệm tai `#a04042` | vòm `--eb-ink-muted` / `#4a4648`, đệm tai `#a83e40` | vòm `#c4c2cc`, đệm `#f08f8a` | **Hai tông màu**: vòm & số track màu than, CHỈ 2 ốp tai màu đỏ gạch |
 | Thanh cột biểu đồ `p127` Q2 | `p127` | cột đậm `#7f7f7f`, nhạt `#cacaca` | `--eb-chart-1: #3f3f44`, `--eb-chart-2: #8e8e93`, `--eb-chart-3: #5b5b60`, `--eb-chart-4: #747478` | `#e4e4e9` / `#919194` / `#b1b1b4` / `#d2d2d5` | Dịu hơn `#171719` nhưng vẫn đạt **≥ 3:1 với giấy** + khoảng cách `oklab ≥ 0.08` & neutral gap `≥ 0.10` (`chart-palette.test.ts`) |
@@ -71,7 +71,7 @@ Toàn bộ số đo dưới đây lấy trực tiếp từ 18 trang scan bản i
 
 Thiết kế tuân thủ triệt để nguyên tắc Core v2 ([ADR-0011](decisions/0011-ebook-template-kit-architecture.md)):
 - **Mọi trường schema mới đều `optional()`** trên `./schema` v1 — 92 chương đã xuất bản (6 cuốn Tiếng Hàn tổng hợp + TOPIK II) pass kiểm tra 100% không cần di trú bắt buộc.
-- **Tách rạch ròi tầng:** Schema/parser thuần ở `core/schema/` & `core/primitives/`, context & overlay đo DOM ở `core/study-guide/`, còn hình thức bản in riêng của sách nằm trong `volumes/topik/topik-2-recipe/kit/`.
+- **Tách rạch ròi tầng:** Schema/parser thuần ở `core/schema/` & `core/primitives/`, context & overlay đo DOM ở `core/study-guide/`, còn hình thức bản in riêng của sách nằm trong `series/topik/`.
 
 ```mermaid
 flowchart LR
@@ -86,7 +86,7 @@ flowchart LR
     OV["EvidenceOverlay\n(ResizeObserver + fonts.ready\nSVG cubic Bézier + brace\n+ mobile chip fallback)"]
   end
 
-  subgraph TopikKit["volumes/topik/topik-2-recipe/kit"]
+  subgraph TopikKit["series/topik"]
     PL["createSplitAsidePageLayout\n(2.1fr : 1fr + section-anchored\n╭── [해설] ── frame)"]
     RN["recipe-notes.tsx\n(solid #c7c3c5 border,\n❸ red + dark expr + red 정답)"]
     PF["Print-Fidelity Kit\n(Opener, RecipeCard, YesangTab,\n2-tone Headphone, MockCover,\nWongoji model mode, Ranking)"]
@@ -106,18 +106,18 @@ flowchart LR
 
 1. **Cấu trúc cột trong `core/strategies/page-layout.tsx` (`createSplitAsidePageLayout`):**
    - Tỉ lệ desktop cho TOPIK kit: `sm:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)] sm:gap-6` (~68% : 32%, ứng với `502px : 232px` ở `860px`).
-   - **Căn đỉnh khung `╭── [해설] ────` ngang hàng `읽기 10번 | 기출문제`:** mở rộng `PairedRow.main` thành mảng `EbookBlock[]`. Khi một `section-heading` (`level: 3` hoặc nhãn `기출문제`) đứng ngay trước một khối có `right-col` đi kèm mà bản thân `section-heading` chưa có `right-col` riêng, `pairAsideRows` gộp `section-heading` vào cùng cột trái của hàng đầu tiên đó (stack dọc với câu 1), nhờ vậy thanh ngang `╭── [해설] ────` tự động nằm **đúng ngang tầm `읽기 10번 | 기출문제`** như `p127` mà không bắt tác giả tạo `page-note` rỗng!
+   - **Căn đỉnh khung `╭── [해설] ────` ngang hàng `읽기 10번 | 기출문제`:** mở rộng `PairedRow.main` thành mảng `EbookBlock[]`. Khi một `section-heading` mà bộ sách nhận là tiêu đề được đội khung (vị từ `headingTakesAsideCap`; bộ TOPIK: `isRecipeHeading`, tức `level: 3` hoặc tiêu đề có ` | ` như `읽기 10번 | 기출문제`) đứng ngay trước một khối có `right-col` đi kèm mà bản thân `section-heading` chưa có `right-col` riêng, `pairAsideRows` gộp `section-heading` vào cùng cột trái của hàng đầu tiên đó (stack dọc với câu 1), nhờ vậy thanh ngang `╭── [해설] ────` tự động nằm **đúng ngang tầm `읽기 10번 | 기출문제`** như `p127` mà không bắt tác giả tạo `page-note` rỗng!
    - **Nối đường kẻ dọc liền mạch xuyên nhiều hàng:**
      - Đặt viền trái `1px solid var(--tr-haeseol-line)` trên cột `[data-region-aside]` ở mức grid track (chiều cao tự giãn 100% hàng) kèm cầu bù `sm:after:top-full` đúng `row-gap` giữa các hàng trong cùng một cụm (`data-aside-bridge-next="true"`, giữ đúng hợp đồng hình học của `codex-review-fixes.test.tsx`), tắt cầu ở mobile `< 640px`.
      - Hàng đầu cụm (không phải trang tiếp nối) có thêm `border-top: 1px solid var(--tr-haeseol-line)` và `rounded-tl-[20px]`, với viên thuốc `.tr-haeseol-pill` đặt `position: absolute; top: 0; left: 20px; transform: translateY(-50%)` (nằm vắt chính giữa đường kẻ ngang đỉnh khung!).
      - **Trang tiếp nối (`p093` sau `p092`) — không xung đột test cũ:** thêm trường optional **`continuation?: boolean`** vào `pageNoteBlockSchema.payload` và `EbookCoreKit['NoteCallout']`. Chỉ khi `continuation === true` mới vẽ đường kẻ dọc `1px solid var(--tr-haeseol-line)` không có góc bo/viên thuốc; một `page-note` `info` không tiêu đề không gắn `continuation: true` (như dòng nguồn cũ) vẫn ngắt cụm như `codex-review-fixes.test.tsx:421-448` đang khóa!
-2. **Phân tích dòng trong `model/recipe-lines.ts` (`explanationLines`):**
+2. **Phân tích dòng trong `series/topik/model/recipe-lines.ts` (`explanationLines`):**
    - Dòng đáp án mở đầu `정답은 ③번`: tách `lead: '정답은 '`, `highlight: '③번'`, `rest`.
    - Dòng phương án đúng có số tròn đặc **`❶`–`❹`** (`^[❶❷❸❹]`):
      - Tách thành `kind: 'correct-option'` với `badge: '❸'`, `middle: '60대 < 40대'`, `tail: '정답'` (nếu kết thúc bằng `정답`).
      - Khi render: `<span className="tr-answer-badge">❸</span>` (đỏ rượu), `middle` màu mực chính bình thường (`--eb-ink`), `<span className="tr-answer">정답</span>` (đỏ rượu đậm). Khớp 100% `p127` Q2 và `p093` Q20!
    - Dòng nguồn `TOPIK Ⅱ 〈...〉` (**cấp item, không chỉ cấp block**):
-     - Thêm trường optional **`sourceCitation?: string`** vào `exerciseItemSourceFields` (`core/schema/blocks.ts:21-25`) — vì trên cùng một trang/khối (như `p127` Q1=`52회`, Q2=`47회` hay `p093` Q20=`60회`/`52회`), mỗi câu thuộc một kỳ thi TOPIK khác nhau!
+     - Thêm trường optional **`sourceCitation?: string`** vào `exerciseItemSourceFields` (`core/schema/blocks/base.ts:38`) — vì trên cùng một trang/khối (như `p127` Q1=`52회`, Q2=`47회` hay `p093` Q20=`60회`/`52회`), mỗi câu thuộc một kỳ thi TOPIK khác nhau!
      - Truyền `sourceCitation` qua `QuestionPresentationStrategy` (`ChoiceOption` / chân mục câu hỏi) và `WriteSurfaceRenderProps` (từ `ExerciseChoiceView` / `ExerciseWriteView`), luôn đi qua `renderInlineEmphasis` (đáp ứng `inline-emphasis-guard.test.tsx`), render căn phải `text-[11px] leading-4 text-[var(--tr-source-ink)]` dưới **đáy cột câu hỏi bên trái** (đúng `p127`, `p093`, `p135`).
      - Giữ nguyên fallback đọc dòng `^TOPIK\s` trong `page-note` cho dữ liệu cũ chưa di trú.
 
@@ -178,7 +178,7 @@ export const ebookEvidenceLinkSchema = z.object({
    - **Cung phải từ cuối dòng (`side: 'right'`):** xuất phát từ `option-end:<itemId>:<optionId>` (ngay sau chữ `...반을 넘는다.`) hoặc từ mép phải cụm trong 원고지, vồng rộng sang phải rồi uốn trái trỏ vào mép phải nhãn biểu đồ (`근무 조건 48%` trên `p127` hoặc `변화 이유` / `이용 목적` trên `p135`).
    - **Cung đi lên (`side: 'top'`):** dùng cho các cụm `(결혼문화연구소)`, `(20대 이상 성인 남녀 3,000명)` ở dòng đầu 원고지 `p134` vồng nhẹ lên hộp thông tin phía trên.
 2. **Nét vẽ & đầu mũi tên chuẩn in:**
-   - Đường cong: `stroke="var(--tr-arrow)"` (hoặc `--tr-arrow-write`), `strokeWidth="1.1"`, `fill="none"`.
+   - Đường cong: `stroke="var(--eb-evidence-arrow)"` (hoặc `--eb-evidence-arrow-write`; mũi tên của đáp án đúng đọc `--eb-evidence-arrow-correct`, bộ TOPIK gán bằng `--tr-answer`), `strokeWidth="1.1"`, `fill="none"`.
    - Gốc: chấm tròn đặc `<circle r="1.75" fill="currentColor" />`.
    - Đích: đầu chữ V hở (`M -5.5 -3.5 L 0 0 L -5.5 3.5`, `fill="none"`, `strokeWidth="1.2"`, xoay theo tiếp tuyến cuối đường cong Bézier!).
    - Nhãn `(O)` / `(X)`: chữ sans `11px`, đặt ở điểm lệch ngoài đường cong (không đè đường nét), với nền viền trắng halo `paint-order: stroke; stroke: var(--eb-paper); stroke-width: 3px` để luôn sắc nét.
@@ -205,23 +205,23 @@ export const ebookEvidenceLinkSchema = z.object({
 
 ## 4. 11 hạng mục chỉnh chuẩn bản in (từ kiểm toán lưới 8px)
 
-Áp dụng trực tiếp trong `packages/ebook-templates/src/volumes/topik/topik-2-recipe/` (và 2 mở rộng optional sạch ở `core/`):
+Áp dụng trực tiếp trong kit của TOPIK, nay ở `packages/ebook-templates/src/series/topik/` (và 2 mở rộng optional sạch ở `core/`):
 
-1. **`RecipeChapterHeader` (`kit/kit.tsx`, `kit/ornaments.tsx`, `kit/recipe.css`):**
+1. **`RecipeChapterHeader` (`series/topik/ui/headings.tsx`, `ui/ornaments.tsx`, `styles/page.css`):**
    - Tách lớp vỏ ngoài có đệm đỉnh `pt-8` (`32px`) đặt `ChapterTriangle` nhô lên trên băng hanji + `LatticeCorner` chạm đỉnh `y=0`, còn bản thân `[data-tr-opener]` là **băng hanji** giữ nguyên `overflow-hidden` (đảm bảo `topik-recipe-kit.test.tsx:87` không bị phá!), cao gọn `min-h-26 sm:min-h-28` (~`104–112px` ở desktop thay vì `176px`), rộng `sm:w-[92%]` sát mép trái, bo góc phải `rounded-r-2xl` (`16px`).
    - Họa tiết chữ Hunminjeongeum chỉ phủ `20%` mép phải băng.
    - Số chương `"7"` đổi từ `font-light` sang **`font-bold` (`700`)**, bỏ dải scrim chữ nhật tối nặng (`.tr-opener-scrim`), thay bằng bóng chữ mềm cực nhẹ sát nét số để chữ trắng vẫn dễ đọc mà mặt giấy hanji trong trẻo như sách in.
    - Đường đứt dọc trắng (`border-l-2 border-dashed`) chỉ chạy bên trong chiều cao băng hanji giữa số và tiêu đề.
    - Giữ nguyên bảng màu `quaternary` đã có trong `palette.css:163-189`, bổ sung `'quaternary'` vào `LAB_ACCENTS` ở `ebook-lab-page.tsx`.
-2. **`RecipeCard` (`kit/recipe-notes.tsx`, `core/strategies/page-layout.tsx`, `kit/recipe.css`):**
+2. **`RecipeCard` (`series/topik/ui/recipe-notes.tsx`, `core/strategies/page-layout.tsx`, `series/topik/styles/recipe.css`):**
    - Thu gọn bước dọc của danh sách nồi (`gap-2.5`, biểu tượng nồi `size-7` gọn gàng hơn).
-   - **Gom `tip` + `example-box` liền kề bằng tầng layout (KHÔNG dùng `:has(> div)` bị `architecture-guard.test.ts:204-215` cấm):** trong `createSplitAsidePageLayout` (khi bật `groupRecipeExample: true` cho TOPIK kit), cặp block liền kề `[page-note(tone='tip'), example-box]` được bọc chung trong một `<div data-tr-recipe-group="" className="tr-recipe-card ...">`, sao cho các bước nồi + `<그래프>` + `★ 읽지 말고 확인합시다.` (đỏ đậm căn giữa) + hàng ngang `① 비교 ② 비교 ③ 비교 ④ 비교` nằm gọn trong **1 thẻ bo tròn đổ bóng mềm** như `p126`.
+   - **Gom `tip` + `example-box` liền kề bằng tầng layout (KHÔNG dùng `:has(> div)` bị `architecture-guard.test.ts:204-215` cấm):** bộ TOPIK khai báo cặp đó cho `createSplitAsidePageLayout` qua `deriveFrames` (`deriveRecipeFrames` ở `series/topik/strategies/page-layout-strategy.tsx`) và tự vẽ khung qua `renderFrame`: cặp block liền kề `[page-note(tone='tip'), example-box]` được bọc chung trong một `<div data-tr-recipe-group="" className="tr-recipe-card ...">` (Core không còn cờ `groupRecipeExample` và không viết class `tr-`), sao cho các bước nồi + `<그래프>` + `★ 읽지 말고 확인합시다.` (đỏ đậm căn giữa) + hàng ngang `① 비교 ② 비교 ③ 비교 ④ 비교` nằm gọn trong **1 thẻ bo tròn đổ bóng mềm** như `p126`.
    - Nhãn gợi ý từ vựng `어휘와 표현(p.17)을 미리 공부하자!` (`tone: 'warning'`): thu nhỏ xuống `text-xs font-bold` + nồi đặc `size-4` + thụt lề ngang hàng đoạn dẫn `▶`.
-3. **`YesangTab` (`kit/kit.tsx`, `kit/recipe.css`):**
+3. **`YesangTab` (`series/topik/ui/headings.tsx`, `styles/page.css`):**
    - Sửa thành **ngoặc mở phía trên (`┌──────────┐`)**: viền trên + 2 chân dọc dày `1.5px` màu `#c66e77`, chiều cao gọn `min-h-10` (`~40px`), chữ `예상문제` cỡ `text-2xl font-extrabold` lệch trái bên trong, không viền dưới.
-4. **`headphoneAudioStrategy` (`kit/audio-strategy.tsx`):**
+4. **`headphoneAudioStrategy` (`series/topik/strategies/audio-trigger-strategy.tsx`):**
    - Tách SVG thành **2 màu**: `<path>` vòm tai nghe dùng `--tr-headphone-arch` (`#4a4648` sáng / `#c4c2cc` tối), số track dùng cùng màu than, **2 `<rect>` ốp tai** dùng `--tr-track` (`#a83e40` sáng / `#f08f8a` tối). Giữ vùng chạm tối thiểu `44×44px`.
-5. **`examPaperQuestionStrategy` (`core/strategies/contracts.ts`, `core/blocks/exercise-choice.tsx`, `kit/question-strategy.tsx`):**
+5. **`examPaperQuestionStrategy` (`core/strategies/contracts.ts`, `core/blocks/exercise-choice.tsx`, `series/topik/strategies/question-strategy.tsx`):**
    - Mở rộng `QuestionPresentationStrategy`: thêm `choiceLayout?: 'stack' | 'row'` vào `ChoiceList`, thêm `itemId` vào `ChoiceOption`, và `sourceCitation?: string` cho chân mục câu hỏi.
    - Giữ đệm trái chọn đáp án đã sửa ở PR #923 (`-ml-2.5 px-2.5 w-[calc(100%+0.625rem)]`) cho `'stack'`; **tắt phần tràn âm này khi `choiceLayout === 'row'`** (tránh đè vào rãnh cột trong lưới 4 cột ngang `grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2` như `p092` Q19!).
    - Gắn `data-evidence-anchor="option:<itemId>:<optionId>"` trên dòng phương án và `<span data-evidence-anchor="option-end:<itemId>:<optionId>">` là span nội tuyến rộng 0 bên trong chuỗi `{label}`.
@@ -230,23 +230,23 @@ export const ebookEvidenceLinkSchema = z.object({
    - Thêm trường optional `captionBadge?: string` trên `chartPayloadSchema` (tiếng Hàn thuần đạt `language-purity.ts`, kèm khóa dịch optional `chart:<blockId>:captionBadge` trong `ids.ts`/`document.ts`, đi qua `renderInlineEmphasis`/`stripInlineEmphasis`, render trên **cả `PrintChartView` lẫn `ScreenChartView`** để không mất nội dung khi ở Reading mode!): ở Print mode vẽ dải chữ nhật nền `--tr-chart-tag-bg` (`#525256`) chữ trắng sát góc dưới phải khung biểu đồ (`p128`).
    - Truyền `blockId` + `categoryIds` vào `LabelledPieChart`, `VerticalChart`, `HorizontalChart`; gắn `data-evidence-anchor="chart:<blockId>:<categoryId>"` trực tiếp lên phần tử chữ nhãn (`<text>` trên pie, không dính `<path d={label.leader}>`).
    - Tinh chỉnh màu cột in mặc định của TOPIK kit (`#3f3f44`, `#8e8e93`, `#5b5b60`, `#747478`) đạt toàn bộ ngưỡng tương phản & khoảng cách `oklab` của `tests/chart-palette.test.ts`.
-7. **`exam-cover` (`kit/kit.tsx`, `kit/recipe.css`):**
+7. **`exam-cover` (`series/topik/ui/headings.tsx`, `styles/exam.css`):**
    - Truyền `pageKind` từ `PageFrame` xuống `RecipeChapterHeader` qua context nội bộ nhẹ (`PageKindContext`). Khi `pageKind === 'exam-cover'`, dựng đúng **4 tầng trên nền giấy trắng** như `p139` (vẫn giữ `<h1>실전모의고사</h1>` để pass `topik-recipe-kit.test.tsx:78`, tự tách `subtitle` dạng `"TOPIK Ⅱ (3급) · 듣기, 쓰기, 읽기"` theo dấu `·` thành tầng 3 và tầng 4):
      1. Dòng nhỏ căn phải trên mép hộp (`한·국·어·능·력·시·험·T·O·P·I·K·Ⅱ`).
      2. Hộp bo góc `rounded-2xl` (`16px`) nền `#3a3e39` chữ trắng đậm `<h1>실전모의고사</h1>`.
      3. Hai đường kẻ ngang mảnh `1px` kẹp tiêu đề lớn `TOPIK Ⅱ (3급)` trên giấy trắng.
      4. Thanh chữ nhật xám `#c4c4c4` căn giữa ghi `듣기, 쓰기, 읽기`.
-8. **`wongojiWriteStrategy` (`core/schema/blocks.ts`, `core/strategies/contracts.ts`, `core/blocks/exercise-write.tsx`, `kit/write-strategy.tsx`):**
+8. **`wongojiWriteStrategy` (`core/schema/blocks.ts`, `core/strategies/contracts.ts`, `core/blocks/exercise-write.tsx`, `series/topik/strategies/write-surface-strategy.tsx`):**
    - Tái sử dụng trường **`sampleAnswer`** sẵn có của mục `exercise-write` (đã được miễn kiểm ngôn ngữ ở `language-purity.ts:24` và nối sẵn vào `grading.ts`) + chỉ thêm cờ boolean optional **`displayModelInGrid?: boolean`** (không tạo thêm trường trùng lặp `modelAnswer`!).
    - Truyền `itemId`, `sampleAnswer`, `displayModelInGrid`, `sourceCitation` qua `WriteSurfaceRenderProps`:
      - Khi `displayModelInGrid === true` và `studyGuide.visible === true`: điền `sampleAnswer` thẳng vào lưới 원고지 20 cột (gộp số 2 chữ số như `20`, `00`, `80` vào 1 ô, gắn `data-evidence-anchor="inline:<id>"` lên cụm `[[id|...]]` để nối mũi tên `p134`–`p135`), ẩn `<textarea>` & `BookWriteCounter` và cung cấp `<p className="sr-only">{stripInlineEmphasis(sampleAnswer)}</p>` cho trình đọc màn hình!
      - Khi `studyGuide.visible === false`: chuyển mượt sang lưới nhập trống + `<textarea>` + `BookWriteCounter` để người học tự viết.
    - Viền ô 원고지 đổi sang `#c8c6ca` mảnh gọn với khoảng cách dòng đôi `5px` đúng `p134`/`p136`.
-9. **`RankingTable` (`kit/kit.tsx`, `kit/recipe.css`):**
+9. **`RankingTable` (`series/topik/ui/ranking-table.tsx`, `ui/ranking-table-layouts.tsx`, `styles/exam.css`, `styles/blocks.css`):**
    - Ruy-băng `Ranking 10` dùng dáng nghiêng màu `#c26a52` (`clip-path` góc vát nhẹ), bỏ viền dọc nặng, chỉ kẻ đường ngang mảnh, cột thứ tự có nền ấm `#fcf5f3` và số `01`, `02` nằm trong vòng tròn trắng (`p080`).
-10. **`SectionNumber` (`kit/kit.tsx`):**
+10. **`SectionNumber` (`series/topik/ui/headings.tsx`):**
     - Thu gọn hộp số `[ 1 ]` từ `size-10` về `size-7` (`28×28px`, viền `1.5px`) cho cân tỉ lệ với chữ tiêu đề như `p126`/`p240`.
-11. **Độc lập chuỗi dịch & khoảng cách dọc (`kit/recipe.css`):**
+11. **Độc lập chuỗi dịch & khoảng cách dọc (`series/topik/styles/page.css`):**
     - Đảm bảo mọi dòng dịch tiếng Việt trong `reading-passage` và `dialogue` luôn dùng `--tr-sans` (không thừa hưởng serif).
     - Khoảng cách giữa 2 câu hỏi liên tiếp trong `기출문제` đạt `40–48px` (`mt-10`) đúng nhịp thoáng của `p127`.
 

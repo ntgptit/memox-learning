@@ -90,14 +90,14 @@ export function renderSingleBlankItem({
         <span className="shrink-0">
           <coreKit.ItemNumber value={num} />
         </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div data-row-body="" className="flex min-w-0 flex-1 flex-col gap-1.5">
           {hasPrompt ? (
             <div data-fill-item-prompt={item.itemId}>
               <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
             </div>
           ) : null}
           {hintHead}
-          <div className="flex items-center gap-3">
+          <div data-item-line="" className="flex items-center gap-3">
             {media}
             {item.speaker ? (
               <strong className="eb-accent-ink shrink-0 text-base font-bold">
@@ -131,13 +131,13 @@ export function renderSingleBlankItem({
         <span className="shrink-0">
           <coreKit.ItemNumber value={num} />
         </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div data-row-body="" className="flex min-w-0 flex-1 flex-col gap-1.5">
           {hasPrompt ? (
             <div data-fill-item-prompt={item.itemId}>
               <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
             </div>
           ) : null}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div data-item-line="" className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-2">
               {itemMediaNode}
               {item.speaker ? (
@@ -175,14 +175,14 @@ export function renderSingleBlankItem({
       <span className="shrink-0">
         <coreKit.ItemNumber value={num} sourceLabel={item.sourceLabel} />
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div data-row-body="" className="flex min-w-0 flex-1 flex-col gap-1">
         {hasPrompt ? (
           <div data-fill-item-prompt={item.itemId}>
             <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
           </div>
         ) : null}
         {hintHead}
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-2">
+        <div data-item-line="" className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-2">
           {media}
           {item.speaker ? (
             <strong className="eb-accent-ink shrink-0 text-base font-bold">

@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 66 | 7 | 15 | 35 | 28 | 151 |
-| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 4 | 6 |
-| **Tổng** | **68** | **7** | **15** | **35** | **32** | **157** |
+| Lỗi kỹ thuật | 76 | 7 | 18 | 35 | 29 | 165 |
+| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 5 | 7 |
+| **Tổng** | **78** | **7** | **18** | **35** | **34** | **172** |
 
-Chưa sửa (`OPEN`): **8**.
+Chưa sửa (`OPEN`): **12**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **157/157** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **172/172** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -32,6 +32,10 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field) | verify-screen báo viền focus 1:1 cho ô nhập nằm khuất dưới chân hộp thoại, dù viền thật vẫn rõ | verification-gap | minor | OPEN | agent |
 | [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly) | Lỗi mạng chờ 7 giây thử lại khi máy chưa có sách, và lúc mở app một câu quét cả hàng đợi tải lên | performance | minor | OPEN | agent |
 | [2026-12-26-admin-chapter-screen-test-times-out-in-full-suite](#2026-12-26-admin-chapter-screen-test-times-out-in-full-suite) | Test màn soạn chương (admin-chapter-screen) và màn nguồn nội dung (sources-screen) hết giờ 5 giây khi gate chạy cả bộ unit trên Windows, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-26-ebook-layout-measured-once-drifts-between-loads](#2026-12-26-ebook-layout-measured-once-drifts-between-loads) | Hình vẽ theo số đo của trình duyệt (đường nối của bài nối Sejong, bề rộng biểu đồ) lệch vài pixel giữa các lần tải cùng một bản build | async-state | minor | OPEN | agent |
+| [2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank](#2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank) | Sejong: số câu của mục điền có ảnh cắt (hai cột, có ô từ) đè lên viền ô trống ở màn rộng, và rơi xuống dưới ô sau khi chấm | ui-regression | minor | OPEN | gate |
+| [2026-12-26-web-entry-needs-ebook-volume-chunk-outside-precache](#2026-12-26-web-entry-needs-ebook-volume-chunk-outside-precache) | Chunk khởi động của app web nạp tĩnh chunk `ebook-vol-korean-general-book-1` (335 KB, chứa zod), và service worker không precache chunk đó | performance | minor | OPEN | agent |
+| [2026-12-26-web-structure-check-misses-computed-imports](#2026-12-26-web-structure-check-misses-computed-imports) | Máy kiểm cấu trúc của web (check-structure) không thấy import() có đích tính toán và import.meta.glob | verification-gap | minor | OPEN | agent |
 
 ## 1. Lỗi kỹ thuật
 
@@ -107,6 +111,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents) | Trang Đọc chờ mạng mỗi lần mở, chờ 7 giây khi mất mạng, và đọc toàn văn mọi chương sách đã tải về máy | performance | major | FIXED | user |
 | [2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header) | Tab "Đã đóng" ở /admin/support nhảy về "Chờ trả lời", mất tiêu đề/nút Mở lại và hiện sai dòng cũ/trạng thái rỗng | async-state | major | FIXED | user |
 | [2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print) | Quyển 4 bộ Tiếng Hàn tổng hợp đã phát hành lệch bản in ở chữ, đáp án, số bài và thứ tự khối | verification-gap | major | OPEN | agent |
+| [2026-12-26-ebook-guard-let-pattern-bypasses-through](#2026-12-26-ebook-guard-let-pattern-bypasses-through) | Guard ebook giữ import và thư mục nhưng 5 trong 13 phép phá design pattern (Abstract Factory, Builder, Strategy, chuỗi chấm điểm) đi qua typecheck, lint và test | verification-gap | major | FIXED | user |
 | [2026-12-26-ebook-kit-states-unmeasured-before-review](#2026-12-26-ebook-kit-states-unmeasured-before-review) | Bộ mẫu ebook Sejong che chữ ở chế độ ít gặp (nền tối, cỡ chữ to, hiện hết lời dịch, sau khi kiểm bài) | verification-gap | major | FIXED | review |
 | [2026-12-26-ebook-volume-kit-outside-series-passed-gate](#2026-12-26-ebook-volume-kit-outside-series-passed-gate) | Một tập của bộ nhiều tập dựng kit riêng 8.853 dòng (PR #74) mà gate xanh: không luật nào giữ tập theo bộ sách | verification-gap | major | FIXED | user |
 | [2026-12-26-pwa-beforeinstallprompt-missed-before-mount](#2026-12-26-pwa-beforeinstallprompt-missed-before-mount) | Không hiện thông báo cài PWA trên Chrome Android khi beforeinstallprompt phát trước lúc React mount | async-state | major | FIXED | user |
@@ -177,16 +182,29 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user |
 | [2026-12-26-admin-chapter-screen-test-times-out-in-full-suite](#2026-12-26-admin-chapter-screen-test-times-out-in-full-suite) | Test màn soạn chương (admin-chapter-screen) và màn nguồn nội dung (sources-screen) hết giờ 5 giây khi gate chạy cả bộ unit trên Windows, chạy riêng thì xanh | other | minor | OPEN | gate |
 | [2026-12-26-box-ladder-reserved-space-pushes-button-below-fold](#2026-12-26-box-ladder-reserved-space-pushes-button-below-fold) | Màn kết thúc phiên ở 360×640, nút chính rơi khỏi màn đầu vì bậc thang hộp ôn chừa chỗ trống | other | minor | FIXED | agent |
+| [2026-12-26-ebook-audit-counted-core-sites-without-a-search](#2026-12-26-ebook-audit-counted-core-sites-without-a-search) | Báo cáo audit kiến trúc ebook ghi Core gọi tên khối listening-transcript ở sáu chỗ; đếm đúng là chín, ba chỗ trong evidence.ts, diff-semantics.ts và document.ts bị sót | verification-gap | minor | FIXED | agent |
+| [2026-12-26-ebook-break-pass-tally-added-by-hand](#2026-12-26-ebook-break-pass-tally-added-by-hand) | Số phép thử phá guard ghi sai trong commit message và ADR-0015 (19 đỏ, 10 lọt; đúng là 20 đỏ, 9 lọt) vì cộng tay từ hai lượt chạy | verification-gap | minor | FIXED | agent |
+| [2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack](#2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack) | Mức miễn của guard Core (ADR-0011) gõ tay trong file test: không so với main, không phải file luật, và dư một vi phạm ở hai luật (49 so với 48, 126 so với 125) | verification-gap | minor | FIXED | agent |
 | [2026-12-26-ebook-file-size-cap-covered-one-series](#2026-12-26-ebook-file-size-cap-covered-one-series) | Luật cỡ file 300 dòng của ebook chỉ phủ một bộ: file của series và tập khác phình không ai chặn (kit 463 dòng, CSS 679 dòng) | verification-gap | minor | FIXED | user |
 | [2026-12-26-ebook-guard-missed-side-effect-imports](#2026-12-26-ebook-guard-missed-side-effect-imports) | Guard kiến trúc ebook bỏ sót import chỉ có tác dụng phụ (import './x.css') đứng trước một import có from | verification-gap | minor | FIXED | agent |
+| [2026-12-26-ebook-guard-passes-imports-it-cannot-read](#2026-12-26-ebook-guard-passes-imports-it-cannot-read) | Guard ebook cho qua import mà nó không đọc được (import() tính toán, import.meta.glob, @import sang thư mục khác) và không có luật nào cho registry.ts | verification-gap | minor | FIXED | agent |
+| [2026-12-26-ebook-guard-read-one-spelling-of-an-import](#2026-12-26-ebook-guard-read-one-spelling-of-an-import) | Import viết dạng thư mục ('../../sejong', không ghi index.ts) đi qua luật hướng import của Core và của bộ; hai luật pattern mới cũng chỉ đọc một cách viết | verification-gap | minor | FIXED | agent |
+| [2026-12-26-ebook-guard-test-deleted-left-defect-refs-dangling](#2026-12-26-ebook-guard-test-deleted-left-defect-refs-dangling) | Xoá series-conformance.test.ts để lại 19 dòng trong 5 mục sổ lỗi trỏ tới file không còn; defect_log check đỏ 8 chỗ trên hai commit đã push lên nhánh | verification-gap | minor | FIXED | gate |
+| [2026-12-26-ebook-layout-check-measures-before-pages-drawn](#2026-12-26-ebook-layout-check-measures-before-pages-drawn) | Phép đo bố cục của harness ebook đo khi Core chưa dựng xong các trang: tài liệu trên 16 trang chỉ được đo vài trang đầu | verification-gap | minor | FIXED | gate |
+| [2026-12-26-ebook-layout-measured-once-drifts-between-loads](#2026-12-26-ebook-layout-measured-once-drifts-between-loads) | Hình vẽ theo số đo của trình duyệt (đường nối của bài nối Sejong, bề rộng biểu đồ) lệch vài pixel giữa các lần tải cùng một bản build | async-state | minor | OPEN | agent |
+| [2026-12-26-ebook-neutral-class-collided-with-core-class](#2026-12-26-ebook-neutral-class-collided-with-core-class) | Đổi class nhãn chú thích biểu đồ bản in sang tên trung tính trùng class Core đã có luật, khiến luật của bộ TOPIK hoà độ ưu tiên với Core | ui-regression | minor | FIXED | agent |
+| [2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank](#2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank) | Sejong: số câu của mục điền có ảnh cắt (hai cột, có ô từ) đè lên viền ô trống ở màn rộng, và rơi xuống dưới ô sau khi chấm | ui-regression | minor | OPEN | gate |
 | [2026-12-26-ebook-series-guard-bypassable-when-adding-book](#2026-12-26-ebook-series-guard-bypassable-when-adding-book) | Guard tập theo bộ (ADR-0014) bản đầu còn bảy đường vòng khi thêm sách: thư mục mới, đọc templateKey, component trong index.ts, Core, baseline và ngoại lệ tự sửa, CSS ở web | verification-gap | minor | FIXED | agent |
 | [2026-12-26-ebook-series-guard-numeric-volume-false-positive](#2026-12-26-ebook-series-guard-numeric-volume-false-positive) | Guard bộ sách (luật 6) báo nhầm 32 chỗ khi thư mục tập đặt tên bằng số (sejong/1): mọi giá trị "1" bị coi là nhắm riêng một tập | verification-gap | minor | FIXED | test |
+| [2026-12-26-ebook-split-file-left-doc-line-refs-stale](#2026-12-26-ebook-split-file-left-doc-line-refs-stale) | Tài liệu và skill ebook dẫn `content-blocks.tsx:1244–1249` và `blocks.ts:21-25`: dòng đã lệch từ trước trên main, rồi lần tách file Core dời hẳn đoạn mã sang file khác mà ba tài liệu vẫn trỏ chỗ cũ | verification-gap | minor | FIXED | agent |
 | [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) | Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề" | ui-regression | minor | FIXED | user |
 | [2026-12-26-game-card-word-not-centred](#2026-12-26-game-card-word-not-centred) | Từ và nghĩa trên thẻ của năm mode học lệch trái, sau khi đã polish vẫn không nằm giữa thẻ | ui-regression | minor | FIXED | user |
 | [2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches) | Agent đổi nhánh trong worktree lúc pnpm gate đang chạy, nên kết quả gate không còn chắc là của commit sắp merge | verification-gap | minor | FIXED | agent |
 | [2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas) | Thiết kế bản đọc của truyện chỉ tính dung lượng database, bỏ sót hạn mức PowerSync, để toàn văn truyện nằm trong Postgres và đi qua PowerSync | verification-gap | minor | FIXED | user |
 | [2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save](#2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save) | Bản đọc của chương (story_chapter_editions) lệch khi lưu chương cùng lúc với đổi ngôn ngữ của truyện | data-integrity | minor | FIXED | agent |
 | [2026-12-26-study-games-layout-slips](#2026-12-26-study-games-layout-slips) | Năm game học lệch bố cục ở trạng thái phản hồi và màn nhỏ (từ dính vạch, bảng ghép nhảy, đáp án dưới mép màn) | ui-regression | minor | FIXED | agent |
+| [2026-12-26-web-entry-needs-ebook-volume-chunk-outside-precache](#2026-12-26-web-entry-needs-ebook-volume-chunk-outside-precache) | Chunk khởi động của app web nạp tĩnh chunk `ebook-vol-korean-general-book-1` (335 KB, chứa zod), và service worker không precache chunk đó | performance | minor | OPEN | agent |
+| [2026-12-26-web-structure-check-misses-computed-imports](#2026-12-26-web-structure-check-misses-computed-imports) | Máy kiểm cấu trúc của web (check-structure) không thấy import() có đích tính toán và import.meta.glob | verification-gap | minor | OPEN | agent |
 | [2026-12-26-week-strip-numbers-fail-contract](#2026-12-26-week-strip-numbers-fail-contract) | Tách dải tuần sang file mới làm test ui-choice-lists đỏ vì hằng số WEEKDAYS | other | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
@@ -198,6 +216,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) | Chương truyện đã đọc xong bị tính lại theo chỗ đọc hiện tại, tới cuối chương rồi cuộn lên thì mất dấu đã đọc | rule-gap | major | FIXED | user | docs/product/features/stories.md STY-13 |
 | [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed) | Màn trên menu mất khối tối khi trống, khi lỗi, khi ngoại tuyến (Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học, Học) | scope-miss | major | FIXED | user | Chủ dự án 2026-12-23: mỗi hub một khối tối chứa việc chính và nút đặc màu duy nhất, phần còn lại phẳng, Chủ dự án 2026-12-24: mọi màn trên menu có khối tối ở mọi trạng thái |
 | [2026-12-26-ebook-kit-looks-unlike-printed-page](#2026-12-26-ebook-kit-looks-unlike-printed-page) | Bộ mẫu ebook Sejong lệch bản in (băng tiêu đề, bố cục, phông, cỡ chữ) dù báo cáo đã ghi đạt | rule-violation | major | FIXED | user | Chủ dự án 2026-12, ebook phải giống hệt bản in về bố cục, màu, layout, font family, font size |
+| [2026-12-26-ebook-series-rule-exempted-first-volume](#2026-12-26-ebook-series-rule-exempted-first-volume) | Luật "tập chỉ là bảng màu" miễn cho cuốn đầu của một bộ: skill ghi "từ tập thứ hai", bộ một tập vẫn để kit trong tập | rule-gap | major | FIXED | user | ADR-0014, bản đầu: luật 1–4 chỉ áp cho bộ có từ hai tập (docs/architecture/decisions/0014-ebook-series-conformance.md), Chủ dự án 2026-12-26: mọi cuốn sách theo luật, kể cả cuốn đầu tiên và duy nhất của một bộ |
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | business-rules.md §1.1 (hộp 1..7), business-rules.md §5 Hộp ôn của N thẻ (chủ dự án 2026-12-23) |
 
 ## 3. Lỗi do người dùng bắt được
@@ -218,7 +237,9 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click) | Shell quản trị (sidebar và header) nháy và dịch chuyển khi chọn mục menu | ui-regression | major | FIXED | user | Khi chọn menu ở admin thì bị nháy shell, hãy điều tra nguyên nhân và fix | Kiểm tra tĩnh và unit test (`page-transition.contract.test.ts`, `behaviour-layers.contract.test.ts`) chỉ liệt kê ba slot của site học (`top-bar`, `phone-bar`,… |
 | [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents) | Trang Đọc chờ mạng mỗi lần mở, chờ 7 giây khi mất mạng, và đọc toàn văn mọi chương sách đã tải về máy | performance | major | FIXED | user | Điều tra /read vì sao load lâu | verify:screen và verify:site đo hình thức, không đo thời gian; test của use-ebook-shelf giả lập fetchOnlineEbookShelf trả ngay; packaged-sql.contract.test.ts c… |
 | [2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header) | Tab "Đã đóng" ở /admin/support nhảy về "Chờ trả lời", mất tiêu đề/nút Mở lại và hiện sai dòng cũ/trạng thái rỗng | async-state | major | FIXED | user | tab đã đóng có vẻ đang lỗi | Unit test của `support-admin-screen.test.tsx` chỉ dựng `conversationId="c1"` có sẵn trong `state.inbox.rows` của tab `'open'`; `use-support-inbox.test.tsx` chư… |
+| [2026-12-26-ebook-guard-let-pattern-bypasses-through](#2026-12-26-ebook-guard-let-pattern-bypasses-through) | Guard ebook giữ import và thư mục nhưng 5 trong 13 phép phá design pattern (Abstract Factory, Builder, Strategy, chuỗi chấm điểm) đi qua typecheck, lint và test | verification-gap | major | FIXED | user | "Trước khi fix, tao hỏi lại rằng: lint dù bắt đúng lỗi import và folder, nhưng có đang giữ được kiến trúc của các desig… | Typecheck: kit là kiểu cấu trúc ba trường nên object viết tay hợp lệ. Lint và guard: chỉ có luật về import và vị trí file. Test: test chạy thật trên mọi tập đã… |
 | [2026-12-26-ebook-kit-looks-unlike-printed-page](#2026-12-26-ebook-kit-looks-unlike-printed-page) | Bộ mẫu ebook Sejong lệch bản in (băng tiêu đề, bố cục, phông, cỡ chữ) dù báo cáo đã ghi đạt | rule-violation | major | FIXED | user | "Phần giao diện thì cần làm cho giống về cách trình bày. ảnh vừa rồi chỉ là ví dụ đang lệch. Bố cục, màu sắc, layout, f… | Báo cáo của agent làm giao diện so bằng mắt trên ảnh thu nhỏ và tự ghi "giống bản in". Test của bộ mẫu kiểm cấu trúc và tràn chữ, không có phép đo nào so với t… |
+| [2026-12-26-ebook-series-rule-exempted-first-volume](#2026-12-26-ebook-series-rule-exempted-first-volume) | Luật "tập chỉ là bảng màu" miễn cho cuốn đầu của một bộ: skill ghi "từ tập thứ hai", bộ một tập vẫn để kit trong tập | rule-gap | major | FIXED | user | Skill thì đang viết là phải từ cuốn sách thứ 2 trở lên mới phải tuân theo nguyên tắc, tuy nhiên, không được như vậy. mọ… | Mọi kiểm tra đều làm theo ADR nên đều xanh: guard có ca thử khẳng định bộ một tập được để kit trong tập. Đợt thử phá 27 kịch bản chỉ thử cách thêm sách vào bộ… |
 | [2026-12-26-ebook-volume-kit-outside-series-passed-gate](#2026-12-26-ebook-volume-kit-outside-series-passed-gate) | Một tập của bộ nhiều tập dựng kit riêng 8.853 dòng (PR #74) mà gate xanh: không luật nào giữ tập theo bộ sách | verification-gap | major | FIXED | user | "Mặc dù đã build nhiều lớp abstract và strategy, builder pattern, rồi chain of responsibility nhưng mỗi lầm build một c… | `pnpm gate` chỉ chạy các luật có sẵn và không luật nào so một tập với bộ của nó. Review của PR nhìn độ giống bản in của từng trang, không nhìn việc năm tập kia… |
 | [2026-12-26-pwa-beforeinstallprompt-missed-before-mount](#2026-12-26-pwa-beforeinstallprompt-missed-before-mount) | Không hiện thông báo cài PWA trên Chrome Android khi beforeinstallprompt phát trước lúc React mount | async-state | major | FIXED | user | Sau khi truy cập https://memoxlearning.com/ trên mobile thì không có thông báo cài đặt pwa, nếu thiết bị chưa có. Không… | Unit test pwa-install-prompt.test.tsx và e2e pwa.spec.ts đều render xong trang/component rồi mới tự dispatch Event('beforeinstallprompt'), nên không tái hiện đ… |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
@@ -244,22 +265,22 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 | Pattern | Đã gặp | Mục |
 |---|---|---|
-| `default-behaviour-unoverridden` | 12 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout), [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll), [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions), [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows), [2026-12-24-empty-text-touches-card-edge-on-phone](#2026-12-24-empty-text-touches-card-edge-on-phone), [2026-12-24-notice-sentence-jumps-beside-title-when-picture-hides](#2026-12-24-notice-sentence-jumps-beside-title-when-picture-hides), [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) |
-| `transient-state-as-stable` | 6 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite), [2026-12-24-ebook-reopen-lands-off-saved-place](#2026-12-24-ebook-reopen-lands-off-saved-place) |
+| `default-behaviour-unoverridden` | 13 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout), [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll), [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions), [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows), [2026-12-24-empty-text-touches-card-edge-on-phone](#2026-12-24-empty-text-touches-card-edge-on-phone), [2026-12-24-notice-sentence-jumps-beside-title-when-picture-hides](#2026-12-24-notice-sentence-jumps-beside-title-when-picture-hides), [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim), [2026-12-26-web-entry-needs-ebook-volume-chunk-outside-precache](#2026-12-26-web-entry-needs-ebook-volume-chunk-outside-precache) |
+| `transient-state-as-stable` | 8 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite), [2026-12-24-ebook-reopen-lands-off-saved-place](#2026-12-24-ebook-reopen-lands-off-saved-place), [2026-12-26-ebook-layout-check-measures-before-pages-drawn](#2026-12-26-ebook-layout-check-measures-before-pages-drawn), [2026-12-26-ebook-layout-measured-once-drifts-between-loads](#2026-12-26-ebook-layout-measured-once-drifts-between-loads) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
-| `shared-change-unchecked-consumers` | 9 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens), [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
+| `shared-change-unchecked-consumers` | 11 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens), [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background), [2026-12-26-ebook-guard-test-deleted-left-defect-refs-dangling](#2026-12-26-ebook-guard-test-deleted-left-defect-refs-dangling), [2026-12-26-ebook-split-file-left-doc-line-refs-stale](#2026-12-26-ebook-split-file-left-doc-line-refs-stale) |
 | `partial-rollout` | 24 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words), [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed), [2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text), [2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click), [2026-12-25-ebook-detail-holds-skeleton-until-server-answers](#2026-12-25-ebook-detail-holds-skeleton-until-server-answers), [2026-12-26-game-card-word-not-centred](#2026-12-26-game-card-word-not-centred), [2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save](#2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 10 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge), [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages), [2026-12-24-ebook-general-books-translations-never-drawn](#2026-12-24-ebook-general-books-translations-never-drawn), [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 10 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load), [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file), [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis), [2026-12-26-admin-chapter-screen-test-times-out-in-full-suite](#2026-12-26-admin-chapter-screen-test-times-out-in-full-suite), [2026-12-26-pwa-beforeinstallprompt-missed-before-mount](#2026-12-26-pwa-beforeinstallprompt-missed-before-mount) |
-| `evidence-misleading` | 13 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables), [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese), [2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue), [2026-12-26-ebook-guard-missed-side-effect-imports](#2026-12-26-ebook-guard-missed-side-effect-imports), [2026-12-26-ebook-kit-looks-unlike-printed-page](#2026-12-26-ebook-kit-looks-unlike-printed-page) |
-| `unmeasured-assumption` | 16 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table), [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly), [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents), [2026-12-26-ebook-series-guard-numeric-volume-false-positive](#2026-12-26-ebook-series-guard-numeric-volume-false-positive), [2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas) |
+| `evidence-misleading` | 16 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables), [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese), [2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue), [2026-12-26-ebook-guard-missed-side-effect-imports](#2026-12-26-ebook-guard-missed-side-effect-imports), [2026-12-26-ebook-guard-passes-imports-it-cannot-read](#2026-12-26-ebook-guard-passes-imports-it-cannot-read), [2026-12-26-ebook-guard-read-one-spelling-of-an-import](#2026-12-26-ebook-guard-read-one-spelling-of-an-import), [2026-12-26-ebook-kit-looks-unlike-printed-page](#2026-12-26-ebook-kit-looks-unlike-printed-page), [2026-12-26-web-structure-check-misses-computed-imports](#2026-12-26-web-structure-check-misses-computed-imports) |
+| `unmeasured-assumption` | 19 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table), [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly), [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents), [2026-12-26-ebook-audit-counted-core-sites-without-a-search](#2026-12-26-ebook-audit-counted-core-sites-without-a-search), [2026-12-26-ebook-break-pass-tally-added-by-hand](#2026-12-26-ebook-break-pass-tally-added-by-hand), [2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack](#2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack), [2026-12-26-ebook-series-guard-numeric-volume-false-positive](#2026-12-26-ebook-series-guard-numeric-volume-false-positive), [2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 13 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice), [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop), [2026-12-26-box-ladder-reserved-space-pushes-button-below-fold](#2026-12-26-box-ladder-reserved-space-pushes-button-below-fold), [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop), [2026-12-26-study-games-layout-slips](#2026-12-26-study-games-layout-slips) |
 | `implicit-state-clobbered` | 3 · **lặp lại** | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card), [2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header), [2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches) |
-| `verification-scope-gap` | 30 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit), [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations), [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated), [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles), [2026-12-24-large-text-squeezes-tray-labels-and-preview](#2026-12-24-large-text-squeezes-tray-labels-and-preview), [2026-12-24-read-covers-fill-phone-at-large-text](#2026-12-24-read-covers-fill-phone-at-large-text), [2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print), [2026-12-26-ebook-file-size-cap-covered-one-series](#2026-12-26-ebook-file-size-cap-covered-one-series), [2026-12-26-ebook-kit-states-unmeasured-before-review](#2026-12-26-ebook-kit-states-unmeasured-before-review), [2026-12-26-ebook-series-guard-bypassable-when-adding-book](#2026-12-26-ebook-series-guard-bypassable-when-adding-book), [2026-12-26-week-strip-numbers-fail-contract](#2026-12-26-week-strip-numbers-fail-contract) |
-| `spec-rule-gap` | 10 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish), [2026-12-26-ebook-volume-kit-outside-series-passed-gate](#2026-12-26-ebook-volume-kit-outside-series-passed-gate) |
+| `verification-scope-gap` | 33 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit), [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations), [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated), [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles), [2026-12-24-large-text-squeezes-tray-labels-and-preview](#2026-12-24-large-text-squeezes-tray-labels-and-preview), [2026-12-24-read-covers-fill-phone-at-large-text](#2026-12-24-read-covers-fill-phone-at-large-text), [2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print), [2026-12-26-ebook-file-size-cap-covered-one-series](#2026-12-26-ebook-file-size-cap-covered-one-series), [2026-12-26-ebook-guard-let-pattern-bypasses-through](#2026-12-26-ebook-guard-let-pattern-bypasses-through), [2026-12-26-ebook-kit-states-unmeasured-before-review](#2026-12-26-ebook-kit-states-unmeasured-before-review), [2026-12-26-ebook-neutral-class-collided-with-core-class](#2026-12-26-ebook-neutral-class-collided-with-core-class), [2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank](#2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank), [2026-12-26-ebook-series-guard-bypassable-when-adding-book](#2026-12-26-ebook-series-guard-bypassable-when-adding-book), [2026-12-26-week-strip-numbers-fail-contract](#2026-12-26-week-strip-numbers-fail-contract) |
+| `spec-rule-gap` | 11 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish), [2026-12-26-ebook-series-rule-exempted-first-volume](#2026-12-26-ebook-series-rule-exempted-first-volume), [2026-12-26-ebook-volume-kit-outside-series-passed-gate](#2026-12-26-ebook-volume-kit-outside-series-passed-gate) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
 
@@ -331,7 +352,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 - [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs): `ba bản viên chuyển bằng link (read-hub-switcher.tsx, deck-area-tabs.tsx, teach-area-tabs.tsx)` — Gộp thành một thành phần dùng chung khi tới lượt khu giáo viên. (theo dõi: DESIGN.md)
 - [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down): `apps/web/src/features/stories/ui/stories-view.tsx` — Còn dùng dải tối M31; áp cùng điều kiện khi tới lượt của màn này. (theo dõi: DESIGN.md)
 - [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down): `apps/web/src/features/classes/ui/my-classes-view.tsx` — Như trên. (theo dõi: DESIGN.md)
-- [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie): `packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe.css` — Phát hiện TOPIK II có 175 phần tử .eb-text-underline ở unit-01 (và 2 ở unit-02, 36 ở unit-04, 1 ở unit-06) đổi theo thứ tự nạp CSS. Sách đang phát hành nên giữ nguyên trong legacy cap, báo chủ dự án quyết định. (theo dõi: packages/ebook-templates/tests/architecture-guard.test.ts)
+- [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie): `packages/ebook-templates/src/series/topik/styles/ (page.css, recipe.css, exam.css, blocks.css; trước 2026-12-26 là volumes/topik/topik-2-recipe/kit/recipe.css)` — Phát hiện TOPIK II có 175 phần tử .eb-text-underline ở unit-01 (và 2 ở unit-02, 36 ở unit-04, 1 ở unit-06) đổi theo thứ tự nạp CSS. Sách đang phát hành nên giữ nguyên trong legacy cap, báo chủ dự án quyết định. (theo dõi: packages/ebook-templates/tests/architecture-guard.test.ts)
 - [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs): `apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, ebook-shelf-hero.tsx (route /ebooks)` — Cùng cỡ cũ. Đo 2026-12-23 ở 1440 px, bìa 221 × 309 px, ô 221 × 403 px, khối đầu trang 408 px với bìa 240 × 336 px; ở 360 px ô 156 × 305 px. /ebooks là hub chưa làm lại; làm cùng công thức và cỡ ô của /stories khi tới lượt. (theo dõi: docs/plans/2026-12-23-stories-hub-stage-design.md)
 - [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations): `Tiêu đề, nhãn biểu đồ, chú thích và nhãn khung ví dụ của 7 cuốn, khoảng 245 chữ in` — Chưa bắt buộc vì sách đang phát hành còn thiếu; chờ chủ dự án quyết định dịch bù. (theo dõi: 2026-12-24-ebook-titles-and-labels-published-untranslated)
 - [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations): `tools/ebook-pipeline/deploy-chapter.mjs` — Không tự chạy kiểm khoá dịch, nên chương chưa qua verify-chapter.ts vẫn phát hành được. (theo dõi: 2026-12-24-ebook-titles-and-labels-published-untranslated)
@@ -341,6 +362,13 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 - [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents): `apps/web/src/features/ebooks/hooks/use-ebook-detail.ts` — Chi tiết sách vẫn chờ fetchOnlineEbookDetail; chưa đo. (theo dõi: 2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly)
 - [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents): `apps/web/src/infrastructure/supabase/client.ts` — Máy chưa có sách và mất mạng thì vẫn chờ 7 giây thử lại mới báo lỗi; các màn client.from khác chưa liệt kê. (theo dõi: 2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly)
 - [2026-12-26-ebook-file-size-cap-covered-one-series](#2026-12-26-ebook-file-size-cap-covered-one-series): `packages/ebook-templates/src/core` — 10 file trên 300 dòng ngoài phạm vi G-c (schema/blocks.ts 2.126, styles/primitives.css 1.156, schema/document.ts 1.066, study-guide/context.tsx 623, schema/grading.ts 603…). Mở rộng G-c ra cả Core sẽ chặn việc thêm kiểu khối vào blocks.ts cho tới khi tách file, nên đó là quyết định của chủ dự án; đã ghi ở mục giới hạn của ADR-0014 và báo trong phiên. (theo dõi: docs/architecture/decisions/0014-ebook-series-conformance.md)
+- [2026-12-26-ebook-guard-let-pattern-bypasses-through](#2026-12-26-ebook-guard-let-pattern-bypasses-through): `packages/ebook-templates/src/volumes/korean-grammar-in-use (beginner, intermediate, advanced)` — Ba tập đặt kit từ ./kit/kit.tsx của chính tập, không từ cửa của bộ (volume-kit-from-door 3). Là phần nợ kit riêng trong tập đã đếm ở ADR-0014; ghi vào baseline, chỉ được giảm, chờ chủ dự án quyết đợt sửa nợ. (theo dõi: packages/ebook-templates/series-conformance.json)
+- [2026-12-26-ebook-guard-let-pattern-bypasses-through](#2026-12-26-ebook-guard-let-pattern-bypasses-through): `packages/ebook-templates/src/volumes/sejong/1/index.ts` — Import series/sejong/kit.tsx thay vì cửa index.ts (volume-kit-from-door 1); bộ chưa vào khung của ADR-0015. Trong baseline. (theo dõi: packages/ebook-templates/series-conformance.json)
+- [2026-12-26-ebook-guard-let-pattern-bypasses-through](#2026-12-26-ebook-guard-let-pattern-bypasses-through): `packages/ebook-templates/src/core/blocks/content-blocks.tsx, packages/ebook-templates/src/core/primitives/book-audio-capsule.tsx` — Import giá trị từ core/strategies (useAsideContinuation, BookAudioCapsuleView): một context và một view đặt nhầm thư mục strategy, không phải Core chọn thay kit (core-strategy-from-kit 2). Trong baseline; dời file là việc của đợt sửa nợ. (theo dõi: packages/ebook-templates/series-conformance.json)
+- [2026-12-26-ebook-guard-passes-imports-it-cannot-read](#2026-12-26-ebook-guard-passes-imports-it-cannot-read): `scripts/check-structure.mjs` — File thử dùng import('../../admin/index.ts') bị báo 1 vi phạm; hai file dùng chuỗi template và import.meta.glob không bị báo. rg trên apps/web/src cho 0 kết quả với cả hai dạng, nên hiện chưa có vi phạm thật; lỗ nằm ở máy kiểm. Đây là file luật chỉ chủ dự án duyệt, không sửa trong thay đổi của ebook. (theo dõi: 2026-12-26-web-structure-check-misses-computed-imports)
+- [2026-12-26-ebook-layout-check-measures-before-pages-drawn](#2026-12-26-ebook-layout-check-measures-before-pages-drawn): `tools/ebook-pipeline/grid-ebook.mjs, capture-pages.mjs, verify-live.mjs, verify-interactions.mjs` — Đo chương thật; chờ theo mã trang (khung giữ chỗ cũng mang `data-page-id`) hoặc theo thời gian cố định 2–3 giây, không theo trạng thái dựng. Cần Supabase và `EBOOK_WORKSPACE` để chạy thử, phiên này không có. (theo dõi: docs/plans/ebook-guard-debt-wbs.md)
+- [2026-12-26-ebook-neutral-class-collided-with-core-class](#2026-12-26-ebook-neutral-class-collided-with-core-class): `packages/ebook-templates/tests/architecture-guard-css.ts` — Luật css-specificity-tie dừng ở dòng chung '<= (0,2,0)' nên một lần hoà thật với luật Core cụ thể không có dòng riêng. Tách thành phát hiện riêng làm lộ các lần hoà thật đang nằm trong 123 nợ hiện có, và file này là file luật: cần chủ dự án quyết. (theo dõi: packages/ebook-templates/tests/architecture-guard-css.ts)
+- [2026-12-26-ebook-series-rule-exempted-first-volume](#2026-12-26-ebook-series-rule-exempted-first-volume): `packages/ebook-templates/tests/architecture-guard.test.ts (G-c chỉ đo cỡ file ở core/blocks, core/strategies và vài thư mục viết tay)` — Cùng dạng "luật có phạm vi hẹp hơn lời luật": 10 file Core trên 300 dòng chưa có mức. Đã có mục theo dõi riêng. (theo dõi: docs/defects/2026-12-26-ebook-file-size-cap-covered-one-series.yaml)
 - [2026-12-26-ebook-volume-kit-outside-series-passed-gate](#2026-12-26-ebook-volume-kit-outside-series-passed-gate): `packages/ebook-templates/src/volumes/korean-grammar-in-use` — Ba tập dựng trước luật: 4 file kit nằm trong tập, 262 khai báo CSS ngoài token, 19 import package hoặc lời gọi defineEbookKit, 30 token lệch bảng. Ghi vào baseline, chỉ được giảm; chưa có kế hoạch dọn. (theo dõi: packages/ebook-templates/series-conformance.json)
 - [2026-12-26-ebook-volume-kit-outside-series-passed-gate](#2026-12-26-ebook-volume-kit-outside-series-passed-gate): `packages/ebook-templates/src/series/korean-grammar-in-use` — 219 chỗ series nhắm riêng một tập (218 selector [data-book="…"] trong 12 file CSS, 1 phép so templateKey trong audio-disc.tsx). Ghi vào baseline, chỉ được giảm. (theo dõi: packages/ebook-templates/series-conformance.json)
 - [2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches): `scripts/gate.mjs` — Không ghi HEAD. Guard đề xuất, chờ chủ dự án quyết vì đổi hành vi của gate; ghi HEAD lúc bắt đầu, so lại lúc kết thúc, khác thì báo đỏ với lời "cây làm việc đã đổi trong lúc chạy". (theo dõi: docs/defects/2026-12-26-gate-ran-while-worktree-switched-branches.yaml)
@@ -367,6 +395,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Test `kgiu-ui10-phase2.test.tsx` khoá hành vi prop `progressiveMount`, `initialTargetPageId` và reset khi đổi chương. ([2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite))
 - [ ] `test`: Kiểm tra `SupportAdminScreen` giữ nguyên tiêu đề, nút "Mở lại cuộc trò chuyện" và ngữ cảnh học viên khi mở hội thoại đã đóng không nằm trong danh sách lọc hiện tại, và hiển thị đúng chuỗi rỗng của tab "Đã đóng". ([2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header))
 - [ ] `test`: Kiểm tra `useSupportInbox` xoá dòng cũ và chuyển sang `status: 'loading'` ngay khi đổi `filter` từ `'open'` sang `'closed'` trong lúc chờ RPC mới. ([2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header))
+- [ ] `process`: Mục còn mở. Khi `shots --compare` báo lệch ở đường nối hoặc biểu đồ, chụp lại cùng bản build trước khi kết luận là hồi quy; chỗ lệch lặp lại ổn định mới là lỗi của thay đổi. ([2026-12-26-ebook-layout-measured-once-drifts-between-loads](#2026-12-26-ebook-layout-measured-once-drifts-between-loads))
 - [ ] `test`: Thêm unit test tiêu thụ pending prompt khi mount và contract test eval trực tiếp script data-pwa-install-capture của apps/web/index.html rồi mount PwaInstallPrompt sau khi beforeinstallprompt đã phát. ([2026-12-26-pwa-beforeinstallprompt-missed-before-mount](#2026-12-26-pwa-beforeinstallprompt-missed-before-mount))
 
 **`ui-regression`** — Giao diện lệch sau khi sửa: cỡ, khoảng cách, căn chỉnh, tràn, dính viền
@@ -503,6 +532,9 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Mở rộng `behaviour-layers.contract.test.ts` và thêm test trong `admin-frame.test.tsx` xác nhận `AdminFrame` phát đúng `sidebar-container` và `admin-header` và giữ nguyên hai node này khi chọn mục menu. ([2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click))
 - [ ] `test`: Test của StudyCard cỡ laptop giữ từ, phiên âm và chân thẻ canh giữa. ([2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop))
 - [ ] `convention`: DESIGN.md, mục Vật thể, ghi từ trên thẻ của khối tối nằm giữa ở mọi bề rộng. ([2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop))
+- [ ] `test`: tests/topik-core-token-contract.test.ts: nhãn chú thích biểu đồ được tô bằng token (Core đọc --eb-chart-caption-badge-bg/-ink, bộ TOPIK gán), và không stylesheet nào của bộ TOPIK chọn class .eb-chart-caption-badge. Cùng file nối tên token Core đọc với tên tập/bộ đặt cho màu biểu đồ in, mũi tên dẫn chứng và phông sans; đã thử hai đột biến (tập đặt lại tên cũ, Core đọc lại tên cũ), cả hai đều làm test đỏ. ([2026-12-26-ebook-neutral-class-collided-with-core-class](#2026-12-26-ebook-neutral-class-collided-with-core-class))
+- [ ] `process`: Trước khi đổi một class hay token của sách sang tên eb-, tra tên đó trong Core ở commit trước khi sửa. Thứ Core đã có luật thì sách chọn bằng token có mặc định, không viết selector của sách lên class đó. Ảnh trước/sau của một thay đổi CSS giữa Core và sách chụp trên bản build ở cả hai thứ tự nạp stylesheet. Ghi ở lessons-learned.md mục 6. ([2026-12-26-ebook-neutral-class-collided-with-core-class](#2026-12-26-ebook-neutral-class-collided-with-core-class))
+- [ ] `process`: Mục còn mở. Trang `SEJONG_CUT_ITEMS_PAGES` để ngoài harness cho tới khi sửa; bản sửa đưa trang đó vào `SEJONG_LAYOUT_WAVE3_PAGES` để luật `number-inset` của gate giữ nó. ([2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank](#2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank))
 - [ ] `test`: ExamFormatCard dùng type-heading và không dùng type-title cho tên loại đề. ([2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop))
 - [ ] `test`: Mọi cỡ StudyCard giữ từ và phiên âm ở giữa. ([2026-12-26-game-card-word-not-centred](#2026-12-26-game-card-word-not-centred))
 - [ ] `test`: Thẻ của game giữ chữ giữa thẻ và lề hai bên bằng nhau. ([2026-12-26-game-card-word-not-centred](#2026-12-26-game-card-word-not-centred))
@@ -541,15 +573,35 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Công cụ đo có tham số trạng thái (ngôn ngữ, cỡ chữ, ngoại tuyến) phải tự kiểm trang đã vào đúng trạng thái đó và báo đỏ khi không. ([2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese))
 - [ ] `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. ([2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis))
 - [ ] `convention`: docs/runbooks/verify-screen.md ghi seed qua executeAll làm đầy ps_crud; phép đo thời gian phải chạy DELETE FROM ps_crud sau seed. ([2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue))
+- [ ] `process`: Con số tổng trong báo cáo (bao nhiêu chỗ, bao nhiêu file) chép từ một dòng tổng do lệnh in ra ngay trước khi viết, và báo cáo ghi lệnh đó; danh sách các chỗ đã đọc không phải là phép đếm. Sau một lần nén ngữ cảnh, chạy lại lệnh trước khi dùng con số. ([2026-12-26-ebook-audit-counted-core-sites-without-a-search](#2026-12-26-ebook-audit-counted-core-sites-without-a-search))
+- [ ] `guard`: Với câu hỏi 'Core gọi tên sách ở đâu', nguồn đếm là luật core-names-book của guard, in từng chỗ kèm dòng. Luật nay là tuyệt đối, nên câu trả lời đúng phải là 0 và mọi chỗ mới làm lint đỏ. ([2026-12-26-ebook-audit-counted-core-sites-without-a-search](#2026-12-26-ebook-audit-counted-core-sites-without-a-search))
 - [ ] `test`: printed-exercise-number.test.tsx và grammar-box-print-order.test.tsx giữ số bài, thứ tự đề, ngữ liệu và bảng như bản in. ([2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print))
 - [ ] `process`: Trước khi phát hành một quyển, đặt mọi trang dựng lại cạnh ảnh quét và so chữ hai chiều với OCR; chạy cùng cách này cho các quyển 1, 2, 3, 5, 6 dựng bằng cùng quy trình. ([2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print))
+- [ ] `convention`: Trong ADR-0015, số phép lọt đi kèm tên từng phép ngay trong câu, nên số và danh sách kiểm được với nhau khi đọc; số tổng không đứng một mình. ([2026-12-26-ebook-break-pass-tally-added-by-hand](#2026-12-26-ebook-break-pass-tally-added-by-hand))
+- [ ] `process`: Số của một phép đo ghi vào commit message hay tài liệu chép từ một dòng tổng do script in cho đúng tập phép đó; đo thành nhiều lượt thì chạy lại một lượt đủ (hoặc để script cộng) trước khi viết số, không cộng tay. Đối chiếu số với nguồn đo làm trước khi commit, vì message không sửa được về sau mà không viết lại lịch sử. ([2026-12-26-ebook-break-pass-tally-added-by-hand](#2026-12-26-ebook-break-pass-tally-added-by-hand))
+- [ ] `guard`: Mọi mức miễn của guard ebook là số do lệnh guard --update-baseline đếm và ghi vào series-conformance.json; lệnh từ chối mọi tổng tăng và so với cây mã của main. Luật sạch từ đầu là luật tuyệt đối: không baseline, không ngoại lệ. ([2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack](#2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack))
+- [ ] `test`: Mỗi luật của Core có một lỗi gài sẵn trên cây mã dựng riêng; luật tuyệt đối đỏ cả khi baseline có sẵn một dòng cho nó, và ngoại lệ cho luật tuyệt đối bị từ chối. ([2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack](#2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack))
+- [ ] `process`: File luật: thay đổi đụng tests/architecture-guard* hay series-conformance.json chỉ vào main khi chủ dự án đồng ý trong phiên (hook rule-files-merge.py hỏi xác nhận). ([2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack](#2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack))
 - [ ] `guard`: Test `lets no file of a series or a volume grow past 300 lines…` so số dòng mọi file code và CSS của series và tập với cây mã của main; không có bảng số trên nhánh. ([2026-12-26-ebook-file-size-cap-covered-one-series](#2026-12-26-ebook-file-size-cap-covered-one-series))
 - [ ] `test`: Hai ca trên cây mã dựng riêng: mức 300 và mức thừa kế từ main; chỉ đo file của sách, không đo Core. Một ca G-a với bộ thêm sau (`yonsei`, tiền tố `ys-`). ([2026-12-26-ebook-file-size-cap-covered-one-series](#2026-12-26-ebook-file-size-cap-covered-one-series))
 - [ ] `process`: Khi viết hay sửa một guard có phạm vi là thư mục: đo số file của vùng nó nói tới mà bộ lọc thật sự phủ, ghi con số vào báo cáo; tìm chỗ tương tự bằng câu hỏi 'guard nào lấy phạm vi bằng tên viết tay', trên mọi file test chứ không riêng `*-checks.ts`. ([2026-12-26-ebook-file-size-cap-covered-one-series](#2026-12-26-ebook-file-size-cap-covered-one-series))
+- [ ] `guard`: Năm luật có mã trong lệnh guard của package (lint, gate): kit-built-by-builder, volume-kit-from-door, core-names-book (thêm dạng tên bộ), core-strategy-from-kit, grade-only-in-grading. Hai luật sạch từ đầu không nhận baseline hay ngoại lệ. ([2026-12-26-ebook-guard-let-pattern-bypasses-through](#2026-12-26-ebook-guard-let-pattern-bypasses-through))
+- [ ] `test`: Mỗi luật có ca vi phạm và ca sạch; kit viết tay không qua typecheck (@ts-expect-error trong test); kit của mọi tập đã đăng ký và kit đọc mặc định phải là kit do builder dựng. ([2026-12-26-ebook-guard-let-pattern-bypasses-through](#2026-12-26-ebook-guard-let-pattern-bypasses-through))
+- [ ] `process`: Thêm pattern, ô strategy hay bất biến mới cho Core thì viết phép phá trước (một thay đổi giữ đúng mọi luật thư mục mà phá ý đồ), thấy nó lọt, rồi mới viết luật; ADR-0016 mục 'Lượt thử phá' liệt kê các phép và mục 'Điều các luật này không giữ' liệt kê chỗ luật cú pháp không thấy. ([2026-12-26-ebook-guard-let-pattern-bypasses-through](#2026-12-26-ebook-guard-let-pattern-bypasses-through))
 - [ ] `test`: Ca thử ba dòng (hai import tác dụng phụ rồi một import type … from) trong 'catches deliberate violations in helper checks' buộc extractSpecifiers trả đủ ba specifier. ([2026-12-26-ebook-guard-missed-side-effect-imports](#2026-12-26-ebook-guard-missed-side-effect-imports))
 - [ ] `guard`: Luật volume-imports của series-conformance đếm import package theo từng file và so với baseline, nên một lần bộ tách import bỏ sót làm số giảm và test 'keeps the baseline as small as the code' đỏ. ([2026-12-26-ebook-guard-missed-side-effect-imports](#2026-12-26-ebook-guard-missed-side-effect-imports))
+- [ ] `guard`: Test 'follows every import of src/' chạy checkImportsCanBeFollowed trên mọi file code và CSS của src/, không có baseline: dạng import máy không đọc được bị từ chối thay vì được bỏ qua. ([2026-12-26-ebook-guard-passes-imports-it-cannot-read](#2026-12-26-ebook-guard-passes-imports-it-cannot-read))
+- [ ] `guard`: Luật series-door gồm registry.ts: chỉ Core, manifest.ts (import thường) và index.ts (qua import()); có ca thử trên hàm và trên cây dựng thử. ([2026-12-26-ebook-guard-passes-imports-it-cannot-read](#2026-12-26-ebook-guard-passes-imports-it-cannot-read))
+- [ ] `process`: Lượt thử phá của một guard mới hay một luật mới gồm câu hỏi 'file này còn kéo file kia bằng cách nào khác' (import động, glob của bundler, @import, file nằm giữa các thư mục có luật), không chỉ các dạng vi phạm đã nghĩ ra khi viết luật. Danh sách 29 phép của lần này ghi ở ADR-0015 mục 4. ([2026-12-26-ebook-guard-passes-imports-it-cannot-read](#2026-12-26-ebook-guard-passes-imports-it-cannot-read))
+- [ ] `guard`: imports-followable từ chối import tương đối không gọi tên file kèm đuôi, trên mọi file code của src/, không baseline và không ngoại lệ: mọi luật ranh giới chỉ còn phải hiểu một cách viết. ([2026-12-26-ebook-guard-read-one-spelling-of-an-import](#2026-12-26-ebook-guard-read-one-spelling-of-an-import))
+- [ ] `test`: Ca thử dạng thư mục cho từng luật: 'a relative import names its file' (7 cách viết), năm dòng 'by its folder' của layer-imports, 'a folder named without its index file is the same import' và 'a key is a key however it is written' của hai luật pattern. ([2026-12-26-ebook-guard-read-one-spelling-of-an-import](#2026-12-26-ebook-guard-read-one-spelling-of-an-import))
+- [ ] `process`: Viết luật đọc một thứ (đích import, khoá, tên) thì ca thử gồm mọi cách viết mà TypeScript và bundler coi là cùng thứ đó; lượt thử phá có nhóm phép 'cùng đích, viết khác đi' cạnh nhóm 'đổi đích' (sáu phép M35–M40 và hai phép S5e, C2d, ADR-0016 mục 5). ([2026-12-26-ebook-guard-read-one-spelling-of-an-import](#2026-12-26-ebook-guard-read-one-spelling-of-an-import))
+- [ ] `process`: Xoá hay đổi tên một file test hoặc guard: trong cùng commit, rg đường dẫn cũ (thêm --hidden) trên docs, .claude, .agents, AGENTS.md, tools, scripts và chạy python3 -m defect_log check --generated. Kế hoạch nhiều task đặt việc sửa nơi tham chiếu vào chính task xoá file, không dồn về task tài liệu. ([2026-12-26-ebook-guard-test-deleted-left-defect-refs-dangling](#2026-12-26-ebook-guard-test-deleted-left-defect-refs-dangling))
+- [ ] `guard`: defect_log check từ chối ref trỏ tới file không tồn tại (đã có; đây là phép kiểm bắt được lỗi này khi được chạy). ([2026-12-26-ebook-guard-test-deleted-left-defect-refs-dangling](#2026-12-26-ebook-guard-test-deleted-left-defect-refs-dangling))
 - [ ] `test`: Tài liệu tổng hợp của bộ mẫu Sejong được đo bố cục ở nhiều bề rộng cùng các bộ mẫu khác. ([2026-12-26-ebook-kit-states-unmeasured-before-review](#2026-12-26-ebook-kit-states-unmeasured-before-review))
 - [ ] `convention`: Kế hoạch ghi SJ-C9, mười hai chế độ phải đạt trước khi nhận một bài. ([2026-12-26-ebook-kit-states-unmeasured-before-review](#2026-12-26-ebook-kit-states-unmeasured-before-review))
+- [ ] `guard`: `layout-check.mjs` dừng với lỗi khi còn trang `data-page-pending` lúc đo; tài liệu harness của Sejong có 17 trang nên mọi lần chạy gate đi qua nhánh dựng dần. ([2026-12-26-ebook-layout-check-measures-before-pages-drawn](#2026-12-26-ebook-layout-check-measures-before-pages-drawn))
+- [ ] `tooling`: Công cụ mới đo trên harness gọi `waitForEveryPage` của `tests/layout/state-styles.mjs`, không tự viết bước chờ. ([2026-12-26-ebook-layout-check-measures-before-pages-drawn](#2026-12-26-ebook-layout-check-measures-before-pages-drawn))
 - [ ] `test`: Khối `adding a book (ADR-0014)` dựng một cây mã nhỏ rồi thử từng cách thêm sách: 4 cách đúng phải sạch, 20 cách sai phải có vi phạm ở đúng luật, 4 cách đặt sai chỗ phải có lỗi layout, và bộ một tập phải bật luật khi có tập thứ hai. ([2026-12-26-ebook-series-guard-bypassable-when-adding-book](#2026-12-26-ebook-series-guard-bypassable-when-adding-book))
 - [ ] `guard`: Test `adds no violation to the ones main had when this branch left it` so với cây mã của main bằng chính bộ luật hiện tại, nên baseline và exceptions của nhánh không quyết định kết quả. ([2026-12-26-ebook-series-guard-bypassable-when-adding-book](#2026-12-26-ebook-series-guard-bypassable-when-adding-book))
 - [ ] `guard`: Luật BK1 của check-structure (trong pnpm lint của web) cấm `[data-book=…]` kèm giá trị trong apps/web/src. ([2026-12-26-ebook-series-guard-bypassable-when-adding-book](#2026-12-26-ebook-series-guard-bypassable-when-adding-book))
@@ -558,13 +610,17 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Guard mới chỉ coi là xong sau một lượt 'thử phá': liệt kê bước kế tiếp dễ nhất của người bị chặn, áp lên cây mã thật, mọi kịch bản xanh phải thành test hoặc thành giới hạn ghi trong ADR. ([2026-12-26-ebook-series-guard-bypassable-when-adding-book](#2026-12-26-ebook-series-guard-bypassable-when-adding-book))
 - [ ] `test`: Ca `a volume folder named by a number is known by its whole key, never by the bare number`: giá trị `1` thường không bị bắt, khoá `demo/1` và tên tập bằng chữ vẫn bị bắt. ([2026-12-26-ebook-series-guard-numeric-volume-false-positive](#2026-12-26-ebook-series-guard-numeric-volume-false-positive))
 - [ ] `process`: Luật so chuỗi theo tên (bộ, tập, tiền tố) phải có một ca thử với tên ngắn nhất và ít riêng nhất có thể có (một chữ số, một từ thường), và ghi giả định về cách đặt tên vào ADR. ([2026-12-26-ebook-series-guard-numeric-volume-false-positive](#2026-12-26-ebook-series-guard-numeric-volume-false-positive))
-- [ ] `guard`: series-conformance.test.ts chạy trong pnpm gate: sáu luật, mỗi luật có ca vi phạm cố ý, một ca tái hiện kit của #74 (cả khi dời kit đó vào series), baseline chỉ được giảm, ngoại lệ phải có ADR tồn tại, và một test giữ bộ Tiếng Hàn tổng hợp ở mức 0. ([2026-12-26-ebook-volume-kit-outside-series-passed-gate](#2026-12-26-ebook-volume-kit-outside-series-passed-gate))
+- [ ] `test`: Tài liệu sống của ebook dẫn tới file nguồn không còn, hoặc dẫn một dòng vượt quá cuối file, thì test của package đỏ. Chạy trong `pnpm --filter @memox/ebook-templates run test` và vùng ebook-templates của gate, tức là đúng lúc một thay đổi dời hay tách file của package. ([2026-12-26-ebook-split-file-left-doc-line-refs-stale](#2026-12-26-ebook-split-file-left-doc-line-refs-stale))
+- [ ] `convention`: Tài liệu dẫn mã bằng tên file kèm tên symbol (`isAfterCheckBlock` trong `core/blocks/content/custom.tsx`); số dòng chỉ thêm khi thật cần, vì máy chỉ bắt được số dòng vượt cuối file chứ không bắt được số dòng lệch trong file. ([2026-12-26-ebook-split-file-left-doc-line-refs-stale](#2026-12-26-ebook-split-file-left-doc-line-refs-stale))
+- [ ] `process`: Tách một file mà giữ tên cũ làm cửa: `rg` cả tên file cũ kèm dấu hai chấm (`tên-file.tsx:`) và tên các symbol đã dời trên docs, .claude, tools, không chỉ tìm file bị xoá. ([2026-12-26-ebook-split-file-left-doc-line-refs-stale](#2026-12-26-ebook-split-file-left-doc-line-refs-stale))
+- [ ] `guard`: Guard của bộ sách chạy trong pnpm gate (từ ADR-0016 là lệnh `pnpm --filter @memox/ebook-templates run guard` trong lint của package; lúc ghi mục này là series-conformance.test.ts): sáu luật, mỗi luật có ca vi phạm cố ý, một ca tái hiện kit của #74 (cả khi dời kit đó vào series), baseline chỉ được giảm, ngoại lệ phải có ADR tồn tại, và bộ Tiếng Hàn tổng hợp giữ ở mức 0. ([2026-12-26-ebook-volume-kit-outside-series-passed-gate](#2026-12-26-ebook-volume-kit-outside-series-passed-gate))
 - [ ] `convention`: ADR-0014 định nghĩa tập được chứa gì và ba đường cho một tập cần khác đi (token, biến thể ở series, ngoại lệ có ADR do chủ dự án duyệt); EB3, sổ tay thiết kế, skill ebook-production và AGENTS.md dẫn tới nó. ([2026-12-26-ebook-volume-kit-outside-series-passed-gate](#2026-12-26-ebook-volume-kit-outside-series-passed-gate))
 - [ ] `process`: Khi một lượt gate, test hay build đang chạy trong một worktree, không chạy `git switch`, `git checkout`, `git merge` hay `git stash` ở worktree đó. Cần đọc nhánh khác thì dùng `git show <ref>:<path>`, `git ls-tree -r <ref>`, `git diff <a> <b>`; cần cây file của nhánh khác thì dùng worktree khác. ([2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches))
 - [ ] `process`: Lỡ đổi cây làm việc giữa lượt chạy thì coi mọi bước khởi động sau thời điểm đó là chưa chạy, chạy lại chúng trên đúng commit và ghi rõ trong báo cáo; không dùng dòng "ok" cũ. ([2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches))
 - [ ] `test`: Test đối chiếu sync config đòi luồng story_reading chỉ lấy dòng published_hash IS NOT NULL và không đồng bộ cột content_hash, byte_size, document; đưa thân tài liệu trở lại PowerSync là đỏ. ([2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas))
 - [ ] `convention`: Hạn mức của Supabase và PowerSync ghi ở offline-sync.md mục 7; thiết kế thêm bảng hay cột được đồng bộ, hoặc đổi lượng dữ liệu một máy tải về, phải có bảng dung lượng đối chiếu từng hạn mức với số đo production (mẫu là stories-editions.md mục 5.3). ([2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas))
 - [ ] `process`: Tiêu chí AC-ED15 của thiết kế đòi đo sau WP 5 rằng đọc một bộ truyện không làm PowerSync truyền chữ của chương. ([2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas))
+- [ ] `guard`: Việc cần làm: check-structure từ chối import() có đích tính toán và import.meta.glob trong apps/web/src (hoặc chỉ nhận ở một danh sách file đã duyệt), kèm ca thử trong scripts/check-structure.test.mjs và cập nhật skill folder-architecture. scripts/check-structure.mjs là file luật: merge cần chủ dự án đồng ý. ([2026-12-26-web-structure-check-misses-computed-imports](#2026-12-26-web-structure-check-misses-computed-imports))
 
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
 
@@ -578,6 +634,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `tooling`: Khi sửa, đưa script đo thời gian mở màn (mạng chậm, mất mạng, nhiều chương trên máy, hàng đợi tải lên lớn) vào scripts/ để đo lại được. ([2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly))
 - [ ] `test`: reading-screen.integration.test.tsx có hai test, sách trên máy hiện khi server chưa trả lời, và bản server lần trước còn trên màn khi mở lại. ([2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents))
 - [ ] `test`: ebook-repository.test.ts đếm số lần đọc document_json; lần đọc giá sách và chi tiết sách thứ hai phải bằng 0. ([2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents))
+- [ ] `process`: Mục còn mở: chưa có máy chặn. Việc tiếp theo là đo offline trên trình duyệt thật rồi quyết cách sửa; cách chặn dự kiến là một test trên bản build production: không file nào trong các chunk mà `index.html` nạp tĩnh khớp `globIgnores` của workbox. ([2026-12-26-web-entry-needs-ebook-volume-chunk-outside-precache](#2026-12-26-web-entry-needs-ebook-volume-chunk-outside-precache))
 
 **`data-integrity`** — Dữ liệu sai, mất, trùng, không đồng bộ
 
@@ -662,6 +719,9 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Tới cuối chương thì ghi ngay, cuộn ngược lên vẫn giữ dấu đã đọc. ([2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position))
 - [ ] `test`: Chương đã đọc tính trọn trong % của truyện dù chỗ đọc ở đâu. ([2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position))
 - [ ] `test`: Bản ghi trước lần đặt lại không đưa dấu đã đọc trở lại; đọc lại sau đó thì tính. ([2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position))
+- [ ] `test`: Ca `holds the only volume of a series to the volume rules: no series waits for a second volume to move its kit`: kit trong tập duy nhất của một bộ bị bốn luật volume-files, volume-css-tokens-only, volume-imports, volume-token-table bắt. ([2026-12-26-ebook-series-rule-exempted-first-volume](#2026-12-26-ebook-series-rule-exempted-first-volume))
+- [ ] `guard`: Guard bộ sách xét mọi bộ dưới src/volumes/ bất kể số tập; baseline của topik và sejong chỉ được giảm, và phép so với main đỏ khi tổng của bộ tăng. ([2026-12-26-ebook-series-rule-exempted-first-volume](#2026-12-26-ebook-series-rule-exempted-first-volume))
+- [ ] `process`: ADR đặt luật phải có một đoạn riêng liệt kê mọi miễn trừ (ai được miễn, vì sao, mã nào đang rơi vào đó) để chủ dự án duyệt từng cái; miễn trừ thừa hưởng từ tài liệu cũ không được coi là đã duyệt. ([2026-12-26-ebook-series-rule-exempted-first-volume](#2026-12-26-ebook-series-rule-exempted-first-volume))
 
 **`scope-miss`** — Thiếu hoặc thừa chức năng so với phạm vi đã chốt
 
@@ -2169,7 +2229,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `guard`: Luật `table-scroll` coi mọi bảng phải vuốt ngang là lỗi, ở trang mẫu trong gate và ở chương thật. (`tools/ebook-pipeline/reading-rules.mjs`)
   - `guard`: Bước `ebook-layout` của `pnpm gate` dựng trang mẫu có đủ các tổ hợp trên, cho mọi volume, bằng Chromium thật ở 360 và 1440 px; mỗi luật tự kiểm trên một ví dụ hỏng. (`packages/ebook-templates/tests/layout/layout-check.mjs`)
   - `tooling`: Cùng bộ luật chạy trên chương thật trong `grid-ebook.mjs`, nên tổ hợp mới lộ ra ở sách thật được thêm vào trang mẫu bằng đúng luật đã bắt nó. (`tools/ebook-pipeline/reading-rules.mjs`)
-- **File liên quan:** `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-choice.tsx`, `packages/ebook-templates/src/core/blocks/exercise-table.tsx`, `packages/ebook-templates/src/core/blocks/exercise-session.tsx`, `packages/ebook-templates/src/core/blocks/exercise-groups.tsx`, `packages/ebook-templates/src/core/blocks/chart-block.tsx`, `packages/ebook-templates/src/core/kit/context.tsx`, `packages/ebook-templates/src/core/primitives/book-table-notes.tsx`, `packages/ebook-templates/src/core/primitives/book-table-stack.ts`, `packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/ranking-table.tsx`, `packages/ebook-templates/src/series/korean-general/kit.tsx`
+- **File liên quan:** `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-choice.tsx`, `packages/ebook-templates/src/core/blocks/exercise-table.tsx`, `packages/ebook-templates/src/core/blocks/exercise-session.tsx`, `packages/ebook-templates/src/core/blocks/exercise-groups.tsx`, `packages/ebook-templates/src/core/blocks/chart-block.tsx`, `packages/ebook-templates/src/core/kit/context.tsx`, `packages/ebook-templates/src/core/primitives/book-table-notes.tsx`, `packages/ebook-templates/src/core/primitives/book-table-stack.ts`, `packages/ebook-templates/src/series/topik/ui/ranking-table.tsx`, `packages/ebook-templates/src/series/topik/ui/ranking-table-layouts.tsx`, `packages/ebook-templates/src/series/korean-general/kit.tsx`
 - **Thẻ:** `ebook`, `layout`, `table`, `alignment`, `mobile`, `grid`
 
 <a id="2026-12-23-ebook-core-book-presentation-leak"></a>
@@ -2524,8 +2584,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - Truy vấn: `pnpm --filter @memox/ebook-templates exec vitest run tests/architecture-guard.test.ts`
   - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/: Đã nâng toàn bộ 10 tệp CSS series KGIU sang [data-ebook-root][data-book...] và tách :not(:focus):not([data-grade-status]) cho .eb-blank-input.
   - `fixed` packages/ebook-templates/src/volumes/korean-grammar-in-use/: Đã nâng toàn bộ 3 tệp palette.css của Sơ cấp, Trung cấp, Cao cấp sang [data-ebook-root][data-book...].
-  - `follow_up` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe.css: Phát hiện TOPIK II có 175 phần tử .eb-text-underline ở unit-01 (và 2 ở unit-02, 36 ở unit-04, 1 ở unit-06) đổi theo thứ tự nạp CSS. Sách đang phát hành nên giữ nguyên trong legacy cap, báo chủ dự án quyết định. → packages/ebook-templates/tests/architecture-guard.test.ts
-  - `not_applicable` packages/ebook-templates/src/series/korean-general/series.css: Đo trên unit-01 và unit-05 của Tập 1–6: 0 phần tử đổi theo thứ tự nạp CSS; giữ nguyên trong legacy cap vì sách đang phát hành.
+  - `follow_up` packages/ebook-templates/src/series/topik/styles/ (page.css, recipe.css, exam.css, blocks.css; trước 2026-12-26 là volumes/topik/topik-2-recipe/kit/recipe.css): Phát hiện TOPIK II có 175 phần tử .eb-text-underline ở unit-01 (và 2 ở unit-02, 36 ở unit-04, 1 ở unit-06) đổi theo thứ tự nạp CSS. Sách đang phát hành nên giữ nguyên trong legacy cap, báo chủ dự án quyết định. → packages/ebook-templates/tests/architecture-guard.test.ts
+  - `not_applicable` packages/ebook-templates/src/series/korean-general/styles/series.css: Đo trên unit-01 và unit-05 của Tập 1–6: 0 phần tử đổi theo thứ tự nạp CSS; giữ nguyên trong legacy cap vì sách đang phát hành.
   - Kết luận: Đã kiểm tra toàn bộ sách đã phát hành từ workspace số hóa cũ theo đúng phạm vi UI-8.
 - **Phòng ngừa:**
   - `guard`: Guard tĩnh checkBookCssCoreSpecificityTies trong architecture-guard-css.ts + architecture-guard.test.ts chặn mọi selector trong series/ và volumes/ có độ ưu tiên <= (0,2,0) hoặc ngang/thấp hơn selector Core primitives.css trên cùng phần tử và thuộc tính. (`packages/ebook-templates/tests/architecture-guard-css.ts`)
@@ -3255,7 +3315,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Phòng ngừa:**
   - `guard`: Luật `pill-wrap` và `ending-split` chạy trong gate trên trang mẫu có hộp tip, ghi chú và tiêu đề bảng dài, và trên chương thật trong grid-ebook. (`tools/ebook-pipeline/reading-rules.mjs`)
   - `test`: Tách tiêu đề hộp tip, và giữ dấu gạch với đuôi ngữ pháp mà không đổi chữ. (`packages/ebook-templates/tests/tip-title.test.tsx`)
-- **File liên quan:** `packages/ebook-templates/src/series/korean-general/pronunciation-rule-box.tsx`, `packages/ebook-templates/src/series/korean-general/kit.tsx`, `packages/ebook-templates/src/series/korean-general/tip-title.ts`, `packages/ebook-templates/src/core/primitives/book-inline-text.tsx`, `packages/ebook-templates/src/core/strategies/page-layout.tsx`, `packages/ebook-templates/tests/layout/layout-document.ts`
+- **File liên quan:** `packages/ebook-templates/src/series/korean-general/blocks/pronunciation-rule-box.tsx`, `packages/ebook-templates/src/series/korean-general/kit.tsx`, `packages/ebook-templates/src/series/korean-general/model/tip-title.ts`, `packages/ebook-templates/src/core/primitives/book-inline-text.tsx`, `packages/ebook-templates/src/core/strategies/page-layout.tsx`, `packages/ebook-templates/tests/layout/layout-document.ts`
 - **Thẻ:** `ebook`, `tip`, `pill`, `line-break`, `mobile`
 
 <a id="2026-12-23-ebook-print-check-shrinking-column"></a>
@@ -5908,6 +5968,57 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Tham chiếu:** PR #59; PR #60
 - **Thẻ:** `fold`, `small-phone`, `session-complete`
 
+<a id="2026-12-26-ebook-audit-counted-core-sites-without-a-search"></a>
+### 2026-12-26-ebook-audit-counted-core-sites-without-a-search — Báo cáo audit kiến trúc ebook ghi Core gọi tên khối listening-transcript ở sáu chỗ; đếm đúng là chín, ba chỗ trong evidence.ts, diff-semantics.ts và document.ts bị sót
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks, process
+- **Triệu chứng:**
+  Báo cáo audit chỉ-đọc (HEAD `37a3c89`) viết: "Core gọi tên một tập TOPIK ở sáu chỗ", liệt kê
+  `core/renderer/ebook-chapter-renderer.tsx:20`, `core/blocks/content-blocks.tsx:1147`, `core/schema/document.ts:240` và `:540`,
+  `core/study-guide/item-ownership.ts:14`, `core/study-guide/context.tsx:93`. Chuỗi `'topik/topik-2-recipe:listening-transcript'` có
+  ở chín chỗ trong Core: ngoài sáu chỗ trên còn `core/schema/evidence.ts` (neo trong chữ in), `core/schema/diff-semantics.ts` (id dòng
+  khi so revision) và một chỗ nữa trong `document.ts` (khoá dịch từng dòng). Chủ dự án nhận con số sai trong một báo cáo dùng để
+  quyết định phạm vi sửa.
+- **Nguyên nhân trực tiếp:**
+  Con số sáu không đến từ một lệnh đếm. Theo bản ghi phiên, từ lúc nhận nhiệm vụ audit tới lúc gửi báo cáo không có lệnh nào tìm
+  chuỗi đó trong `src/core`; danh sách là các chỗ em đã mở khi lần theo hành vi khoá lời thoại (renderer, khối dự phòng, hai phép
+  kiểm của document, hai file study-guide). Ba chỗ sót là nơi Core đọc dữ liệu của khối cho việc khác (neo, id, khoá dịch), không
+  nằm trên đường khoá.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao thiếu ba chỗ: danh sách được dựng theo một hành vi (khoá lời thoại), còn câu trong báo cáo lại nói về mọi chỗ Core gọi tên khối.
+  2. Vì sao không đếm lại: giữa lúc điều tra và lúc viết báo cáo có một lần nén ngữ cảnh; phần tóm tắt giữ lại danh sách chỗ đã mở, và em viết thành 'sáu chỗ' mà không chạy lại một lệnh tìm.
+  3. Vì sao quy trình cho qua: nhiệm vụ yêu cầu mọi nhận định kèm `file:dòng`, và sáu dòng dẫn đều đúng, nên báo cáo trông đủ bằng chứng; không bước nào đòi một con số tổng phải đi kèm lệnh đã sinh ra nó.
+  4. Vì sao điều này lặp được: guard đã có sẵn danh sách đầy đủ (`core-names-book` in từng chỗ), nhưng báo cáo không lấy số từ đó mà từ trí nhớ về các file đã đọc.
+- **Nguyên nhân gốc:**
+  Một con số tổng trong báo cáo được viết ra từ danh sách các chỗ đã đọc, không từ một lệnh đếm chạy ngay trước khi viết; quy
+  trình chỉ đòi bằng chứng cho từng dòng dẫn, không đòi nguồn của con số tổng.
+- **Cách sửa:**
+  Báo cáo kiểm kê đính chính ngay dòng đầu ("9 chỗ, không phải 6") và đếm lại cả 48 chỗ của `core-names-book` từ đầu ra của guard,
+  chia theo mười một lý do. Đợt sửa bốn bước sau đó gỡ cả chín chỗ (và sáu chỗ của ba khối còn lại): `core-names-book` về 0 và
+  thành luật tuyệt đối ở commit `b7046c7`.
+- **Phát hiện thế nào:**
+  Ở nhiệm vụ kế tiếp (kiểm kê 100% danh mục khối), em đếm lại từ đầu ra của guard (`core-names-book`, 48 chỗ) và từ
+  `rg -n "listening-transcript" packages/ebook-templates/src/core`, thấy chín dòng, rồi ghi lời đính chính ở đầu báo cáo kiểm kê.
+- **Vì sao lọt qua các kiểm tra:**
+  Không tới người dùng cuối; chủ dự án đọc con số sai trong một báo cáo. Không máy nào kiểm được một câu trong báo cáo viết tay.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ chữ trong hai báo cáo gửi chủ dự án; mã không đổi vì lỗi này.
+  - Đã kiểm: rg -n "topik|tr-[a-z]" packages/ebook-templates/src/core --glob '!*.css' in 0 dòng sau commit b7046c7; guard báo core-names-book 0 và từ chối một chuỗi tên bộ viết thử vào core/schema/ids.ts.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Đối chiếu các con số tổng khác của hai báo cáo với đầu ra của máy: `pnpm --filter @memox/ebook-templates run guard` (số luật, số file, tổng vi phạm), baseline trong series-conformance.json theo từng luật, và `wc -l` của hai file dài`
+  - `not_applicable` 48 chỗ core-names-book trên 16 file (báo cáo audit): Khớp baseline của guard lúc đó (48); báo cáo kiểm kê chia lại đủ 48 theo lý do R1–R11, và bốn bước sửa đi đúng 48 → 21 → 15 → 0 theo đầu ra của guard.
+  - `not_applicable` blocks.ts 2.126 dòng, content-blocks.tsx 1.163 dòng (bảng bốn bước): Khớp `git show defaf01:<file> | wc -l` (1.163 dòng đo lại hôm nay cho content-blocks.tsx).
+  - `not_applicable` 15 chuỗi topik/... trước Bước 4: Khớp baseline trước Bước 4: custom.tsx 1, renderer 1, diff-semantics.ts 2, document.ts 5, evidence.ts 4, context.tsx 1, item-ownership.ts 1.
+- **Phòng ngừa:**
+  - `process`: Con số tổng trong báo cáo (bao nhiêu chỗ, bao nhiêu file) chép từ một dòng tổng do lệnh in ra ngay trước khi viết, và báo cáo ghi lệnh đó; danh sách các chỗ đã đọc không phải là phép đếm. Sau một lần nén ngữ cảnh, chạy lại lệnh trước khi dùng con số.
+  - `guard`: Với câu hỏi 'Core gọi tên sách ở đâu', nguồn đếm là luật core-names-book của guard, in từng chỗ kèm dòng. Luật nay là tuyệt đối, nên câu trả lời đúng phải là 0 và mọi chỗ mới làm lint đỏ. (`packages/ebook-templates/tests/architecture-guard-checks.ts`)
+- **File liên quan:** `packages/ebook-templates/src/core/schema/evidence.ts`, `packages/ebook-templates/src/core/schema/diff-semantics.ts`, `packages/ebook-templates/src/core/schema/document.ts`
+- **Tham chiếu:** commit b7046c7
+- **Thẻ:** `ebooks`, `audit`, `count`, `report`, `process`
+
 <a id="2026-12-26-ebook-book4-differs-from-print"></a>
 ### 2026-12-26-ebook-book4-differs-from-print — Quyển 4 bộ Tiếng Hàn tổng hợp đã phát hành lệch bản in ở chữ, đáp án, số bài và thứ tự khối
 
@@ -5930,6 +6041,99 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Trước khi phát hành một quyển, đặt mọi trang dựng lại cạnh ảnh quét và so chữ hai chiều với OCR; chạy cùng cách này cho các quyển 1, 2, 3, 5, 6 dựng bằng cùng quy trình.
 - **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/schema/document.ts`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/tests/printed-exercise-number.test.tsx`, `packages/ebook-templates/tests/grammar-box-print-order.test.tsx`
 - **Thẻ:** `ebooks`, `print-fidelity`, `korean-general`
+
+<a id="2026-12-26-ebook-break-pass-tally-added-by-hand"></a>
+### 2026-12-26-ebook-break-pass-tally-added-by-hand — Số phép thử phá guard ghi sai trong commit message và ADR-0015 (19 đỏ, 10 lọt; đúng là 20 đỏ, 9 lọt) vì cộng tay từ hai lượt chạy
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Commit `8aa6760` (message), ADR-0015 mục "Lượt thử phá" và mục sổ lỗi
+  `2026-12-26-ebook-guard-passes-imports-it-cannot-read` cùng ghi "29 phép: 19 đỏ ngay, 10 xanh; registry 3, import() tính toán
+  và import.meta.glob 5, @import 2". Danh sách phép lọt đi kèm chỉ có 9 phép, và 3 + 5 + 2 không khớp với danh sách đó.
+- **Nguyên nhân trực tiếp:**
+  Số tổng được cộng tay từ hai lượt chạy: lấy "19 đỏ" của lượt đầu làm số đỏ của cả 29 phép (quên phép M23 đỏ ở lượt bổ sung), rồi
+  suy 29 − 19 = 10 phép xanh và chia 10 đó cho ba loại lỗ. Script chỉ in từng dòng RED/GREEN của lượt nó chạy, không in dòng tổng
+  cho cả hai lượt.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Con số trong message và ADR là phép cộng tay từ hai kết quả riêng, không chép từ một dòng tổng nào.
+  2. Lượt bổ sung chỉ chạy 7 phép mới để tiết kiệm thời gian, nên không có lượt nào in kết quả của đủ 29 phép trên guard trước khi vá.
+  3. Trước khi commit không có bước đối chiếu số trong message với danh sách phép đi kèm; ba chỗ ghi (message, ADR, sổ lỗi) chép lẫn nhau nên cùng sai mà vẫn khớp nhau.
+  4. Bước 'đối chiếu con số với nguồn đo' chỉ nằm ở tự review cuối nhánh, sau khi commit đã tạo; với commit message, sửa lúc đó nghĩa là viết lại lịch sử.
+- **Nguyên nhân gốc:**
+  Số tổng hợp từ nhiều lượt đo được viết bằng phép cộng tay vào nơi khó sửa (commit message) trước khi có bước đối chiếu với nguồn
+  đo; các tài liệu chép số của nhau nên sự khớp giữa chúng không phải bằng chứng.
+- **Cách sửa:**
+  ADR-0015 và mục sổ lỗi kia sửa thành 20 đỏ, 9 xanh (3 + 4 + 2), và ADR liệt kê tên từng phép lọt để người đọc tự đếm được.
+  Message của `8aa6760` giữ nguyên (không viết lại lịch sử nhánh); commit sửa tài liệu ghi rõ số trong message đó sai và số đúng.
+- **Phát hiện thế nào:**
+  Tự review cuối nhánh: đối chiếu từng con số trong tài liệu với kết quả script đã in trong phiên. Lượt 1: 22 phép, 19 đỏ, 3 xanh
+  (M05, M12, M22). Lượt bổ sung: 7 phép, 1 đỏ (M23), 6 xanh (M24–M29). Tổng 20 đỏ, 9 xanh: registry 3 (M05, M22, M26), import()
+  tính toán và glob 4 (M12, M27, M28, M29), @import 2 (M24, M25). Lượt sau khi vá: 29 phép, 29 đỏ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ chữ trong tài liệu và sổ lỗi; không đổi code hay guard.
+  - Đã kiểm: defect_log check --generated và node scripts/check-structure.mjs xanh sau khi sửa.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Đối chiếu mọi con số khác đã ghi trên nhánh với nguồn đo: số baseline trong ADR-0015 mục Hệ quả với series-conformance.json (tổng theo luật và theo bộ); '55 @import' với rg -c '^\s*@import' packages/ebook-templates/src; '103 file, 1.345 ca' với đầu ra của pnpm gate; '29 phép, 29 đỏ' với lượt chạy sau khi vá; '20–30 file' trong lessons-learned với số đo ở đầu ADR-0015`
+  - `not_applicable` docs/architecture/decisions/0015-ebook-series-skeleton.md: Mục Hệ quả: sejong 25 file sai chỗ, 3 import vượt cửa, 18 import ngược hướng, 35 lỗi tên; korean-grammar-in-use 29, 24, 11, 2. Khớp từng số với tổng tính từ series-conformance.json.
+  - `fixed` docs/defects/2026-12-26-ebook-guard-passes-imports-it-cannot-read.yaml: Ba chỗ ghi số phép (10 → 9, 5 → 4, '19 đỏ, 10 xanh' → '20 đỏ, 9 xanh'). '55 @import' và '103 file, 1.345 ca' khớp với rg và với đầu ra gate.
+  - `fixed` docs/product/features/ebooks/lessons-learned.md: Dòng bài học mới ghi 'phẳng 20–30 file' cho cả bốn bộ; số đo ở đầu ADR-0015 là sejong 29, korean-grammar-in-use 30, topik 17. Sửa thành 'tới 30 file một bộ'.
+- **Phòng ngừa:**
+  - `convention`: Trong ADR-0015, số phép lọt đi kèm tên từng phép ngay trong câu, nên số và danh sách kiểm được với nhau khi đọc; số tổng không đứng một mình. (`docs/architecture/decisions/0015-ebook-series-skeleton.md`)
+  - `process`: Số của một phép đo ghi vào commit message hay tài liệu chép từ một dòng tổng do script in cho đúng tập phép đó; đo thành nhiều lượt thì chạy lại một lượt đủ (hoặc để script cộng) trước khi viết số, không cộng tay. Đối chiếu số với nguồn đo làm trước khi commit, vì message không sửa được về sau mà không viết lại lịch sử.
+- **File liên quan:** `docs/architecture/decisions/0015-ebook-series-skeleton.md`, `docs/defects/2026-12-26-ebook-guard-passes-imports-it-cannot-read.yaml`
+- **Thẻ:** `ebooks`, `verification`, `commit-message`, `counts`
+
+<a id="2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack"></a>
+### 2026-12-26-ebook-core-guard-allowances-hand-typed-with-slack — Mức miễn của guard Core (ADR-0011) gõ tay trong file test: không so với main, không phải file luật, và dư một vi phạm ở hai luật (49 so với 48, 126 so với 125)
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  `tests/architecture-guard.test.ts` giữ nợ cũ của bốn phép kiểm trong bốn danh sách gõ tay (`PREEXISTING_CORE_TOKEN_ALLOWLIST`,
+  `PREEXISTING_CSS_DOM_ALLOWLIST`, `LEGACY_TIE_CAPS`, `PREEXISTING_LINE_CAPS`). Hai danh sách cho phép nhiều hơn số vi phạm đang có:
+  "Core nhắc tên riêng của sách" tổng mức 49, cây mã có 48 (`src/core/schema/document.ts` cho 6, có 5); "ngang độ ưu tiên với Core"
+  tổng mức 126, có 125 (`src/series/korean-general/styles/series.css` cho 20, có 19). Mỗi luật để lọt một vi phạm mới. Ngoài ra một
+  nhánh có thể nâng một con số trong file test ở cùng thay đổi với đoạn code vi phạm, và Reviewer ĐẠT là đủ để merge.
+- **Nguyên nhân trực tiếp:**
+  Mức miễn là số do người viết gõ vào file test lúc thêm luật, có lúc làm tròn lên hoặc không hạ xuống sau khi sửa bớt vi phạm; test
+  chỉ đòi "không vượt mức" chứ không đòi "mức bằng số đang có".
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Test so số vi phạm với một hằng số trong chính file test; hằng số cao hơn thực tế thì test vẫn xanh và không ai được báo.
+  2. Không có lệnh nào đếm rồi ghi mức; muốn đổi mức thì sửa tay con số, nên con số là trí nhớ của người sửa, không phải kết quả đo.
+  3. Guard của ADR-0011 ra đời trước cơ chế của ADR-0014 (baseline do lệnh ghi, chỉ giảm, so với cây mã của main, file luật chủ dự án duyệt) và không được chuyển sang cơ chế đó khi ADR-0014 có.
+  4. Khi thêm một cơ chế giữ nợ tốt hơn, quy trình không có bước rà các guard cũ đang giữ nợ theo cách cũ; hai cơ chế cùng tồn tại cho cùng một việc.
+- **Nguyên nhân gốc:**
+  Hai cơ chế giữ nợ cùng tồn tại: baseline do lệnh đếm và so với `main` (ADR-0014) và hằng số gõ tay trong file test (ADR-0011). Cơ
+  chế cũ không bị rà lại khi cơ chế mới ra đời, nên số của nó không được đo, không co lại và nhánh tự sửa được.
+- **Cách sửa:**
+  ADR-0016: mười hai phép kiểm thành luật có mã trong `tests/architecture-guard-scan.ts`, nợ ghi vào `series-conformance.json` bằng
+  `guard --update-baseline` (48, 125, 5: số đếm thật). Bốn danh sách gõ tay bị xoá. Chín phép chưa từng có mức miễn thành luật tuyệt
+  đối (không baseline, không ngoại lệ). Cỡ file của Core dùng luật 9 của ADR-0014 (so với số dòng trên `main`). `tests/architecture-guard*`
+  vào nhóm file luật chỉ chủ dự án duyệt.
+- **Phát hiện thế nào:**
+  Khi chuyển mười hai phép kiểm của ADR-0011 thành luật có mã (theo câu hỏi của chủ dự án "vì sao không viết gate mà lại viết test
+  case?"), chạy bộ quét mới trên cây mã thật và chạy lại các vòng lặp cũ của file test, so từng file: số đếm thật là 48, 125 và 5,
+  còn tổng các mức gõ tay là 49, 126 và 5.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Cách guard của Core tính nợ; không đổi phép kiểm nào. File test còn ca mẫu của từng phép.
+  - Đã kiểm: Kết quả bộ quét mới và vòng lặp cũ trên cây mã thật giống nhau từng file (48, 125, 5); 34 phép lách cấu trúc chạy qua lệnh mới: đỏ 34; test của package xanh. (`packages/ebook-templates/tests/architecture-guard-scan.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'ALLOWLIST|_CAPS\b|LEGACY_[A-Z_]+ = |PREEXISTING_[A-Z_]+ = ' packages/ebook-templates/tests packages/ebook-templates/src scripts tools apps/web/src/architecture-guard.test.ts apps/web/src/ui-guard.test.ts`
+  - `fixed` packages/ebook-templates/tests: Không còn danh sách miễn nào trong file test của package sau khi xoá bốn danh sách.
+  - `not_applicable` tools/defect-log/defect_log/model.py (LEGACY_PATH): Trỏ tới legacy-entries.txt, danh sách đã rỗng và công cụ chỉ cho gỡ bớt (legacy --shrink).
+  - `not_applicable` scripts/structure-baseline.json, apps/web/src/architecture-baseline.json: Baseline là file riêng, có lệnh co lại và test đỏ khi số tăng; không phải hằng số gõ trong file test.
+- **Phòng ngừa:**
+  - `guard`: Mọi mức miễn của guard ebook là số do lệnh guard --update-baseline đếm và ghi vào series-conformance.json; lệnh từ chối mọi tổng tăng và so với cây mã của main. Luật sạch từ đầu là luật tuyệt đối: không baseline, không ngoại lệ. (`packages/ebook-templates/tests/series-conformance-run.ts`)
+  - `test`: Mỗi luật của Core có một lỗi gài sẵn trên cây mã dựng riêng; luật tuyệt đối đỏ cả khi baseline có sẵn một dòng cho nó, và ngoại lệ cho luật tuyệt đối bị từ chối. (`packages/ebook-templates/tests/series-conformance-run.test.ts`)
+  - `process`: File luật: thay đổi đụng tests/architecture-guard* hay series-conformance.json chỉ vào main khi chủ dự án đồng ý trong phiên (hook rule-files-merge.py hỏi xác nhận). (`.claude/hooks/rule-files-merge.py`)
+- **File liên quan:** `packages/ebook-templates/tests/architecture-guard.test.ts`, `packages/ebook-templates/tests/architecture-guard-scan.ts`, `packages/ebook-templates/tests/series-conformance-run.ts`, `packages/ebook-templates/series-conformance.json`
+- **Tham chiếu:** ADR-0016; commit a2812e1; commit 878930d
+- **Thẻ:** `ebooks`, `guard`, `baseline`, `allowlist`, `rule-files`
 
 <a id="2026-12-26-ebook-file-size-cap-covered-one-series"></a>
 ### 2026-12-26-ebook-file-size-cap-covered-one-series — Luật cỡ file 300 dòng của ebook chỉ phủ một bộ: file của series và tập khác phình không ai chặn (kit 463 dòng, CSS 679 dòng)
@@ -5973,22 +6177,89 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   chỗ nhưng gom vào một file". Bản tự review của tôi không đếm dòng, kể cả cho hai file guard tôi vừa viết.
 - **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
   - Ảnh hưởng: Mọi thay đổi dưới src/series và src/volumes của packages/ebook-templates: 8 file đang trên 300 dòng không được dài thêm (nhánh đang làm dở thêm dòng vào các file đó sẽ đỏ ở gate sau khi gộp main, phải tách file trước); file mới phải vừa 300 dòng. G-a: tập thuộc tính riêng thu được trên cây mã thật không đổi (26 trước, 26 sau).
-  - Đã kiểm: Trên cây mã thật: thêm 2 dòng vào series/korean-general/kit.tsx thì đỏ, file mới 301 dòng trong series thì đỏ, trả lại thì xanh; hai test trên cây mã dựng riêng; toàn bộ test của @memox/ebook-templates. (`packages/ebook-templates/tests/series-conformance.test.ts`)
+  - Đã kiểm: Trên cây mã thật: thêm 2 dòng vào series/korean-general/kit.tsx thì đỏ, file mới 301 dòng trong series thì đỏ, trả lại thì xanh; hai test trên cây mã dựng riêng; toàn bộ test của @memox/ebook-templates. (`packages/ebook-templates/tests/series-conformance-run.ts`)
 - **Kiểm tra chỗ tương tự (横展開):**
   - Truy vấn: `node: đếm dòng mọi file .css/.ts/.tsx dưới packages/ebook-templates/src, đánh dấu file khớp bộ lọc G-c; rg -n "korean-grammar-in-use|korean-general|topik" packages/ebook-templates/tests/*guard*.ts packages/ebook-templates/tests/series-conformance*.ts (guard nào lấy phạm vi bằng tên bộ); wc -l trên các file luật.`
-  - `fixed` packages/ebook-templates/src/series: 2 file trên 300 dòng (kit.tsx 463, hangeul-strokes.tsx 362), trước đây không luật nào đo. Luật 9 giữ ở số dòng hiện có. → packages/ebook-templates/tests/series-conformance.test.ts
-  - `fixed` packages/ebook-templates/src/volumes: 6 file trên 300 dòng (TOPIK 679, 487, 331; KGIU 465, 317, 302). Luật 9 giữ ở số dòng hiện có; kit của TOPIK chuyển lên series thì phải tách vì đường dẫn mới không thừa kế mức. → packages/ebook-templates/tests/series-conformance.test.ts
+  - `fixed` packages/ebook-templates/src/series: 2 file trên 300 dòng (kit.tsx 463, hangeul-strokes.tsx 362), trước đây không luật nào đo. Luật 9 giữ ở số dòng hiện có. → packages/ebook-templates/tests/series-conformance-run.ts
+  - `fixed` packages/ebook-templates/src/volumes: 6 file trên 300 dòng (TOPIK 679, 487, 331; KGIU 465, 317, 302). Luật 9 giữ ở số dòng hiện có; kit của TOPIK chuyển lên series thì phải tách vì đường dẫn mới không thừa kế mức. → packages/ebook-templates/tests/series-conformance-run.ts
   - `fixed` packages/ebook-templates/tests/architecture-guard-checks.ts: `collectPrivateStyleTokens` chỉ thu `[data-(kgiu|tr|kg|topik)-…]`: Core nêu thuộc tính riêng của một bộ thêm sau thì G-a không thấy. Nay dựng từ classPrefix và tên thư mục; có test với bộ `yonsei`. → packages/ebook-templates/tests/architecture-guard.test.ts
   - `fixed` packages/ebook-templates/tests/series-conformance-checks.ts: Hai file guard viết trong PR 76 dài 554 và 515 dòng, và từ nay là file luật chủ dự án phải tự duyệt. Tách thành series-conformance-{types,css,rules,compare,checks}.ts và ba file test; đối chiếu trước và sau: 32 tên test và 128 câu expect giống hệt, mã luật giống từng dòng (chỉ khác import). → packages/ebook-templates/tests/series-conformance-rules.ts
   - `follow_up` packages/ebook-templates/src/core: 10 file trên 300 dòng ngoài phạm vi G-c (schema/blocks.ts 2.126, styles/primitives.css 1.156, schema/document.ts 1.066, study-guide/context.tsx 623, schema/grading.ts 603…). Mở rộng G-c ra cả Core sẽ chặn việc thêm kiểu khối vào blocks.ts cho tới khi tách file, nên đó là quyết định của chủ dự án; đã ghi ở mục giới hạn của ADR-0014 và báo trong phiên. → docs/architecture/decisions/0014-ebook-series-conformance.md
   - `not_applicable` scripts/check-structure.mjs: Đã đo: 551 dòng, một file cho mọi luật cấu trúc của repo, có từ trước PR 76 (PR chỉ thêm BK1). Không thuộc mã sách; file luật này nay chỉ vào main khi chủ dự án duyệt nên cỡ của nó được báo cho chủ dự án, không tự tách trong PR này.
 - **Phòng ngừa:**
-  - `guard`: Test `lets no file of a series or a volume grow past 300 lines…` so số dòng mọi file code và CSS của series và tập với cây mã của main; không có bảng số trên nhánh. (`packages/ebook-templates/tests/series-conformance.test.ts`)
+  - `guard`: Test `lets no file of a series or a volume grow past 300 lines…` so số dòng mọi file code và CSS của series và tập với cây mã của main; không có bảng số trên nhánh. (`packages/ebook-templates/tests/series-conformance-run.ts`)
   - `test`: Hai ca trên cây mã dựng riêng: mức 300 và mức thừa kế từ main; chỉ đo file của sách, không đo Core. Một ca G-a với bộ thêm sau (`yonsei`, tiền tố `ys-`). (`packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`)
   - `process`: Khi viết hay sửa một guard có phạm vi là thư mục: đo số file của vùng nó nói tới mà bộ lọc thật sự phủ, ghi con số vào báo cáo; tìm chỗ tương tự bằng câu hỏi 'guard nào lấy phạm vi bằng tên viết tay', trên mọi file test chứ không riêng `*-checks.ts`.
-- **File liên quan:** `packages/ebook-templates/tests/series-conformance-checks.ts`, `packages/ebook-templates/tests/series-conformance-compare.ts`, `packages/ebook-templates/tests/series-conformance-rules.ts`, `packages/ebook-templates/tests/series-conformance.test.ts`, `packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`, `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `docs/architecture/decisions/0014-ebook-series-conformance.md`
+- **File liên quan:** `packages/ebook-templates/tests/series-conformance-checks.ts`, `packages/ebook-templates/tests/series-conformance-compare.ts`, `packages/ebook-templates/tests/series-conformance-rules.ts`, `packages/ebook-templates/tests/series-conformance-run.ts`, `packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`, `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `docs/architecture/decisions/0014-ebook-series-conformance.md`
 - **Tham chiếu:** PR #76; ADR-0014
 - **Thẻ:** `ebooks`, `architecture-guard`, `series-conformance`, `file-size`, `line-cap`
+
+<a id="2026-12-26-ebook-guard-let-pattern-bypasses-through"></a>
+### 2026-12-26-ebook-guard-let-pattern-bypasses-through — Guard ebook giữ import và thư mục nhưng 5 trong 13 phép phá design pattern (Abstract Factory, Builder, Strategy, chuỗi chấm điểm) đi qua typecheck, lint và test
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Trước khi fix, tao hỏi lại rằng: lint dù bắt đúng lỗi import và folder, nhưng có đang giữ được kiến trúc của các design pattern:
+  > Abstract Factory + strategy + builder + chain of resposibilty pattern không?"
+- **Triệu chứng:**
+  Sau khi guard của bộ sách (ADR-0014, ADR-0015) và guard của Core (ADR-0011) đã thành một lệnh trong lint, một thay đổi vẫn có thể
+  phá bốn pattern của Core mà mọi kiểm tra đều xanh. Năm cách đo được trên cây mã thật:
+  (1) tập tự ghép lại kit trong `index.ts` (`kit: { ...topikSeriesKit, strategies: { ... } }`);
+  (2) kit viết tay, không gọi `defineEbookKit`;
+  (3) Core rẽ nhánh theo tên bộ (`key.startsWith('topik/')`);
+  (4) block của Core import thẳng một strategy cụ thể từ `core/strategies/`;
+  (5) component của bộ tự tạo kết quả chấm `{ itemId, status: ... ? 'correct' : 'incorrect' }`.
+- **Nguyên nhân trực tiếp:**
+  Không luật nào của guard hỏi về pattern. Cụ thể: kiểu `EbookTemplateKit` chỉ là ba trường nên mọi object đủ ba trường là một kit;
+  `series-door` kiểm tập import qua cửa của bộ chứ không kiểm tập làm gì với kit nhận được; `core-names-book` chỉ khớp khoá đủ
+  `<bộ>/<tập>`; `layer-imports` cấm Core import bộ và tập nhưng cho mọi file của Core import `core/strategies/`; và không có luật nào
+  về nơi tạo `EbookItemGradeResult`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Guard được viết từ các lỗi đã gặp (kit trong tập, import vượt cửa, file sai chỗ), tức là từ ranh giới file; mỗi luật trả lời 'file này có được nằm đây, có được import kia không'.
+  2. ADR-0011 mô tả bốn pattern bằng lời và bằng cấu trúc thư mục, nhưng không viết ra với từng pattern 'vi phạm trông thế nào trong code', nên không có gì để chuyển thành luật.
+  3. Lượt thử phá của ADR-0014 và ADR-0015 chỉ gồm các phép lách luật đã viết (thêm file, đổi import); không có phép nào giữ đúng mọi luật thư mục mà phá ý đồ của pattern.
+  4. Quy trình viết guard không có bước 'liệt kê bất biến của thiết kế rồi thử phá từng bất biến'; guard được coi là đủ khi các luật của nó có ca vi phạm cố ý, tức là chỉ đo luật đã nghĩ ra.
+- **Nguyên nhân gốc:**
+  Guard được dựng từ ranh giới file và từ lỗi đã gặp, còn bốn pattern của ADR-0011 chỉ tồn tại ở dạng lời. Không có bước nào đổi
+  từng bất biến của thiết kế thành một phép phá đo được, nên không ai biết luật nào còn thiếu.
+- **Cách sửa:**
+  ADR-0016, năm luật trong `tests/architecture-guard-patterns.ts`, chạy trong lệnh guard của package (lint):
+  Builder: kiểu `EbookTemplateKit` mang dấu chỉ `core/kit/builder.ts` gán được (kit viết tay không qua typecheck), luật
+  `kit-built-by-builder` cấm ép kiểu thành kit, và `isBuiltEbookKit` cho test đòi kit của mọi tập đã đăng ký là kit do builder dựng.
+  Abstract Factory: `volume-kit-from-door`. Strategy: `core-names-book` bắt cả tên bộ đứng một mình, `core-strategy-from-kit` chỉ cho
+  Core import kiểu từ `core/strategies/`. Chuỗi chấm: `grade-only-in-grading`.
+  Lượt thử phá trên code cuối của đợt, dòng tổng của hai script: 25 phép pattern (13 phép ban đầu và 12 biến thể), bắt 25, lọt 0,
+  trong đó lint bắt 22; 40 phép cấu trúc, đỏ 40. Hai biến thể pattern và sáu phép cấu trúc cuối thêm vào ở lượt tự review (mục
+  `2026-12-26-ebook-guard-read-one-spelling-of-an-import`).
+- **Phát hiện thế nào:**
+  Trả lời câu hỏi của chủ dự án bằng phép đo, không bằng suy luận: 13 phép sửa cố ý, mỗi phép phá một pattern, chạy typecheck,
+  oxlint và các test của guard rồi ghi lại nguyên văn file đã lưu. Kết quả: 8 phép bị bắt, 5 phép lọt (năm phép ở mục triệu chứng).
+  Tám phép bị bắt: kit thiếu sản phẩm bắt buộc, Core import component của một bộ, kit có khoá gốc lạ, kit thiếu strategy bắt buộc,
+  cờ boolean trên Strategy, Core rẽ nhánh theo khoá `<bộ>/<tập>`, bộ rẽ nhánh theo tên tập, đổi thứ tự chuỗi chấm.
+- **Vì sao lọt qua các kiểm tra:**
+  Typecheck: kit là kiểu cấu trúc ba trường nên object viết tay hợp lệ. Lint và guard: chỉ có luật về import và vị trí file. Test:
+  test chạy thật trên mọi tập đã đăng ký chỉ kiểm khoá gốc của kit và sáu strategy bắt buộc, không kiểm kit do ai dựng. Review: các
+  lượt thử phá trước chỉ thử lách luật đã có, và báo cáo "29 phép, 29 đỏ" được đọc như "kiến trúc được giữ".
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Kiểu EbookTemplateKit thêm một trường chỉ có trong kiểu; builder.ts thêm isBuiltEbookKit và một WeakSet. Không có gì đổi lúc chạy: Object.keys và Object.getOwnPropertySymbols của một kit như cũ.
+  - Đã kiểm: tsc --noEmit của package xanh mà không phải sửa kit, tập hay test nào; lint; 105 file test, 1396 ca của package; test mới khẳng định kit không có symbol riêng lúc chạy. (`packages/ebook-templates/tests/architecture-guard-patterns.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Lượt thử phá pattern trên cây mã thật: 25 phép sửa cố ý, mỗi phép chạy tsc --noEmit, oxlint, lệnh guard và ba file test của guard. Thêm: rg 'EbookTemplateKit|defineEbookKit|extendEbookKit' apps/web/src; rg -U object mang itemId và status trong apps/web/src/features/ebooks; lệnh guard trên cây mã thật với năm luật mới.`
+  - `follow_up` packages/ebook-templates/src/volumes/korean-grammar-in-use (beginner, intermediate, advanced): Ba tập đặt kit từ ./kit/kit.tsx của chính tập, không từ cửa của bộ (volume-kit-from-door 3). Là phần nợ kit riêng trong tập đã đếm ở ADR-0014; ghi vào baseline, chỉ được giảm, chờ chủ dự án quyết đợt sửa nợ. → packages/ebook-templates/series-conformance.json
+  - `follow_up` packages/ebook-templates/src/volumes/sejong/1/index.ts: Import series/sejong/kit.tsx thay vì cửa index.ts (volume-kit-from-door 1); bộ chưa vào khung của ADR-0015. Trong baseline. → packages/ebook-templates/series-conformance.json
+  - `follow_up` packages/ebook-templates/src/core/blocks/content-blocks.tsx, packages/ebook-templates/src/core/primitives/book-audio-capsule.tsx: Import giá trị từ core/strategies (useAsideContinuation, BookAudioCapsuleView): một context và một view đặt nhầm thư mục strategy, không phải Core chọn thay kit (core-strategy-from-kit 2). Trong baseline; dời file là việc của đợt sửa nợ. → packages/ebook-templates/series-conformance.json
+  - `not_applicable` packages/ebook-templates/src (kit-built-by-builder, grade-only-in-grading): Lệnh guard trên cây mã thật: 0 chỗ ép kiểu thành kit ngoài builder, 0 chỗ tạo kết quả chấm ngoài grading.ts. Hai luật thành luật tuyệt đối.
+  - `not_applicable` apps/web/src: Không file nào nhắc EbookTemplateKit, defineEbookKit hay extendEbookKit. features/ebooks/domain/ebook-answer-session.ts đọc status để ghi isCorrect (so sánh), không tạo status.
+- **Phòng ngừa:**
+  - `guard`: Năm luật có mã trong lệnh guard của package (lint, gate): kit-built-by-builder, volume-kit-from-door, core-names-book (thêm dạng tên bộ), core-strategy-from-kit, grade-only-in-grading. Hai luật sạch từ đầu không nhận baseline hay ngoại lệ. (`packages/ebook-templates/tests/architecture-guard-patterns.ts`)
+  - `test`: Mỗi luật có ca vi phạm và ca sạch; kit viết tay không qua typecheck (@ts-expect-error trong test); kit của mọi tập đã đăng ký và kit đọc mặc định phải là kit do builder dựng. (`packages/ebook-templates/tests/architecture-guard-patterns.test.ts`)
+  - `process`: Thêm pattern, ô strategy hay bất biến mới cho Core thì viết phép phá trước (một thay đổi giữ đúng mọi luật thư mục mà phá ý đồ), thấy nó lọt, rồi mới viết luật; ADR-0016 mục 'Lượt thử phá' liệt kê các phép và mục 'Điều các luật này không giữ' liệt kê chỗ luật cú pháp không thấy. (`docs/architecture/decisions/0016-ebook-guard-one-lint-command-and-pattern-rules.md`)
+- **File liên quan:** `packages/ebook-templates/tests/architecture-guard-patterns.ts`, `packages/ebook-templates/tests/architecture-guard-patterns.test.ts`, `packages/ebook-templates/tests/architecture-guard-scan.ts`, `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/tests/series-conformance-types.ts`, `packages/ebook-templates/src/core/kit/builder.ts`, `packages/ebook-templates/src/core/kit/contract.ts`, `packages/ebook-templates/series-conformance.json`
+- **Tham chiếu:** ADR-0016; commit c12b5f9
+- **Thẻ:** `ebooks`, `guard`, `design-patterns`, `builder`, `abstract-factory`, `strategy`, `grading`, `lint`
 
 <a id="2026-12-26-ebook-guard-missed-side-effect-imports"></a>
 ### 2026-12-26-ebook-guard-missed-side-effect-imports — Guard kiến trúc ebook bỏ sót import chỉ có tác dụng phụ (import './x.css') đứng trước một import có from
@@ -6028,9 +6299,179 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `not_applicable` scripts/verify-affected.mjs: Dòng 235 không bắt import '…' (1 trên 3), nhưng hàm chỉ lần import tương đối giữa các file không phải test trong một feature của apps/web; rg "^\s*import\s+['\"]" apps/web/src/features cho 1 kết quả, là file test import một package.
 - **Phòng ngừa:**
   - `test`: Ca thử ba dòng (hai import tác dụng phụ rồi một import type … from) trong 'catches deliberate violations in helper checks' buộc extractSpecifiers trả đủ ba specifier. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
-  - `guard`: Luật volume-imports của series-conformance đếm import package theo từng file và so với baseline, nên một lần bộ tách import bỏ sót làm số giảm và test 'keeps the baseline as small as the code' đỏ. (`packages/ebook-templates/tests/series-conformance.test.ts`)
+  - `guard`: Luật volume-imports của series-conformance đếm import package theo từng file và so với baseline, nên một lần bộ tách import bỏ sót làm số giảm và test 'keeps the baseline as small as the code' đỏ. (`packages/ebook-templates/tests/series-conformance-run.ts`)
 - **File liên quan:** `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`
 - **Thẻ:** `ebooks`, `architecture-guard`, `regex`, `imports`
+
+<a id="2026-12-26-ebook-guard-passes-imports-it-cannot-read"></a>
+### 2026-12-26-ebook-guard-passes-imports-it-cannot-read — Guard ebook cho qua import mà nó không đọc được (import() tính toán, import.meta.glob, @import sang thư mục khác) và không có luật nào cho registry.ts
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Trên cây mã thật của `packages/ebook-templates`, 9 trong 29 phép sửa cố ý vẫn để cả hai guard xanh
+  (`tests/series-conformance.test.ts`, `tests/architecture-guard.test.ts`):
+  - `src/volumes/registry.ts` import thường `../series/topik/kit.tsx`, `../series/topik/ui/ornaments.tsx` hoặc
+    `./topik/topik-2-recipe/index.ts`: kit, phông và CSS của một bộ sẽ nạp cùng mọi cuốn sách (3 phép);
+  - `import()` với chuỗi template trong tập, trong `ui/` của bộ và trong Core, và `import.meta.glob` trong tập (4 phép);
+  - CSS của bộ `@import` CSS của bộ khác, hoặc bảng màu của một tập (2 phép).
+  Ba loại này đi qua được cả trên `main`, không phải do luật của ADR-0015 sinh ra.
+- **Nguyên nhân trực tiếp:**
+  Mọi luật ranh giới lặp trên kết quả của `extractSpecifiers`, hàm chỉ trả đích của `import … from '…'`, `import '…'`,
+  `export … from '…'` và `import('…')` với đúng một chuỗi thường. Dạng không có trong kết quả thì không luật nào xét. Với CSS,
+  không luật nào đọc `@import`. Với `registry.ts`: `volumeRef('src/volumes/registry.ts')` trả `null` nên luật của tập bỏ qua nó, và
+  guard của ADR-0011 xếp nó vào tầng `registry` mà không có luật nào về việc tầng này import series.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Các luật ranh giới chỉ xét những import mà bộ tách import trả về; dạng nó không tách được thì không luật nào thấy.
+  2. Bộ tách import viết cho các dạng import đang có trong code, và mỗi luật được thử bằng ví dụ vi phạm viết theo đúng các dạng đó; không ca nào hỏi một file còn kéo được file kia bằng cách nào khác.
+  3. Phạm vi luật vẽ theo thư mục cần canh (Core, series, tập); `registry.ts` và CSS của series không nằm trong thư mục nào trong số đó nên rơi giữa các luật.
+  4. Yêu cầu chạy một lượt thử phá sau khi viết guard chỉ có từ mục 2026-12-26-ebook-series-guard-bypassable-when-adding-book; guard của ADR-0011 và phần đọc import của ADR-0014 viết trước đó và chưa qua lượt nào hỏi về dạng import.
+- **Nguyên nhân gốc:**
+  Guard kiểm theo danh sách dạng import nó biết, thay vì từ chối dạng nó không đọc được; và luật vẽ theo thư mục, nên file nằm
+  giữa các thư mục (`registry.ts`, CSS của bộ) không thuộc luật nào. Guard xanh vì thế không nói rằng mọi đường nối giữa hai file
+  đã được xét.
+- **Cách sửa:**
+  1. `checkImportsCanBeFollowed` (`tests/architecture-guard-checks.ts`), chạy trên mọi file code và CSS dưới `src/`, không có
+     baseline: cấm `import()` mà đích không phải một chuỗi thường, cấm `import.meta.glob`, và `@import` chỉ được trỏ file cùng thư mục
+     (`@import './tên.css'`).
+  2. `checkRegistryImports` (`tests/series-conformance-skeleton.ts`, luật `series-door`): `registry.ts` chỉ import Core,
+     `manifest.ts` của tập (import thường) và `index.ts` của tập (qua `import()`).
+  3. Ghi vào ADR-0015 mục 4, cùng danh sách 29 phép thử.
+- **Phát hiện thế nào:**
+  Lượt "thử phá" khi nối bốn luật của ADR-0015 vào guard: một script sửa đúng một chỗ, chạy hai file test của guard, ghi test nào
+  đỏ, rồi ghi lại nội dung cũ của file. 20 phép đỏ ngay, 9 phép xanh.
+- **Vì sao lọt qua các kiểm tra:**
+  Phòng ngừa của mục trước (một ca thử ba dòng import, và phép so số đếm của `volume-imports` với baseline) chỉ bảo vệ các dạng
+  import mà bộ tách đã biết: nó bắt được việc bộ tách đọc sót một dạng quen, không bắt được dạng bộ tách chưa từng đọc. Không có
+  bước nào hỏi "dạng import nào hàm này không trả về".
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi file dưới packages/ebook-templates/src: từ nay không được dùng import() có đích tính toán, import.meta.glob, hay @import ra ngoài thư mục của file; registry.ts không được import file của bộ hay import thường index.ts của tập.
+  - Đã kiểm: Cây hiện tại không có vi phạm nào (55 @import đều dạng './tên.css'; rg không thấy import.meta.glob hay import() tính toán; registry.ts đã đúng dạng). Chạy lại 29 phép thử: 29 đỏ. Toàn bộ test của @memox/ebook-templates: 103 file, 1.345 ca xanh. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'import\.meta\.glob' apps/web/src supabase/functions packages; rg -n "(^|[^.\w$])import\(\s*[^'\"\s)]" apps/web/src supabase/functions; rồi đặt ba file thử vào apps/web/src/features/decks/domain/ (import() chuỗi thường, import() chuỗi template, import.meta.glob, cả ba trỏ sang features/admin), chạy node scripts/check-structure.mjs và xoá ba file`
+  - `fixed` packages/ebook-templates/tests/architecture-guard-checks.ts: checkImportsCanBeFollowed: ba dạng import không đọc được bị cấm trong toàn src/. → packages/ebook-templates/tests/architecture-guard.test.ts
+  - `fixed` packages/ebook-templates/tests/series-conformance-skeleton.ts: checkRegistryImports: registry.ts có luật riêng trong series-door. → packages/ebook-templates/tests/series-conformance-skeleton.test.ts
+  - `follow_up` scripts/check-structure.mjs: File thử dùng import('../../admin/index.ts') bị báo 1 vi phạm; hai file dùng chuỗi template và import.meta.glob không bị báo. rg trên apps/web/src cho 0 kết quả với cả hai dạng, nên hiện chưa có vi phạm thật; lỗ nằm ở máy kiểm. Đây là file luật chỉ chủ dự án duyệt, không sửa trong thay đổi của ebook. → 2026-12-26-web-structure-check-misses-computed-imports
+  - `not_applicable` supabase/functions: rg hai dạng trên trong supabase/functions: 0 kết quả. Không sửa gì ở đây.
+- **Phòng ngừa:**
+  - `guard`: Test 'follows every import of src/' chạy checkImportsCanBeFollowed trên mọi file code và CSS của src/, không có baseline: dạng import máy không đọc được bị từ chối thay vì được bỏ qua. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+  - `guard`: Luật series-door gồm registry.ts: chỉ Core, manifest.ts (import thường) và index.ts (qua import()); có ca thử trên hàm và trên cây dựng thử. (`packages/ebook-templates/tests/series-conformance-skeleton.test.ts`)
+  - `process`: Lượt thử phá của một guard mới hay một luật mới gồm câu hỏi 'file này còn kéo file kia bằng cách nào khác' (import động, glob của bundler, @import, file nằm giữa các thư mục có luật), không chỉ các dạng vi phạm đã nghĩ ra khi viết luật. Danh sách 29 phép của lần này ghi ở ADR-0015 mục 4. (`docs/architecture/decisions/0015-ebook-series-skeleton.md`)
+- **File liên quan:** `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `packages/ebook-templates/tests/series-conformance-skeleton.ts`, `packages/ebook-templates/tests/series-conformance-checks.ts`, `packages/ebook-templates/src/volumes/registry.ts`
+- **Thẻ:** `ebooks`, `architecture-guard`, `series-conformance`, `imports`, `registry`
+
+<a id="2026-12-26-ebook-guard-read-one-spelling-of-an-import"></a>
+### 2026-12-26-ebook-guard-read-one-spelling-of-an-import — Import viết dạng thư mục ('../../sejong', không ghi index.ts) đi qua luật hướng import của Core và của bộ; hai luật pattern mới cũng chỉ đọc một cách viết
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Trên cây mã thật của `packages/ebook-templates`, typecheck, oxlint và lệnh guard đều xanh với:
+  - `src/core/kit/probe.ts` có `import '../../volumes/topik/topik-2-recipe'` (Core import thẳng một tập);
+  - `src/series/topik/ui/probe.tsx` có `import '../../sejong'` (bộ này import bộ khác).
+  `moduleResolution: bundler` phân giải thư mục thành `index.ts` của nó, nên cả hai import biên dịch và đóng gói được. Lỗ này có
+  cả trên `main` (luật `layer-imports` của ADR-0011).
+  Hai luật pattern viết trong chính đợt này (chưa push) có cùng kiểu hở: `export { lockOnCheckBehavior } from '../renderer'` trong
+  Core đi qua `core-strategy-from-kit`; `{ itemId, ['status']: … }` và `{ itemId, get status() { … } }` đi qua
+  `grade-only-in-grading`.
+- **Nguyên nhân trực tiếp:**
+  `layerOf` (`tests/architecture-guard-scan.ts`) nhận ra một bộ hay một tập bằng mẫu `^src/series/<bộ>/` và
+  `^src/volumes/<bộ>/<tập>/`, có dấu gạch chéo cuối. Import gọi tên thư mục phân giải thành `src/series/<bộ>`, không có gạch
+  chéo, nên rơi vào tầng `other`, tầng không có luật nào. Ở hai luật pattern: cửa của package được so bằng đường dẫn file chính xác,
+  và khoá của object chỉ được đọc khi viết dạng định danh.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Luật so đường dẫn đã phân giải với mẫu của một file nằm trong thư mục; đường dẫn dừng ở chính thư mục không khớp mẫu nào và được coi là không thuộc tầng nào.
+  2. Mọi import tương đối trong src ghi đủ tên file và đuôi (1.082 trên 1.082), nên ca thử của từng luật cũng viết theo dạng đó; không ca nào hỏi bundler còn phân giải được cách viết nào khác cho cùng một đích.
+  3. Luật imports-followable của mục trước cấm ba dạng mà bộ tách import không đọc được; danh sách đó lập từ các phép đã thử, không lập từ câu hỏi 'TypeScript và bundler coi những cách viết nào là cùng một đích'.
+  4. Các lượt thử phá (29 phép của ADR-0015, 34 và 23 phép của đợt này) đổi đích của import, tức là file nào bị kéo vào; không phép nào giữ nguyên đích mà đổi cách viết. Quy trình viết luật không có bước liệt kê các cách viết tương đương của thứ mà luật đọc.
+- **Nguyên nhân gốc:**
+  Luật đọc đúng một cách viết của thứ nó canh (đích import ghi đủ file và đuôi, khoá viết dạng định danh), vì ca thử chép lại cách
+  code đang viết hôm nay. Lượt thử phá thay đích chứ không thay cách viết, nên guard xanh không nói rằng mọi cách viết đã được xét.
+- **Cách sửa:**
+  1. `imports-followable` (luật tuyệt đối): import tương đối phải gọi tên file kèm đuôi; gọi thư mục hay bỏ đuôi bị từ chối. Cây mã
+     hiện có 0 vi phạm trên 1.082 import tương đối. Một luật này đóng lỗ cho mọi luật ranh giới cùng lúc.
+  2. `layerOf` nhận ra bộ và tập cả khi đường dẫn dừng ở chính thư mục.
+  3. `core-strategy-from-kit` so thư mục mà đích gọi tên: `./x`, `./x/`, `./x/index`, `./x/index.ts` là một.
+  4. `grade-only-in-grading` đọc khoá ở mọi dạng viết: định danh, chuỗi, `['status']`, getter.
+  Lượt thử phá trên code cuối, dòng tổng của hai script: 40 phép cấu trúc, đỏ 40; 25 phép pattern, bắt 25, lọt 0, lint bắt 22.
+- **Phát hiện thế nào:**
+  Tự review bản diff cuối của đợt: `checkCoreStrategySource` so đích với đúng chuỗi `src/core/renderer/index.ts`, và
+  `checkGradeMinting` chỉ đọc tên khoá viết dạng định danh. Từ đó đặt câu hỏi cho các luật cũ và chạy sáu phép import dạng thư mục
+  qua lệnh guard: bốn phép đỏ (registry → tập, tập → tập, tập → bộ khác, Core → cửa của package sau khi sửa luật mới), hai phép
+  xanh (Core → tập, bộ → bộ).
+- **Vì sao lọt qua các kiểm tra:**
+  Phòng ngừa của mục trước là luật từ chối dạng import mà bộ tách không trả về (import() tính toán, import.meta.glob, @import ra
+  ngoài thư mục). Import dạng thư mục thì bộ tách trả về bình thường; chỗ hở nằm sau đó một bước, ở phép so đường dẫn đã phân
+  giải với mẫu của tầng. Mục trước hỏi "dạng nào máy không đọc được", không hỏi "dạng nào máy đọc được nhưng hiểu khác bundler".
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi file dưới packages/ebook-templates/src: import tương đối không gọi tên file kèm đuôi nay bị từ chối. Không đổi gì lúc chạy.
+  - Đã kiểm: Lệnh guard trên cây mã thật: vẫn 899 phát hiện, không thêm phát hiện nào; tsc --noEmit và lint của package xanh; 40/40 và 25/25 ở hai lượt thử phá, git status của package trước và sau giống nhau. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Sáu phép import dạng thư mục qua lệnh guard, trước và sau khi sửa (registry → tập, tập → tập, Core → tập, bộ → bộ, tập → bộ khác, Core → cửa của package); rg đếm import tương đối không gọi tên file trong packages/ebook-templates/src; gọi thẳng checkVolumeKit với cửa viết bốn cách; ba file thử trong apps/web/src/features/decks/domain import features/admin dạng '../../admin', '../../admin/' và '@/features/admin', chạy node scripts/check-structure.mjs rồi xoá ba file`
+  - `fixed` packages/ebook-templates/tests/architecture-guard-scan.ts (layer-imports): Core → tập và bộ → bộ dạng thư mục: trước khi sửa xanh, sau khi sửa đỏ ở layer-imports và imports-followable. → packages/ebook-templates/tests/architecture-guard-scan.test.ts
+  - `fixed` packages/ebook-templates/tests/architecture-guard-patterns.ts (core-strategy-from-kit, grade-only-in-grading): Cửa của package viết dạng thư mục, và khoá status viết dạng chuỗi, ['status'] hay getter: nay bị báo. → packages/ebook-templates/tests/architecture-guard-patterns.test.ts
+  - `not_applicable` packages/ebook-templates/tests/series-conformance-skeleton.ts, packages/ebook-templates/tests/series-conformance-rules.ts (series-door, volume-imports): Ba phép registry → tập, tập → tập, tập → bộ khác đỏ ngay từ trước khi sửa: hai luật này liệt kê đích được phép, đích lạ bị từ chối.
+  - `not_applicable` packages/ebook-templates/tests/architecture-guard-patterns.ts (volume-kit-from-door): Cửa viết dạng thư mục, có gạch chéo cuối hay bỏ đuôi: tên import không được coi là lấy từ cửa nên kit bị báo (1 phát hiện ở cả ba cách viết, 0 ở cách viết đủ). Luật hỏng về phía chặn.
+  - `not_applicable` scripts/check-structure.mjs: Cả ba file thử đều bị báo (3 new violations): máy kiểm của web phân giải thư mục và alias. Web viết import không đuôi theo quy ước, nên luật 'gọi tên file kèm đuôi' không áp ở đó.
+- **Phòng ngừa:**
+  - `guard`: imports-followable từ chối import tương đối không gọi tên file kèm đuôi, trên mọi file code của src/, không baseline và không ngoại lệ: mọi luật ranh giới chỉ còn phải hiểu một cách viết. (`packages/ebook-templates/tests/architecture-guard-checks.ts`)
+  - `test`: Ca thử dạng thư mục cho từng luật: 'a relative import names its file' (7 cách viết), năm dòng 'by its folder' của layer-imports, 'a folder named without its index file is the same import' và 'a key is a key however it is written' của hai luật pattern. (`packages/ebook-templates/tests/architecture-guard-scan.test.ts`)
+  - `process`: Viết luật đọc một thứ (đích import, khoá, tên) thì ca thử gồm mọi cách viết mà TypeScript và bundler coi là cùng thứ đó; lượt thử phá có nhóm phép 'cùng đích, viết khác đi' cạnh nhóm 'đổi đích' (sáu phép M35–M40 và hai phép S5e, C2d, ADR-0016 mục 5). (`docs/architecture/decisions/0016-ebook-guard-one-lint-command-and-pattern-rules.md`)
+- **File liên quan:** `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/tests/architecture-guard-scan.ts`, `packages/ebook-templates/tests/architecture-guard-patterns.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `packages/ebook-templates/tests/architecture-guard-scan.test.ts`, `packages/ebook-templates/tests/architecture-guard-patterns.test.ts`
+- **Tham chiếu:** ADR-0016
+- **Thẻ:** `ebooks`, `guard`, `imports`, `folder-import`, `index-resolution`, `break-pass`
+
+<a id="2026-12-26-ebook-guard-test-deleted-left-defect-refs-dangling"></a>
+### 2026-12-26-ebook-guard-test-deleted-left-defect-refs-dangling — Xoá series-conformance.test.ts để lại 19 dòng trong 5 mục sổ lỗi trỏ tới file không còn; defect_log check đỏ 8 chỗ trên hai commit đã push lên nhánh
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** ebooks, process
+- **Triệu chứng:**
+  Commit `878930d` xoá `packages/ebook-templates/tests/series-conformance.test.ts` (guard chuyển thành lệnh trong lint). Năm mục sổ
+  lỗi vẫn ghi file đó ở `ref` và `files`. `python3 -m defect_log check --generated` báo
+  "8 problem(s) in 161 entr(ies)", mỗi dòng "ref ... does not exist: a test or guard that is not in the repo prevents nothing".
+  Trạng thái đỏ này nằm trên nhánh ở hai commit đã push (`878930d`, `43d0a25`) và commit kế tiếp (`c12b5f9`).
+- **Nguyên nhân trực tiếp:**
+  Commit xoá file test không sửa các nơi ghi đường dẫn của nó. Kế hoạch của đợt xếp việc "sửa mọi chỗ nhắc file cũ" vào task tài
+  liệu cuối cùng, tách khỏi task xoá file.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Kiểm chứng của task xoá file chỉ gồm các lệnh của package (tsc, oxlint, vitest) và test của scripts; đường dẫn trong docs/defects không nằm trong vùng nào trong số đó.
+  2. Kế hoạch chia theo loại việc (code trước, tài liệu sau), nên một thay đổi và các nơi tham chiếu tới nó rơi vào hai task, cách nhau ba commit và một lần push.
+  3. Skill folder-architecture có lời dặn 'di chuyển hay đổi tên file thì cập nhật các file liệt kê đường dẫn rồi chạy defect_log check', nhưng lời dặn chỉ nói tới apps/web/src và chỉ là lời dặn; pnpm gate không có bước nào chạy defect_log check khi diff xoá hay đổi tên file.
+  4. Sổ lỗi coi ref tới test và guard là bằng chứng phòng ngừa, nhưng tính đúng của ref chỉ được kiểm khi có người chạy công cụ; xoá một guard không tự kéo theo phép kiểm đó.
+- **Nguyên nhân gốc:**
+  Phép kiểm "ref của sổ lỗi còn tồn tại" chỉ chạy khi có người gọi công cụ sổ lỗi, còn việc xoá hay đổi tên file diễn ra trong các
+  thay đổi không đụng `docs/defects`. Kế hoạch lại tách việc xoá file khỏi việc sửa nơi tham chiếu.
+- **Cách sửa:**
+  19 dòng `ref`, `files` và `where` trong năm mục đổi sang `packages/ebook-templates/tests/series-conformance-run.ts` (file chạy guard
+  thay cho file test đã xoá); hai dòng mô tả cách phòng ngừa viết lại theo lệnh guard. `defect_log check --generated` xanh.
+- **Phát hiện thế nào:**
+  Chạy `defect_log check --generated` khi bắt đầu ghi mục sổ lỗi của đợt, ba commit sau khi xoá file. Trước đó chỉ chạy typecheck,
+  lint, test của package và test của `scripts/`, không lệnh nào đọc sổ lỗi.
+- **Vì sao lọt qua các kiểm tra:**
+  Không áp dụng cho người dùng: lỗi nằm trên nhánh, chưa vào main. Bỏ lọt qua ba commit vì không bước kiểm nào của code đọc sổ lỗi
+  và gate của đợt mới chạy một lần ở commit cuối.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ đường dẫn và hai dòng chữ trong năm mục sổ lỗi.
+  - Đã kiểm: python3 -m defect_log check --generated xanh; node scripts/check-structure.mjs xanh.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n --hidden 'UPDATE_EBOOK_SERIES_BASELINE|series-conformance\.test\.ts' docs .claude .agents AGENTS.md CLAUDE.md tools scripts packages/ebook-templates (tên file đã xoá và lệnh ghi baseline đã bỏ, ở mọi nơi có thể ghi đường dẫn)`
+  - `fixed` docs/architecture/decisions/0014-ebook-series-conformance.md, docs/architecture/decisions/0015-ebook-series-skeleton.md, docs/architecture/decisions/README.md: Câu chỉ máy kiểm và lệnh ghi baseline viết lại theo lệnh guard; mỗi ADR thêm một mục Sửa đổi dẫn tới ADR-0016.
+  - `fixed` docs/product/features/ebooks/architecture.md, docs/product/features/ebooks/book-design-guide.md, docs/product/features/ebooks/lessons-learned.md: Năm dòng nhắc series-conformance.test.ts đổi sang lệnh guard của package.
+  - `not_applicable` docs/defects (phần kể lại triệu chứng và cách phát hiện của các mục cũ): Giữ tên file cũ ở phần kể lại vì đó là điều xảy ra lúc đó; chỉ sửa ref, files, where và phần mô tả cách phòng ngừa đang có hiệu lực.
+  - `not_applicable` .claude/skills, .agents/skills, AGENTS.md, CLAUDE.md, tools, scripts: Không nơi nào nhắc tên file đã xoá hay lệnh cũ.
+- **Phòng ngừa:**
+  - `process`: Xoá hay đổi tên một file test hoặc guard: trong cùng commit, rg đường dẫn cũ (thêm --hidden) trên docs, .claude, .agents, AGENTS.md, tools, scripts và chạy python3 -m defect_log check --generated. Kế hoạch nhiều task đặt việc sửa nơi tham chiếu vào chính task xoá file, không dồn về task tài liệu.
+  - `guard`: defect_log check từ chối ref trỏ tới file không tồn tại (đã có; đây là phép kiểm bắt được lỗi này khi được chạy). (`tools/defect-log/defect_log/model.py`)
+- **File liên quan:** `docs/defects/2026-12-26-ebook-file-size-cap-covered-one-series.yaml`, `docs/defects/2026-12-26-ebook-guard-missed-side-effect-imports.yaml`, `docs/defects/2026-12-26-ebook-series-guard-bypassable-when-adding-book.yaml`, `docs/defects/2026-12-26-ebook-series-rule-exempted-first-volume.yaml`, `docs/defects/2026-12-26-ebook-volume-kit-outside-series-passed-gate.yaml`
+- **Tham chiếu:** commit 878930d
+- **Thẻ:** `ebooks`, `defect-log`, `deleted-file`, `stale-path`
 
 <a id="2026-12-26-ebook-kit-looks-unlike-printed-page"></a>
 ### 2026-12-26-ebook-kit-looks-unlike-printed-page — Bộ mẫu ebook Sejong lệch bản in (băng tiêu đề, bố cục, phông, cỡ chữ) dù báo cáo đã ghi đạt
@@ -6107,6 +6548,148 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `packages/ebook-templates/src/series/sejong/styles/page.css`, `packages/ebook-templates/src/series/sejong/styles/reading.css`, `packages/ebook-templates/src/series/sejong/styles/practice.css`
 - **Thẻ:** `ebook`, `sejong`, `stress`, `dark-mode`, `translation`
 
+<a id="2026-12-26-ebook-layout-check-measures-before-pages-drawn"></a>
+### 2026-12-26-ebook-layout-check-measures-before-pages-drawn — Phép đo bố cục của harness ebook đo khi Core chưa dựng xong các trang: tài liệu trên 16 trang chỉ được đo vài trang đầu
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `transient-state-as-stable`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Thêm trang thứ 17 (`sj-lay-16`) vào tài liệu harness của Sejong thì `node tests/layout/layout-check.mjs --book sejong/1` đỏ với
+  `contrast-more CONTRAST missing idle choices`, dù các nút đó có trong tài liệu và không ai sửa CSS. Đo lại theo đúng trình tự của
+  công cụ: lúc nó chạy luật dễ đọc, 13 trong 17 trang còn là khung giữ chỗ (`data-page-pending`) ở 360 px và 12 trang ở 1440 px.
+  Với tài liệu từ 16 trang trở xuống (mọi harness trước hôm nay) không trang nào chờ, nên cổng kiểm trên `main` chưa từng đo thiếu.
+- **Nguyên nhân trực tiếp:**
+  `EbookChapterRenderer` dựng dần từng trang (mỗi khung hình một trang, `PROGRESSIVE_BATCH_SIZE = 1`) khi tài liệu có hơn
+  `PROGRESSIVE_PAGE_THRESHOLD = 16` trang và không có `activePageId`. `layout-check.mjs` và `layout-shots.mjs` chỉ chờ trang
+  `layout-guard` (trang đầu) rồi đo ngay.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Phép đo chạy khi phần lớn trang chưa có nội dung, vì công cụ coi "trang đầu đã hiện" là "tài liệu đã dựng xong".
+  2. Lúc viết công cụ, mọi tài liệu harness có nhiều nhất 16 trang nên Core dựng một lượt, và giả định đó luôn đúng khi chạy thử.
+  3. Không có gì buộc công cụ đo kiểm trạng thái dựng của tài liệu trước khi đo. Core có dấu `data-page-pending` cho đúng việc này và ba công cụ của `tools/ebook-pipeline` đã chờ nó, nhưng harness của package viết sau và không dùng lại bước chờ đó.
+- **Nguyên nhân gốc:**
+  Bước "chờ tài liệu dựng xong" không phải một hàm dùng chung của các công cụ đo: mỗi công cụ tự chờ theo cách riêng, nên công cụ
+  viết sau chờ thiếu mà không phép thử nào lộ ra cho tới khi tài liệu vượt ngưỡng dựng dần.
+- **Cách sửa:**
+  `tests/layout/state-styles.mjs` có `waitForEveryPage(page)`: chờ trang `layout-guard` rồi chờ tới khi không còn
+  `[data-page-pending]`. `layout-check.mjs` gọi nó ở cả ba chỗ mở trang (đo chính, `contrast-more`, màn chạm) và dừng với
+  "N page(s) were never drawn" nếu còn trang chờ; `layout-shots.mjs` gọi nó trước khi chụp. Bước chờ riêng cho nút lựa chọn thêm
+  tạm ở commit trước được gỡ.
+- **Phát hiện thế nào:**
+  Bước `layout-check` chạy tay sau khi thêm trang harness. Script Playwright ngắn đếm `[data-page-pending]` ngay sau khi trang
+  `layout-guard` hiện ra và sau từng 30 ms: số trang `.sj-page` tăng dần 4, 5, 6 ... 9 trong giây đầu.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Hai công cụ đo của `packages/ebook-templates/tests/layout/` (bước `ebook-layout` của gate, lệnh `shots`).
+  - Đã kiểm: `layout-check.mjs` trên cả 8 tập: OK. Bỏ dòng chờ trong `waitForEveryPage` thì `--book sejong/1` dừng với `13 page(s) were never drawn`. Ảnh `shots` của 8 tập trước và sau khi đổi công cụ: 1024 ảnh và cây DOM trùng.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'data-page-pending|waitForSelector\(|waitForTimeout' tools/ebook-pipeline/*.mjs packages/ebook-templates/tests/layout/*.mjs`
+  - `fixed` packages/ebook-templates/tests/layout/layout-check.mjs (ba chỗ mở trang): Chờ `waitForEveryPage`, và báo lỗi khi còn trang chờ.
+  - `fixed` packages/ebook-templates/tests/layout/layout-shots.mjs: Chờ `waitForEveryPage` trước `settle`.
+  - `not_applicable` tools/ebook-pipeline/check-layout-fields.mjs, check-visible-text.mjs, audit-lab.mjs: Đã chờ tới khi không còn `[data-page-pending]`.
+  - `follow_up` tools/ebook-pipeline/grid-ebook.mjs, capture-pages.mjs, verify-live.mjs, verify-interactions.mjs: Đo chương thật; chờ theo mã trang (khung giữ chỗ cũng mang `data-page-id`) hoặc theo thời gian cố định 2–3 giây, không theo trạng thái dựng. Cần Supabase và `EBOOK_WORKSPACE` để chạy thử, phiên này không có. → docs/plans/ebook-guard-debt-wbs.md
+- **Phòng ngừa:**
+  - `guard`: `layout-check.mjs` dừng với lỗi khi còn trang `data-page-pending` lúc đo; tài liệu harness của Sejong có 17 trang nên mọi lần chạy gate đi qua nhánh dựng dần. (`packages/ebook-templates/tests/layout/layout-check.mjs`)
+  - `tooling`: Công cụ mới đo trên harness gọi `waitForEveryPage` của `tests/layout/state-styles.mjs`, không tự viết bước chờ. (`packages/ebook-templates/tests/layout/state-styles.mjs`)
+- **File liên quan:** `packages/ebook-templates/tests/layout/layout-check.mjs`, `packages/ebook-templates/tests/layout/layout-shots.mjs`, `packages/ebook-templates/tests/layout/state-styles.mjs`, `packages/ebook-templates/src/core/renderer/ebook-chapter-renderer.tsx`
+- **Thẻ:** `ebooks`, `layout-guard`, `progressive-mount`, `harness`, `playwright`
+
+<a id="2026-12-26-ebook-layout-measured-once-drifts-between-loads"></a>
+### 2026-12-26-ebook-layout-measured-once-drifts-between-loads — Hình vẽ theo số đo của trình duyệt (đường nối của bài nối Sejong, bề rộng biểu đồ) lệch vài pixel giữa các lần tải cùng một bản build
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `transient-state-as-stable`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Chụp cùng một bản build production của harness nhiều lần, phần lớn ảnh trùng từng pixel, nhưng thỉnh thoảng một ảnh lệch:
+  (1) `sejong/1`, 360 px, stylesheet nạp theo thứ tự đảo: hai đường nối của bài nối ở trang `sj-lay-04` có `x1` 66,1 px thay vì
+  68,5 px (1 trong 3 lần chụp); (2) một biểu đồ của `topik/topik-2-recipe` có bề rộng khác nhau giữa hai lần tải.
+- **Phát hiện thế nào:**
+  Lệnh `pnpm --filter @memox/ebook-templates run shots` so ảnh và cây DOM giữa các lần chạy, trong lúc lấy bằng chứng cho các bước
+  dời file của đợt trả nợ guard. Chụp lại cùng bản build thì ảnh trùng, nên không phải do thay đổi mã của bước đang kiểm.
+- **Phòng ngừa:**
+  - `process`: Mục còn mở. Khi `shots --compare` báo lệch ở đường nối hoặc biểu đồ, chụp lại cùng bản build trước khi kết luận là hồi quy; chỗ lệch lặp lại ổn định mới là lỗi của thay đổi.
+- **File liên quan:** `packages/ebook-templates/src/series/sejong/ui/match.tsx`, `packages/ebook-templates/tests/layout/layout-shots.mjs`
+- **Thẻ:** `ebooks`, `sejong`, `match-lines`, `chart`, `measurement`, `flaky-picture`
+
+<a id="2026-12-26-ebook-neutral-class-collided-with-core-class"></a>
+### 2026-12-26-ebook-neutral-class-collided-with-core-class — Đổi class nhãn chú thích biểu đồ bản in sang tên trung tính trùng class Core đã có luật, khiến luật của bộ TOPIK hoà độ ưu tiên với Core
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Trong lúc rút tên TOPIK khỏi Core (Bước 2 của kế hoạch `core-names-book`), class `tr-chart-caption-badge` của biểu đồ bản in
+  (`core/strategies/chart-print.tsx`) được đổi thành `eb-chart-caption-badge`. Trên bản build production của trang mẫu TOPIK,
+  khi stylesheet của sách đứng trước stylesheet của Core, nền nhãn chú thích biểu đồ đổi từ xám `--tr-chart-tag-bg` sang
+  màu mực `--eb-ink` (trang `sc-p4`, vùng 163×24 px, ở 360 và 1440 px, sáng và tối). Ở thứ tự nạp còn lại ảnh không đổi.
+  Lỗi chưa vào commit nào.
+- **Nguyên nhân trực tiếp:**
+  Core đã có class `eb-chart-caption-badge` cho biểu đồ bản màn hình (`core/strategies/chart-screen.tsx`) kèm luật
+  `[data-ebook-root] .eb-chart-caption-badge { background-color: var(--eb-ink); color: var(--eb-paper) }` (0,2,0). Sau khi đổi tên,
+  luật của bộ `[data-book^="topik/"] .eb-chart-caption-badge` (0,2,0) đặt đúng hai thuộc tính đó với cùng độ ưu tiên, nên luật
+  nào nạp sau thì thắng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Nhãn đổi màu vì hai luật cùng độ ưu tiên (0,2,0) đặt `background-color` và `color` cho cùng một class; thứ tự nạp stylesheet quyết định.
+  2. Hai luật đụng nhau vì tên trung tính mới trùng một class Core đã dùng và đã có luật; tên được chọn mà không tra tên đó trong Core trước.
+  3. Số phát hiện của guard không báo gì: luật `css-specificity-tie` ghi mọi selector có độ ưu tiên <= (0,2,0) bằng một dòng chung rồi bỏ qua phép so với luật Core cụ thể, và baseline đếm theo file, nên một dòng 'có thể hoà' đổi thành một lần hoà thật mà tổng không đổi (125 -> 124, một dòng bớt một dòng thêm trong cùng file).
+  4. Quy trình đổi tên chỉ có bước đếm phát hiện trước/sau; không có bước tra va chạm tên, và không có test nào nối tên class/token Core đọc với tên bộ sách đặt.
+- **Nguyên nhân gốc:**
+  Việc đặt tên trung tính cho thứ Core vẽ không có bước tra tên đó đã tồn tại trong Core chưa, và guard `css-specificity-tie`
+  không tách được một lần hoà thật khỏi nợ chung "<= (0,2,0)" nên so số phát hiện trước/sau không lộ ra.
+- **Cách sửa:**
+  Nhãn chú thích được tô bằng token thay vì bằng selector của sách: Core đọc
+  `var(--eb-chart-caption-badge-bg, var(--eb-ink))` và `var(--eb-chart-caption-badge-ink, var(--eb-paper))` (mặc định cũ giữ nguyên
+  cho mọi sách khác), bộ TOPIK gán hai token đó ở khối gốc của `series/topik/styles/page.css` từ `--tr-chart-tag-bg` và
+  `--tr-chart-tag-ink`, và luật `[data-book^="topik/"] .eb-chart-caption-badge` bị xoá. Không còn hai selector tranh nhau nên
+  thứ tự nạp không còn ý nghĩa.
+- **Phát hiện thế nào:**
+  Chụp từng trang của trang mẫu `tests/layout` trên bản build production (`vite build` + `vite preview`) trước và sau khi sửa,
+  ở 360/1440 px, sáng/tối, và thêm một lượt dời stylesheet của chunk sách lên đầu `<head>`; so mã băm từng ảnh. 4 trong 96 ảnh
+  TOPIK khác nhau, đều ở lượt đảo thứ tự, đều ở trang `sc-p4`.
+- **Vì sao lọt qua các kiểm tra:**
+  Guard của mục trước (`checkBookCssCoreSpecificityTies`) thấy selector mới nhưng xếp nó vào dòng chung "<= (0,2,0) có thể hoà"
+  thay cho dòng của selector cũ cùng file, nên tổng theo file và theo bộ không tăng và lệnh guard vẫn xanh. Unit test không vẽ
+  CSS. Ảnh ở thứ tự nạp thường (sách sau Core) giống hệt trước khi sửa. Chỉ lượt ảnh đảo thứ tự stylesheet bắt được.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Nhãn chú thích của biểu đồ bản in (TOPIK) và bản màn hình (mọi sách): luật Core nay đọc token, mặc định như cũ.
+  - Đã kiểm: 400 ảnh từng trang trên bản build production của 6 tập (korean-general 1/3/5, topik-2-recipe, sejong/1, KGIU beginner) × 360/1440 px × sáng/tối, TOPIK thêm lượt đảo thứ tự stylesheet: 399 ảnh giống từng byte với trước khi sửa, TOPIK 96/96. Ảnh còn lại là trang nối cặp `sj-lay-04` của Sejong ở 1440 px, khác nhau giữa ba lần chụp trên cùng một cây mã (đường nối đo vị trí trước khi bố cục ổn định), không do thay đổi này. (`packages/ebook-templates/tests/topik-core-token-contract.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `git grep -c -e <tên mới> 3039f62 -- packages apps/web/src tools docs (cho từng tên trung tính đặt ở Bước 2), và so 96 ảnh TOPIK ở hai thứ tự nạp stylesheet`
+  - `fixed` class eb-chart-caption-badge (core/strategies/chart-print.tsx): Tên đã có 2 chỗ ở Core trước khi đổi (chart-screen.tsx và primitives.css). Chuyển sang token như mô tả ở fix.
+  - `not_applicable` class eb-translation-line (core/blocks/artifact-surfaces.tsx, core/primitives/book-table-notes.tsx): 0 chỗ dùng trước khi đổi; Core không có luật CSS nào cho class này; selector của bộ là p.eb-translation-line (0,2,1).
+  - `not_applicable` token --eb-font-sans, --eb-evidence-arrow, --eb-evidence-arrow-write, --eb-evidence-arrow-correct, --eb-chart-print-bar-N, --eb-chart-print-pie-N: 0 chỗ dùng trước khi đổi. Token không tranh nhau theo độ ưu tiên selector: Core đọc kèm mặc định cũ, bộ hoặc tập gán.
+  - `not_applicable` 12 selector bảng xếp hạng và 2 luật dải chú giải dời từ primitives.css sang series/topik/styles/: Selector phía bộ có độ ưu tiên (0,4,4) trở lên, cao hơn luật ô chung của Core (0,2,4); 96 ảnh TOPIK ở cả hai thứ tự nạp giống trước khi dời.
+  - `follow_up` packages/ebook-templates/tests/architecture-guard-css.ts: Luật css-specificity-tie dừng ở dòng chung '<= (0,2,0)' nên một lần hoà thật với luật Core cụ thể không có dòng riêng. Tách thành phát hiện riêng làm lộ các lần hoà thật đang nằm trong 123 nợ hiện có, và file này là file luật: cần chủ dự án quyết. → packages/ebook-templates/tests/architecture-guard-css.ts
+- **Phòng ngừa:**
+  - `test`: tests/topik-core-token-contract.test.ts: nhãn chú thích biểu đồ được tô bằng token (Core đọc --eb-chart-caption-badge-bg/-ink, bộ TOPIK gán), và không stylesheet nào của bộ TOPIK chọn class .eb-chart-caption-badge. Cùng file nối tên token Core đọc với tên tập/bộ đặt cho màu biểu đồ in, mũi tên dẫn chứng và phông sans; đã thử hai đột biến (tập đặt lại tên cũ, Core đọc lại tên cũ), cả hai đều làm test đỏ. (`packages/ebook-templates/tests/topik-core-token-contract.test.ts`)
+  - `process`: Trước khi đổi một class hay token của sách sang tên eb-, tra tên đó trong Core ở commit trước khi sửa. Thứ Core đã có luật thì sách chọn bằng token có mặc định, không viết selector của sách lên class đó. Ảnh trước/sau của một thay đổi CSS giữa Core và sách chụp trên bản build ở cả hai thứ tự nạp stylesheet. Ghi ở lessons-learned.md mục 6. (`docs/product/features/ebooks/lessons-learned.md`)
+- **File liên quan:** `packages/ebook-templates/src/core/strategies/chart-print.tsx`, `packages/ebook-templates/src/core/styles/primitives.css`, `packages/ebook-templates/src/series/topik/styles/page.css`, `packages/ebook-templates/src/series/topik/styles/exam.css`, `packages/ebook-templates/tests/topik-core-token-contract.test.ts`
+- **Thẻ:** `ebook`, `css`, `specificity`, `naming`, `core-names-book`
+
+<a id="2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank"></a>
+### 2026-12-26-ebook-sejong-cut-item-number-leaves-its-blank — Sejong: số câu của mục điền có ảnh cắt (hai cột, có ô từ) đè lên viền ô trống ở màn rộng, và rơi xuống dưới ô sau khi chấm
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Bộ `sejong`, phần điền của một `exercise-set` có `columns: 2`, `wordBank` và ảnh cắt (`data-sj-cut="true"`), từ 640 px trở lên:
+  số câu ("1)", "2)") được đặt tuyệt đối cách mép trái hàng 6pt nên nằm đè lên viền trái của ô trống thay vì nằm trong phần đệm
+  18pt của ô. Sau khi chấm, hàng cao thêm một dòng dấu chấm bài, số câu (neo theo đáy hàng) rơi xuống cạnh dấu đó, rời khỏi ô.
+  Luật dễ đọc báo `sejong/1 1440px number-inset: 10.5 "1)"` và `"2)"`.
+- **Phát hiện thế nào:**
+  Trang harness vẽ trạng thái này lần đầu (2026-12-26), và `layout-check.mjs` sau khi chờ đủ trang. Lặp lại: thêm
+  `SEJONG_CUT_ITEMS_PAGES` (`packages/ebook-templates/tests/layout/sejong-layout-wave3-pages.ts`) vào `SEJONG_LAYOUT_DOCUMENT`
+  rồi chạy `node tests/layout/layout-check.mjs --book sejong/1`: 2 lỗi `number-inset` ở trang `sj-cut-01`.
+- **Phòng ngừa:**
+  - `process`: Mục còn mở. Trang `SEJONG_CUT_ITEMS_PAGES` để ngoài harness cho tới khi sửa; bản sửa đưa trang đó vào `SEJONG_LAYOUT_WAVE3_PAGES` để luật `number-inset` của gate giữ nó.
+- **File liên quan:** `packages/ebook-templates/src/series/sejong/styles/wave2-a.css`, `packages/ebook-templates/tests/layout/sejong-layout-wave3-pages.ts`
+- **Thẻ:** `ebooks`, `sejong`, `number-inset`, `cut-picture`, `layout-guard`
+
 <a id="2026-12-26-ebook-series-guard-bypassable-when-adding-book"></a>
 ### 2026-12-26-ebook-series-guard-bypassable-when-adding-book — Guard tập theo bộ (ADR-0014) bản đầu còn bảy đường vòng khi thêm sách: thư mục mới, đọc templateKey, component trong index.ts, Core, baseline và ngoại lệ tự sửa, CSS ở web
 
@@ -6153,25 +6736,25 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   quyết được, cộng lỗ phía web và lỗ baseline của KGIU tìm ra ở lượt sau.
 - **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
   - Ảnh hưởng: Mọi thay đổi trong packages/ebook-templates/src (test so với main), mọi file .css/.ts/.tsx của apps/web/src (BK1), và mọi file của src/core (G-a nay biết mọi bộ, kể cả bộ thêm sau).
-  - Đã kiểm: Hai đường đúng (tập mới ba file; hình mới ở series cho cả bộ) vẫn xanh trên cây mã thật và trên cây mã dựng cho test; toàn bộ test của @memox/ebook-templates xanh; check-structure xanh trên repo (0 vi phạm BK1 hiện có); danh sách cho phép của G-a không đổi số nào. (`packages/ebook-templates/tests/series-conformance.test.ts`)
+  - Đã kiểm: Hai đường đúng (tập mới ba file; hình mới ở series cho cả bộ) vẫn xanh trên cây mã thật và trên cây mã dựng cho test; toàn bộ test của @memox/ebook-templates xanh; check-structure xanh trên repo (0 vi phạm BK1 hiện có); danh sách cho phép của G-a không đổi số nào. (`packages/ebook-templates/tests/series-conformance-run.ts`)
 - **Kiểm tra chỗ tương tự (横展開):**
   - Truy vấn: `Chạy 27 kịch bản thêm sách (script áp file lên cây mã thật, chạy tests/series-conformance, architecture-guard, css-variables-guard, volumes, dev-markers-guard rồi hoàn nguyên); rg -n "kgiu-|topik\\/|korean-general\\/" packages/ebook-templates/tests/*-checks.ts để tìm guard viết cứng tên bộ.`
-  - `fixed` packages/ebook-templates/tests/series-conformance-checks.ts: Lượt đầu, 20 cách sai: 9 xanh. Sau bản sửa đầu, 27 kịch bản: 2 cách đúng xanh, 22 cách sai đỏ, 3 cách còn xanh (component trong Core chưa nối vào đâu, kit dựng lại trong series dưới tên trung tính, bộ mới một tập). Sau khi thêm luật bộ mới phải có trên main: 23 đỏ, còn 2 cách xanh là hai giới hạn ghi ở ADR-0014. → packages/ebook-templates/tests/series-conformance.test.ts
+  - `fixed` packages/ebook-templates/tests/series-conformance-checks.ts: Lượt đầu, 20 cách sai: 9 xanh. Sau bản sửa đầu, 27 kịch bản: 2 cách đúng xanh, 22 cách sai đỏ, 3 cách còn xanh (component trong Core chưa nối vào đâu, kit dựng lại trong series dưới tên trung tính, bộ mới một tập). Sau khi thêm luật bộ mới phải có trên main: 23 đỏ, còn 2 cách xanh là hai giới hạn ghi ở ADR-0014. → packages/ebook-templates/tests/series-conformance-run.ts
   - `fixed` packages/ebook-templates/tests/architecture-guard-checks.ts: G-a viết cứng `topik/topik-2-recipe`, `korean-grammar-in-use/…`, `korean-general/book-<một chữ số>` và tiền tố `kgiu-`: bộ mới và `book-10` lọt. Nay dựng biểu thức từ thư mục và từ classPrefix. → packages/ebook-templates/tests/architecture-guard.test.ts
   - `fixed` scripts/check-structure.mjs: Không có luật nào cho CSS theo sách ở apps/web/src; thêm BK1, thử `[data-book="korean-general/book-7"]` trong index.css: đỏ. → scripts/check-structure.test.mjs
   - `not_applicable` packages/ebook-templates/src/core: Component riêng của một sách đặt trong Core vẽ bằng class Tailwind nên không luật CSS nào bắt; đã xét: nó chỉ vẽ riêng cho một tập khi được nối, và ba đường nối đều đỏ (tập lấy giá trị từ Core, series hỏi tập nào, Core nêu tên sách). Ghi là giới hạn trong ADR-0014.
-  - `fixed` packages/ebook-templates/series-conformance.json: Khai một tập thành bộ mới một tập (tự thêm dòng classPrefix trên nhánh của sách) từng xanh. Chủ dự án chốt siết: bộ mới phải có dòng classPrefix trên main trước; test so với main đỏ khi bộ sinh ra trên nhánh. → packages/ebook-templates/tests/series-conformance.test.ts
+  - `fixed` packages/ebook-templates/series-conformance.json: Khai một tập thành bộ mới một tập (tự thêm dòng classPrefix trên nhánh của sách) từng xanh. Chủ dự án chốt siết: bộ mới phải có dòng classPrefix trên main trước; test so với main đỏ khi bộ sinh ra trên nhánh. → packages/ebook-templates/tests/series-conformance-run.ts
   - `fixed` scripts/structure-baseline.json: BK1 dùng chung cơ chế baseline của check-structure: thêm `BK1: [apps/web/src/index.css]` vào file baseline là hết đỏ. Nay BK1 không nhận baseline; thử trên repo thật: có dòng baseline vẫn đỏ. → scripts/check-structure.test.mjs
   - `fixed` packages/ebook-templates/tests/architecture-guard-checks.ts (collectPrivateStyleTokens): Lượt rà đầu bỏ sót một danh sách viết cứng nữa (`kgiu|tr|kg|topik`); tìm ra và sửa ở mục 2026-12-26-ebook-file-size-cap-covered-one-series. → packages/ebook-templates/tests/architecture-guard.test.ts
   - `not_applicable` docs/architecture/decisions/0014-ebook-series-conformance.md: Một đường còn xanh là quyết định của người, không phải lỗi của máy kiểm: dựng lại cả kit trong thư mục series dưới tên trung tính. Đã ghi vào mục giới hạn của ADR và báo chủ dự án.
 - **Phòng ngừa:**
   - `test`: Khối `adding a book (ADR-0014)` dựng một cây mã nhỏ rồi thử từng cách thêm sách: 4 cách đúng phải sạch, 20 cách sai phải có vi phạm ở đúng luật, 4 cách đặt sai chỗ phải có lỗi layout, và bộ một tập phải bật luật khi có tập thứ hai. (`packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`)
-  - `guard`: Test `adds no violation to the ones main had when this branch left it` so với cây mã của main bằng chính bộ luật hiện tại, nên baseline và exceptions của nhánh không quyết định kết quả. (`packages/ebook-templates/tests/series-conformance.test.ts`)
+  - `guard`: Test `adds no violation to the ones main had when this branch left it` so với cây mã của main bằng chính bộ luật hiện tại, nên baseline và exceptions của nhánh không quyết định kết quả. (`packages/ebook-templates/tests/series-conformance-run.ts`)
   - `guard`: Luật BK1 của check-structure (trong pnpm lint của web) cấm `[data-book=…]` kèm giá trị trong apps/web/src. (`scripts/check-structure.mjs`)
-  - `guard`: Test `starts no series that main does not know` đỏ khi một bộ sinh ra trên nhánh mà main chưa có thư mục hay dòng classPrefix của nó; mở bộ là một PR riêng do chủ dự án duyệt. (`packages/ebook-templates/tests/series-conformance.test.ts`)
+  - `guard`: Test `starts no series that main does not know` đỏ khi một bộ sinh ra trên nhánh mà main chưa có thư mục hay dòng classPrefix của nó; mở bộ là một PR riêng do chủ dự án duyệt. (`packages/ebook-templates/tests/series-conformance-run.ts`)
   - `guard`: Hook PreToolUse rule-files-merge.py buộc hộp xác nhận của chủ dự án cho lệnh merge PR và lệnh push vào main khi diff đụng file luật (series-conformance.json, tests/series-conformance*, check-structure.mjs, chính hook và settings.json); Reviewer ĐẠT không đủ. (`.claude/hooks/rule-files-merge.py`)
   - `process`: Guard mới chỉ coi là xong sau một lượt 'thử phá': liệt kê bước kế tiếp dễ nhất của người bị chặn, áp lên cây mã thật, mọi kịch bản xanh phải thành test hoặc thành giới hạn ghi trong ADR.
-- **File liên quan:** `packages/ebook-templates/tests/series-conformance-checks.ts`, `packages/ebook-templates/tests/series-conformance-rules.ts`, `packages/ebook-templates/tests/series-conformance-compare.ts`, `packages/ebook-templates/tests/series-conformance.test.ts`, `packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`, `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `packages/ebook-templates/series-conformance.json`, `scripts/check-structure.mjs`, `scripts/check-structure.test.mjs`, `.claude/hooks/rule-files-merge.py`, `.claude/hooks/test_rule_files_merge.py`, `.claude/settings.json`
+- **File liên quan:** `packages/ebook-templates/tests/series-conformance-checks.ts`, `packages/ebook-templates/tests/series-conformance-rules.ts`, `packages/ebook-templates/tests/series-conformance-compare.ts`, `packages/ebook-templates/tests/series-conformance-run.ts`, `packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`, `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `packages/ebook-templates/series-conformance.json`, `scripts/check-structure.mjs`, `scripts/check-structure.test.mjs`, `.claude/hooks/rule-files-merge.py`, `.claude/hooks/test_rule_files_merge.py`, `.claude/settings.json`
 - **Tham chiếu:** PR #76; ADR-0014
 - **Thẻ:** `ebooks`, `architecture-guard`, `series-conformance`, `baseline`, `bypass`, `rule-files`, `merge-hook`
 
@@ -6219,6 +6802,123 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Tham chiếu:** PR #76; PR #77; ADR-0014
 - **Thẻ:** `ebooks`, `series-conformance`, `false-positive`, `sejong`, `volume-name`
 
+<a id="2026-12-26-ebook-series-rule-exempted-first-volume"></a>
+### 2026-12-26-ebook-series-rule-exempted-first-volume — Luật "tập chỉ là bảng màu" miễn cho cuốn đầu của một bộ: skill ghi "từ tập thứ hai", bộ một tập vẫn để kit trong tập
+
+- **Loại:** Lỗi nghiệp vụ · nhóm `rule-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** ebooks
+- **Luật liên quan:** ADR-0014, bản đầu: luật 1–4 chỉ áp cho bộ có từ hai tập (docs/architecture/decisions/0014-ebook-series-conformance.md); Chủ dự án 2026-12-26: mọi cuốn sách theo luật, kể cả cuốn đầu tiên và duy nhất của một bộ
+- **Người dùng nói:**
+  > Skill thì đang viết là phải từ cuốn sách thứ 2 trở lên mới phải tuân theo nguyên tắc, tuy nhiên, không được như vậy. mọi cuốn
+  > sách phải tuân theo nguyên tắc, biết đâu chừng có một ngày mà sẽ phát triển cuốn sách từ cuốn đã phát triển thì sao? Không thể
+  > để cho code rơi vào tình trạng khó maintainance, mọi thứ phải tuân theo kỉ luật thép
+- **Triệu chứng:**
+  Skill ebook-production, AGENTS.md, ADR-0014, architecture.md (EB3) và book-design-guide.md đều ghi luật "tập chỉ là ba file, hình
+  vẽ ở series" chỉ áp cho bộ có từ hai tập, và dặn cuốn đầu của một bộ "viết độc lập trong volumes/, chưa tạo src/series/". Guard bỏ
+  qua bộ một tập. Trên main: bộ topik để 15 file kit và model cùng 245 khai báo CSS vẽ hình trong tập, chưa có thư mục series; bộ
+  sejong để phần dựng kit và hai dòng import phông trong tập. Một bộ mới có thể đặt cả kit vào tập đầu tiên mà gate vẫn xanh.
+- **Nguyên nhân trực tiếp:**
+  collectSeriesConformance có dòng `if (!multiVolumeSeries.includes(name)) continue` trước luật 1–4, nên bộ có một tập không bao giờ
+  bị bốn luật đó xét. Có hẳn một ca thử khẳng định điều này là đúng ("accepts a new one-volume series with its kit in the volume").
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. ADR-0014 bản đầu giữ nguyên quy tắc có sẵn của EB3 "Tập 1 viết độc lập, chưa tạo src/series/" (chống trừu tượng hoá sớm) và chỉ bật luật 1–4 khi bộ có tập thứ hai.
+  2. Luật được thiết kế quanh sự cố vừa xảy ra (PR 74: tập thứ tư của một bộ đã có series), nên ca "cuốn đầu của một bộ" được coi là ngoài phạm vi, dù lời yêu cầu của chủ dự án là "trong một bộ sách, bắt buộc phải tuân thủ quy luật" và không nêu ngưỡng nào.
+  3. Khi trình ADR để duyệt, ngưỡng "từ hai tập" nằm trong câu dẫn của bảng luật, không được tách thành một quyết định riêng kèm hệ quả cụ thể (topik và mọi bộ mới được để kit trong tập).
+  4. Quy trình: khi một luật mới thừa hưởng một miễn trừ từ tài liệu cũ, không có bước liệt kê "ai được miễn, vì sao, mã nào đang rơi vào đó" để chủ dự án duyệt từng miễn trừ.
+- **Nguyên nhân gốc:**
+  Một miễn trừ thừa hưởng từ tài liệu cũ đi vào luật mới mà không được nêu thành quyết định cần duyệt; guard và test rồi làm đúng
+  theo miễn trừ đó.
+- **Cách sửa:**
+  Guard không còn bỏ qua bộ một tập (series-conformance-checks.ts); ca thử đổi chiều: kit trong tập duy nhất bị cả bốn luật 1–4 bắt,
+  bộ mới được nhận khi kit ở series và tập là ba file. Phần dựng kit và phần nạp phông của sejong chuyển lên src/series/sejong/
+  (commit riêng; bản build trước và sau giống nhau từng byte ở 1.058 file CSS và phông). Kit của topik chuyển lên
+  src/series/topik/ trong cùng nhánh, sáu commit refactor: 11 file chuyển nguyên, ba file trên 300 dòng tách lúc chuyển (kit.tsx,
+  ranking-table.tsx, recipe.css), bảng token không ai import và bảy token bảng màu không ai đọc bị xoá, 158 selector đổi sang
+  [data-book^="topik/"]. Sửa AGENTS.md, hai bản skill ebook-production, architecture.md, book-design-guide.md, lessons-learned.md, ADR-0014 (mục
+  "Sửa đổi") và mục lục ADR.
+- **Phát hiện thế nào:**
+  Chủ dự án đọc skill ebook-production sau khi PR 76 vào main và báo trong phiên. Đo lại bằng guard sau khi bỏ miễn trừ: topik 15
+  file ngoài ba file, 245 khai báo CSS, 15 import, 22 token; sejong 1 file, 3 import, 6 token.
+- **Vì sao lọt qua các kiểm tra:**
+  Mọi kiểm tra đều làm theo ADR nên đều xanh: guard có ca thử khẳng định bộ một tập được để kit trong tập. Đợt thử phá 27 kịch bản
+  chỉ thử cách thêm sách vào bộ đã có và cách né bằng "bộ mới"; "bộ mới thật, kit trong tập" được xếp vào cách đúng. Lúc duyệt, chủ
+  dự án đọc bảng luật, còn ngưỡng nằm ở câu dẫn phía trên bảng.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi bộ sách. Nhánh đang làm dở mà thêm gì ngoài ba file vào volumes/topik/topik-2-recipe/ hoặc volumes/sejong/1/ sẽ đỏ ở gate sau khi gộp main; nhánh đang sửa file trong volumes/topik/topik-2-recipe/kit hay model sẽ xung đột khi gộp, vì file đã sang src/series/topik/ (lúc chuyển không có PR nào đang mở). Bộ nhiều tập không đổi: số baseline của korean-general và korean-grammar-in-use giữ nguyên.
+  - Đã kiểm: Ca thử trên cây mã dựng riêng; thử phá trên cây mã thật (thêm thuộc tính vẽ vào palette của sejong/1, thêm file kit vào topik-2-recipe: đỏ ở cả phép so baseline và phép so main; hoàn nguyên: xanh); toàn bộ test của package (102 file, 1.237 test); build web trước và sau khi chuyển kit sejong so mã băm từng file CSS, phông và chunk JS của sejong/1. Kit topik: build web trước và sau cùng 1.515 file, 1.512 file giống nội dung khi không tính tên băm, CSS của tập giống từng ký tự sau khi quy hai dạng selector theo sách về một và bỏ 15 khai báo của bảy token đã xoá, thứ tự nạp các file CSS của tập trong danh sách preload giữ nguyên; trang showcase của TOPIK trong Chromium (360 và 1440 px, sáng và tối, 2.920 phần tử mỗi cấu hình) giữ nguyên thuộc tính, khung và computed style của mọi phần tử, trừ bảy custom property đã xoá; cố ý gỡ một khai báo CSS thì phép so báo 48 chỗ khác; thử phá ở trạng thái cuối (thêm một file vào tập, thêm một selector nhắm riêng một tập vào CSS của series): đỏ, gỡ ra: xanh. (`packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n -i "từ hai tập|bộ một tập|tập thứ hai|viết độc lập|chưa tạo .src/series|one-volume|multi-volume" AGENTS.md docs/architecture docs/product/features/ebooks .claude/skills .agents/skills (mọi nơi ghi ngưỡng); rg -n "continue$|\.skipIf|length (>|<|>=|===) \d" packages/ebook-templates/tests/series-conformance*.ts (mọi chỗ guard bỏ qua theo điều kiện); rg -n "startsWith\('src/" packages/ebook-templates/tests/architecture-guard.test.ts (luật chỉ phủ một phần cây mã).`
+  - `fixed` packages/ebook-templates/tests/series-conformance-checks.ts (bỏ qua bộ một tập trước luật 1–4): Chỗ duy nhất trong guard bộ sách miễn luật theo số tập. Các `continue` còn lại là lọc dữ liệu (không phải file của tập, khai báo token, import được phép). → packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
+  - `fixed` AGENTS.md, .claude và .agents skills/ebook-production, architecture.md (EB3 Cấp 2 và Cấp 3), book-design-guide.md §3.2 và §3.3, lessons-learned.md, ADR-0014, mục lục ADR: Mọi câu "từ hai tập", "tập 1 viết độc lập", "chuyển kit khi có cuốn thứ hai" đã viết lại; rg sau khi sửa chỉ còn câu luật mới và phần kể lại quy tắc cũ (ADR, architecture.md, book-design-guide.md, lessons-learned.md).
+  - `fixed` packages/ebook-templates/src/volumes/sejong/1 (kit/kit.tsx và import phông trong tập): Chuyển lên src/series/sejong/kit.tsx và fonts.ts. Còn 6 token trong bảng màu chưa có nơi đọc, giữ trong baseline vì bộ đang được dựng tiếp. → packages/ebook-templates/tests/series-conformance-run.ts
+  - `fixed` packages/ebook-templates/src/volumes/topik/topik-2-recipe (15 file kit và model trong tập, chưa có src/series/topik/): Chủ dự án yêu cầu chuyển trước khi mở PR. Kit nay ở src/series/topik/, tập còn ba file; baseline của bộ về 0 ở luật 1, 2, 3, 5, 6. Luật 4 còn 13 token: 10 token biểu đồ Core đọc bằng tên ghép lúc chạy (guard không thấy) và 3 token chỉ có test đọc. → packages/ebook-templates/tests/series-conformance-run.ts
+  - `not_applicable` packages/ebook-templates/tests/series-conformance-run.ts (ba phép so với main bị bỏ qua khi không có git hoặc origin/main; lúc ghi mục này là ba test skipIf trong series-conformance.test.ts): Miễn theo môi trường chạy, không theo sách; đã ghi ở mục giới hạn của ADR-0014. Từ ADR-0016 lệnh guard in tên từng phép bị bỏ qua (dòng bắt đầu bằng dấu chấm than).
+  - `follow_up` packages/ebook-templates/tests/architecture-guard.test.ts (G-c chỉ đo cỡ file ở core/blocks, core/strategies và vài thư mục viết tay): Cùng dạng "luật có phạm vi hẹp hơn lời luật": 10 file Core trên 300 dòng chưa có mức. Đã có mục theo dõi riêng. → docs/defects/2026-12-26-ebook-file-size-cap-covered-one-series.yaml
+- **Phòng ngừa:**
+  - `test`: Ca `holds the only volume of a series to the volume rules: no series waits for a second volume to move its kit`: kit trong tập duy nhất của một bộ bị bốn luật volume-files, volume-css-tokens-only, volume-imports, volume-token-table bắt. (`packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`)
+  - `guard`: Guard bộ sách xét mọi bộ dưới src/volumes/ bất kể số tập; baseline của topik và sejong chỉ được giảm, và phép so với main đỏ khi tổng của bộ tăng. (`packages/ebook-templates/tests/series-conformance-checks.ts`)
+  - `process`: ADR đặt luật phải có một đoạn riêng liệt kê mọi miễn trừ (ai được miễn, vì sao, mã nào đang rơi vào đó) để chủ dự án duyệt từng cái; miễn trừ thừa hưởng từ tài liệu cũ không được coi là đã duyệt. (`docs/architecture/decisions/0014-ebook-series-conformance.md`)
+- **File liên quan:** `packages/ebook-templates/tests/series-conformance-checks.ts`, `packages/ebook-templates/tests/series-conformance-rules.ts`, `packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts`, `packages/ebook-templates/tests/series-conformance-run.ts`, `packages/ebook-templates/series-conformance.json`, `packages/ebook-templates/src/series/sejong/kit.tsx`, `packages/ebook-templates/src/series/sejong/fonts.ts`, `packages/ebook-templates/src/volumes/sejong/1/index.ts`, `packages/ebook-templates/src/series/topik/kit.tsx`, `packages/ebook-templates/src/series/topik/styles/series.css`, `packages/ebook-templates/src/volumes/topik/topik-2-recipe/index.ts`, `packages/ebook-templates/src/volumes/topik/topik-2-recipe/styles/palette.css`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `.claude/skills/ebook-production/SKILL.md`, `.agents/skills/ebook-production/SKILL.md`, `AGENTS.md`, `docs/architecture/decisions/0014-ebook-series-conformance.md`, `docs/product/features/ebooks/architecture.md`, `docs/product/features/ebooks/book-design-guide.md`
+- **Tham chiếu:** PR #76; ADR-0014
+- **Thẻ:** `ebooks`, `series-conformance`, `first-volume`, `one-volume-series`, `rule-exemption`, `topik`, `sejong`
+
+<a id="2026-12-26-ebook-split-file-left-doc-line-refs-stale"></a>
+### 2026-12-26-ebook-split-file-left-doc-line-refs-stale — Tài liệu và skill ebook dẫn `content-blocks.tsx:1244–1249` và `blocks.ts:21-25`: dòng đã lệch từ trước trên main, rồi lần tách file Core dời hẳn đoạn mã sang file khác mà ba tài liệu vẫn trỏ chỗ cũ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks, process
+- **Triệu chứng:**
+  Ba tài liệu mà agent số hoá sách làm theo (`docs/product/features/ebooks/digitization-rules.md`, `content-schema.md` và skill
+  `ebook-production`) chỉ nhánh khoá lời thoại nghe của Core ở `core/blocks/content-blocks.tsx:1244–1249`. Trên `main` file đó có
+  1.163 dòng và đoạn mã nằm ở dòng 1148; sau commit `3039f62` (tách file) file còn 150 dòng và đoạn mã ở
+  `core/blocks/content/custom.tsx`. Tài liệu thiết kế `ebook-study-guide-annotations-design.md` dẫn `exerciseItemSourceFields` ở
+  `core/schema/blocks.ts:21-25`; trên `main` hai dòng đó là `blockBaseSchema`, sau khi tách thì symbol nằm ở
+  `core/schema/blocks/base.ts:38`. Người đọc mở đúng chỗ được dẫn thì không thấy luật chống lộ lời thoại mà tài liệu đang nói tới.
+- **Nguyên nhân trực tiếp:**
+  Số dòng được chép vào tài liệu ngày 2026-12-23 (commit `3d8c3f1`) và không ai sửa khi file đổi. Lần tách file ở commit `3039f62`
+  dời đoạn mã sang `core/blocks/content/custom.tsx` và `core/schema/blocks/base.ts` nhưng giữ lại hai file cũ làm cửa, nên lượt
+  `rg` tên file cũ vẫn thấy file tồn tại và không báo gì.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao tài liệu trỏ sai chỗ: tham chiếu là `file:dòng`, một dạng lệch ngay khi có ai thêm hay bớt dòng phía trên, và ở đây file bị tách hẳn.
+  2. Vì sao lần tách file không sửa: phép soát của bước tách chỉ tìm tên file bị xoá hay đổi tên; hai file cũ còn nguyên tên (làm cửa xuất lại), nên không lọt vào phép soát. Lời dặn của mục sổ lỗi trước (`rg` đường dẫn cũ trong cùng commit) chỉ nói tới file bị xoá hoặc đổi tên.
+  3. Vì sao không máy nào bắt: guard duy nhất về đường dẫn là `defect_log check`, chỉ đọc `ref` của sổ lỗi. Không phép kiểm nào đọc đường dẫn nguồn trong `docs/product/features/ebooks`, `docs/architecture/ebook-*.md` hay skill, dù đó là các file agent làm theo từng chữ.
+  4. Vì sao điều đó đáng kể: tài liệu là nguồn sự thật của quy trình số hoá, nên một tham chiếu sai trong luật chống lộ đáp án khiến người kiểm không tìm được nhánh mã phải đối chiếu; tính đúng của nó lại chỉ dựa vào việc có người nhớ soát.
+- **Nguyên nhân gốc:**
+  Đường dẫn nguồn (kèm số dòng) trong tài liệu sống của ebook không có máy kiểm nào đọc; phép soát bằng tay chỉ nhắm vào file bị xoá
+  hay đổi tên, nên việc tách một file mà giữ tên cũ làm cửa đi qua mà không ai nhìn lại các tham chiếu dòng.
+- **Cách sửa:**
+  Bốn tham chiếu sửa về chỗ hiện tại: `core/blocks/content/custom.tsx:60–64` (ba tài liệu) và `core/schema/blocks/base.ts:38`.
+  Thêm `packages/ebook-templates/tests/docs-source-paths.test.ts`: đọc mọi đường dẫn `core/…`, `series/…`, `volumes/…` viết trong
+  dấu backtick ở tài liệu ebook, tài liệu thiết kế `ebook-*.md`, skill `ebook-production` và README của pipeline (93 tham chiếu trên
+  21 file lúc ghi), đỏ khi file không còn hoặc số dòng được dẫn vượt quá cuối file.
+- **Phát hiện thế nào:**
+  Khi cập nhật tài liệu cho bước gỡ tên TOPIK khỏi Core, chạy `rg` tên hằng cũ trên `docs` và `.claude/skills` thì thấy ba dòng còn
+  dẫn `content-blocks.tsx:1244–1249`. So với `git show defaf01:…/content-blocks.tsx | wc -l` (1.163) mới biết tham chiếu đã vượt quá
+  cuối file từ trước khi tách.
+- **Vì sao lọt qua các kiểm tra:**
+  Không tới người dùng: tài liệu nội bộ. Bỏ lọt qua ba commit của nhánh vì bước kiểm của mỗi commit là tsc, oxlint, guard và vitest
+  của package, không lệnh nào đọc tài liệu; guard của mục sổ lỗi trước chỉ phủ `ref` trong `docs/defects`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ chữ trong bốn tài liệu và một file test mới của package; test đọc file bằng fs, không đụng mã sản phẩm.
+  - Đã kiểm: Test mới xanh trên cây hiện tại (3 ca); viết lại `content-blocks.tsx:1244–1249` và một file không tồn tại vào skill thì 2 ca đỏ, trả lại thì xanh. node scripts/check-structure.mjs xanh.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `python3 scratch: quét regex `((packages/ebook-templates/)?(src/)?(core|series|volumes)/….(ts|tsx|css))(:N(–M)?)?` trong dấu backtick trên docs/product/features/ebooks/*.md, docs/architecture/ebook-*.md, .claude/skills/ebook-production/SKILL.md, tools/ebook-pipeline/README.md, AGENTS.md, apps/web/src/features/ebooks/AGENTS.md; với mỗi kết quả kiểm file tồn tại và dòng cuối ≤ số dòng của file`
+  - `fixed` docs/product/features/ebooks (7 file), docs/architecture/ebook-core-strategy-design.md, docs/architecture/ebook-study-guide-annotations-design.md, .claude/skills/ebook-production/SKILL.md: 93 tham chiếu, sau khi sửa bốn chỗ trên: 0 file không còn, 0 dòng vượt cuối file. Test mới giữ con số này.
+  - `not_applicable` AGENTS.md: Một kết quả, `core/media-types.ts`, là file của Edge Function media (`supabase/functions/media/core/`), không phải của gói ebook; file đó tồn tại.
+  - `not_applicable` docs/architecture/decisions/0011, 0014, 0015, 0016: Bản ghi quyết định kể lại trạng thái lúc ghi (ví dụ `core/schema/blocks.ts`, 2.126 dòng); không sửa lịch sử, và test mới cố ý bỏ thư mục decisions ra ngoài.
+  - `not_applicable` tham chiếu dòng còn trong file nhưng không còn đúng đoạn mã (file không bị tách, chỉ thêm bớt dòng): Máy chỉ bắt được dòng vượt cuối file, không biết dòng được dẫn còn là đoạn mã đó hay không. Bốn tham chiếu có số dòng đang có trong tài liệu đã được mở ra đối chiếu bằng tay trong lần sửa này; giới hạn này ghi ở phần prevention.
+- **Phòng ngừa:**
+  - `test`: Tài liệu sống của ebook dẫn tới file nguồn không còn, hoặc dẫn một dòng vượt quá cuối file, thì test của package đỏ. Chạy trong `pnpm --filter @memox/ebook-templates run test` và vùng ebook-templates của gate, tức là đúng lúc một thay đổi dời hay tách file của package. (`packages/ebook-templates/tests/docs-source-paths.test.ts`)
+  - `convention`: Tài liệu dẫn mã bằng tên file kèm tên symbol (`isAfterCheckBlock` trong `core/blocks/content/custom.tsx`); số dòng chỉ thêm khi thật cần, vì máy chỉ bắt được số dòng vượt cuối file chứ không bắt được số dòng lệch trong file.
+  - `process`: Tách một file mà giữ tên cũ làm cửa: `rg` cả tên file cũ kèm dấu hai chấm (`tên-file.tsx:`) và tên các symbol đã dời trên docs, .claude, tools, không chỉ tìm file bị xoá.
+- **File liên quan:** `docs/product/features/ebooks/digitization-rules.md`, `docs/product/features/ebooks/content-schema.md`, `docs/architecture/ebook-study-guide-annotations-design.md`, `.claude/skills/ebook-production/SKILL.md`, `packages/ebook-templates/tests/docs-source-paths.test.ts`
+- **Tham chiếu:** commit 3039f62; commit 3d8c3f1
+- **Thẻ:** `ebooks`, `docs`, `stale-path`, `line-reference`, `file-split`
+
 <a id="2026-12-26-ebook-volume-kit-outside-series-passed-gate"></a>
 ### 2026-12-26-ebook-volume-kit-outside-series-passed-gate — Một tập của bộ nhiều tập dựng kit riêng 8.853 dòng (PR #74) mà gate xanh: không luật nào giữ tập theo bộ sách
 
@@ -6262,7 +6962,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   dòng trông giống một PR tính năng bình thường.
 - **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
   - Ảnh hưởng: Bước ebook-templates-test của gate cho mọi PR đụng packages/ebook-templates/. Không đổi code chạy trong app; file đã xoá không có nơi import.
-  - Đã kiểm: series-conformance.test.ts và architecture-guard.test.ts xanh; typecheck, lint và toàn bộ test của @memox/ebook-templates xanh; chạy guard trên cây mã của #74 thì đỏ ở 146 đường dẫn. (`packages/ebook-templates/tests/series-conformance.test.ts`)
+  - Đã kiểm: series-conformance.test.ts và architecture-guard.test.ts xanh; typecheck, lint và toàn bộ test của @memox/ebook-templates xanh; chạy guard trên cây mã của #74 thì đỏ ở 146 đường dẫn. (`packages/ebook-templates/tests/series-conformance-run.ts`)
 - **Kiểm tra chỗ tương tự (横展開):**
   - Truy vấn: `pnpm --filter @memox/ebook-templates exec vitest run tests/series-conformance.test.ts (quét mọi bộ dưới src/volumes và src/series; số theo từng file ở packages/ebook-templates/series-conformance.json)`
   - `follow_up` packages/ebook-templates/src/volumes/korean-grammar-in-use: Ba tập dựng trước luật: 4 file kit nằm trong tập, 262 khai báo CSS ngoài token, 19 import package hoặc lời gọi defineEbookKit, 30 token lệch bảng. Ghi vào baseline, chỉ được giảm; chưa có kế hoạch dọn. → packages/ebook-templates/series-conformance.json
@@ -6270,9 +6970,9 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `fixed` packages/ebook-templates/src/volumes/korean-general/book-1/model/tokens.ts: File hằng token không nơi nào import; đã xoá. Sáu tập và series của bộ này ở mức 0 cho cả sáu luật.
   - `not_applicable` packages/ebook-templates/src/volumes/topik/topik-2-recipe: Bộ một tập, kit viết trong tập là đúng luật; guard đã quét và chỉ áp luật tên (0 vi phạm). Luật 1–4 bật khi bộ có tập thứ hai.
 - **Phòng ngừa:**
-  - `guard`: series-conformance.test.ts chạy trong pnpm gate: sáu luật, mỗi luật có ca vi phạm cố ý, một ca tái hiện kit của #74 (cả khi dời kit đó vào series), baseline chỉ được giảm, ngoại lệ phải có ADR tồn tại, và một test giữ bộ Tiếng Hàn tổng hợp ở mức 0. (`packages/ebook-templates/tests/series-conformance.test.ts`)
+  - `guard`: Guard của bộ sách chạy trong pnpm gate (từ ADR-0016 là lệnh `pnpm --filter @memox/ebook-templates run guard` trong lint của package; lúc ghi mục này là series-conformance.test.ts): sáu luật, mỗi luật có ca vi phạm cố ý, một ca tái hiện kit của #74 (cả khi dời kit đó vào series), baseline chỉ được giảm, ngoại lệ phải có ADR tồn tại, và bộ Tiếng Hàn tổng hợp giữ ở mức 0. (`packages/ebook-templates/tests/series-conformance-run.ts`)
   - `convention`: ADR-0014 định nghĩa tập được chứa gì và ba đường cho một tập cần khác đi (token, biến thể ở series, ngoại lệ có ADR do chủ dự án duyệt); EB3, sổ tay thiết kế, skill ebook-production và AGENTS.md dẫn tới nó. (`docs/architecture/decisions/0014-ebook-series-conformance.md`)
-- **File liên quan:** `packages/ebook-templates/tests/series-conformance.test.ts`, `packages/ebook-templates/tests/series-conformance-checks.ts`, `packages/ebook-templates/series-conformance.json`, `packages/ebook-templates/src/volumes/korean-general`, `packages/ebook-templates/src/volumes/korean-grammar-in-use`, `packages/ebook-templates/src/series/korean-grammar-in-use`, `docs/architecture/decisions/0014-ebook-series-conformance.md`, `docs/product/features/ebooks/architecture.md`
+- **File liên quan:** `packages/ebook-templates/tests/series-conformance-run.ts`, `packages/ebook-templates/tests/series-conformance-checks.ts`, `packages/ebook-templates/series-conformance.json`, `packages/ebook-templates/src/volumes/korean-general`, `packages/ebook-templates/src/volumes/korean-grammar-in-use`, `packages/ebook-templates/src/series/korean-grammar-in-use`, `docs/architecture/decisions/0014-ebook-series-conformance.md`, `docs/product/features/ebooks/architecture.md`
 - **Tham chiếu:** PR #74; PR #75; PR #61; ADR-0014
 - **Thẻ:** `ebooks`, `series-conformance`, `architecture-guard`, `korean-general`, `volume-kit`
 
@@ -6591,6 +7291,60 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Dòng báo của Guess đứng chỗ nút quên. (`apps/web/src/features/study/ui/guess-game.test.tsx`)
 - **File liên quan:** `apps/web/src/features/study/ui/recall-game.tsx`, `apps/web/src/features/study/ui/match-game.tsx`, `apps/web/src/features/study/ui/guess-game.tsx`, `apps/web/src/features/study/ui/fill-game.tsx`, `apps/web/src/features/study/ui/game-card.tsx`, `apps/web/src/features/study/ui/session-frame.tsx`, `apps/web/src/shared/ui/objects/study-card.tsx`
 - **Thẻ:** `fold`, `small-phone`, `layout-shift`, `games`
+
+<a id="2026-12-26-web-entry-needs-ebook-volume-chunk-outside-precache"></a>
+### 2026-12-26-web-entry-needs-ebook-volume-chunk-outside-precache — Chunk khởi động của app web nạp tĩnh chunk `ebook-vol-korean-general-book-1` (335 KB, chứa zod), và service worker không precache chunk đó
+
+- **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** shell, ebooks, pwa
+- **Triệu chứng:**
+  Trong bản build production, `index.html` nạp `index-*.js`; đi theo các `import` tĩnh từ đó ra 85 chunk, trong đó có
+  `ebook-vol-korean-general-book-1-*.js` (335 KB trên `main` `defaf01`, 333 KB trên nhánh `claude/focused-cerf-p17ky6`). Chunk này
+  chứa zod (`ZodError`, `invalid_type`) và chuỗi của Core ebook, và được `auth-context-*.js`, `class-rpc-*.js`, các chunk của khu thi
+  nạp tĩnh. Tên chunk khớp `EBOOK_VOLUME_CHUNKS` (`**/assets/ebook-vol-*.{js,css}`) nên nằm trong `globIgnores` của workbox
+  (`apps/web/vite.config.ts:125`): `sw.js` không có tên file này trong danh sách precache. Chưa đo trên trình duyệt: lần mở offline
+  đầu tiên sau khi cài có khởi động được không, và chunk này làm chậm lần tải đầu bao nhiêu.
+- **Phát hiện thế nào:**
+  Khi đo ảnh hưởng của cửa `./schema` mới lên bundle (build production ba lần: `main`, nhánh có cửa, nhánh không có cửa), script đọc
+  `import` tĩnh của từng chunk trong `assets/` và tìm tên chunk trong `sw.js`. Cả ba bản build cho cùng kết quả: 85 chunk khởi
+  động, một chunk `ebook-vol-…` trong số đó, không precache. Vậy đây là trạng thái có sẵn trên `main`, không do nhánh gây ra.
+- **Phòng ngừa:**
+  - `process`: Mục còn mở: chưa có máy chặn. Việc tiếp theo là đo offline trên trình duyệt thật rồi quyết cách sửa; cách chặn dự kiến là một test trên bản build production: không file nào trong các chunk mà `index.html` nạp tĩnh khớp `globIgnores` của workbox.
+- **File liên quan:** `apps/web/vite.config.ts`
+- **Thẻ:** `pwa`, `precache`, `chunk`, `offline`, `ebooks`, `zod`
+
+<a id="2026-12-26-web-structure-check-misses-computed-imports"></a>
+### 2026-12-26-web-structure-check-misses-computed-imports — Máy kiểm cấu trúc của web (check-structure) không thấy import() có đích tính toán và import.meta.glob
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** tooling
+- **Triệu chứng:**
+  Ba file thử đặt ở `apps/web/src/features/decks/domain/`, cùng kéo code của `features/admin` (luật I3 cấm business module
+  import `features/admin` bằng bất kỳ đường nào):
+  - `import('../../admin/index.ts')`: `node scripts/check-structure.mjs` báo 1 vi phạm;
+  - ``import(`../../admin/screens/${name}.tsx`)``: không báo;
+  - `import.meta.glob('../../admin/**/*.tsx')`: không báo.
+  `rg` trên `apps/web/src` cho 0 kết quả với hai dạng sau, nên hiện chưa có vi phạm thật trong code; lỗ nằm ở máy kiểm.
+- **Nguyên nhân trực tiếp:**
+  `moduleImports` của `scripts/check-structure.mjs` chỉ đọc import có đích là một chuỗi thường; import có đích tính toán và
+  `import.meta.glob` (Vite) không nằm trong kết quả nên các luật I1, I2, I3 không xét.
+- **Phát hiện thế nào:**
+  Tìm chỗ tương tự (横展開) của mục 2026-12-26-ebook-guard-passes-imports-it-cannot-read: cùng ba phép thử chạy trên máy kiểm của
+  web, rồi xoá ba file thử.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chưa đổi gì.
+  - Đã kiểm: Chưa sửa.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Cùng phép thử ở mục 2026-12-26-ebook-guard-passes-imports-it-cannot-read`
+  - Kết luận: Mục này là chỗ tương tự còn mở của mục trên; phần còn lại đã ghi ở đó.
+- **Phòng ngừa:**
+  - `guard`: Việc cần làm: check-structure từ chối import() có đích tính toán và import.meta.glob trong apps/web/src (hoặc chỉ nhận ở một danh sách file đã duyệt), kèm ca thử trong scripts/check-structure.test.mjs và cập nhật skill folder-architecture. scripts/check-structure.mjs là file luật: merge cần chủ dự án đồng ý.
+- **File liên quan:** `scripts/check-structure.mjs`
+- **Thẻ:** `tooling`, `check-structure`, `imports`
 
 <a id="2026-12-26-week-strip-numbers-fail-contract"></a>
 ### 2026-12-26-week-strip-numbers-fail-contract — Tách dải tuần sang file mới làm test ui-choice-lists đỏ vì hằng số WEEKDAYS

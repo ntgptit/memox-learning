@@ -49,7 +49,7 @@ export function renderExtendedArtifactVariant({
               const translated = tr(translationKey.line(line.lineId))
               return (
                 <div key={line.lineId} className="eb-artifact-sms-bubble flex max-w-[92%] flex-col gap-1 self-start rounded-2xl rounded-tl-sm border px-3.5 py-2.5 shadow-2xs">
-                  <p className="min-w-0 whitespace-pre-line break-words text-pretty text-sm leading-relaxed">{renderInlineEmphasis(line.text)}</p>
+                  <p data-artifact-line-text="" className="min-w-0 whitespace-pre-line break-words text-pretty text-sm leading-relaxed">{renderInlineEmphasis(line.text)}</p>
                   {translated ? <p className="eb-muted-ink min-w-0 whitespace-pre-line break-words text-pretty text-sm">{renderInlineEmphasis(translated)}</p> : null}
                 </div>
               )

@@ -45,18 +45,18 @@ regression:
   risk: medium
   affected: "Mọi thay đổi dưới src/series và src/volumes của packages/ebook-templates: 8 file đang trên 300 dòng không được dài thêm (nhánh đang làm dở thêm dòng vào các file đó sẽ đỏ ở gate sau khi gộp main, phải tách file trước); file mới phải vừa 300 dòng. G-a: tập thuộc tính riêng thu được trên cây mã thật không đổi (26 trước, 26 sau)."
   verified: "Trên cây mã thật: thêm 2 dòng vào series/korean-general/kit.tsx thì đỏ, file mới 301 dòng trong series thì đỏ, trả lại thì xanh; hai test trên cây mã dựng riêng; toàn bộ test của @memox/ebook-templates."
-  ref: packages/ebook-templates/tests/series-conformance.test.ts
+  ref: packages/ebook-templates/tests/series-conformance-run.ts
 similar:
   query: "node: đếm dòng mọi file .css/.ts/.tsx dưới packages/ebook-templates/src, đánh dấu file khớp bộ lọc G-c; rg -n \"korean-grammar-in-use|korean-general|topik\" packages/ebook-templates/tests/*guard*.ts packages/ebook-templates/tests/series-conformance*.ts (guard nào lấy phạm vi bằng tên bộ); wc -l trên các file luật."
   results:
     - where: packages/ebook-templates/src/series
       action: fixed
       note: "2 file trên 300 dòng (kit.tsx 463, hangeul-strokes.tsx 362), trước đây không luật nào đo. Luật 9 giữ ở số dòng hiện có."
-      ref: packages/ebook-templates/tests/series-conformance.test.ts
+      ref: packages/ebook-templates/tests/series-conformance-run.ts
     - where: packages/ebook-templates/src/volumes
       action: fixed
       note: "6 file trên 300 dòng (TOPIK 679, 487, 331; KGIU 465, 317, 302). Luật 9 giữ ở số dòng hiện có; kit của TOPIK chuyển lên series thì phải tách vì đường dẫn mới không thừa kế mức."
-      ref: packages/ebook-templates/tests/series-conformance.test.ts
+      ref: packages/ebook-templates/tests/series-conformance-run.ts
     - where: packages/ebook-templates/tests/architecture-guard-checks.ts
       action: fixed
       note: "`collectPrivateStyleTokens` chỉ thu `[data-(kgiu|tr|kg|topik)-…]`: Core nêu thuộc tính riêng của một bộ thêm sau thì G-a không thấy. Nay dựng từ classPrefix và tên thư mục; có test với bộ `yonsei`."
@@ -75,7 +75,7 @@ similar:
 prevention:
   - type: guard
     what: "Test `lets no file of a series or a volume grow past 300 lines…` so số dòng mọi file code và CSS của series và tập với cây mã của main; không có bảng số trên nhánh."
-    ref: packages/ebook-templates/tests/series-conformance.test.ts
+    ref: packages/ebook-templates/tests/series-conformance-run.ts
   - type: test
     what: "Hai ca trên cây mã dựng riêng: mức 300 và mức thừa kế từ main; chỉ đo file của sách, không đo Core. Một ca G-a với bộ thêm sau (`yonsei`, tiền tố `ys-`)."
     ref: packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
@@ -85,7 +85,7 @@ files:
   - packages/ebook-templates/tests/series-conformance-checks.ts
   - packages/ebook-templates/tests/series-conformance-compare.ts
   - packages/ebook-templates/tests/series-conformance-rules.ts
-  - packages/ebook-templates/tests/series-conformance.test.ts
+  - packages/ebook-templates/tests/series-conformance-run.ts
   - packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
   - packages/ebook-templates/tests/architecture-guard-checks.ts
   - packages/ebook-templates/tests/architecture-guard.test.ts

@@ -113,7 +113,7 @@ describe('Books 4–6 UI kit (WBS-EBK-V456-03)', () => {
   })
 
   it('paints the opener frame with the opener band and falls back to the banner for books 1–3', () => {
-    const series = readFileSync(join(pkgRoot, 'src/series/korean-general/series.css'), 'utf8')
+    const series = readFileSync(join(pkgRoot, 'src/series/korean-general/styles/series.css'), 'utf8')
     expect(series).toMatch(/\.kg-opener-shell\s*\{\s*background-color:\s*var\(--eb-opener-band,\s*var\(--eb-banner\)\);/)
     for (const book of ['book-1', 'book-2', 'book-3']) {
       expect(readVolumePalette(`korean-general/${book}`)).not.toContain('--eb-opener-band')

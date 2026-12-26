@@ -1,0 +1,94 @@
+id: 2026-12-26-ebook-guard-read-one-spelling-of-an-import
+analysis_version: 2
+title: "Import viết dạng thư mục ('../../sejong', không ghi index.ts) đi qua luật hướng import của Core và của bộ; hai luật pattern mới cũng chỉ đọc một cách viết"
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: verification-gap
+pattern: evidence-misleading
+recurrence_of: 2026-12-26-ebook-guard-passes-imports-it-cannot-read
+symptom: |
+  Trên cây mã thật của `packages/ebook-templates`, typecheck, oxlint và lệnh guard đều xanh với:
+  - `src/core/kit/probe.ts` có `import '../../volumes/topik/topik-2-recipe'` (Core import thẳng một tập);
+  - `src/series/topik/ui/probe.tsx` có `import '../../sejong'` (bộ này import bộ khác).
+  `moduleResolution: bundler` phân giải thư mục thành `index.ts` của nó, nên cả hai import biên dịch và đóng gói được. Lỗ này có
+  cả trên `main` (luật `layer-imports` của ADR-0011).
+  Hai luật pattern viết trong chính đợt này (chưa push) có cùng kiểu hở: `export { lockOnCheckBehavior } from '../renderer'` trong
+  Core đi qua `core-strategy-from-kit`; `{ itemId, ['status']: … }` và `{ itemId, get status() { … } }` đi qua
+  `grade-only-in-grading`.
+detection: |
+  Tự review bản diff cuối của đợt: `checkCoreStrategySource` so đích với đúng chuỗi `src/core/renderer/index.ts`, và
+  `checkGradeMinting` chỉ đọc tên khoá viết dạng định danh. Từ đó đặt câu hỏi cho các luật cũ và chạy sáu phép import dạng thư mục
+  qua lệnh guard: bốn phép đỏ (registry → tập, tập → tập, tập → bộ khác, Core → cửa của package sau khi sửa luật mới), hai phép
+  xanh (Core → tập, bộ → bộ).
+direct_cause: |
+  `layerOf` (`tests/architecture-guard-scan.ts`) nhận ra một bộ hay một tập bằng mẫu `^src/series/<bộ>/` và
+  `^src/volumes/<bộ>/<tập>/`, có dấu gạch chéo cuối. Import gọi tên thư mục phân giải thành `src/series/<bộ>`, không có gạch
+  chéo, nên rơi vào tầng `other`, tầng không có luật nào. Ở hai luật pattern: cửa của package được so bằng đường dẫn file chính xác,
+  và khoá của object chỉ được đọc khi viết dạng định danh.
+why_chain:
+  - "Luật so đường dẫn đã phân giải với mẫu của một file nằm trong thư mục; đường dẫn dừng ở chính thư mục không khớp mẫu nào và được coi là không thuộc tầng nào."
+  - "Mọi import tương đối trong src ghi đủ tên file và đuôi (1.082 trên 1.082), nên ca thử của từng luật cũng viết theo dạng đó; không ca nào hỏi bundler còn phân giải được cách viết nào khác cho cùng một đích."
+  - "Luật imports-followable của mục trước cấm ba dạng mà bộ tách import không đọc được; danh sách đó lập từ các phép đã thử, không lập từ câu hỏi 'TypeScript và bundler coi những cách viết nào là cùng một đích'."
+  - "Các lượt thử phá (29 phép của ADR-0015, 34 và 23 phép của đợt này) đổi đích của import, tức là file nào bị kéo vào; không phép nào giữ nguyên đích mà đổi cách viết. Quy trình viết luật không có bước liệt kê các cách viết tương đương của thứ mà luật đọc."
+root_cause: |
+  Luật đọc đúng một cách viết của thứ nó canh (đích import ghi đủ file và đuôi, khoá viết dạng định danh), vì ca thử chép lại cách
+  code đang viết hôm nay. Lượt thử phá thay đích chứ không thay cách viết, nên guard xanh không nói rằng mọi cách viết đã được xét.
+fix: |
+  1. `imports-followable` (luật tuyệt đối): import tương đối phải gọi tên file kèm đuôi; gọi thư mục hay bỏ đuôi bị từ chối. Cây mã
+     hiện có 0 vi phạm trên 1.082 import tương đối. Một luật này đóng lỗ cho mọi luật ranh giới cùng lúc.
+  2. `layerOf` nhận ra bộ và tập cả khi đường dẫn dừng ở chính thư mục.
+  3. `core-strategy-from-kit` so thư mục mà đích gọi tên: `./x`, `./x/`, `./x/index`, `./x/index.ts` là một.
+  4. `grade-only-in-grading` đọc khoá ở mọi dạng viết: định danh, chuỗi, `['status']`, getter.
+  Lượt thử phá trên code cuối, dòng tổng của hai script: 40 phép cấu trúc, đỏ 40; 25 phép pattern, bắt 25, lọt 0, lint bắt 22.
+escape: |
+  Phòng ngừa của mục trước là luật từ chối dạng import mà bộ tách không trả về (import() tính toán, import.meta.glob, @import ra
+  ngoài thư mục). Import dạng thư mục thì bộ tách trả về bình thường; chỗ hở nằm sau đó một bước, ở phép so đường dẫn đã phân
+  giải với mẫu của tầng. Mục trước hỏi "dạng nào máy không đọc được", không hỏi "dạng nào máy đọc được nhưng hiểu khác bundler".
+regression:
+  risk: low
+  affected: "Mọi file dưới packages/ebook-templates/src: import tương đối không gọi tên file kèm đuôi nay bị từ chối. Không đổi gì lúc chạy."
+  verified: "Lệnh guard trên cây mã thật: vẫn 899 phát hiện, không thêm phát hiện nào; tsc --noEmit và lint của package xanh; 40/40 và 25/25 ở hai lượt thử phá, git status của package trước và sau giống nhau."
+  ref: packages/ebook-templates/tests/architecture-guard.test.ts
+similar:
+  query: "Sáu phép import dạng thư mục qua lệnh guard, trước và sau khi sửa (registry → tập, tập → tập, Core → tập, bộ → bộ, tập → bộ khác, Core → cửa của package); rg đếm import tương đối không gọi tên file trong packages/ebook-templates/src; gọi thẳng checkVolumeKit với cửa viết bốn cách; ba file thử trong apps/web/src/features/decks/domain import features/admin dạng '../../admin', '../../admin/' và '@/features/admin', chạy node scripts/check-structure.mjs rồi xoá ba file"
+  results:
+    - where: packages/ebook-templates/tests/architecture-guard-scan.ts (layer-imports)
+      action: fixed
+      note: "Core → tập và bộ → bộ dạng thư mục: trước khi sửa xanh, sau khi sửa đỏ ở layer-imports và imports-followable."
+      ref: packages/ebook-templates/tests/architecture-guard-scan.test.ts
+    - where: packages/ebook-templates/tests/architecture-guard-patterns.ts (core-strategy-from-kit, grade-only-in-grading)
+      action: fixed
+      note: "Cửa của package viết dạng thư mục, và khoá status viết dạng chuỗi, ['status'] hay getter: nay bị báo."
+      ref: packages/ebook-templates/tests/architecture-guard-patterns.test.ts
+    - where: packages/ebook-templates/tests/series-conformance-skeleton.ts, packages/ebook-templates/tests/series-conformance-rules.ts (series-door, volume-imports)
+      action: not_applicable
+      note: "Ba phép registry → tập, tập → tập, tập → bộ khác đỏ ngay từ trước khi sửa: hai luật này liệt kê đích được phép, đích lạ bị từ chối."
+    - where: packages/ebook-templates/tests/architecture-guard-patterns.ts (volume-kit-from-door)
+      action: not_applicable
+      note: "Cửa viết dạng thư mục, có gạch chéo cuối hay bỏ đuôi: tên import không được coi là lấy từ cửa nên kit bị báo (1 phát hiện ở cả ba cách viết, 0 ở cách viết đủ). Luật hỏng về phía chặn."
+    - where: scripts/check-structure.mjs
+      action: not_applicable
+      note: "Cả ba file thử đều bị báo (3 new violations): máy kiểm của web phân giải thư mục và alias. Web viết import không đuôi theo quy ước, nên luật 'gọi tên file kèm đuôi' không áp ở đó."
+prevention:
+  - type: guard
+    what: "imports-followable từ chối import tương đối không gọi tên file kèm đuôi, trên mọi file code của src/, không baseline và không ngoại lệ: mọi luật ranh giới chỉ còn phải hiểu một cách viết."
+    ref: packages/ebook-templates/tests/architecture-guard-checks.ts
+  - type: test
+    what: "Ca thử dạng thư mục cho từng luật: 'a relative import names its file' (7 cách viết), năm dòng 'by its folder' của layer-imports, 'a folder named without its index file is the same import' và 'a key is a key however it is written' của hai luật pattern."
+    ref: packages/ebook-templates/tests/architecture-guard-scan.test.ts
+  - type: process
+    what: "Viết luật đọc một thứ (đích import, khoá, tên) thì ca thử gồm mọi cách viết mà TypeScript và bundler coi là cùng thứ đó; lượt thử phá có nhóm phép 'cùng đích, viết khác đi' cạnh nhóm 'đổi đích' (sáu phép M35–M40 và hai phép S5e, C2d, ADR-0016 mục 5)."
+    ref: docs/architecture/decisions/0016-ebook-guard-one-lint-command-and-pattern-rules.md
+files:
+  - packages/ebook-templates/tests/architecture-guard-checks.ts
+  - packages/ebook-templates/tests/architecture-guard-scan.ts
+  - packages/ebook-templates/tests/architecture-guard-patterns.ts
+  - packages/ebook-templates/tests/architecture-guard.test.ts
+  - packages/ebook-templates/tests/architecture-guard-scan.test.ts
+  - packages/ebook-templates/tests/architecture-guard-patterns.test.ts
+refs:
+  - "ADR-0016"
+tags: [ebooks, guard, imports, folder-import, index-resolution, break-pass]

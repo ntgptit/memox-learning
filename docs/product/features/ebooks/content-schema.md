@@ -171,7 +171,7 @@ Mọi trường thêm mới đều là `optional()` trên `schemaVersion: 1` (0%
   - `exerciseItem`: `sourceCitation?: string` (chú thích kỳ thi `TOPIK Ⅱ 〈...〉` căn phải đáy cột trái), `choiceLayout?: 'stack' | 'row'` (xếp 4 phương án ngắn trên 1 hàng), `displayModelInGrid?: boolean` (điền `sampleAnswer` trực tiếp vào lưới 원고지 khi Study Guide mở).
   - `chart.payload.captionBadge?: string` (nhãn đối tượng góc dưới phải biểu đồ, khoá dịch **`chartCaptionBadge:<blockId>`** trong `core/schema/ids.ts`).
   - Cú pháp nội tuyến mở rộng trong `book-inline-text.tsx`: `==text==`, `==a|b|c:text==`, `@A`/`@B`/`@C` (ẩn hoàn toàn khi Study Guide khóa), `[[anchorId|text]]` (tạo neo `inline:<anchorId>`), và chỗ trống chuẩn `({{blank}})` / `({{blank:㉠}})`.
-- **4 Custom blocks của `topik/topik-2-recipe` (`templateVersion: 3`, validator thuần trong `volumes/topik/topik-2-recipe/model/custom-blocks.schema.ts`, tất cả dùng `payloadVersion: 1`):**
+- **4 Custom blocks của `topik/topik-2-recipe` (`templateVersion: 3`, validator thuần trong `series/topik/blocks/<tên>.schema.ts`, mỗi block một file, tập nạp qua `series/topik/schema.ts`, tất cả dùng `payloadVersion: 1`):**
   1. `topik/topik-2-recipe:level-opener`: bìa mở đầu cấp độ (`levelNumber`, `levelUnit?`, `scoreLabel`, `scoreValue`, `groups: [{ groupId, rows: [{ nodes: [{ label, sublabel? }] }] }]`).
   2. `topik/topik-2-recipe:recipe-pattern`: thẻ công thức giải đề hoặc mẫu hội thoại phân nhánh theo `variant`:
      - `variant: 'formula'`: `{ variant, lead?, formula, choices?, steps? }`.
@@ -179,10 +179,11 @@ Mọi trường thêm mới đều là `optional()` trên `schemaVersion: 1` (0%
   3. `topik/topik-2-recipe:q53-infographic`: hộp dữ liệu tổng hợp cho câu viết 53 (`layout?: 'rounded' | 'split-grid'`, `meta?: [{ label, value }]`, `panels[]` gồm `kind: 'chart' | 'ranked-table' | 'bullets'`; `split-grid` bắt buộc đúng 2 panel).
   4. `topik/topik-2-recipe:listening-transcript`: kịch bản lời thoại nghe (`data: { title?, audioCue?, speakers: [{ speakerId, name }], lines: [{ lineId, speakerId, text, audioCue?, highlightedTerms? }] }`).
      - **Hợp đồng schema:** `data` **không** có trường `trackKey` ở cấp đỉnh; `trackKey` chỉ nằm bên trong trường tuỳ chọn `data.audioCue` (hoặc `lines[].audioCue`), và schema cấm `assetId` trên cue này (`assetId: z.never().optional()`, tức phải bỏ hẳn trường `assetId`, **không** ghi `assetId: null`).
-     - **Quy ước biên soạn cho trang `after-check`:** bỏ hẳn `data.audioCue` trên `listening-transcript` (giữ `audioCue` duy nhất trên khối bài tập cha để mỗi track thuộc đúng một bài tập). Khi chạy bản không có volume renderer (`volume=null`), nhánh dự phòng trong `core/blocks/content-blocks.tsx` (dòng 1244–1249) kiểm tra `!studyGuide.isProtectedBlockUnlocked(block.blockId)` để hiển thị `studyGuide.hiddenHintForNote(block.blockId) || host.t('ebook.studyGuide.afterCheckHint')` thay vì `payload.fallbackText`; còn `payload.fallbackText` được dùng khi khối đã mở khóa hoặc ở client cũ chưa có nhánh bảo vệ này. Vì vậy vẫn bắt buộc đặt chuỗi giữ chỗ an toàn `"듣기 대본은 정답을 확인한 후에 볼 수 있습니다."` vào **`payload.fallbackText`** của khối `custom` ngoài cùng làm lớp phòng thủ chiều sâu.
+     - **Quy ước biên soạn cho trang `after-check`:** bỏ hẳn `data.audioCue` trên `listening-transcript` (giữ `audioCue` duy nhất trên khối bài tập cha để mỗi track thuộc đúng một bài tập). Khi chạy bản không có volume renderer (`volume=null`), nhánh dự phòng trong `core/blocks/content/custom.tsx:60–64` kiểm tra `isAfterCheckBlock(block) && !studyGuide.isProtectedBlockUnlocked(block.blockId)` để hiển thị `studyGuide.hiddenHintForNote(block.blockId) || host.t('ebook.studyGuide.afterCheckHint')` thay vì `payload.fallbackText`; còn `payload.fallbackText` được dùng khi khối đã mở khóa hoặc ở client cũ chưa có nhánh bảo vệ này. Vì vậy vẫn bắt buộc đặt chuỗi giữ chỗ an toàn `"듣기 대본은 정답을 확인한 후에 볼 수 있습니다."` vào **`payload.fallbackText`** của khối `custom` ngoài cùng làm lớp phòng thủ chiều sâu.
+     - **Vì sao Core biết khối này bị khoá mà không gọi tên TOPIK (2026-12-26):** bộ sách khai `revealPolicy: 'after-check'` trong `CustomBlockDescriptor` khi đăng ký validator ở `series/topik/blocks/listening-transcript.schema.ts`; Core chỉ hỏi `customBlockRevealPolicy(customTypeId)` (mục 3.6). Chính sách đi theo **loại khối**, không theo `payloadVersion`, và có hiệu lực ngay khi nạp cửa `@memox/ebook-templates/schema`, kể cả khi chưa nạp kit nào (`tests/topik-transcript-fail-closed.test.tsx`: `volume=null` và `fallbackReadingKit`, hai chế độ).
      - **Chống lộ lời thoại khi mất mạng (`AudioTrigger`):** `core/blocks/audio-trigger.tsx` tự động ẩn `audioCue.transcriptFallback` trên trang `studyGuideMode === 'after-check'` khi `!studyGuide.isBlockGuideVisible(ownerBlockId)` (các khối bài tập `exercise-blocks.tsx`, `exercise-choice.tsx` truyền `ownerBlockId={block.blockId}`).
 
-Ví dụ tối thiểu hợp lệ cho cả 4 custom block (khớp `validateCustomBlockPayload` tại `custom-blocks.schema.ts`):
+Ví dụ tối thiểu hợp lệ cho cả 4 custom block (khớp `validateCustomBlockPayload` với schema ở `series/topik/blocks/*.schema.ts`):
 ```json
 { "blockId": "u01-lvl", "kind": "custom", "payload": { "customTypeId": "topik/topik-2-recipe:level-opener", "payloadVersion": 1, "fallbackText": "3급 목표", "data": { "levelNumber": "3", "levelUnit": "급", "scoreLabel": "목표 점수", "scoreValue": "120점", "groups": [{ "groupId": "g1", "rows": [{ "nodes": [{ "label": "문법·어휘" }] }] }] } } }
 { "blockId": "u01-rec", "kind": "custom", "payload": { "customTypeId": "topik/topik-2-recipe:recipe-pattern", "payloadVersion": 1, "fallbackText": "합격 공식", "data": { "variant": "formula", "lead": "핵심 전략", "formula": "A + B", "steps": ["1단계 확인"] } } }
@@ -221,6 +222,28 @@ Mọi trường bổ sung đều là `optional()` trên `schemaVersion: 1`, khô
 - **Ngôn ngữ & hiệu năng (D1, D2):** `EbookRuntimeHost.sourceLang?` đặt `lang` trên `[data-ebook-root]` khi kit có `strategies.text` (chỉ KGIU; `rootLang` là giá trị mặc định), và chữ dịch mang `lang={host.translationLang}`; chữ dịch trùng nguyên văn được ẩn khi kit khai `strategies.translations.repeated: 'hide'`, sách khác giữ như trước; lời dịch của câu dạng `segments` nằm ở khoá `item:<itemId>` và chỉ hiện khi kit khai `strategies.translations.fillSentences: 'below'` (lời chỉ gồm `{{blank}}` và dấu câu không được vẽ và không tính là có bản dịch); không sách nào dùng `content-visibility: auto`: Core tránh paint containment cắt phần tràn, KGIU bỏ ở UI-12 vì chiều cao ước lượng làm nhảy tới trang lệch hơn 1000 px (đo: bố cục lại cả chương 52 trang tốn 7–38 ms).
 
 ---
+
+### 3.6 `CustomBlockDescriptor`: điều bộ sách khai cho Core về custom block của mình (2026-12-26)
+
+Core không gọi tên bộ nào (luật `core-names-book`, tuyệt đối từ 2026-12-26). Mọi điều Core cần biết về một custom block do bộ sách khai lúc đăng ký validator, trong `series/<bộ>/blocks/<tên>.schema.ts`:
+
+```ts
+registerCustomBlockValidator({ customTypeId, payloadVersions: [1], validate, descriptor })
+```
+
+| Thành viên của `descriptor` | Core dùng để | Đọc ở |
+|---|---|---|
+| `revealPolicy?: 'always' \| 'after-check'` | khoá khối tới khi người học bấm Kiểm tra; trang chứa khối `after-check` phải có một bài tập chấm được, nếu không schema từ chối | `isAfterCheckBlock` (`core/schema/evidence.ts`), `refineAfterCheckBlockPages` (`core/schema/document.ts`) |
+| `ownerHint?(data)` | tìm bài tập sở hữu khối bị khoá (tiêu đề và các dòng in trên khối) | `core/study-guide/item-ownership.ts` |
+| `referencedIdsAndCues?(data)` | kiểm trùng `lineId`/`cueId` trong chương và so id khi diff revision | `collectBlockIds` (`document.ts`), `diff-semantics.ts` |
+| `printedTexts?(data)` | neo `inline:<anchorId>` viết trong chữ in của khối | `evidence.ts` |
+| `embeddedCharts?(data)` | biểu đồ nằm trong khối: id `<blockId>-<idSuffix>`, neo `chart:…`, khoá dịch | `document.ts`, `evidence.ts`, `diff-semantics.ts` |
+| `translationKeys?(data)` | khoá dịch riêng của khối | `addCustomBlockTranslationKeys` (`document.ts`) |
+
+- `revealPolicy` và `ownerHint` đi theo **loại khối** (mọi `payloadVersion`, kể cả qua alias); bốn hàm đọc dữ liệu đi theo đúng `payloadVersion` đã đăng ký.
+- Hàm đọc nhận `data` chưa qua validator (schema của document không kiểm `data` của custom block), nên phải tự chịu được dữ liệu thiếu trường.
+- Loại khối chưa đăng ký có `revealPolicy` là `'always'`. Vì vậy việc đăng ký phải xảy ra trước khi đọc document: cửa `@memox/ebook-templates/schema` (`packages/ebook-templates/src/schema.ts`) nạp `volumes/registry.ts` (manifest của mọi tập, manifest nạp `series/<bộ>/schema.ts`) rồi mới xuất lại schema của Core; cửa này là TypeScript thuần, không nạp kit, component hay CSS (`tests/schema-door.test.ts`). File trong `src/` không import cửa này; Core và bộ sách lấy schema từ `core/schema/index.ts`.
+- Bốn custom block của TOPIK đã khai descriptor: `listening-transcript` (`after-check`, `ownerHint`, id dòng và cue, chữ in, khoá dịch từng dòng), `q53-infographic` (chữ in, biểu đồ trong panel), `level-opener` và `recipe-pattern` (chữ in).
 
 ## 4. Tách bản dịch đa ngôn ngữ & Cấu trúc Audio (EB13)
 

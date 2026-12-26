@@ -26,7 +26,7 @@ export function checkVolumeFile(rel: string): string[] {
   if (loose) return [`${rel}: src/volumes/${loose[1]!}/ holds volume folders only; what its volumes share lives in src/series/${loose[1]!}/`]
   const ref = volumeRef(rel)
   if (ref === null || VOLUME_FILES.includes(ref.inner)) return []
-  return [`${rel}: a volume of a multi-volume series holds only ${VOLUME_FILES.join(', ')}; move this into src/series/${ref.series}/`]
+  return [`${rel}: a volume holds only ${VOLUME_FILES.join(', ')}, from the first volume of a series on; move this into src/series/${ref.series}/`]
 }
 
 export function checkVolumeCssTokensOnly(rel: string, css: string): string[] {
@@ -67,7 +67,7 @@ export function checkVolumeImports(rel: string, source: string): string[] {
     violations.push(`${rel}: takes a value from Core ("${match[2]!}"); a volume takes its kit from src/series/${ref.series}/, and from Core only types and the constants of ${CORE_SCHEMA_DIR}`)
   }
   for (const match of source.matchAll(/\b(defineEbookKit|extendEbookKit)\s*\(/g)) {
-    violations.push(`${rel}: calls ${match[1]}; the kit of a multi-volume series is built in src/series/${ref.series}/`)
+    violations.push(`${rel}: calls ${match[1]}; the kit of a series is built in src/series/${ref.series}/`)
   }
   const withoutComments = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
   const defined = [...new Set((withoutComments.match(DEFINITION_RE) ?? []).map((found) => found.replace(/[\s({].*$/s, '')))]
@@ -187,14 +187,15 @@ export function checkCoreTargetsABook(rel: string, css: string): string[] {
     .map((selector) => `${rel}: "${selector}" targets one volume; Core draws every book alike, the look of a book lives in its series`)
 }
 
-const SOURCE_ROOT_ENTRIES = new Set(['core', 'series', 'volumes', 'css.d.ts'])
+/** `schema.ts` is the `./schema` door of the package: the schema of Core with the custom blocks of every series registered (layer-imports keeps what it may load). */
+const SOURCE_ROOT_ENTRIES = new Set(['core', 'series', 'volumes', 'css.d.ts', 'schema.ts'])
 
 /** Where a file may sit at all. These have no baseline and take no exception. */
 export function checkSourceLayout(rels: readonly string[], volumesBySeries: ReadonlyMap<string, readonly string[]>): string[] {
   const faults = new Set<string>()
   for (const rel of rels) {
     const [, top = '', second = '', third] = rel.split('/')
-    if (!SOURCE_ROOT_ENTRIES.has(top)) faults.add(`src/${top}: src/ holds core/, series/, volumes/ and css.d.ts; what a series draws lives in src/series/<series>/`)
+    if (!SOURCE_ROOT_ENTRIES.has(top)) faults.add(`src/${top}: src/ holds core/, series/, volumes/, css.d.ts and schema.ts (the ./schema door); what a series draws lives in src/series/<series>/`)
     else if (top === 'series' && third === undefined) faults.add(`${rel}: src/series/ holds one folder per series`)
     else if (top === 'series' && !volumesBySeries.has(second)) faults.add(`src/series/${second}: no volume under src/volumes/${second}/; a series folder exists only for a series that has volumes`)
     else if (top === 'volumes' && third === undefined && second !== 'registry.ts') faults.add(`${rel}: src/volumes/ holds registry.ts and one folder per series`)

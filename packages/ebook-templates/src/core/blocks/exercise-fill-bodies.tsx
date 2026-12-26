@@ -78,7 +78,7 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
     const activeMedia = opts?.mediaPlacement === 'external' ? null : media
     if (item.lines !== undefined) {
       return (
-        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+        <div data-media-row="" className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
           {activeMedia}
           {audioCueNode}
           {renderInlineFlowLinesRange(0, undefined, opts)}
@@ -144,7 +144,7 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
   const renderStandardBody = (): ReactNode => {
     if (item.lines !== undefined) {
       return (
-        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+        <div data-media-row="" className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
           {media}
           {audioCueNode}
           {renderFillLines({

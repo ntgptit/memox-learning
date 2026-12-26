@@ -37,7 +37,7 @@ export function tokensOf(css: string, selector: string): Record<string, string> 
   if (!match) throw new Error(`missing block ${selector}`)
   const out: Record<string, string> = {}
   for (const line of match[1]!.split('\n')) {
-    const m = /^\s*(--eb-[a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/.exec(line)
+    const m = /^\s*(--[a-z][a-z0-9-]*):\s*(#[0-9a-fA-F]{6})\s*;/.exec(line)
     if (m) out[m[1]!] = m[2]!.toLowerCase()
   }
   return out
@@ -73,15 +73,22 @@ export function paletteModes(
   })
 }
 
-export function expectPaletteMeetsAa<A extends PaletteAccent>({ name, tokens }: PaletteMode<A>): void {
+export interface PaletteAaOptions {
+  /** The token that paints the band --eb-banner-text is printed on, for a series that does not paint it with --eb-banner. */
+  readonly band?: string
+  /** False for a series that draws no sub-part bar, and so sets neither --eb-subbar nor --eb-subbar-ink. */
+  readonly subbar?: boolean
+}
+
+export function expectPaletteMeetsAa<A extends PaletteAccent>({ name, tokens }: PaletteMode<A>, { band = '--eb-banner', subbar = true }: PaletteAaOptions = {}): void {
   const t = (key: string) => {
     const value = tokens[key]
     if (!value) throw new Error(`${name}: missing ${key}`)
     return value
   }
-  expect(contrast(t('--eb-banner-text'), t('--eb-banner')), `${name} banner`).toBeGreaterThanOrEqual(4.5)
+  expect(contrast(t('--eb-banner-text'), t(band)), `${name} banner`).toBeGreaterThanOrEqual(4.5)
   expect(contrast(t('--eb-badge-ink'), t('--eb-badge-bg')), `${name} badge`).toBeGreaterThanOrEqual(4.5)
-  expect(contrast(t('--eb-subbar-ink'), t('--eb-subbar')), `${name} subbar`).toBeGreaterThanOrEqual(4.5)
+  if (subbar) expect(contrast(t('--eb-subbar-ink'), t('--eb-subbar')), `${name} subbar`).toBeGreaterThanOrEqual(4.5)
   for (const bg of ['--eb-paper', '--eb-surface-soft', '--eb-accent-soft']) {
     expect(contrast(t('--eb-ink'), t(bg)), `${name} ink/${bg}`).toBeGreaterThanOrEqual(4.5)
     expect(contrast(t('--eb-ink-muted'), t(bg)), `${name} muted/${bg}`).toBeGreaterThanOrEqual(4.5)
