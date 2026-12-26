@@ -1,6 +1,6 @@
 # Màn kết thúc phiên: dải tuần và lời ghi nhận "Không sai thẻ nào" — thiết kế
 
-Ngày: 2026-12-26. Trạng thái: **chờ chủ dự án duyệt**, chưa có code. Chủ dự án đồng ý hướng này sau khi xem các ý tưởng rút ra từ màn kết thúc bài của một app học ngôn ngữ khác. Chỉ lấy ý tưởng, không lấy hình, chữ hay tài nguyên của app đó.
+Ngày: 2026-12-26. Trạng thái: **chủ dự án duyệt 2026-12-26**, đã có code. Chủ dự án đồng ý hướng này sau khi xem các ý tưởng rút ra từ màn kết thúc bài của một app học ngôn ngữ khác. Chỉ lấy ý tưởng, không lấy hình, chữ hay tài nguyên của app đó.
 
 ## Mục tiêu
 
@@ -15,7 +15,7 @@ Người học xong phiên thấy ngay hai điều đang bị giấu: hôm nay �
    - Ô hôm nay phóng nhẹ một lần khi hiện (`motion-safe:animate-pop`). Bật giảm chuyển động thì hiện sẵn.
    - Dải chỉ để xem, không bấm được. Trình đọc màn hình đọc từng ngày như ở trang Hôm nay.
    - Chưa đọc xong dữ liệu chuỗi thì chưa hiện dải; lỗi đọc thì giữ dòng chữ, không báo lỗi.
-2. **Không sai thẻ nào.** Vòng có ít nhất một thẻ được chấm và không thẻ nào sai thì hiện dòng "Không sai thẻ nào" kèm dấu đúng, màu `success`, dưới dòng chuỗi. Có thẻ sai thì khối "Cần chú ý" như hiện tại. Không có kết quả để xét (`state` null) thì không hiện gì.
+2. **Không sai thẻ nào.** Vòng có ít nhất một thẻ được chấm và không thẻ nào sai thì hiện dòng "Không sai thẻ nào" kèm dấu đúng, màu `success`, dưới dòng chuỗi. Có thẻ sai thì khối "Cần chú ý" như hiện tại. Không có kết quả để xét thì không hiện gì. Bổ sung khi làm: phiên Học mới lưu lại không giữ cặp ghép sai và câu Điền thử lại, nên lỗi được theo dõi ngay khi trả lời (`study/domain/session-slip.ts`); lượt mở lại giữa chừng không hiện câu này.
 
 ```text
         Xong vòng ôn, 14 thẻ
@@ -40,7 +40,7 @@ Người học xong phiên thấy ngay hai điều đang bị giấu: hôm nay �
 ## Phần thay đổi
 
 - `features/study/ui`: tách bảy ô của `today-progress-panel.tsx` thành một component dùng chung cho hai nơi; `session-complete.tsx` nhận thêm dữ liệu tuần và cờ không sai.
-- `features/study/hooks/use-streak-days.ts`: trả thêm tuần và trạng thái hôm nay đã học (`readStudyStreak` đã có sẵn).
+- `features/study/hooks/use-round-streak.ts` (thay `use-streak-days.ts`): trả thêm tuần và trạng thái hôm nay đã học (`readStudyStreak` đã có sẵn).
 - `learn-complete.ts`, `learn-screen.tsx`, `review-content.tsx`, `review-screen.tsx`: truyền dữ liệu.
 - `l10n/messages/study.ts`: một chuỗi mới cho vi, en, ko; nhãn ngày dùng lại chuỗi `today.week.*`.
 - `docs/screens/screen-states.yaml`: đăng ký state trước khi viết code; `docs/product/business-rules.md`: ghi hai luật ở mục Hành vi.
@@ -51,7 +51,7 @@ Không đụng schema, đồng bộ, RPC hay cách tính chuỗi.
 
 - Unit test: vòng đầu trong ngày, vòng thứ hai cùng màn, đã thi thử trước đó, qua nửa đêm, dữ liệu chưa sẵn sàng; không sai, có sai, bấm "Tôi quên", kết quả null.
 - `pnpm verify:site` cho route Học và Ôn; ảnh 360 và 1440 px, sáng và tối, cỡ chữ Lớn.
-- Nút chính ở 360×640: đo trước và sau. Nếu dải đẩy nút ra khỏi màn đầu thì thu gọn dải, không đẩy nút.
+- Nút chính ở 360×640: đo trước và sau. Nếu dải đẩy nút ra khỏi màn đầu thì thu gọn dải, không đẩy nút. Kết quả (đáy nút chính, trước → sau, vòng đầu trong ngày): Ôn tập 531 → 618, Học mới 571 → 659 (lố 19 px), Ôn tập cỡ chữ Lớn 590 → 688 (lố 48 px). Dải đã thu còn ô 24 px; phần lố còn lại chỉ hết khi giảm khoảng trống của bậc thang hộp ôn, chờ chủ dự án quyết.
 - `pnpm gate` một lần ở commit cuối.
 
 ## Không làm

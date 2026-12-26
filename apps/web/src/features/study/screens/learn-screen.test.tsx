@@ -31,7 +31,7 @@ vi.mock('./session-kit', () => ({
 
 const nothing = () => undefined
 const completedSession: LearnSession = {
-  phase: { kind: 'complete', learned: 2, minutes: 3 },
+  phase: { kind: 'complete', learned: 2, minutes: 3, clean: false },
   deckName: 'Nature',
   state: null,
   cards: new Map(),

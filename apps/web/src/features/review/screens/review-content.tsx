@@ -1,5 +1,5 @@
 import { applyReviewAnswer, SRS_LEARNED_POSITION, SRS_NEW_POSITION, srsBoxMaturity, type ReviewMode, type SrsBoxPosition } from '@/features/srs'
-import { fillChecks, summarizeBoxMoves, type BoxMove, type SessionCard, type SessionContent, type StudyFillResolution, type useGameSpeech, type useGuessOptions } from '@/features/study'
+import { fillChecks, summarizeBoxMoves, type BoxMove, type RoundStreak, type SessionCard, type SessionContent, type StudyFillResolution, type useGameSpeech, type useGuessOptions } from '@/features/study'
 import type { useT } from '@/shared/hooks/use-t'
 import type { KeyboardMode } from '@/shared/lib/keyboard-mode'
 
@@ -18,7 +18,7 @@ export type ReviewTools = {
   hold: Held
   mode: ReviewMode
   keyboardMode: KeyboardMode | null
-  streakDays: number | null
+  streak: RoundStreak
   flow: { onEdit: (card: SessionCard) => void; recallPaused: boolean; resolveFill: (resolution: StudyFillResolution) => void; forget: (game: ForgetGame, asked: AskedQuestion) => void }
 }
 
@@ -76,7 +76,8 @@ function completeContent(session: ReviewSession, minutes: number, tools: ReviewT
     complete: {
       title: t('review.done.title', { count: score.remembered + score.forgot }),
       body: movesSummary(moves, t),
-      mood: { streakDays: tools.streakDays, minutes },
+      mood: { streakDays: tools.streak.days, minutes, week: tools.streak.week },
+      clean: score.remembered > 0 && score.forgot === 0 && !session.forgotCard,
       moves,
       attention: forgotten,
       primary: { label: t('review.newRound'), onClick: session.newRound },

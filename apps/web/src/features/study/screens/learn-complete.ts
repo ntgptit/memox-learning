@@ -6,6 +6,7 @@ import { MS_PER_DAY } from '@/shared/lib/dates'
 import type { SqlDatabase } from '@/shared/lib/sql-database'
 
 import { LEARN_SUMMARY_TABLES, readLearnSummary, type LearnSummary } from '../data/learn-summary'
+import type { RoundStreak } from '../hooks/use-round-streak'
 import type { SessionCard } from '../domain/session-card'
 import type { LearningScope, NewLearningState } from '../domain/session-state'
 import type { AttentionCard } from '../ui/session-complete'
@@ -39,7 +40,7 @@ export interface LearnCompleteInput {
   back: RouteTarget
   onContinue: () => void
   firstReviewMs: number | null
-  round?: { state: NewLearningState | null; cards: ReadonlyMap<string, SessionCard>; streakDays: number | null } | undefined
+  round?: { state: NewLearningState | null; cards: ReadonlyMap<string, SessionCard>; streak: RoundStreak; clean: boolean } | undefined
 }
 
 export function learnAttention(state: NewLearningState | null, cards: ReadonlyMap<string, SessionCard>, t: ReturnType<typeof useT>): AttentionCard[] {
@@ -67,7 +68,8 @@ export function learnCompleteContent({ t, learned, minutes, left, scope, back, o
     complete: {
       title: allLearned ? t('study.complete.allLearnedTitle') : t('study.complete.titleCount', { count: learned }),
       body: allLearned ? `${note} ${t('study.complete.allLearnedBody')}` : note,
-      mood: { streakDays: round?.streakDays ?? null, minutes },
+      mood: { streakDays: round?.streak.days ?? null, minutes, week: round?.streak.week ?? null },
+      clean: round?.clean ?? false,
       moves: (round?.state?.learned ?? []).map((id) => ({ id, from: SRS_NEW_POSITION, to: FIRST_LEARNING_BOX })),
       attention: round === undefined ? [] : learnAttention(round.state, round.cards, t),
       primary,

@@ -7,7 +7,7 @@ import { useLocalDatabase } from '@/infrastructure/powersync/use-local-database'
 import { useBusyHold } from '../hooks/use-busy-hold'
 import { useGameOptionsState } from '../hooks/use-game-options'
 import { useGuessExtras } from '../hooks/use-guess-extras'
-import { useStreakDays } from '../hooks/use-streak-days'
+import { useRoundStreak, type RoundStreak } from '../hooks/use-round-streak'
 import { useWakeLock } from '../hooks/use-wake-lock'
 import { createWheelPager } from '../hooks/wheel-pager'
 import { useGoBack } from '@/shared/hooks/use-go-back'
@@ -102,8 +102,8 @@ export function LearnScreen({ scope, resumeChoice }: LearnScreenProps) {
   }
   const left = useLearnLeft(database, scope)
   const firstReviewMs = useFirstReviewMs(database)
-  const streakDays = useStreakDays(database)
-  const content = contentOf(session, hold, { t, back, guessOptions, speech, options, deckName: session.deckName, keyboardMode: kit.keyboardMode, flow, left, scope, firstReviewMs, streakDays })
+  const streak = useRoundStreak(database, running || session.phase.kind === 'complete')
+  const content = contentOf(session, hold, { t, back, guessOptions, speech, options, deckName: session.deckName, keyboardMode: kit.keyboardMode, flow, left, scope, firstReviewMs, streak })
   useReviewPageReading(content.kind === 'game' && content.game.game === 'review' && !flow.recallPaused ? content.game.card : null, speech.track)
 
   return (
@@ -164,7 +164,7 @@ interface ContentTools {
   left: LearnSummary | null
   scope: LearningScope
   firstReviewMs: number | null
-  streakDays: number | null
+  streak: RoundStreak
 }
 
 function contentOf(session: LearnSession, hold: Held, tools: ContentTools): SessionContent {
@@ -195,7 +195,7 @@ function contentOf(session: LearnSession, hold: Held, tools: ContentTools): Sess
         action: { label: t('study.complete.done'), ...back },
       }
     case 'complete':
-      return learnCompleteContent({ t, learned: phase.learned, minutes: phase.minutes, left: tools.left, scope: tools.scope, back, onContinue: session.continueLearning, firstReviewMs: tools.firstReviewMs, round: { state: session.state, cards: session.cards, streakDays: tools.streakDays } })
+      return learnCompleteContent({ t, learned: phase.learned, minutes: phase.minutes, left: tools.left, scope: tools.scope, back, onContinue: session.continueLearning, firstReviewMs: tools.firstReviewMs, round: { state: session.state, cards: session.cards, streak: tools.streak, clean: phase.clean } })
     case 'running':
       return gameContent(session, hold, tools)
   }
