@@ -1,0 +1,105 @@
+id: 2026-12-26-ebook-series-rule-exempted-first-volume
+analysis_version: 2
+title: "Luật \"tập chỉ là bảng màu\" miễn cho cuốn đầu của một bộ: skill ghi \"từ tập thứ hai\", bộ một tập vẫn để kit trong tập"
+status: FIXED
+kind: business
+found_by: user
+severity: major
+area: [ebooks]
+class: rule-gap
+pattern: spec-rule-gap
+reported: |
+  Skill thì đang viết là phải từ cuốn sách thứ 2 trở lên mới phải tuân theo nguyên tắc, tuy nhiên, không được như vậy. mọi cuốn
+  sách phải tuân theo nguyên tắc, biết đâu chừng có một ngày mà sẽ phát triển cuốn sách từ cuốn đã phát triển thì sao? Không thể
+  để cho code rơi vào tình trạng khó maintainance, mọi thứ phải tuân theo kỉ luật thép
+rules:
+  - "ADR-0014, bản đầu: luật 1–4 chỉ áp cho bộ có từ hai tập (docs/architecture/decisions/0014-ebook-series-conformance.md)"
+  - "Chủ dự án 2026-12-26: mọi cuốn sách theo luật, kể cả cuốn đầu tiên và duy nhất của một bộ"
+symptom: |
+  Skill ebook-production, AGENTS.md, ADR-0014, architecture.md (EB3) và book-design-guide.md đều ghi luật "tập chỉ là ba file, hình
+  vẽ ở series" chỉ áp cho bộ có từ hai tập, và dặn cuốn đầu của một bộ "viết độc lập trong volumes/, chưa tạo src/series/". Guard bỏ
+  qua bộ một tập. Trên main: bộ topik để 15 file kit và model cùng 245 khai báo CSS vẽ hình trong tập, chưa có thư mục series; bộ
+  sejong để phần dựng kit và hai dòng import phông trong tập. Một bộ mới có thể đặt cả kit vào tập đầu tiên mà gate vẫn xanh.
+detection: |
+  Chủ dự án đọc skill ebook-production sau khi PR 76 vào main và báo trong phiên. Đo lại bằng guard sau khi bỏ miễn trừ: topik 15
+  file ngoài ba file, 245 khai báo CSS, 15 import, 22 token; sejong 1 file, 3 import, 6 token.
+direct_cause: |
+  collectSeriesConformance có dòng `if (!multiVolumeSeries.includes(name)) continue` trước luật 1–4, nên bộ có một tập không bao giờ
+  bị bốn luật đó xét. Có hẳn một ca thử khẳng định điều này là đúng ("accepts a new one-volume series with its kit in the volume").
+why_chain:
+  - "ADR-0014 bản đầu giữ nguyên quy tắc có sẵn của EB3 \"Tập 1 viết độc lập, chưa tạo src/series/\" (chống trừu tượng hoá sớm) và chỉ bật luật 1–4 khi bộ có tập thứ hai."
+  - "Luật được thiết kế quanh sự cố vừa xảy ra (PR 74: tập thứ tư của một bộ đã có series), nên ca \"cuốn đầu của một bộ\" được coi là ngoài phạm vi, dù lời yêu cầu của chủ dự án là \"trong một bộ sách, bắt buộc phải tuân thủ quy luật\" và không nêu ngưỡng nào."
+  - "Khi trình ADR để duyệt, ngưỡng \"từ hai tập\" nằm trong câu dẫn của bảng luật, không được tách thành một quyết định riêng kèm hệ quả cụ thể (topik và mọi bộ mới được để kit trong tập)."
+  - "Quy trình: khi một luật mới thừa hưởng một miễn trừ từ tài liệu cũ, không có bước liệt kê \"ai được miễn, vì sao, mã nào đang rơi vào đó\" để chủ dự án duyệt từng miễn trừ."
+root_cause: |
+  Một miễn trừ thừa hưởng từ tài liệu cũ đi vào luật mới mà không được nêu thành quyết định cần duyệt; guard và test rồi làm đúng
+  theo miễn trừ đó.
+escape: |
+  Mọi kiểm tra đều làm theo ADR nên đều xanh: guard có ca thử khẳng định bộ một tập được để kit trong tập. Đợt thử phá 27 kịch bản
+  chỉ thử cách thêm sách vào bộ đã có và cách né bằng "bộ mới"; "bộ mới thật, kit trong tập" được xếp vào cách đúng. Lúc duyệt, chủ
+  dự án đọc bảng luật, còn ngưỡng nằm ở câu dẫn phía trên bảng.
+fix: |
+  Guard không còn bỏ qua bộ một tập (series-conformance-checks.ts); ca thử đổi chiều: kit trong tập duy nhất bị cả bốn luật 1–4 bắt,
+  bộ mới được nhận khi kit ở series và tập là ba file. Phần dựng kit và phần nạp phông của sejong chuyển lên src/series/sejong/
+  (commit riêng; bản build trước và sau giống nhau từng byte ở 1.058 file CSS và phông). Kit của topik ghi thành nợ có đếm trong
+  baseline. Sửa AGENTS.md, hai bản skill ebook-production, architecture.md, book-design-guide.md, lessons-learned.md, ADR-0014 (mục
+  "Sửa đổi") và mục lục ADR.
+regression:
+  risk: medium
+  affected: "Mọi bộ sách. Nhánh đang làm dở mà thêm file hay CSS vẽ hình vào volumes/topik/topik-2-recipe/, hoặc thêm gì ngoài ba file vào volumes/sejong/1/, sẽ đỏ ở gate sau khi gộp main. Bộ nhiều tập không đổi: số baseline của korean-general và korean-grammar-in-use giữ nguyên."
+  verified: "Ca thử trên cây mã dựng riêng; thử phá trên cây mã thật (thêm thuộc tính vẽ vào palette của sejong/1, thêm file kit vào topik-2-recipe: đỏ ở cả phép so baseline và phép so main; hoàn nguyên: xanh); toàn bộ test của package (102 file, 1.237 test); build web trước và sau khi chuyển kit sejong so mã băm từng file CSS, phông và chunk JS của sejong/1."
+  ref: packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
+similar:
+  query: "rg -n -i \"từ hai tập|bộ một tập|tập thứ hai|viết độc lập|chưa tạo .src/series|one-volume|multi-volume\" AGENTS.md docs/architecture docs/product/features/ebooks .claude/skills .agents/skills (mọi nơi ghi ngưỡng); rg -n \"continue$|\\.skipIf|length (>|<|>=|===) \\d\" packages/ebook-templates/tests/series-conformance*.ts (mọi chỗ guard bỏ qua theo điều kiện); rg -n \"startsWith\\('src/\" packages/ebook-templates/tests/architecture-guard.test.ts (luật chỉ phủ một phần cây mã)."
+  results:
+    - where: packages/ebook-templates/tests/series-conformance-checks.ts (bỏ qua bộ một tập trước luật 1–4)
+      action: fixed
+      note: "Chỗ duy nhất trong guard bộ sách miễn luật theo số tập. Các `continue` còn lại là lọc dữ liệu (không phải file của tập, khai báo token, import được phép)."
+      ref: packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
+    - where: "AGENTS.md, .claude và .agents skills/ebook-production, architecture.md (EB3 Cấp 2 và Cấp 3), book-design-guide.md §3.2 và §3.3, lessons-learned.md, ADR-0014, mục lục ADR"
+      action: fixed
+      note: "Mọi câu \"từ hai tập\", \"tập 1 viết độc lập\", \"chuyển kit khi có cuốn thứ hai\" đã viết lại; rg sau khi sửa chỉ còn câu luật mới và phần kể lại quy tắc cũ (ADR, architecture.md, book-design-guide.md, lessons-learned.md)."
+    - where: packages/ebook-templates/src/volumes/sejong/1 (kit/kit.tsx và import phông trong tập)
+      action: fixed
+      note: "Chuyển lên src/series/sejong/kit.tsx và fonts.ts. Còn 6 token trong bảng màu chưa có nơi đọc, giữ trong baseline vì bộ đang được dựng tiếp."
+      ref: packages/ebook-templates/tests/series-conformance.test.ts
+    - where: packages/ebook-templates/src/volumes/topik/topik-2-recipe (15 file kit và model trong tập, chưa có src/series/topik/)
+      action: follow_up
+      note: "Ghi thành nợ trong baseline, chỉ được giảm. Chuyển lên series phải tách ba file trên 300 dòng (luật 9) và sửa đường dẫn trong 8 file test; là một refactor riêng, chờ chủ dự án quyết thời điểm."
+      ref: docs/architecture/decisions/0014-ebook-series-conformance.md
+    - where: packages/ebook-templates/tests/series-conformance.test.ts (ba test so với main dùng skipIf khi không có git hoặc origin/main)
+      action: not_applicable
+      note: "Miễn theo môi trường chạy, không theo sách; đã ghi ở mục giới hạn của ADR-0014 và tên test in rõ trạng thái."
+    - where: packages/ebook-templates/tests/architecture-guard.test.ts (G-c chỉ đo cỡ file ở core/blocks, core/strategies và vài thư mục viết tay)
+      action: follow_up
+      note: "Cùng dạng \"luật có phạm vi hẹp hơn lời luật\": 10 file Core trên 300 dòng chưa có mức. Đã có mục theo dõi riêng."
+      ref: docs/defects/2026-12-26-ebook-file-size-cap-covered-one-series.yaml
+prevention:
+  - type: test
+    what: "Ca `holds the only volume of a series to the volume rules: no series waits for a second volume to move its kit`: kit trong tập duy nhất của một bộ bị bốn luật volume-files, volume-css-tokens-only, volume-imports, volume-token-table bắt."
+    ref: packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
+  - type: guard
+    what: "Guard bộ sách xét mọi bộ dưới src/volumes/ bất kể số tập; baseline của topik và sejong chỉ được giảm, và phép so với main đỏ khi tổng của bộ tăng."
+    ref: packages/ebook-templates/tests/series-conformance-checks.ts
+  - type: process
+    what: "ADR đặt luật phải có một đoạn riêng liệt kê mọi miễn trừ (ai được miễn, vì sao, mã nào đang rơi vào đó) để chủ dự án duyệt từng cái; miễn trừ thừa hưởng từ tài liệu cũ không được coi là đã duyệt."
+    ref: docs/architecture/decisions/0014-ebook-series-conformance.md
+files:
+  - packages/ebook-templates/tests/series-conformance-checks.ts
+  - packages/ebook-templates/tests/series-conformance-rules.ts
+  - packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
+  - packages/ebook-templates/tests/series-conformance.test.ts
+  - packages/ebook-templates/series-conformance.json
+  - packages/ebook-templates/src/series/sejong/kit.tsx
+  - packages/ebook-templates/src/series/sejong/fonts.ts
+  - packages/ebook-templates/src/volumes/sejong/1/index.ts
+  - .claude/skills/ebook-production/SKILL.md
+  - .agents/skills/ebook-production/SKILL.md
+  - AGENTS.md
+  - docs/architecture/decisions/0014-ebook-series-conformance.md
+  - docs/product/features/ebooks/architecture.md
+  - docs/product/features/ebooks/book-design-guide.md
+refs:
+  - "PR #76"
+  - "ADR-0014"
+tags: [ebooks, series-conformance, first-volume, one-volume-series, rule-exemption, topik, sejong]

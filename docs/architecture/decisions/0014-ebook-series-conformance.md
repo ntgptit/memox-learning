@@ -1,6 +1,7 @@
 # 0014 — Trong một bộ sách, mỗi tập chỉ là bảng màu
 
 - Trạng thái: Accepted (chủ dự án, 2026-12-26, duyệt trong phiên sau khi revert [#74](https://github.com/ntgptit/memox-learning/pull/74) bằng [#75](https://github.com/ntgptit/memox-learning/pull/75)).
+- Sửa đổi 2026-12-26 (chủ dự án, trong phiên): bỏ ngưỡng "bộ có từ hai tập" của luật 1–4. Mọi tập theo luật từ tập đầu tiên của bộ; xem mục "Sửa đổi" cuối tài liệu.
 - Phạm vi: `packages/ebook-templates/src/`, và một luật ở `apps/web/src` (BK1). Sửa mục EB3 (Cấp 2 và Cấp 3) của [`architecture.md`](../../product/features/ebooks/architecture.md); bổ sung cho [ADR-0011](0011-ebook-core-factory-and-strategy.md), không thay nó.
 
 ## Bối cảnh
@@ -11,7 +12,7 @@ PR đó qua 17/17 bước của `pnpm gate`. Guard cũ giữ Core khỏi sách v
 
 ## Quyết định
 
-Luật 1–4 áp cho mọi bộ có **từ hai tập** dưới `src/volumes/<bộ>/`. Luật 5–9 áp cho mọi bộ, kể cả bộ một tập (hiện là `topik` và `sejong`); luật 5–7 áp cả cho Core.
+Luật 1–9 áp cho **mọi bộ, từ tập đầu tiên**, kể cả bộ chỉ có một tập (hiện là `topik` và `sejong`); luật 5–7 áp cả cho Core. Bản đầu của ADR này chỉ áp luật 1–4 cho bộ có từ hai tập; ngưỡng đó đã bỏ (mục "Sửa đổi").
 
 | # | Luật | Mã trong guard |
 |---|---|---|
@@ -65,9 +66,9 @@ Hook chỉ chạy trong phiên Claude Code nạp `.claude/settings.json` của r
 2. Khác **hình hay bố cục**: viết component ở series, mọi tập dùng được. Dữ liệu chương chọn nó bằng `appearance`, hoặc `index.ts` của tập truyền một lựa chọn có tên cho hàm dựng kit của series (`createXKit({ opener: 'ring' })`). Tên lựa chọn nói về hình, không nói về tập.
 3. Không làm được bằng hai cách trên: viết ADR nêu vì sao, rồi thêm một dòng `exceptions`, **trong một PR riêng vào `main` trước PR của sách**. Chủ dự án duyệt ADR đó; agent không tự thêm ngoại lệ, và máy không nhận ngoại lệ viết cùng nhánh với sách.
 
-Bộ một tập viết kit trong tập như cũ. Khi thêm tập thứ hai, việc đầu tiên của thay đổi đó là chuyển kit lên `src/series/<bộ>/`, vì luật 1–4 bật ngay lúc ấy; file chuyển sang đường dẫn mới phải vừa 300 dòng (luật 9), nên kit của `topik` (ba file 679, 487, 331 dòng) phải tách khi chuyển.
+Bộ một tập cũng dựng kit ở `src/series/<bộ>/`; tập đầu tiên của nó là ba file như mọi tập. Mẫu: `src/series/sejong/` với `src/volumes/sejong/1/`. Bộ `topik` dựng trước luật và còn kit trong tập `topik-2-recipe`; đó là nợ ghi trong baseline. Khi chuyển lên `src/series/topik/`, file sang đường dẫn mới phải vừa 300 dòng (luật 9), nên ba file 679, 487, 331 dòng phải tách khi chuyển.
 
-Sách thuộc một bộ chưa có: mở bộ trước bằng PR riêng (luật 8), rồi mới viết tập đầu tiên trên nhánh rẽ từ `main` đã có dòng đó.
+Sách thuộc một bộ chưa có: mở bộ trước bằng PR riêng (luật 8), rồi trên nhánh rẽ từ `main` đã có dòng đó dựng kit ở `src/series/<bộ>/` và tập đầu tiên là ba file.
 
 ## Phương án đã loại
 
@@ -77,6 +78,7 @@ Sách thuộc một bộ chưa có: mở bộ trước bằng PR riêng (luật 
 | Chỉ dùng trần số dòng cho mỗi tập, thay cho luật 1–4 | Chặn được cỡ, không chặn được hướng: kit riêng 300 dòng vẫn là kit riêng, và dời sang series là qua trần. Luật 9 dùng trần theo file để giữ cỡ, đi kèm chứ không thay luật về hướng |
 | Ép "file luật do chủ dự án duyệt" bằng CODEOWNERS và branch protection của GitHub | PR mở bằng tài khoản của chủ dự án nên GitHub không cho chính người đó duyệt; bật branch protection là việc đổi cấu hình repo, chặn cả cách Lead đang merge. Hook trong repo làm được ngay và đảo được |
 | Ghi mức dòng của từng file vào một bảng (như `PREEXISTING_LINE_CAPS` của G-c) | Bảng số nằm trên nhánh thì nhánh tự nâng được; so với số dòng trên `main` thì không có gì để sửa |
+| Chỉ áp luật 1–4 khi bộ có từ hai tập (bản đầu của ADR này, giữ quy tắc cũ "cuốn đầu viết độc lập, chưa tạo series") | Bộ một tập để kit trong tập, và việc chuyển lên series dồn vào ngày có cuốn thứ hai, đúng lúc dễ thay bằng chép nhất. Khi bỏ ngưỡng, `topik` có 15 file và 245 khai báo CSS vẽ hình trong tập, chưa có thư mục series; `sejong` có phần dựng kit và phông trong tập. Chủ dự án loại ngày 2026-12-26 |
 | So kit của các tập bằng `===` | Loại luôn cách đúng là series cho tập chọn biến thể có tên |
 | Cho tập có `kit/` nhưng buộc khai trong một danh sách | Danh sách chỉ ghi lại, không buộc hình mới đi qua series nên tập sau vẫn không dùng lại được |
 
@@ -85,12 +87,13 @@ Sách thuộc một bộ chưa có: mở bộ trước bằng PR riêng (luật 
 - Một tập mới của bộ đã có là ba file; hình mới của một tập tự động có cho cả bộ.
 - Chạy guard trên cây mã của #74 (commit `51369ed`), riêng Quyển 4 vượt baseline: 56 file ngoài ba file được phép, 2.616 khai báo CSS ngoài token, 30 import, 6 token, 474 tên không mang tiền tố của bộ. PR đó không qua được gate.
 - Bộ Tiếng Hàn tổng hợp ở mức 0 cho cả sáu luật (đã xoá `book-1/model/tokens.ts`, file không ai import). Guard có một test giữ riêng mức 0 này.
-- Bộ Sejong (`sejong/1`, vào `main` bằng PR 77 trước khi guard có mặt) là bộ một tập, kit nằm trong tập. Baseline ghi 10 chỗ `naming-prefix`: CSS của series chọn class tiện ích `.flex`, `.grid` không mang tiền tố. Khi có tập thứ hai, kit phải lên `src/series/sejong/` như mọi bộ.
+- Bộ Sejong (`sejong/1`, vào `main` bằng PR 77 trước khi guard có mặt) là bộ một tập. Khi luật áp từ tập đầu, tập còn một file `kit/kit.tsx` (13 dòng, lệnh `defineEbookKit`) và hai dòng import phông; cả hai đã chuyển lên `src/series/sejong/` (`kit.tsx`, `fonts.ts`), bản build trước và sau giống nhau từng byte ở mọi file CSS và phông. Baseline còn 10 chỗ `naming-prefix` (CSS của series chọn class tiện ích `.flex`, `.grid` không mang tiền tố) và 6 token trong bảng màu chưa có nơi đọc (`volume-token-table`).
+- Bộ TOPIK (`topik/topik-2-recipe`) là bộ một tập dựng trước luật, chưa có `src/series/topik/`. Baseline ghi đúng cái `main` đang có: 15 file ngoài ba file được phép, 245 khai báo CSS ngoài token, 15 import, 22 token không nơi dùng chung nào đọc. Số chỉ được giảm: thêm một file hay một dòng CSS vẽ hình vào tập này là đỏ. Chuyển kit lên series là việc riêng, chưa làm.
 - Bộ Korean Grammar in Use dựng trước luật nên nằm trong baseline: 4 file kit trong tập, 262 khai báo CSS ngoài token, 19 import, 30 token lệch, 221 chỗ series nhắm riêng một tập (gồm 2 chỗ `audio-disc.tsx` đọc `templateKey`). Core có 3 class `tr-*` của TOPIK trong `primitives.css`. Số chỉ được giảm; chưa có kế hoạch dọn.
 - Mức giống bản in của một tập không còn là việc agent tự quyết trong lúc dựng: cần hình riêng thì đi đường 2 (cả bộ hưởng) hoặc đường 3 (chủ dự án duyệt).
-- `sheet/` (Mức 1) và `custom-blocks/` của EB3 không còn đặt trong tập của bộ nhiều tập; đặt ở series hoặc xin ngoại lệ.
+- `sheet/` (Mức 1) và `custom-blocks/` của EB3 không còn đặt trong tập; đặt ở series hoặc xin ngoại lệ.
 - Phông của bộ import ở series. `apps/web/vite.config.ts` gom chunk phông theo tên gói phông, không theo nơi import, nên phông vẫn nạp lười; phông mới vẫn cần một dòng chunk ở đó.
-- Đã thử phá guard bằng 27 kịch bản thêm sách trên cây mã thật (2026-12-26, chạy lại sau khi thêm luật 8 và 9): 2 cách đúng (tập mới ba file; hình mới ở series cho cả bộ) vẫn xanh, 23 cách sai đỏ, 2 cách còn xanh là hai giới hạn ghi dưới đây (kit dựng lại trong series dưới tên trung tính; component đặt trong Core chưa nối vào đâu). Lượt trước luật 8, cách "khai một tập thành bộ mới một tập" còn xanh. Các cách đó nằm lại thành test trên cây mã dựng riêng, `series-conformance-adding-a-book.test.ts`.
+- Đã thử phá guard bằng 27 kịch bản thêm sách trên cây mã thật (2026-12-26, chạy lại sau khi thêm luật 8 và 9; 26 kịch bản phía package chạy lại lần nữa sau khi luật áp từ tập đầu, kết quả không đổi): 2 cách đúng (tập mới ba file; hình mới ở series cho cả bộ) vẫn xanh, 23 cách sai đỏ, 2 cách còn xanh là hai giới hạn ghi dưới đây (kit dựng lại trong series dưới tên trung tính; component đặt trong Core chưa nối vào đâu). Lượt trước luật 8, cách "khai một tập thành bộ mới một tập" còn xanh. Các cách đó nằm lại thành test trên cây mã dựng riêng, `series-conformance-adding-a-book.test.ts`.
 - Giới hạn của máy kiểm, phần còn lại do người duyệt PR xem:
   - Guard buộc **đường đi** (hình mới nằm ở series, mang tiền tố của bộ, không khoá vào một tập), không đánh giá một biến thể có đáng thêm hay không. Dựng lại nguyên một kit cho một tập **bên trong** thư mục series, đặt tên trung tính rồi để tập đó chọn, vẫn qua guard: mã ấy dùng lại được cho tập khác, nhưng công bỏ ra thì như một kit riêng. Danh sách `appearance` được phép theo bộ ở phía dữ liệu chưa có.
   - Khai một tập thành **bộ mới một tập** (ví dụ `korean-general-print/book-7`) trên nhánh của sách nay đỏ (luật 8). Máy vẫn không phân biệt được bộ mới thật với bộ mới để né luật: việc đó chuyển sang chủ dự án, lúc duyệt PR mở bộ.
@@ -101,3 +104,15 @@ Sách thuộc một bộ chưa có: mở bộ trước bằng PR riêng (luật 
   - Sửa chính guard (`tests/series-conformance*.ts`, `scripts/check-structure.mjs`) thì không luật nào trong guard bắt được; các test "vi phạm cố ý" đỏ khi một luật bị gỡ, và thay đổi đó chỉ vào `main` khi chủ dự án đồng ý (mục "Ai được đổi luật"). Xoá ref `origin/main` làm ba test so với `main` chuyển sang bỏ qua, có ghi trong tên test; `pnpm gate` tự fetch lại.
   - Baseline đếm theo file và tổng theo bộ: đổi một vi phạm lấy một vi phạm khác cùng luật trong cùng bộ không làm số tăng.
 - Rollback: xoá hai file `tests/series-conformance*.ts` và `series-conformance.json`, gỡ luật BK1 khỏi `scripts/check-structure.mjs`, xoá `.claude/hooks/rule-files-merge.py` cùng test và mục đăng ký của nó trong `.claude/settings.json`, khôi phục đoạn EB3 cũ và dòng "File luật" của `AGENTS.md`. Không có dữ liệu hay sách đã phát hành nào phụ thuộc.
+
+## Sửa đổi
+
+### 2026-12-26: luật 1–4 áp từ tập đầu tiên của một bộ
+
+Bản đầu của ADR này giữ quy tắc có sẵn của EB3 ("Tập 1 viết độc lập, chưa tạo `src/series/`") và chỉ bật luật 1–4 khi bộ có tập thứ hai. Chủ dự án bác ngưỡng đó trong phiên, sau khi đọc skill `ebook-production`: "mọi cuốn sách phải tuân theo nguyên tắc, biết đâu chừng có một ngày mà sẽ phát triển cuốn sách từ cuốn đã phát triển thì sao?".
+
+- Guard không còn bỏ qua bộ một tập. Ca thử cũ khẳng định "bộ một tập được để kit trong tập" đổi thành ca ngược lại: kit trong tập duy nhất bị cả bốn luật 1–4 bắt.
+- Bộ mới: kit ở `src/series/<bộ>/` ngay từ cuốn đầu, tập đầu tiên là ba file.
+- `sejong`: phần dựng kit và phần nạp phông chuyển lên series trong cùng thay đổi (commit riêng, bản build không đổi).
+- `topik`: kit còn trong tập, ghi thành nợ trong baseline (15 file, 245 khai báo CSS, 15 import, 22 token). Vì baseline là file luật và số ở đó tăng, thay đổi này cần chủ dự án đồng ý lúc merge. Phép so với `main` không cần sửa: nó chạy bộ luật mới trên cây mã của `main`, nên nợ có sẵn không bị tính là vi phạm mới.
+- Hệ quả cho nhánh đang làm dở: nhánh thêm file hay CSS vẽ hình vào `volumes/topik/topik-2-recipe/`, hoặc thêm bất cứ gì ngoài ba file vào `volumes/sejong/1/`, sẽ đỏ ở gate sau khi gộp `main`.
