@@ -7,16 +7,17 @@ Quyết định: PROJECT_BRIEF D5 (Q3). Code: `apps/web/src/features/auth/`.
 Project `studybloom` (`zrzibcjffwozemjlmdcp`):
 
 1. **Authentication → Sign In / Providers → Email**: bật *Email*, bật **Confirm email**. Khi tắt, đăng ký trả session ngay và app vào thẳng `next`, không có màn "kiểm tra email".
-2. **Authentication → URL Configuration** (URL của bản deploy Vercel: xem [`vercel-setup.md`](vercel-setup.md) §4):
-   - *Site URL*: địa chỉ chính của app (dev: `http://localhost:5173`; production: `https://memox-learning.vercel.app`, domain Vercel vì chưa mua tên miền; đổi khi có tên miền riêng, WBS 6.4).
+2. **Authentication → URL Configuration** (URL bản deploy: xem [`vercel-setup.md`](vercel-setup.md) §4 và `wrangler.jsonc`):
+   - *Site URL*: `https://memoxlearning.com` (production trên Cloudflare Workers Static Assets, cập nhật 2026-12-26; dev: `http://localhost:5173`).
    - *Redirect URLs*: thêm mọi origin chạy app, kèm đường dẫn callback:
-     - `http://localhost:5173/auth/callback**`
-     - `http://localhost:4173/auth/callback**` (`vite preview`)
-     - `https://memox-learning.vercel.app/auth/callback**` (production trên Vercel; thêm tên miền riêng khi có).
-     - `com.memox.learning://app/auth/callback**`: app Android/iOS (Capacitor). Link trong email mở thẳng app qua scheme này ([`capacitor-setup.md`](capacitor-setup.md) §Deep link). **Chưa thêm** vào project (cần chủ dự án làm trong Dashboard); thiếu thì link email của app về Site URL trên web.
+     - `https://memoxlearning.com/auth/callback**`
+     - `https://www.memoxlearning.com/auth/callback**`
+     - `https://memox-learning.vercel.app/auth/callback**` (bản Vercel)
+     - `http://localhost:5173/**` (dev) và `http://localhost:4173/auth/callback**` (`vite preview`)
+     - `com.memox.learning://app/auth/callback**`: app Android/iOS (Capacitor). Link trong email mở thẳng app qua scheme này ([`capacitor-setup.md`](capacitor-setup.md) §Deep link). Đã thêm vào project.
    Thiếu mục này thì Supabase bỏ `emailRedirectTo` và gửi link về Site URL, nên `/auth/callback` không nhận được `code`.
-3. **Mật khẩu**: tối thiểu 8 ký tự, khớp `PASSWORD_MIN_LENGTH` trong `auth-forms.ts`. Có thể bật *Leaked password protection*; app hiện lỗi `weak_password` thành "Mật khẩu quá yếu hoặc từng bị lộ".
-4. **SMTP**: SMTP mặc định của Supabase chỉ gửi được vài email mỗi giờ và chỉ tới thành viên trong team. Trước khi cho người dùng thật đăng ký, cấu hình SMTP riêng (*Authentication → Emails → SMTP Settings*).
+3. **Mật khẩu & OTP**: mật khẩu tối thiểu `8` ký tự (khớp `PASSWORD_MIN_LENGTH` trong `auth-forms.ts`), OTP `6` chữ số (`mailer_otp_length = 6`, hạn `3600` giây). Có thể bật *Leaked password protection*; app hiện lỗi `weak_password` thành "Mật khẩu quá yếu hoặc từng bị lộ".
+4. **SMTP**: đã cấu hình Custom SMTP bằng **Resend** (`smtp.resend.com:465`, `MemoX <no-reply@mail.memoxlearning.com>`, `smtp_max_frequency = 60`, DKIM/SPF Verified trên Cloudflare, region Tokyo `ap-northeast-1`, đã xác minh 2026-12-26 gửi nhận thực tế qua `@hotmail.com`).
 
 ## 2. Luồng
 
