@@ -1,0 +1,30 @@
+id: 2026-12-26-web-entry-needs-ebook-volume-chunk-outside-precache
+analysis_version: 2
+title: "Chunk khởi động của app web nạp tĩnh chunk `ebook-vol-korean-general-book-1` (335 KB, chứa zod), và service worker không precache chunk đó"
+status: OPEN
+kind: technical
+found_by: agent
+severity: minor
+area: [shell, ebooks, pwa]
+class: performance
+pattern: default-behaviour-unoverridden
+symptom: |
+  Trong bản build production, `index.html` nạp `index-*.js`; đi theo các `import` tĩnh từ đó ra 85 chunk, trong đó có
+  `ebook-vol-korean-general-book-1-*.js` (335 KB trên `main` `defaf01`, 333 KB trên nhánh `claude/focused-cerf-p17ky6`). Chunk này
+  chứa zod (`ZodError`, `invalid_type`) và chuỗi của Core ebook, và được `auth-context-*.js`, `class-rpc-*.js`, các chunk của khu thi
+  nạp tĩnh. Tên chunk khớp `EBOOK_VOLUME_CHUNKS` (`**/assets/ebook-vol-*.{js,css}`) nên nằm trong `globIgnores` của workbox
+  (`apps/web/vite.config.ts:125`): `sw.js` không có tên file này trong danh sách precache. Chưa đo trên trình duyệt: lần mở offline
+  đầu tiên sau khi cài có khởi động được không, và chunk này làm chậm lần tải đầu bao nhiêu.
+detection: |
+  Khi đo ảnh hưởng của cửa `./schema` mới lên bundle (build production ba lần: `main`, nhánh có cửa, nhánh không có cửa), script đọc
+  `import` tĩnh của từng chunk trong `assets/` và tìm tên chunk trong `sw.js`. Cả ba bản build cho cùng kết quả: 85 chunk khởi
+  động, một chunk `ebook-vol-…` trong số đó, không precache. Vậy đây là trạng thái có sẵn trên `main`, không do nhánh gây ra.
+# Chưa phân tích nguyên nhân gốc. Giả thuyết cần kiểm: nhóm `ebook-volumes` của `codeSplitting.groups` (apps/web/vite.config.ts:169)
+# kéo theo cả dependency dùng chung (zod, schema của Core) của tập đầu tiên khớp luật, nên mã dùng chung của cả app rơi vào chunk
+# mang tên một tập sách.
+prevention:
+  - type: process
+    what: "Mục còn mở: chưa có máy chặn. Việc tiếp theo là đo offline trên trình duyệt thật rồi quyết cách sửa; cách chặn dự kiến là một test trên bản build production: không file nào trong các chunk mà `index.html` nạp tĩnh khớp `globIgnores` của workbox."
+files:
+  - apps/web/vite.config.ts
+tags: [pwa, precache, chunk, offline, ebooks, zod]

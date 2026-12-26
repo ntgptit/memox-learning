@@ -1,0 +1,68 @@
+id: 2026-12-26-ebook-audit-counted-core-sites-without-a-search
+analysis_version: 2
+title: "Báo cáo audit kiến trúc ebook ghi Core gọi tên khối listening-transcript ở sáu chỗ; đếm đúng là chín, ba chỗ trong evidence.ts, diff-semantics.ts và document.ts bị sót"
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks, process]
+class: verification-gap
+pattern: unmeasured-assumption
+symptom: |
+  Báo cáo audit chỉ-đọc (HEAD `37a3c89`) viết: "Core gọi tên một tập TOPIK ở sáu chỗ", liệt kê
+  `core/renderer/ebook-chapter-renderer.tsx:20`, `core/blocks/content-blocks.tsx:1147`, `core/schema/document.ts:240` và `:540`,
+  `core/study-guide/item-ownership.ts:14`, `core/study-guide/context.tsx:93`. Chuỗi `'topik/topik-2-recipe:listening-transcript'` có
+  ở chín chỗ trong Core: ngoài sáu chỗ trên còn `core/schema/evidence.ts` (neo trong chữ in), `core/schema/diff-semantics.ts` (id dòng
+  khi so revision) và một chỗ nữa trong `document.ts` (khoá dịch từng dòng). Chủ dự án nhận con số sai trong một báo cáo dùng để
+  quyết định phạm vi sửa.
+detection: |
+  Ở nhiệm vụ kế tiếp (kiểm kê 100% danh mục khối), em đếm lại từ đầu ra của guard (`core-names-book`, 48 chỗ) và từ
+  `rg -n "listening-transcript" packages/ebook-templates/src/core`, thấy chín dòng, rồi ghi lời đính chính ở đầu báo cáo kiểm kê.
+direct_cause: |
+  Con số sáu không đến từ một lệnh đếm. Theo bản ghi phiên, từ lúc nhận nhiệm vụ audit tới lúc gửi báo cáo không có lệnh nào tìm
+  chuỗi đó trong `src/core`; danh sách là các chỗ em đã mở khi lần theo hành vi khoá lời thoại (renderer, khối dự phòng, hai phép
+  kiểm của document, hai file study-guide). Ba chỗ sót là nơi Core đọc dữ liệu của khối cho việc khác (neo, id, khoá dịch), không
+  nằm trên đường khoá.
+why_chain:
+  - "Vì sao thiếu ba chỗ: danh sách được dựng theo một hành vi (khoá lời thoại), còn câu trong báo cáo lại nói về mọi chỗ Core gọi tên khối."
+  - "Vì sao không đếm lại: giữa lúc điều tra và lúc viết báo cáo có một lần nén ngữ cảnh; phần tóm tắt giữ lại danh sách chỗ đã mở, và em viết thành 'sáu chỗ' mà không chạy lại một lệnh tìm."
+  - "Vì sao quy trình cho qua: nhiệm vụ yêu cầu mọi nhận định kèm `file:dòng`, và sáu dòng dẫn đều đúng, nên báo cáo trông đủ bằng chứng; không bước nào đòi một con số tổng phải đi kèm lệnh đã sinh ra nó."
+  - "Vì sao điều này lặp được: guard đã có sẵn danh sách đầy đủ (`core-names-book` in từng chỗ), nhưng báo cáo không lấy số từ đó mà từ trí nhớ về các file đã đọc."
+root_cause: |
+  Một con số tổng trong báo cáo được viết ra từ danh sách các chỗ đã đọc, không từ một lệnh đếm chạy ngay trước khi viết; quy
+  trình chỉ đòi bằng chứng cho từng dòng dẫn, không đòi nguồn của con số tổng.
+fix: |
+  Báo cáo kiểm kê đính chính ngay dòng đầu ("9 chỗ, không phải 6") và đếm lại cả 48 chỗ của `core-names-book` từ đầu ra của guard,
+  chia theo mười một lý do. Đợt sửa bốn bước sau đó gỡ cả chín chỗ (và sáu chỗ của ba khối còn lại): `core-names-book` về 0 và
+  thành luật tuyệt đối ở commit `b7046c7`.
+escape: |
+  Không tới người dùng cuối; chủ dự án đọc con số sai trong một báo cáo. Không máy nào kiểm được một câu trong báo cáo viết tay.
+regression:
+  risk: none
+  affected: "Chỉ chữ trong hai báo cáo gửi chủ dự án; mã không đổi vì lỗi này."
+  verified: "rg -n \"topik|tr-[a-z]\" packages/ebook-templates/src/core --glob '!*.css' in 0 dòng sau commit b7046c7; guard báo core-names-book 0 và từ chối một chuỗi tên bộ viết thử vào core/schema/ids.ts."
+similar:
+  query: "Đối chiếu các con số tổng khác của hai báo cáo với đầu ra của máy: `pnpm --filter @memox/ebook-templates run guard` (số luật, số file, tổng vi phạm), baseline trong series-conformance.json theo từng luật, và `wc -l` của hai file dài"
+  results:
+    - where: "48 chỗ core-names-book trên 16 file (báo cáo audit)"
+      action: not_applicable
+      note: "Khớp baseline của guard lúc đó (48); báo cáo kiểm kê chia lại đủ 48 theo lý do R1–R11, và bốn bước sửa đi đúng 48 → 21 → 15 → 0 theo đầu ra của guard."
+    - where: "blocks.ts 2.126 dòng, content-blocks.tsx 1.163 dòng (bảng bốn bước)"
+      action: not_applicable
+      note: "Khớp `git show defaf01:<file> | wc -l` (1.163 dòng đo lại hôm nay cho content-blocks.tsx)."
+    - where: "15 chuỗi topik/... trước Bước 4"
+      action: not_applicable
+      note: "Khớp baseline trước Bước 4: custom.tsx 1, renderer 1, diff-semantics.ts 2, document.ts 5, evidence.ts 4, context.tsx 1, item-ownership.ts 1."
+prevention:
+  - type: process
+    what: "Con số tổng trong báo cáo (bao nhiêu chỗ, bao nhiêu file) chép từ một dòng tổng do lệnh in ra ngay trước khi viết, và báo cáo ghi lệnh đó; danh sách các chỗ đã đọc không phải là phép đếm. Sau một lần nén ngữ cảnh, chạy lại lệnh trước khi dùng con số."
+  - type: guard
+    what: "Với câu hỏi 'Core gọi tên sách ở đâu', nguồn đếm là luật core-names-book của guard, in từng chỗ kèm dòng. Luật nay là tuyệt đối, nên câu trả lời đúng phải là 0 và mọi chỗ mới làm lint đỏ."
+    ref: packages/ebook-templates/tests/architecture-guard-checks.ts
+files:
+  - packages/ebook-templates/src/core/schema/evidence.ts
+  - packages/ebook-templates/src/core/schema/diff-semantics.ts
+  - packages/ebook-templates/src/core/schema/document.ts
+refs:
+  - "commit b7046c7"
+tags: [ebooks, audit, count, report, process]
