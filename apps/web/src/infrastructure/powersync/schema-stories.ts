@@ -80,8 +80,9 @@ export const story_chapter_editions = new Table(
     chapter_id: column.text,
     story_id: column.text,
     language_id: column.integer,
-    document: column.text,
-    updated_at: column.text,
+    published_hash: column.text,
+    published_byte_size: column.integer,
+    published_at: column.text,
   },
   { indexes: { story_language: ['story_id', 'language_id'] } },
 )
