@@ -30,7 +30,7 @@ Tài liệu này ghi lại các quyết định đã được chủ dự án ch�
 | Web/PWA | vite-plugin-pwa + Workbox |
 | Testing | Vitest + React Testing Library + Playwright |
 | Package manager | pnpm |
-| Hosting | Vercel (production: [`docs/runbooks/production.md`](../runbooks/production.md)) |
+| Hosting | Cloudflare Workers Static Assets (`https://memoxlearning.com`, [`docs/runbooks/cloudflare-setup.md`](../runbooks/cloudflare-setup.md); Vercel tạm dừng từ 2026-12-26; production: [`docs/runbooks/production.md`](../runbooks/production.md)) |
 | CI/CD | GitHub Actions: `ci.yml` chạy tay (`workflow_dispatch`), `nightly.yml` chạy mỗi đêm (`pnpm gate --all` và đo toàn site); điều kiện merge là bước kiểm ở local (`AGENTS.md`, mục "Merge và CI") |
 
 Không dùng trong V1: Flutter, Next.js, Redux, ORM, TanStack Query, Spring Boot.

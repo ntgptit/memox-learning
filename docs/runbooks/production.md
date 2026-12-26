@@ -1,6 +1,6 @@
 # Môi trường production (WBS 6.4)
 
-**Quyết định (chủ dự án, 2026-11-11):** nâng project hiện tại lên production thay vì tạo project mới. Supabase `studybloom` (`zrzibcjffwozemjlmdcp`), PowerSync instance đang nối với nó, R2 (`studybloom-media-draft`, `studybloom-media-public`), Edge Function `media` và Vercel project `study-bloom` (domain `study-bloom-mu.vercel.app`) là môi trường production. Môi trường dev riêng sẽ tạo sau; tới lúc đó dev và production dùng chung.
+**Quyết định (chủ dự án, 2026-11-11; cập nhật hosting 2026-12-26):** nâng project hiện tại lên production thay vì tạo project mới. Supabase `studybloom` (`zrzibcjffwozemjlmdcp`), PowerSync instance đang nối với nó, R2 (`studybloom-media-draft`, `studybloom-media-public`), Edge Function `media` và **Cloudflare Workers Static Assets** (`memox-learning`, domain `https://memoxlearning.com`, [`cloudflare-setup.md`](cloudflare-setup.md); bản Vercel cũ đã tạm dừng từ 2026-12-26) là môi trường production. Môi trường dev riêng sẽ tạo sau; tới lúc đó dev và production dùng chung.
 
 Hệ quả: mọi migration áp lên project này là áp lên production. Thử migration bằng `pnpm test:db` (PostgreSQL cục bộ) trước, không thử trên project.
 

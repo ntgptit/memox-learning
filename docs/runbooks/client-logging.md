@@ -74,8 +74,8 @@ refused: study_sessions 23514
 | `occurred_at` / `received_at` | Giờ máy khách / giờ server (giờ máy khách có thể sai, dùng `received_at` để sắp xếp tin cậy) |
 | `level` | `info`, `warn`, `error` (không gửi `debug`) |
 | `logger`, `message`, `details` | Tên logger, nội dung, exception đầy đủ (≤ 64 / 1000 / 4000 ký tự). `details` nhiều dòng, do `describeErrorDetail` (`shared/logging/describe-error.ts`) tạo: `Tên: message [status=… code=…]`, các dòng `caused by: …` (tối đa 5), rồi tối đa 5 frame đầu của stack (URL script rút còn tên file). Chỉ đọc các trường đó của lỗi, không serialize cả object (lỗi PostgREST có `details` chứa dòng bị từ chối) |
-| `context` | JSON nhỏ (≤ 2 KB): `os`, `browser` (tên rút từ user agent; không gửi cả chuỗi user agent), `online`, `installedApp` (chạy PWA), `path` (không kèm query); `source` (M39, WBS 39.1): `env` (`production`, `preview`, `local` theo `VERCEL_ENV`), `automated` (`navigator.webdriver` hoặc bản build e2e), `run` (id lượt đo của `verify:screen`); `repeat` khi cùng một dòng `warn`/`error` lặp lại (ghi lần 1–5 rồi các lũy thừa của 10) |
-| `app_version` | 7 ký tự đầu của commit Vercel (`dev` khi chạy local) |
+| `context` | JSON nhỏ (≤ 2 KB): `os`, `browser` (tên rút từ user agent; không gửi cả chuỗi user agent), `online`, `installedApp` (chạy PWA), `path` (không kèm query); `source` (M39, WBS 39.1): `env` (`production`, `preview`, `local` — hiện `vite.config.ts` đọc `VERCEL_ENV`, rơi về `local` trên Cloudflare Workers cho tới khi nối biến build Cloudflare), `automated` (`navigator.webdriver` hoặc bản build e2e), `run` (id lượt đo của `verify:screen`); `repeat` khi cùng một dòng `warn`/`error` lặp lại (ghi lần 1–5 rồi các lũy thừa của 10) |
+| `app_version` | 7 ký tự đầu của commit build (`VERCEL_GIT_COMMIT_SHA` trong `vite.config.ts`; rơi về `dev` khi chạy local hoặc khi chưa đặt biến tương ứng trên Cloudflare Builds) |
 
 ## Quyền và giới hạn
 
