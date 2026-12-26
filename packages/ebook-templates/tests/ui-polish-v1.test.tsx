@@ -15,11 +15,8 @@ import {
   ebookChapterDocumentSchema,
   type EbookChapterDocument,
 } from '../src/core/schema/index.ts'
-import {
-  HANGEUL_JAMO_LIST,
-  HANGEUL_STROKE_DIAGRAMS,
-  HangeulStrokeDiagram,
-} from '../src/series/korean-general/hangeul-strokes.tsx'
+import { HANGEUL_JAMO_LIST, HANGEUL_STROKE_DIAGRAMS } from '../src/series/korean-general/model/hangeul-strokes.ts'
+import { HangeulStrokeDiagram } from '../src/series/korean-general/ui/hangeul-stroke-diagram.tsx'
 import { loadVolumeDefinition } from '../src/volumes/registry.ts'
 
 afterEach(cleanup)

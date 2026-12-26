@@ -2,7 +2,7 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { renderInlineEmphasis } from '../src/core/primitives/index.ts'
-import { splitTipTitle } from '../src/series/korean-general/tip-title.ts'
+import { splitTipTitle } from '../src/series/korean-general/model/tip-title.ts'
 
 afterEach(cleanup)
 
