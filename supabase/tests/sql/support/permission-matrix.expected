@@ -27,6 +27,7 @@
 # Added on 19c4d6f by PERMISSION_MATRIX=record-new: 14 cells of routines new since the snapshot.
 # Added on a16b6ca by PERMISSION_MATRIX=record-new: 7 cells of routines new since the snapshot.
 # Added on 11d9a3f by PERMISSION_MATRIX=record-new: 7 cells of routines new since the snapshot.
+# Added on 98dad44 by PERMISSION_MATRIX=record-new: 9 cells of routines new since the snapshot.
 create_exam(personal)|admin|42501
 create_exam(personal)|deactivated_admin|42501
 create_exam(personal)|editor|42501
@@ -1976,6 +1977,13 @@ fc_stories_get_story_editor(p_id uuid)|editor+teacher|22023
 fc_stories_get_story_editor(p_id uuid)|none|42501
 fc_stories_get_story_editor(p_id uuid)|super_admin|22023
 fc_stories_get_story_editor(p_id uuid)|teacher|42501
+fc_stories_list_chapter_edition_keys(p_chapter_ids uuid[], p_language_id smallint)|admin|00000
+fc_stories_list_chapter_edition_keys(p_chapter_ids uuid[], p_language_id smallint)|deactivated_admin|00000
+fc_stories_list_chapter_edition_keys(p_chapter_ids uuid[], p_language_id smallint)|editor|00000
+fc_stories_list_chapter_edition_keys(p_chapter_ids uuid[], p_language_id smallint)|editor+teacher|00000
+fc_stories_list_chapter_edition_keys(p_chapter_ids uuid[], p_language_id smallint)|none|00000
+fc_stories_list_chapter_edition_keys(p_chapter_ids uuid[], p_language_id smallint)|super_admin|00000
+fc_stories_list_chapter_edition_keys(p_chapter_ids uuid[], p_language_id smallint)|teacher|00000
 fc_stories_list_comment_reports(p_limit integer)|admin|00000
 fc_stories_list_comment_reports(p_limit integer)|deactivated_admin|42501
 fc_stories_list_comment_reports(p_limit integer)|editor|42501
@@ -1997,6 +2005,8 @@ fc_stories_list_stories_editor(p_search text, p_status text, p_limit integer, p_
 fc_stories_list_stories_editor(p_search text, p_status text, p_limit integer, p_offset integer)|none|42501
 fc_stories_list_stories_editor(p_search text, p_status text, p_limit integer, p_offset integer)|super_admin|00000
 fc_stories_list_stories_editor(p_search text, p_status text, p_limit integer, p_offset integer)|teacher|42501
+fc_stories_list_unpublished_chapter_editions(p_limit integer) as service_role|-|22023
+fc_stories_mark_chapter_edition_published(p_chapter_id uuid, p_language_id smallint, p_content_hash text) as service_role|-|00000
 fc_stories_moderate_comment(p_id uuid, p_action text, p_reason text)|admin|22023
 fc_stories_moderate_comment(p_id uuid, p_action text, p_reason text)|deactivated_admin|42501
 fc_stories_moderate_comment(p_id uuid, p_action text, p_reason text)|editor|42501

@@ -2,7 +2,7 @@ import { column, Schema, Table } from '@powersync/web'
 
 import { exam_formats, exams, exam_versions, exam_scoring_scales, exam_scoring_bands, exam_version_contents, exam_version_keys, exam_version_transcripts, exam_version_index, exam_attempts, exam_attempt_answers, exam_results, exam_question_marks, exam_mistake_vault, exam_targets } from './schema-exams'
 import { curated_decks, curated_cards, curated_deck_tags, content_tags, content_sources, deck_curated_origins, notifications, notification_state, notification_marks, support_conversations, support_messages } from './schema-content'
-import { stories, story_tags, story_translation_languages, story_chapters, story_paragraphs, story_paragraph_translations, story_glossary_terms, story_stats, story_chapter_likes, story_chapter_resets, user_story_library, user_story_progress, user_chapter_progress } from './schema-stories'
+import { stories, story_tags, story_translation_languages, story_chapters, story_paragraphs, story_paragraph_translations, story_glossary_terms, story_chapter_editions, story_stats, story_chapter_likes, story_chapter_resets, user_story_library, user_story_progress, user_chapter_progress } from './schema-stories'
 import { EBOOK_READ_ONLY_TABLES, ebook_series, ebooks, ebook_translation_languages, ebook_deck_links, ebook_chapters, ebook_chapter_revisions, ebook_chapter_translation_revisions, ebook_sheet_profiles, ebook_audio_tracks, user_ebook_library, user_ebook_book_progress, user_ebook_chapter_progress, user_ebook_answers } from './schema-ebooks'
 
 const languages = new Table({
@@ -254,6 +254,7 @@ export const appSchema = new Schema({
   story_paragraphs,
   story_paragraph_translations,
   story_glossary_terms,
+  story_chapter_editions,
   user_story_library,
   user_story_progress,
   user_chapter_progress,
@@ -314,6 +315,7 @@ export const READ_ONLY_TABLES: ReadonlySet<string> = new Set([
   'story_paragraphs',
   'story_paragraph_translations',
   'story_glossary_terms',
+  'story_chapter_editions',
   'story_stats',
   ...EBOOK_READ_ONLY_TABLES,
 ])

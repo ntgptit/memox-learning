@@ -1,0 +1,30 @@
+id: 2026-12-26-admin-chapter-screen-test-times-out-in-full-suite
+analysis_version: 2
+title: Test màn soạn chương (admin-chapter-screen) và màn nguồn nội dung (sources-screen) hết giờ 5 giây khi gate chạy cả bộ unit trên Windows, chạy riêng thì xanh
+status: OPEN
+kind: technical
+found_by: gate
+severity: minor
+area: [stories, content]
+class: other
+pattern: environment-assumption
+symptom: |
+  Bước "unit tests by diff" của pnpm gate đỏ: ca đầu của admin-chapter-screen.test.tsx ("shows the blocks with their translation…")
+  báo "Test timed out in 5000ms" (5107 ms). 873/874 file còn lại xanh. Diff của nhánh (feat/stories-editions-server) không đụng file này
+  hay màn này.
+  Lần chạy thứ hai cùng ngày (875 file, 743 giây): ca đó lại hết giờ (5127 ms) và thêm ca "adds one: a link that is not http(s)…"
+  của sources-screen.test.tsx (5024 ms); 873 file còn lại xanh. File thứ hai cũng không nằm trong diff.
+detection: |
+  pnpm gate --keep-going --jobs 2 trên Windows, 2026-12-26. unit-affected in "full web suite (145 targeted test(s) exceed Windows
+  command-line limit)", nên cả 874 file chạy trong 616 giây (environment 43%, import 32%). Chạy riêng file hai lần: 15/15 xanh,
+  ca này mất 1048 ms. Ca gõ 23 ký tự bằng userEvent sau lần nạp đầu của màn, nên nó là ca chậm nhất của file.
+  Sau lần chạy thứ hai, chạy riêng hai file: 19/19 xanh trong 24 giây. Hai ca hết giờ đều vượt mốc dưới 130 ms, nên đây là
+  lỗi theo tải của máy, không phải của một màn.
+  Chưa tái hiện có chủ đích khi máy bận và chưa đo từng phần của ca.
+prevention:
+  - type: process
+    what: Tái hiện khi máy bận và đo từng phần của ca (nạp màn, gõ, lưu) trước khi sửa; nạp màn trong beforeAll nếu lần nạp đầu chiếm phần lớn, không tăng timeout để che (như 2026-12-23-ebook-tests-race-volume-import).
+files:
+  - apps/web/src/features/stories/screens/admin-chapter-screen.test.tsx
+  - apps/web/src/features/content/screens/sources-screen.test.tsx
+tags: [flaky, gate, vitest, windows, timeout]

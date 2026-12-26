@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
-import { EBOOK_CONTENT_STREAM, EXAM_CONTENT_STREAM, STORY_CONTENT_STREAM } from './sync-stream-names'
+import { EBOOK_CONTENT_STREAM, EXAM_CONTENT_STREAM, STORY_CONTENT_STREAM, STORY_READING_STREAM } from './sync-stream-names'
 
 const root = new URL('../../../../../', import.meta.url)
 
@@ -29,6 +29,7 @@ describe('the streams the client subscribes to exist in the sync config', () => 
     const streams = configuredStreams()
     expect(streams).toContain(EXAM_CONTENT_STREAM)
     expect(streams).toContain(STORY_CONTENT_STREAM)
+    expect(streams).toContain(STORY_READING_STREAM)
     expect(streams).toContain(EBOOK_CONTENT_STREAM)
     expect(streams).toContain('global_ebook_catalogue')
     expect(streams).toContain('user_ebooks')
