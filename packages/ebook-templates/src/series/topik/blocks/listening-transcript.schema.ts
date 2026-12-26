@@ -1,6 +1,14 @@
 import { z } from 'zod'
 
-import { highlightedTermSchema, registerCustomBlockValidator, scopedIdSchema } from '../../../core/schema/index.ts'
+import {
+  highlightedTermSchema,
+  registerCustomBlockValidator,
+  scopedIdSchema,
+  translationKey,
+  type CustomBlockData,
+  type CustomBlockDescriptor,
+  type CustomBlockIdRef,
+} from '../../../core/schema/index.ts'
 
 export const TOPIK_LISTENING_TRANSCRIPT_TYPE_ID = 'topik/topik-2-recipe:listening-transcript'
 
@@ -86,8 +94,38 @@ export const listeningTranscriptDataSchema = z
 
 export type ListeningTranscriptData = z.infer<typeof listeningTranscriptDataSchema>
 
+function linesOf(data: CustomBlockData): Array<Record<string, unknown>> {
+  if (!Array.isArray(data.lines)) return []
+  return data.lines.filter((line): line is Record<string, unknown> => typeof line === 'object' && line !== null)
+}
+
+/** The print gives the script of a listening question with its answer: the reader sees it once the question is checked. */
+export const listeningTranscriptDescriptor: CustomBlockDescriptor = {
+  revealPolicy: 'after-check',
+  ownerHint: (data) => ({
+    heading: typeof data.title === 'string' ? data.title : '',
+    lines: linesOf(data).map((line) => (typeof line.text === 'string' ? line.text : '')),
+  }),
+  referencedIdsAndCues: (data) => {
+    const refs: CustomBlockIdRef[] = []
+    const blockCue = data.audioCue as { cueId?: unknown } | null | undefined
+    if (typeof blockCue?.cueId === 'string') refs.push({ scope: 'cue', id: blockCue.cueId, path: ['audioCue', 'cueId'] })
+    if (!Array.isArray(data.lines)) return refs
+    data.lines.forEach((line: unknown, idx) => {
+      if (!line || typeof line !== 'object') return
+      const rec = line as { lineId?: unknown; audioCue?: { cueId?: unknown } | null }
+      if (typeof rec.lineId === 'string') refs.push({ scope: 'line', id: rec.lineId, path: ['lines', idx, 'lineId'] })
+      if (typeof rec.audioCue?.cueId === 'string') refs.push({ scope: 'cue', id: rec.audioCue.cueId, path: ['lines', idx, 'audioCue', 'cueId'] })
+    })
+    return refs
+  },
+  printedTexts: (data) => [data.title, ...linesOf(data).map((line) => line.text)].filter((text) => typeof text === 'string'),
+  translationKeys: (data) => linesOf(data).flatMap((line) => (typeof line.lineId === 'string' ? [translationKey.line(line.lineId)] : [])),
+}
+
 registerCustomBlockValidator({
   customTypeId: TOPIK_LISTENING_TRANSCRIPT_TYPE_ID,
   payloadVersion: 1,
   schema: listeningTranscriptDataSchema,
+  descriptor: listeningTranscriptDescriptor,
 })

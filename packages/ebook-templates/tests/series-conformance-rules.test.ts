@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { applyExceptions, baselineCeiling, compareTotals, compareWithBaseline, totalsBySeries, validateExceptions } from './series-conformance-compare.ts'
-import { checkCoreClassNames, checkNamingPrefix, checkPrefixRegistry, checkSeriesTargetsOneVolume, checkVolumeCssTokensOnly, checkVolumeFile, checkVolumeImports, checkVolumeTokenTable } from './series-conformance-rules.ts'
+import { checkCoreClassNames, checkNamingPrefix, checkPrefixRegistry, checkSeriesTargetsOneVolume, checkSourceLayout, checkVolumeCssTokensOnly, checkVolumeFile, checkVolumeImports, checkVolumeTokenTable } from './series-conformance-rules.ts'
 import { ABSOLUTE_RULE_IDS, SERIES_RULE_IDS, type SeriesConformanceConfig, type SeriesViolations } from './series-conformance-types.ts'
 
 function actualOf(part: Partial<SeriesConformanceConfig['baseline']>): SeriesConformanceConfig['baseline'] {
@@ -21,6 +21,15 @@ describe('series conformance (ADR-0014): the rules, each on a sample', () => {
     expect(checkVolumeFile('src/volumes/demo/vol-1/sheet/profile.ts')).toHaveLength(1)
     expect(checkVolumeFile('src/volumes/demo/shared-kit.tsx')).toHaveLength(1)
     expect(checkVolumeFile('src/volumes/registry.ts')).toEqual([])
+  })
+
+  it('layout: src/ holds core/, series/, volumes/, css.d.ts and the ./schema door, and no other file or folder', () => {
+    const volumes = new Map([['demo', ['v1']]])
+    const tree = ['src/core/schema/index.ts', 'src/series/demo/kit.tsx', 'src/volumes/demo/v1/index.ts', 'src/volumes/registry.ts', 'src/css.d.ts']
+    expect(checkSourceLayout([...tree, 'src/schema.ts'], volumes)).toEqual([])
+    expect(checkSourceLayout([...tree, 'src/renderer.ts'], volumes)).toEqual([expect.stringContaining('src/renderer.ts: src/ holds core/, series/, volumes/, css.d.ts and schema.ts')])
+    expect(checkSourceLayout([...tree, 'src/schema/index.ts'], volumes)).toEqual([expect.stringContaining('src/schema: src/ holds')])
+    expect(checkSourceLayout([...tree, 'src/volumes/schema.ts'], volumes)).toEqual([expect.stringContaining('src/volumes/ holds registry.ts and one folder per series')])
   })
 
   it('volume-css-tokens-only: a volume stylesheet assigns tokens and draws nothing', () => {
@@ -223,9 +232,9 @@ describe('series conformance (ADR-0014): the rules, each on a sample', () => {
     expect(applyExceptions(found, [{ ...ok, rule: 'volume-imports' }])['volume-files']).toHaveLength(1)
   })
 
-  it('takes no exception for a rule that has no baseline either: the nine checks of ADR-0011 that never had an allowance, and two of ADR-0016', () => {
+  it('takes no exception for a rule that has no baseline either: the nine checks of ADR-0011 that never had an allowance, core-names-book since its debt reached zero, and two of ADR-0016', () => {
     expect([...ABSOLUTE_RULE_IDS].sort()).toEqual(
-      ['book-reads-children', 'core-css-containment', 'core-reads-appearance', 'dark-on-light-paper', 'grade-only-in-grading', 'imports-followable', 'kit-built-by-builder', 'layer-imports', 'strategy-flags', 'volume-css-scope', 'web-imports-fixtures'],
+      ['book-reads-children', 'core-css-containment', 'core-names-book', 'core-reads-appearance', 'dark-on-light-paper', 'grade-only-in-grading', 'imports-followable', 'kit-built-by-builder', 'layer-imports', 'strategy-flags', 'volume-css-scope', 'web-imports-fixtures'],
     )
     const none = Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, [] as string[]])) as SeriesViolations
     for (const rule of ABSOLUTE_RULE_IDS) {

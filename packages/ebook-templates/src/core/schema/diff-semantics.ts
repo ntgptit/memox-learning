@@ -8,6 +8,7 @@ import {
   type EbookExerciseBlock,
   type ExerciseItemGroup,
 } from './blocks.ts'
+import { getCustomBlockDescriptor } from './custom-registry.ts'
 import type { EbookChapterDocument } from './document.ts'
 import { translationKey } from './ids.ts'
 
@@ -450,25 +451,11 @@ function visitBlockIds(block: EbookBlock, check: (id: string) => void): void {
   } else if (block.kind === 'hangeul-stroke-table') {
     for (const row of block.payload.rows) if (row.rowId) check(row.rowId)
   } else if (block.kind === 'custom') {
-    if (block.payload.customTypeId === 'topik/topik-2-recipe:listening-transcript' && block.payload.payloadVersion === 1) {
-      const lines = block.payload.data.lines
-      if (Array.isArray(lines)) {
-        for (const line of lines) {
-          if (line && typeof line === 'object' && typeof (line as { lineId?: unknown }).lineId === 'string') {
-            check((line as { lineId: string }).lineId)
-          }
-        }
-      }
-    } else if (block.payload.customTypeId === 'topik/topik-2-recipe:q53-infographic' && block.payload.payloadVersion === 1) {
-      const panels = block.payload.data.panels
-      if (Array.isArray(panels)) {
-        panels.forEach((panel, idx) => {
-          if (panel && typeof panel === 'object' && (panel as { kind?: unknown }).kind === 'chart') {
-            check(`${block.blockId}-p${String(idx)}`)
-          }
-        })
-      }
+    const descriptor = getCustomBlockDescriptor(block.payload.customTypeId, block.payload.payloadVersion)
+    for (const ref of descriptor?.referencedIdsAndCues?.(block.payload.data) ?? []) {
+      if (ref.scope === 'line') check(ref.id)
     }
+    for (const embedded of descriptor?.embeddedCharts?.(block.payload.data) ?? []) check(`${block.blockId}-${embedded.idSuffix}`)
   }
 }
 

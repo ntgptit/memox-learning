@@ -8,6 +8,7 @@ import {
   collectPageEvidenceAnchors,
   exerciseBlockItems,
   exerciseSetPartBlocks,
+  isAfterCheckBlock,
   isExerciseBlock,
   type EbookBlock,
   type EbookEvidenceLink,
@@ -90,12 +91,6 @@ function materialBlockIdsOf(block: EbookBlock): string[] {
   }
 }
 
-const PROTECTED_TRANSCRIPT_CUSTOM_TYPE_ID = 'topik/topik-2-recipe:listening-transcript'
-
-function isProtectedTranscriptBlock(block: EbookBlock): boolean {
-  return block.kind === 'custom' && block.payload.customTypeId === PROTECTED_TRANSCRIPT_CUSTOM_TYPE_ID
-}
-
 function buildPageOwnershipMaps(
   blocks: readonly EbookBlock[],
   links: readonly EbookEvidenceLink[],
@@ -117,12 +112,12 @@ function buildPageOwnershipMaps(
   for (const block of blocks) {
     const blockAnchors = collectPageEvidenceAnchors({ blocks: [block] })
     anchorsByBlockId.set(block.blockId, blockAnchors)
-    if (isProtectedTranscriptBlock(block)) {
+    if (isAfterCheckBlock(block)) {
       protectedBlockIds.add(block.blockId)
     }
     for (const ref of blockAnchors) {
       if (!blockIdByAnchor.has(ref)) blockIdByAnchor.set(ref, block.blockId)
-      if (isProtectedTranscriptBlock(block) && !protectedBlockIdByAnchor.has(ref)) {
+      if (isAfterCheckBlock(block) && !protectedBlockIdByAnchor.has(ref)) {
         protectedBlockIdByAnchor.set(ref, block.blockId)
       }
     }
@@ -151,7 +146,7 @@ function buildPageOwnershipMaps(
       intrinsicOwnerByBlockId.set(block.blockId, explicitMaterialOwner)
       continue
     }
-    if (isProtectedTranscriptBlock(block)) {
+    if (isAfterCheckBlock(block)) {
       noteOrAsideBlockIds.add(block.blockId)
       if (lastExerciseBlockId !== undefined) {
         positionalOwnerByNoteId.set(block.blockId, lastExerciseBlockId)
@@ -254,7 +249,7 @@ export function StudyGuideProvider({
 }): ReactNode {
   const rawEvidenceLinks = page.evidenceLinks ?? EMPTY_LINKS
   const hasProtectedTranscript = useMemo(
-    () => page.blocks.some(isProtectedTranscriptBlock),
+    () => page.blocks.some(isAfterCheckBlock),
     [page.blocks],
   )
   const hasMarkup = useMemo(

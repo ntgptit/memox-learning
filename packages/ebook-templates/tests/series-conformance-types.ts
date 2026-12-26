@@ -39,14 +39,16 @@ export type SeriesRuleId = (typeof SERIES_RULE_IDS)[number]
 
 /**
  * The rules no baseline and no exception can excuse: one finding fails the guard. They are the checks of ADR-0011 that never had
- * an allowance (the three that had one, css-dom-coupling, core-names-book and css-specificity-tie, carry their debt in the
- * baseline), and the two rules of ADR-0016 the tree kept from their first day.
+ * an allowance, core-names-book since Core stopped naming any book (2026-12-26; the two that still have an allowance,
+ * css-dom-coupling and css-specificity-tie, carry their debt in the baseline), and the two rules of ADR-0016 the tree kept from
+ * their first day.
  */
 export const ABSOLUTE_RULE_IDS: readonly SeriesRuleId[] = [
   'layer-imports',
   'volume-css-scope',
   'web-imports-fixtures',
   'core-css-containment',
+  'core-names-book',
   'core-reads-appearance',
   'strategy-flags',
   'book-reads-children',

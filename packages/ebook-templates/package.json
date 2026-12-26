@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Semantic ebook content schema, pure grading/migration engine, core kit contracts, and lazy-loaded volume template packs for MemoX.",
   "exports": {
-    "./schema": "./src/core/schema/index.ts",
+    "./schema": "./src/schema.ts",
     "./renderer": "./src/core/renderer/index.ts",
     "./registry": "./src/volumes/registry.ts",
     "./dev-fixtures": "./fixtures/korean-general-book1-unit1.ts"

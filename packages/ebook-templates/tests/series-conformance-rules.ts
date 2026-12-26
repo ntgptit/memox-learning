@@ -187,14 +187,15 @@ export function checkCoreTargetsABook(rel: string, css: string): string[] {
     .map((selector) => `${rel}: "${selector}" targets one volume; Core draws every book alike, the look of a book lives in its series`)
 }
 
-const SOURCE_ROOT_ENTRIES = new Set(['core', 'series', 'volumes', 'css.d.ts'])
+/** `schema.ts` is the `./schema` door of the package: the schema of Core with the custom blocks of every series registered (layer-imports keeps what it may load). */
+const SOURCE_ROOT_ENTRIES = new Set(['core', 'series', 'volumes', 'css.d.ts', 'schema.ts'])
 
 /** Where a file may sit at all. These have no baseline and take no exception. */
 export function checkSourceLayout(rels: readonly string[], volumesBySeries: ReadonlyMap<string, readonly string[]>): string[] {
   const faults = new Set<string>()
   for (const rel of rels) {
     const [, top = '', second = '', third] = rel.split('/')
-    if (!SOURCE_ROOT_ENTRIES.has(top)) faults.add(`src/${top}: src/ holds core/, series/, volumes/ and css.d.ts; what a series draws lives in src/series/<series>/`)
+    if (!SOURCE_ROOT_ENTRIES.has(top)) faults.add(`src/${top}: src/ holds core/, series/, volumes/, css.d.ts and schema.ts (the ./schema door); what a series draws lives in src/series/<series>/`)
     else if (top === 'series' && third === undefined) faults.add(`${rel}: src/series/ holds one folder per series`)
     else if (top === 'series' && !volumesBySeries.has(second)) faults.add(`src/series/${second}: no volume under src/volumes/${second}/; a series folder exists only for a series that has volumes`)
     else if (top === 'volumes' && third === undefined && second !== 'registry.ts') faults.add(`${rel}: src/volumes/ holds registry.ts and one folder per series`)

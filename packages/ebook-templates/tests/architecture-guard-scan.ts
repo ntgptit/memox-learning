@@ -41,9 +41,15 @@ const READING_KIT = 'src/core/kit/reading/index.tsx'
 const READING_KIT_APPEARANCES = new Set(['prose', 'formula'])
 const PRIMITIVES_CSS = 'src/core/styles/primitives.css'
 
-type Layer = { layer: 'core-schema' | 'core' | 'series' | 'volume' | 'registry' | 'other'; key?: string }
+type Layer = { layer: 'core-schema' | 'core' | 'series' | 'volume' | 'registry' | 'schema-door' | 'other'; key?: string }
+
+/** The `./schema` door of the package: it registers the custom blocks of every series by loading the registry, and re-exports the schema of Core. */
+const SCHEMA_DOOR = 'src/schema.ts'
+const SCHEMA_DOOR_LOADS: ReadonlySet<string> = new Set(['src/volumes/registry.ts', 'src/core/schema/index.ts'])
+const SCHEMA_DOOR_RULE = 'the ./schema door loads the registry and re-exports core/schema, nothing else'
 
 function layerOf(rel: string): Layer {
+  if (rel === SCHEMA_DOOR) return { layer: 'schema-door' }
   if (rel.startsWith('src/core/schema/')) return { layer: 'core-schema' }
   if (rel.startsWith('src/core/')) return { layer: 'core' }
   if (rel === 'src/volumes/registry.ts') return { layer: 'registry' }
@@ -66,8 +72,13 @@ export function checkLayerImports(rel: string, source: string): string[] {
   for (const { specifier, dynamic } of extractSpecifiers(source)) {
     if (FORBIDDEN_PACKAGES.some((forbidden) => forbidden.test(specifier))) violations.push(`${rel}: forbidden dependency "${specifier}"`)
     if (from.layer === 'core-schema' && /^(?:react|react-dom)(?:\/|$)/.test(specifier)) violations.push(`${rel}: ./schema must be pure TypeScript with no React import ("${specifier}")`)
-    if (!specifier.startsWith('.')) continue
+    if (!specifier.startsWith('.')) {
+      if (from.layer === 'schema-door') violations.push(`${rel}: ${SCHEMA_DOOR_RULE} ("${specifier}")`)
+      continue
+    }
     const target = posix.normalize(posix.join(posix.dirname(rel), specifier))
+    if (from.layer === 'schema-door' && (dynamic || !SCHEMA_DOOR_LOADS.has(target))) violations.push(`${rel}: ${SCHEMA_DOOR_RULE} ("${specifier}")`)
+    if (target === SCHEMA_DOOR) violations.push(`${rel}: nothing inside src/ imports the ./schema door ("${specifier}"); a file of the package takes the schema from core/schema/index.ts`)
     if (target.startsWith('fixtures/') || target.startsWith('tests/')) violations.push(`${rel}: production src/ must not import "${specifier}" (${target})`)
     if (target.startsWith('..')) violations.push(`${rel}: package src/ must not escape package root ("${specifier}")`)
     const to = layerOf(target)

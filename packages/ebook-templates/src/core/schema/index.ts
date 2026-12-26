@@ -149,7 +149,10 @@ export {
 } from './chart.ts'
 export {
   clearCustomBlockValidators,
+  customBlockOwnerHint,
+  customBlockRevealPolicy,
   customTypeIdNamespace,
+  getCustomBlockDescriptor,
   getCustomBlockValidator,
   isCustomTypeIdInVolume,
   registerCustomBlockAlias,
@@ -157,6 +160,10 @@ export {
   resolveCustomBlockRenderer,
   resolveCustomBlockTypeId,
   validateCustomBlockPayload,
+  type CustomBlockData,
+  type CustomBlockDescriptor,
+  type CustomBlockEmbeddedChart,
+  type CustomBlockIdRef,
   type CustomBlockValidatorEntry,
 } from './custom-registry.ts'
 export {
@@ -211,6 +218,7 @@ export {
   MAX_PAGE_EVIDENCE_LINKS,
   STUDY_GUIDE_MODES,
   blockHasEvidenceMarkup,
+  isAfterCheckBlock,
   collectPageEvidenceAnchorReport,
   collectPageEvidenceAnchors,
   ebookEvidenceLinkSchema,

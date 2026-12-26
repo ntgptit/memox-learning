@@ -18,7 +18,7 @@ import {
   migrateEbookDocument,
   textHasEvidenceMarkup,
   translationKey,
-} from '../src/core/schema/index.ts'
+} from '../src/schema.ts'
 import { explanationLines } from '../src/series/topik/model/recipe-lines.ts'
 import { darkBlock } from './support/palette.ts'
 

@@ -15,10 +15,12 @@ import {
   type EbookContentBlock,
   type EbookCueTableCell,
 } from './blocks.ts'
+import { getCustomBlockDescriptor } from './custom-registry.ts'
 import {
   MAX_PAGE_EVIDENCE_LINKS,
   collectPageEvidenceAnchorReport,
   ebookEvidenceLinkSchema,
+  isAfterCheckBlock,
   studyGuideModeSchema,
 } from './evidence.ts'
 import { explanationSchema, refineExplanation } from './explanation.ts'
@@ -237,20 +239,9 @@ function collectBlockIds(
     case 'chart':
       break
     case 'custom': {
-      if (block.payload.customTypeId === 'topik/topik-2-recipe:listening-transcript' && block.payload.payloadVersion === 1) {
-        const data = block.payload.data
-        const audioCue = data.audioCue as { cueId?: unknown } | undefined
-        if (typeof audioCue?.cueId === 'string') emit('cue', audioCue.cueId, [...basePath, 'payload', 'data', 'audioCue', 'cueId'])
-        if (Array.isArray(data.lines)) {
-          data.lines.forEach((line, idx) => {
-            if (!line || typeof line !== 'object') return
-            const rec = line as { lineId?: unknown; audioCue?: { cueId?: unknown } }
-            if (typeof rec.lineId === 'string') emit('line', rec.lineId, [...basePath, 'payload', 'data', 'lines', idx, 'lineId'])
-            if (typeof rec.audioCue?.cueId === 'string') {
-              emit('cue', rec.audioCue.cueId, [...basePath, 'payload', 'data', 'lines', idx, 'audioCue', 'cueId'])
-            }
-          })
-        }
+      const descriptor = getCustomBlockDescriptor(block.payload.customTypeId, block.payload.payloadVersion)
+      for (const ref of descriptor?.referencedIdsAndCues?.(block.payload.data) ?? []) {
+        emit(ref.scope, ref.id, [...basePath, 'payload', 'data', ...ref.path])
       }
       break
     }
@@ -527,7 +518,7 @@ function refineBlockFrames(
   })
 }
 
-function refineProtectedTranscriptPages(
+function refineAfterCheckBlockPages(
   page: { blocks: ReadonlyArray<EbookBlock> },
   pageIdx: number,
   ctx: z.RefinementCtx,
@@ -535,16 +526,12 @@ function refineProtectedTranscriptPages(
   const hasCheckable = page.blocks.some(blockHasCheckableExercise)
   if (hasCheckable) return
   page.blocks.forEach((block, blockIdx) => {
-    if (
-      block.kind === 'custom' &&
-      block.payload.customTypeId === 'topik/topik-2-recipe:listening-transcript'
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['pages', pageIdx, 'blocks', blockIdx],
-        message: 'listening-transcript requires at least one checkable exercise block on the same page',
-      })
-    }
+    if (block.kind !== 'custom' || !isAfterCheckBlock(block)) return
+    ctx.addIssue({
+      code: 'custom',
+      path: ['pages', pageIdx, 'blocks', blockIdx],
+      message: `custom block "${block.payload.customTypeId}" is shown only after a check and needs a checkable exercise block on the same page`,
+    })
   })
 }
 
@@ -626,7 +613,7 @@ export const ebookChapterDocumentSchema = z
       refineMaterialBlocks(page, pageIdx, ctx)
       refineBlockFrames(page, pageIdx, ctx)
       refineEvidenceLinks(page, pageIdx, ctx)
-      refineProtectedTranscriptPages(page, pageIdx, ctx)
+      refineAfterCheckBlockPages(page, pageIdx, ctx)
 
       page.blocks.forEach((block, blockIdx) => {
         const blockPath = ['pages', pageIdx, 'blocks', blockIdx]
@@ -635,33 +622,26 @@ export const ebookChapterDocumentSchema = z
         }
         seen.block.add(block.blockId)
 
-        if (
-          block.kind === 'custom' &&
-          block.payload.customTypeId === 'topik/topik-2-recipe:q53-infographic' &&
-          block.payload.payloadVersion === 1
-        ) {
-          const panels = block.payload.data.panels
-          if (Array.isArray(panels)) {
-            panels.forEach((panel, panelIdx) => {
-              if (!panel || typeof panel !== 'object' || (panel as { kind?: unknown }).kind !== 'chart') return
-              const derivedId = `${block.blockId}-p${String(panelIdx)}`
-              if (!scopedIdSchema.safeParse(derivedId).success) {
-                ctx.addIssue({
-                  code: 'custom',
-                  path: [...blockPath, 'blockId'],
-                  message: `Derived chart blockId "${derivedId}" exceeds scopedIdSchema limits`,
-                })
-                return
-              }
-              if (seen.block.has(derivedId)) {
-                ctx.addIssue({
-                  code: 'custom',
-                  path: [...blockPath, 'payload', 'data', 'panels', panelIdx],
-                  message: `Derived chart blockId "${derivedId}" collides with another blockId in chapter`,
-                })
-              }
-              seen.block.add(derivedId)
-            })
+        if (block.kind === 'custom') {
+          const descriptor = getCustomBlockDescriptor(block.payload.customTypeId, block.payload.payloadVersion)
+          for (const embedded of descriptor?.embeddedCharts?.(block.payload.data) ?? []) {
+            const derivedId = `${block.blockId}-${embedded.idSuffix}`
+            if (!scopedIdSchema.safeParse(derivedId).success) {
+              ctx.addIssue({
+                code: 'custom',
+                path: [...blockPath, 'blockId'],
+                message: `Derived chart blockId "${derivedId}" exceeds scopedIdSchema limits`,
+              })
+              continue
+            }
+            if (seen.block.has(derivedId)) {
+              ctx.addIssue({
+                code: 'custom',
+                path: [...blockPath, 'payload', 'data', ...embedded.path],
+                message: `Derived chart blockId "${derivedId}" collides with another blockId in chapter`,
+              })
+            }
+            seen.block.add(derivedId)
           }
         }
 
@@ -828,6 +808,21 @@ function addRowGroupKeys(blockId: string, rows: ReadonlyArray<{ group?: string }
   }
 }
 
+function addCustomBlockTranslationKeys(block: Extract<EbookBlock, { kind: 'custom' }>, add: (key: string) => void): void {
+  const descriptor = getCustomBlockDescriptor(block.payload.customTypeId, block.payload.payloadVersion)
+  if (descriptor === undefined) return
+  for (const embedded of descriptor.embeddedCharts?.(block.payload.data) ?? []) {
+    if (embedded.chart === null) continue
+    const subId = `${block.blockId}-${embedded.idSuffix}`
+    add(translationKey.block(subId))
+    if (embedded.chart.sourceNote !== undefined) add(translationKey.caption(subId))
+    if (embedded.chart.captionBadge !== undefined) add(translationKey.chartCaptionBadge(subId))
+    for (const categoryId of embedded.chart.categoryIds) add(translationKey.chartCategory(subId, categoryId))
+    for (const seriesId of embedded.chart.seriesIds) add(translationKey.chartSeries(subId, seriesId))
+  }
+  for (const key of descriptor.translationKeys?.(block.payload.data) ?? []) add(key)
+}
+
 function collectBlockTranslationKeys(block: EbookBlock, add: (key: string) => void): void {
   const blockId = block.blockId
   switch (block.kind) {
@@ -920,49 +915,7 @@ function collectBlockTranslationKeys(block: EbookBlock, add: (key: string) => vo
     case 'custom':
       add(translationKey.block(blockId))
       for (const field of Object.keys(block.payload.data)) add(translationKey.customField(blockId, field))
-      if (block.payload.customTypeId === 'topik/topik-2-recipe:q53-infographic' && block.payload.payloadVersion === 1) {
-        const panels = block.payload.data.panels
-        if (Array.isArray(panels)) {
-          panels.forEach((panel, idx) => {
-            if (!panel || typeof panel !== 'object') return
-            const record = panel as Record<string, unknown>
-            if (record.kind !== 'chart' || !record.chart || typeof record.chart !== 'object') return
-            const chart = record.chart as {
-              sourceNote?: unknown
-              captionBadge?: unknown
-              categories?: unknown
-              series?: unknown
-            }
-            const subId = `${blockId}-p${String(idx)}`
-            add(translationKey.block(subId))
-            if (typeof chart.sourceNote === 'string') add(translationKey.caption(subId))
-            if (typeof chart.captionBadge === 'string') add(translationKey.chartCaptionBadge(subId))
-            if (Array.isArray(chart.categories)) {
-              for (const cat of chart.categories) {
-                if (cat && typeof cat === 'object' && typeof (cat as { categoryId?: unknown }).categoryId === 'string') {
-                  add(translationKey.chartCategory(subId, (cat as { categoryId: string }).categoryId))
-                }
-              }
-            }
-            if (Array.isArray(chart.series)) {
-              for (const ser of chart.series) {
-                if (ser && typeof ser === 'object' && typeof (ser as { seriesId?: unknown }).seriesId === 'string') {
-                  add(translationKey.chartSeries(subId, (ser as { seriesId: string }).seriesId))
-                }
-              }
-            }
-          })
-        }
-      } else if (block.payload.customTypeId === 'topik/topik-2-recipe:listening-transcript' && block.payload.payloadVersion === 1) {
-        const lines = block.payload.data.lines
-        if (Array.isArray(lines)) {
-          for (const line of lines) {
-            if (line && typeof line === 'object' && typeof (line as { lineId?: unknown }).lineId === 'string') {
-              add(translationKey.line((line as { lineId: string }).lineId))
-            }
-          }
-        }
-      }
+      addCustomBlockTranslationKeys(block, add)
       return
     case 'example-box':
       add(translationKey.block(blockId))

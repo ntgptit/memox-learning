@@ -117,7 +117,7 @@ flowchart LR
      - Tách thành `kind: 'correct-option'` với `badge: '❸'`, `middle: '60대 < 40대'`, `tail: '정답'` (nếu kết thúc bằng `정답`).
      - Khi render: `<span className="tr-answer-badge">❸</span>` (đỏ rượu), `middle` màu mực chính bình thường (`--eb-ink`), `<span className="tr-answer">정답</span>` (đỏ rượu đậm). Khớp 100% `p127` Q2 và `p093` Q20!
    - Dòng nguồn `TOPIK Ⅱ 〈...〉` (**cấp item, không chỉ cấp block**):
-     - Thêm trường optional **`sourceCitation?: string`** vào `exerciseItemSourceFields` (`core/schema/blocks.ts:21-25`) — vì trên cùng một trang/khối (như `p127` Q1=`52회`, Q2=`47회` hay `p093` Q20=`60회`/`52회`), mỗi câu thuộc một kỳ thi TOPIK khác nhau!
+     - Thêm trường optional **`sourceCitation?: string`** vào `exerciseItemSourceFields` (`core/schema/blocks/base.ts:38`) — vì trên cùng một trang/khối (như `p127` Q1=`52회`, Q2=`47회` hay `p093` Q20=`60회`/`52회`), mỗi câu thuộc một kỳ thi TOPIK khác nhau!
      - Truyền `sourceCitation` qua `QuestionPresentationStrategy` (`ChoiceOption` / chân mục câu hỏi) và `WriteSurfaceRenderProps` (từ `ExerciseChoiceView` / `ExerciseWriteView`), luôn đi qua `renderInlineEmphasis` (đáp ứng `inline-emphasis-guard.test.tsx`), render căn phải `text-[11px] leading-4 text-[var(--tr-source-ink)]` dưới **đáy cột câu hỏi bên trái** (đúng `p127`, `p093`, `p135`).
      - Giữ nguyên fallback đọc dòng `^TOPIK\s` trong `page-note` cho dữ liệu cũ chưa di trú.
 

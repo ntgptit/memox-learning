@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { registerCustomBlockValidator } from '../../../core/schema/index.ts'
+import { registerCustomBlockValidator, type CustomBlockDescriptor } from '../../../core/schema/index.ts'
 
 export const TOPIK_RECIPE_PATTERN_TYPE_ID = 'topik/topik-2-recipe:recipe-pattern'
 
@@ -49,8 +49,28 @@ export const recipePatternDataSchema = z.discriminatedUnion('variant', [
 
 export type RecipePatternData = z.infer<typeof recipePatternDataSchema>
 
+export const recipePatternDescriptor: CustomBlockDescriptor = {
+  printedTexts: (data) => {
+    const texts: unknown[] = [data.title, data.tip, data.lead, data.formula]
+    if (data.summaryPair && typeof data.summaryPair === 'object') {
+      const pair = data.summaryPair as Record<string, unknown>
+      texts.push(pair.leftSpeaker, pair.leftText, pair.rightSpeaker, pair.rightText)
+    }
+    const turns: unknown[] = Array.isArray(data.turns) ? data.turns : []
+    for (const turn of turns) {
+      if (!turn || typeof turn !== 'object') continue
+      const expressions = (turn as { expressions?: unknown }).expressions
+      if (Array.isArray(expressions)) texts.push(...(expressions as unknown[]))
+    }
+    if (Array.isArray(data.choices)) texts.push(...(data.choices as unknown[]))
+    if (Array.isArray(data.steps)) texts.push(...(data.steps as unknown[]))
+    return texts.filter((text) => typeof text === 'string')
+  },
+}
+
 registerCustomBlockValidator({
   customTypeId: TOPIK_RECIPE_PATTERN_TYPE_ID,
   payloadVersion: 1,
   schema: recipePatternDataSchema,
+  descriptor: recipePatternDescriptor,
 })

@@ -145,15 +145,7 @@
       "src/series/topik/styles/page.css": 3,
       "src/series/topik/styles/recipe.css": 2
     },
-    "core-names-book": {
-      "src/core/blocks/content/custom.tsx": 1,
-      "src/core/renderer/ebook-chapter-renderer.tsx": 1,
-      "src/core/schema/diff-semantics.ts": 2,
-      "src/core/schema/document.ts": 5,
-      "src/core/schema/evidence.ts": 4,
-      "src/core/study-guide/context.tsx": 1,
-      "src/core/study-guide/item-ownership.ts": 1
-    },
+    "core-names-book": {},
     "core-reads-appearance": {},
     "strategy-flags": {},
     "book-reads-children": {},

@@ -1,5 +1,6 @@
 import {
   collectPageEvidenceAnchors,
+  customBlockOwnerHint,
   exerciseBlockItems,
   type EbookBlock,
   type EbookEvidenceLink,
@@ -11,7 +12,6 @@ export interface NoteItemOwner {
   readonly label: string
 }
 
-const PROTECTED_TRANSCRIPT_CUSTOM_TYPE_ID = 'topik/topik-2-recipe:listening-transcript'
 const SINGLE_NOTE_START_RE = /^\s*(\d+)\s*(?:\.|(?:\))|번)(?!\s*[~～\-–,])/
 const SINGLE_TRANSCRIPT_TITLE_RE = /^\s*(?:(\d+)\s*번(?:\s|$)|\[\s*(?:듣기\s*)?(\d+)\s*\](?!\s*[~～\-–,]))/
 const OPTION_ANCHOR_RE = /^option(?:-end)?:([^:]+):/
@@ -34,16 +34,10 @@ function choiceCheckableItems(block: EbookBlock): ChoiceItemLabel[] {
 }
 
 function transcriptMeta(block: EbookBlock): { title: string; lineTexts: string[] } | null {
-  if (block.kind !== 'custom' || block.payload.customTypeId !== PROTECTED_TRANSCRIPT_CUSTOM_TYPE_ID) return null
-  const data = block.payload.data
-  if (typeof data !== 'object' || data === null) return null
-  const rec = data as Record<string, unknown>
-  const title = typeof rec.title === 'string' ? rec.title.trim() : ''
-  const rawLines = Array.isArray(rec.lines) ? rec.lines : []
-  const lineTexts = rawLines
-    .map((entry) => (typeof entry === 'object' && entry !== null && typeof (entry as Record<string, unknown>).text === 'string' ? String((entry as Record<string, unknown>).text) : ''))
-    .filter((text) => text.length > 0)
-  return { title, lineTexts }
+  if (block.kind !== 'custom') return null
+  const hint = customBlockOwnerHint(block.payload.customTypeId, block.payload.data)
+  if (hint === null) return null
+  return { title: hint.heading.trim(), lineTexts: hint.lines.filter((text) => text.length > 0) }
 }
 
 export function resolveNoteItemOwners(

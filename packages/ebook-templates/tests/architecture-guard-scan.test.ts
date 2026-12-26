@@ -101,6 +101,14 @@ describe('layer-imports, one direction at a time', () => {
     ['src/ imports a fixture', 'src/core/blocks/a.tsx', "import { x } from '../../../fixtures/demo.ts'", 'production src/ must not import'],
     ['src/ imports a test', 'src/core/blocks/a.tsx', "import { x } from '../../../tests/helper.ts'", 'production src/ must not import'],
     ['src/ leaves the package', 'src/core/blocks/a.tsx', "import { x } from '../../../../web/src/main.tsx'", 'must not escape package root'],
+    ['the ./schema door loads a kit', 'src/schema.ts', "import './series/demo/kit.tsx'", 'the ./schema door loads the registry and re-exports core/schema, nothing else'],
+    ['the ./schema door loads a volume', 'src/schema.ts', "import './volumes/demo/v1/index.ts'", 'the ./schema door loads the registry and re-exports core/schema, nothing else'],
+    ['the ./schema door re-exports the renderer', 'src/schema.ts', "export * from './core/renderer/index.ts'", 'the ./schema door loads the registry and re-exports core/schema, nothing else'],
+    ['the ./schema door loads the registry only when asked', 'src/schema.ts', "export const load = () => import('./volumes/registry.ts')", 'the ./schema door loads the registry and re-exports core/schema, nothing else'],
+    ['the ./schema door imports a package', 'src/schema.ts', "import { useMemo } from 'react'", 'the ./schema door loads the registry and re-exports core/schema, nothing else'],
+    ['Core takes the schema from the door', 'src/core/blocks/a.tsx', "import { x } from '../../schema.ts'", 'nothing inside src/ imports the ./schema door'],
+    ['a series takes the schema from the door', 'src/series/demo/blocks/a.schema.ts', "import { x } from '../../../schema.ts'", 'nothing inside src/ imports the ./schema door'],
+    ['the registry takes the schema from the door', 'src/volumes/registry.ts', "import { x } from '../schema.ts'", 'nothing inside src/ imports the ./schema door'],
   ])('%s', (_what, rel, source, message) => {
     const found = checkLayerImports(rel, `${source}\n`)
     expect(found.join('\n')).toContain(message)
@@ -112,6 +120,7 @@ describe('layer-imports, one direction at a time', () => {
     expect(checkLayerImports('src/series/demo/kit.tsx', "import { defineEbookKit } from '../../core/kit/builder.ts'\nimport { Frame } from './ui/frame.tsx'\n")).toEqual([])
     expect(checkLayerImports('src/volumes/demo/v1/index.ts', "import { demoSeriesKit } from '../../../series/demo/index.ts'\nimport './styles/palette.css'\nimport { manifest } from './manifest.ts'\n")).toEqual([])
     expect(checkLayerImports('src/volumes/registry.ts', "import { manifest } from './demo/v1/manifest.ts'\nexport const load = () => import('./demo/v1/index.ts')\n")).toEqual([])
+    expect(checkLayerImports('src/schema.ts', "import './volumes/registry.ts'\n\nexport * from './core/schema/index.ts'\n")).toEqual([])
   })
 })
 

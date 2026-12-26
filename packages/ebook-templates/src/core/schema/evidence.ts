@@ -8,6 +8,7 @@ import {
   tableRowSubGroupSpans,
   type EbookBlock,
 } from './blocks.ts'
+import { customBlockRevealPolicy, getCustomBlockDescriptor } from './custom-registry.ts'
 import { scopedIdSchema } from './ids.ts'
 import { extractInlineAnchorIds, textHasEvidenceMarkup } from './inline-text.ts'
 
@@ -194,125 +195,17 @@ function collectAnchorsFromBlock(
       }
       return
     case 'custom': {
-      if (block.payload.payloadVersion !== 1) return
-      const data = block.payload.data
-      const addStr = (val: unknown): void => {
-        if (typeof val === 'string') addInlineAnchorsFromText(val, anchors, duplicateInlineIds, duplicateAnchors)
+      const descriptor = getCustomBlockDescriptor(block.payload.customTypeId, block.payload.payloadVersion)
+      if (descriptor === undefined) return
+      for (const text of descriptor.printedTexts?.(block.payload.data) ?? []) {
+        addInlineAnchorsFromText(text, anchors, duplicateInlineIds, duplicateAnchors)
       }
-      switch (block.payload.customTypeId) {
-        case 'topik/topik-2-recipe:q53-infographic': {
-          if (Array.isArray(data.meta)) {
-            for (const item of data.meta) {
-              if (item && typeof item === 'object') {
-                addStr((item as Record<string, unknown>).label)
-                addStr((item as Record<string, unknown>).value)
-              }
-            }
-          }
-          if (Array.isArray(data.panels)) {
-            data.panels.forEach((panel, panelIdx) => {
-              if (!panel || typeof panel !== 'object') return
-              const rec = panel as Record<string, unknown>
-              addStr(rec.title)
-              if (rec.kind === 'chart' && rec.chart && typeof rec.chart === 'object') {
-                const categories = (rec.chart as { categories?: unknown }).categories
-                if (Array.isArray(categories)) {
-                  for (const cat of categories) {
-                    if (cat && typeof cat === 'object' && typeof (cat as { categoryId?: unknown }).categoryId === 'string') {
-                      registerAnchor(
-                        `chart:${block.blockId}-p${String(panelIdx)}:${(cat as { categoryId: string }).categoryId}`,
-                        anchors,
-                        duplicateAnchors,
-                      )
-                    }
-                  }
-                }
-              } else if (rec.kind === 'ranked-table') {
-                if (Array.isArray(rec.columns)) {
-                  for (const col of rec.columns) addStr(col)
-                }
-                if (Array.isArray(rec.rows)) {
-                  for (const row of rec.rows) {
-                    if (!row || typeof row !== 'object') continue
-                    const r = row as Record<string, unknown>
-                    addStr(r.rank)
-                    if (Array.isArray(r.cells)) {
-                      for (const cell of r.cells) addStr(cell)
-                    }
-                  }
-                }
-              } else if (rec.kind === 'bullets' && Array.isArray(rec.items)) {
-                for (const item of rec.items) addStr(item)
-              }
-            })
-          }
-          return
+      for (const embedded of descriptor.embeddedCharts?.(block.payload.data) ?? []) {
+        for (const categoryId of embedded.chart?.categoryIds ?? []) {
+          registerAnchor(`chart:${block.blockId}-${embedded.idSuffix}:${categoryId}`, anchors, duplicateAnchors)
         }
-        case 'topik/topik-2-recipe:level-opener': {
-          addStr(data.levelNumber)
-          addStr(data.levelUnit)
-          addStr(data.scoreLabel)
-          addStr(data.scoreValue)
-          if (Array.isArray(data.groups)) {
-            for (const group of data.groups) {
-              if (!group || typeof group !== 'object') continue
-              const rows = (group as { rows?: unknown }).rows
-              if (!Array.isArray(rows)) continue
-              for (const row of rows) {
-                if (!row || typeof row !== 'object') continue
-                const nodes = (row as { nodes?: unknown }).nodes
-                if (!Array.isArray(nodes)) continue
-                for (const node of nodes) {
-                  if (!node || typeof node !== 'object') continue
-                  addStr((node as Record<string, unknown>).label)
-                  addStr((node as Record<string, unknown>).sublabel)
-                }
-              }
-            }
-          }
-          return
-        }
-        case 'topik/topik-2-recipe:recipe-pattern': {
-          addStr(data.title)
-          addStr(data.tip)
-          addStr(data.lead)
-          addStr(data.formula)
-          if (data.summaryPair && typeof data.summaryPair === 'object') {
-            const sp = data.summaryPair as Record<string, unknown>
-            addStr(sp.leftSpeaker)
-            addStr(sp.leftText)
-            addStr(sp.rightSpeaker)
-            addStr(sp.rightText)
-          }
-          if (Array.isArray(data.turns)) {
-            for (const turn of data.turns) {
-              if (!turn || typeof turn !== 'object') continue
-              const exprs = (turn as { expressions?: unknown }).expressions
-              if (Array.isArray(exprs)) {
-                for (const expr of exprs) addStr(expr)
-              }
-            }
-          }
-          if (Array.isArray(data.choices)) {
-            for (const choice of data.choices) addStr(choice)
-          }
-          if (Array.isArray(data.steps)) {
-            for (const step of data.steps) addStr(step)
-          }
-          return
-        }
-        case 'topik/topik-2-recipe:listening-transcript': {
-          addStr(data.title)
-          if (Array.isArray(data.lines)) {
-            for (const line of data.lines) {
-              if (line && typeof line === 'object') addStr((line as Record<string, unknown>).text)
-            }
-          }
-          return
-        }
-        default:
-          return
       }
+      return
     }
     case 'vocab-grid':
     case 'vocab-strip':
@@ -342,6 +235,11 @@ export function collectPageEvidenceAnchorReport(page: { blocks: ReadonlyArray<Eb
 
 export function collectPageEvidenceAnchors(page: { blocks: ReadonlyArray<EbookBlock> }): Set<string> {
   return collectPageEvidenceAnchorReport(page).anchors
+}
+
+/** A block the reader sees only once the exercise that owns it on the page is checked: a custom block whose series declared it so. */
+export function isAfterCheckBlock(block: EbookBlock): boolean {
+  return block.kind === 'custom' && customBlockRevealPolicy(block.payload.customTypeId) === 'after-check'
 }
 
 export function blockHasEvidenceMarkup(block: EbookBlock): boolean {

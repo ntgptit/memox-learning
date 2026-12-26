@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { registerCustomBlockValidator } from '../../../core/schema/index.ts'
+import { registerCustomBlockValidator, type CustomBlockDescriptor } from '../../../core/schema/index.ts'
 
 export const TOPIK_LEVEL_OPENER_TYPE_ID = 'topik/topik-2-recipe:level-opener'
 
@@ -51,8 +51,31 @@ export const levelOpenerDataSchema = z
 
 export type LevelOpenerData = z.infer<typeof levelOpenerDataSchema>
 
+export const levelOpenerDescriptor: CustomBlockDescriptor = {
+  printedTexts: (data) => {
+    const texts: unknown[] = [data.levelNumber, data.levelUnit, data.scoreLabel, data.scoreValue]
+    const groups: unknown[] = Array.isArray(data.groups) ? data.groups : []
+    for (const group of groups) {
+      if (!group || typeof group !== 'object') continue
+      const rows = (group as { rows?: unknown }).rows
+      if (!Array.isArray(rows)) continue
+      for (const row of rows as unknown[]) {
+        if (!row || typeof row !== 'object') continue
+        const nodes = (row as { nodes?: unknown }).nodes
+        if (!Array.isArray(nodes)) continue
+        for (const node of nodes as unknown[]) {
+          if (!node || typeof node !== 'object') continue
+          texts.push((node as Record<string, unknown>).label, (node as Record<string, unknown>).sublabel)
+        }
+      }
+    }
+    return texts.filter((text) => typeof text === 'string')
+  },
+}
+
 registerCustomBlockValidator({
   customTypeId: TOPIK_LEVEL_OPENER_TYPE_ID,
   payloadVersion: 1,
   schema: levelOpenerDataSchema,
+  descriptor: levelOpenerDescriptor,
 })

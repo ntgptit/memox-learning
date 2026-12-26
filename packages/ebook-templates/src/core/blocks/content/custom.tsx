@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useHost, useKit } from '../../kit/context.tsx'
 import { renderInlineEmphasis } from '../../primitives/index.ts'
-import { isKnownEbookBlockKind, UNSUPPORTED_BLOCK_TYPE_ID, resolveCustomBlockRenderer } from '../../schema/index.ts'
+import { isAfterCheckBlock, isKnownEbookBlockKind, UNSUPPORTED_BLOCK_TYPE_ID, resolveCustomBlockRenderer } from '../../schema/index.ts'
 import type { ContentView } from './shared.tsx'
 
 function UnsupportedBlockNotice({
@@ -58,8 +58,7 @@ export const renderCustomBlock: ContentView<'custom'> = (ctx, block) => {
     })
   }
   const fallbackBody =
-    block.payload.customTypeId === 'topik/topik-2-recipe:listening-transcript' &&
-    !studyGuide.isProtectedBlockUnlocked(block.blockId)
+    isAfterCheckBlock(block) && !studyGuide.isProtectedBlockUnlocked(block.blockId)
       ? studyGuide.hiddenHintForNote(block.blockId) ||
         host.t('ebook.studyGuide.afterCheckHint')
       : block.payload.fallbackText
