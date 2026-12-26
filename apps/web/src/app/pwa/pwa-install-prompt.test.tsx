@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -6,7 +9,7 @@ import { TestToasts } from '../../../tests/toast'
 import { renderWithIntl } from '../../../tests/render'
 import { assertScreenContracts } from '../../../tests/ui-contracts'
 
-import { INSTALL_SNOOZE_MS, PwaInstallPrompt, type PwaInstallEnvironment } from './pwa-install-prompt'
+import { INSTALL_SNOOZE_MS, PwaInstallPrompt, type BeforeInstallPromptEvent, type PwaInstallEnvironment } from './pwa-install-prompt'
 
 const TITLE = 'Cài MemoX lên máy'
 const NOW = 1_800_000_000_000
@@ -117,5 +120,63 @@ describe('PwaInstallPrompt', () => {
       expect(screen.queryByText(TITLE)).not.toBeInTheDocument()
     })
     expect(values.has(snoozeKey)).toBe(false)
+  })
+
+  it('offers the install when beforeinstallprompt fired before mount', async () => {
+    const user = userEvent.setup()
+    const { event, prompt } = installEvent('accepted')
+    let pending: BeforeInstallPromptEvent | null = event as BeforeInstallPromptEvent
+    const { environment } = fakeEnvironment()
+    environment.takePendingPrompt = () => {
+      const next = pending
+      pending = null
+      return next
+    }
+
+    renderPrompt(environment)
+
+    expect(await screen.findByText(TITLE)).toBeInTheDocument()
+    expect(pending).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Cài đặt', hidden: true }))
+    expect(prompt).toHaveBeenCalledTimes(1)
+  })
+
+  it('captures beforeinstallprompt in index.html before React mounts and clears it on appinstalled', async () => {
+    const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../../index.html'), 'utf8')
+    const captureScript = new DOMParser()
+      .parseFromString(html, 'text/html')
+      .head.querySelector('script[data-pwa-install-capture]')?.textContent
+    expect(captureScript).toBeTruthy()
+
+    const win = window as Window & { __pwaInstallPrompt?: BeforeInstallPromptEvent | null }
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    window.localStorage.removeItem(snoozeKey)
+    try {
+      window.eval(captureScript!)
+      const early = installEvent('accepted')
+      window.dispatchEvent(early.event)
+      expect(early.event.defaultPrevented).toBe(true)
+      expect(win.__pwaInstallPrompt).toBe(early.event)
+
+      window.dispatchEvent(new Event('appinstalled'))
+      expect(win.__pwaInstallPrompt).toBeNull()
+
+      const second = installEvent('accepted')
+      window.dispatchEvent(second.event)
+      expect(win.__pwaInstallPrompt).toBe(second.event)
+
+      const { unmount } = renderWithIntl(
+        <TestToasts>
+          <PwaInstallPrompt />
+        </TestToasts>,
+      )
+      expect(await screen.findByText(TITLE)).toBeInTheDocument()
+      expect(win.__pwaInstallPrompt).toBeNull()
+      unmount()
+    } finally {
+      win.__pwaInstallPrompt = null
+      window.localStorage.removeItem(snoozeKey)
+      vi.unstubAllGlobals()
+    }
   })
 })

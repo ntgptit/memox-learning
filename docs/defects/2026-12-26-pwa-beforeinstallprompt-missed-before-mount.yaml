@@ -1,0 +1,64 @@
+id: 2026-12-26-pwa-beforeinstallprompt-missed-before-mount
+analysis_version: 2
+title: Không hiện thông báo cài PWA trên Chrome Android khi beforeinstallprompt phát trước lúc React mount
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [pwa]
+class: async-state
+pattern: environment-assumption
+symptom: |
+  Người dùng mở https://memoxlearning.com/ trên Chrome (điện thoại Samsung) khi thiết bị chưa cài PWA nhưng không thấy toast "Cài MemoX lên máy".
+detection: |
+  Người dùng báo khi kiểm tra thực tế trên Chrome Android (Samsung); kiểm tra apps/web/src/app/pwa/pwa-install-prompt.tsx và apps/web/index.html thấy không có listener bắt sớm beforeinstallprompt trước khi React mount.
+direct_cause: |
+  PwaInstallPrompt chỉ gọi window.addEventListener('beforeinstallprompt', ...) bên trong useEffect sau khi tải xong bundle JS và mount React; không có script trong index.html để giữ lại sự kiện nếu trình duyệt phát sớm.
+why_chain:
+  - Khi Chrome Android phát beforeinstallprompt trước khi React mount xong PwaInstallPrompt, chưa có listener nào lắng nghe nên sự kiện bị bỏ lỡ và toast cài đặt không bao giờ xuất hiện.
+  - Toàn bộ logic lắng nghe beforeinstallprompt được đặt bên trong useEffect của React component mà không có bộ đệm bắt sớm ở tầng HTML/bootstrap.
+  - Unit test và e2e (pwa.spec.ts) đều chỉ dispatch sự kiện beforeinstallprompt sau khi component/trang đã mount xong, không kiểm thử kịch bản sự kiện phát trước lúc React khởi động.
+root_cause: |
+  Code và test mặc định giả định sự kiện khởi động một lần của trình duyệt (beforeinstallprompt) luôn phát sau khi React mount, nên không có cơ chế bắt sớm ở index.html và không có test cho trường hợp sự kiện đến sớm.
+fix: |
+  Thêm inline script `<script data-pwa-install-capture>` trong <head> của apps/web/index.html để bắt sớm beforeinstallprompt (gọi preventDefault và lưu vào window.__pwaInstallPrompt) và xoá khi có appinstalled; cập nhật PwaInstallPrompt đọc và tiêu thụ window.__pwaInstallPrompt ngay khi mount (và xoá buffer khi nhận sự kiện trực tiếp).
+reported: |
+  Sau khi truy cập https://memoxlearning.com/ trên mobile thì không có thông báo cài đặt pwa, nếu thiết bị chưa có. Không biết có phải bug không? (vừa run trên chrome của samsung)
+escape: |
+  Unit test pwa-install-prompt.test.tsx và e2e pwa.spec.ts đều render xong trang/component rồi mới tự dispatch Event('beforeinstallprompt'), nên không tái hiện được race condition khi Chrome Android bắn sự kiện trước lúc bundle JS mount xong; e2e hiện cũng đang tắt.
+regression:
+  risk: low
+  affected: Script <head> của apps/web/index.html (first-paint appearance, launch splash) và vòng đời toast cài PWA trong PwaInstallPrompt (bao gồm snooze 30 ngày, standalone, appinstalled).
+  verified: Chạy unit/contract test pwa-install-prompt.test.tsx, first-paint.contract.test.ts, launch.contract.test.ts và pnpm gate (vùng web + registry).
+  ref: apps/web/src/app/pwa/pwa-install-prompt.test.tsx
+similar:
+  query: rg -n "addEventListener" apps/web/src/app/
+  results:
+    - where: apps/web/src/app/pwa/reload-on-chunk-error.ts
+      action: not_applicable
+      note: Đã gắn đồng bộ ngay ở đầu main.tsx trước createRoot và chỉ xảy ra khi nạp dynamic chunk sau đó.
+    - where: apps/web/src/app/routing/web-push-navigation.ts
+      action: not_applicable
+      note: Gắn đồng bộ ở đầu main.tsx vào notificationIntents buffer và chỉ kích hoạt khi người dùng bấm thông báo.
+    - where: apps/web/src/app/pwa/watch-for-updates.ts
+      action: not_applicable
+      note: Nghe visibilitychange, online, updatefound/statechange gắn sau khi Service Worker đăng ký và có kiểm trạng thái waiting hiện tại.
+    - where: apps/web/src/app/shell/push-device-sync.tsx
+      action: not_applicable
+      note: Chỉ nghe visibilitychange cho các lần chuyển tab về sau.
+    - where: apps/web/src/app/shell/use-frame-sync.ts
+      action: not_applicable
+      note: Chỉ nghe visibilitychange cho các lần quay lại tab về sau.
+    - where: apps/web/src/app/shell/use-toggle-theme.ts
+      action: not_applicable
+      note: Đọc trạng thái matchMedia hiện tại trước khi nghe sự kiện change về sau.
+  note: Đã rà mọi addEventListener trong apps/web/src/app/; chỉ beforeinstallprompt là sự kiện một-lần của trình duyệt có thể phát ngay khi parse HTML/manifest trước khi JS bundle chạy.
+prevention:
+  - type: test
+    what: Thêm unit test tiêu thụ pending prompt khi mount và contract test eval trực tiếp script data-pwa-install-capture của apps/web/index.html rồi mount PwaInstallPrompt sau khi beforeinstallprompt đã phát.
+    ref: apps/web/src/app/pwa/pwa-install-prompt.test.tsx
+files:
+  - apps/web/index.html
+  - apps/web/src/app/pwa/pwa-install-prompt.tsx
+  - apps/web/src/app/pwa/pwa-install-prompt.test.tsx
+tags: [pwa, beforeinstallprompt, mobile, android-chrome, bootstrap]
