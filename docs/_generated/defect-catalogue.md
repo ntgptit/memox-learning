@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 64 | 6 | 16 | 34 | 25 | 145 |
+| Lỗi kỹ thuật | 64 | 6 | 16 | 34 | 26 | 146 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **66** | **6** | **16** | **34** | **28** | **150** |
+| **Tổng** | **66** | **6** | **16** | **34** | **29** | **151** |
 
 Chưa sửa (`OPEN`): **8**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **150/150** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **151/151** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -107,6 +107,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents) | Trang Đọc chờ mạng mỗi lần mở, chờ 7 giây khi mất mạng, và đọc toàn văn mọi chương sách đã tải về máy | performance | major | FIXED | user |
 | [2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header) | Tab "Đã đóng" ở /admin/support nhảy về "Chờ trả lời", mất tiêu đề/nút Mở lại và hiện sai dòng cũ/trạng thái rỗng | async-state | major | FIXED | user |
 | [2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print) | Quyển 4 bộ Tiếng Hàn tổng hợp đã phát hành lệch bản in ở chữ, đáp án, số bài và thứ tự khối | verification-gap | major | OPEN | agent |
+| [2026-12-26-pwa-beforeinstallprompt-missed-before-mount](#2026-12-26-pwa-beforeinstallprompt-missed-before-mount) | Không hiện thông báo cài PWA trên Chrome Android khi beforeinstallprompt phát trước lúc React mount | async-state | major | FIXED | user |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
 | [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row) | Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress | data-integrity | minor | FIXED | agent |
@@ -211,6 +212,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click) | Shell quản trị (sidebar và header) nháy và dịch chuyển khi chọn mục menu | ui-regression | major | FIXED | user | Khi chọn menu ở admin thì bị nháy shell, hãy điều tra nguyên nhân và fix | Kiểm tra tĩnh và unit test (`page-transition.contract.test.ts`, `behaviour-layers.contract.test.ts`) chỉ liệt kê ba slot của site học (`top-bar`, `phone-bar`,… |
 | [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents) | Trang Đọc chờ mạng mỗi lần mở, chờ 7 giây khi mất mạng, và đọc toàn văn mọi chương sách đã tải về máy | performance | major | FIXED | user | Điều tra /read vì sao load lâu | verify:screen và verify:site đo hình thức, không đo thời gian; test của use-ebook-shelf giả lập fetchOnlineEbookShelf trả ngay; packaged-sql.contract.test.ts c… |
 | [2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header) | Tab "Đã đóng" ở /admin/support nhảy về "Chờ trả lời", mất tiêu đề/nút Mở lại và hiện sai dòng cũ/trạng thái rỗng | async-state | major | FIXED | user | tab đã đóng có vẻ đang lỗi | Unit test của `support-admin-screen.test.tsx` chỉ dựng `conversationId="c1"` có sẵn trong `state.inbox.rows` của tab `'open'`; `use-support-inbox.test.tsx` chư… |
+| [2026-12-26-pwa-beforeinstallprompt-missed-before-mount](#2026-12-26-pwa-beforeinstallprompt-missed-before-mount) | Không hiện thông báo cài PWA trên Chrome Android khi beforeinstallprompt phát trước lúc React mount | async-state | major | FIXED | user | Sau khi truy cập https://memoxlearning.com/ trên mobile thì không có thông báo cài đặt pwa, nếu thiết bị chưa có. Không… | Unit test pwa-install-prompt.test.tsx và e2e pwa.spec.ts đều render xong trang/component rồi mới tự dispatch Event('beforeinstallprompt'), nên không tái hiện đ… |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box | Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà co… |
 | [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user | Cái vị trí nút reset đặt xấu thế? | Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc c… |
@@ -241,7 +243,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 10 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge), [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages), [2026-12-24-ebook-general-books-translations-never-drawn](#2026-12-24-ebook-general-books-translations-never-drawn), [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 9 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load), [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file), [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis), [2026-12-26-admin-chapter-screen-test-times-out-in-full-suite](#2026-12-26-admin-chapter-screen-test-times-out-in-full-suite) |
+| `environment-assumption` | 10 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load), [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file), [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis), [2026-12-26-admin-chapter-screen-test-times-out-in-full-suite](#2026-12-26-admin-chapter-screen-test-times-out-in-full-suite), [2026-12-26-pwa-beforeinstallprompt-missed-before-mount](#2026-12-26-pwa-beforeinstallprompt-missed-before-mount) |
 | `evidence-misleading` | 11 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables), [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese), [2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue) |
 | `unmeasured-assumption` | 15 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table), [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly), [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents), [2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas) |
 | `requirement-misread` | 0 | — |
@@ -353,6 +355,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Test `kgiu-ui10-phase2.test.tsx` khoá hành vi prop `progressiveMount`, `initialTargetPageId` và reset khi đổi chương. ([2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite))
 - [ ] `test`: Kiểm tra `SupportAdminScreen` giữ nguyên tiêu đề, nút "Mở lại cuộc trò chuyện" và ngữ cảnh học viên khi mở hội thoại đã đóng không nằm trong danh sách lọc hiện tại, và hiển thị đúng chuỗi rỗng của tab "Đã đóng". ([2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header))
 - [ ] `test`: Kiểm tra `useSupportInbox` xoá dòng cũ và chuyển sang `status: 'loading'` ngay khi đổi `filter` từ `'open'` sang `'closed'` trong lúc chờ RPC mới. ([2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header))
+- [ ] `test`: Thêm unit test tiêu thụ pending prompt khi mount và contract test eval trực tiếp script data-pwa-install-capture của apps/web/index.html rồi mount PwaInstallPrompt sau khi beforeinstallprompt đã phát. ([2026-12-26-pwa-beforeinstallprompt-missed-before-mount](#2026-12-26-pwa-beforeinstallprompt-missed-before-mount))
 
 **`ui-regression`** — Giao diện lệch sau khi sửa: cỡ, khoảng cách, căn chỉnh, tràn, dính viền
 
@@ -6062,6 +6065,48 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `scripts/gate.mjs`
 - **Tham chiếu:** PR #63; PR #68
 - **Thẻ:** `gate`, `worktree`, `git-switch`, `verification`
+
+<a id="2026-12-26-pwa-beforeinstallprompt-missed-before-mount"></a>
+### 2026-12-26-pwa-beforeinstallprompt-missed-before-mount — Không hiện thông báo cài PWA trên Chrome Android khi beforeinstallprompt phát trước lúc React mount
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** pwa
+- **Người dùng nói:**
+  > Sau khi truy cập https://memoxlearning.com/ trên mobile thì không có thông báo cài đặt pwa, nếu thiết bị chưa có. Không biết có phải bug không? (vừa run trên chrome của samsung)
+- **Triệu chứng:**
+  Người dùng mở https://memoxlearning.com/ trên Chrome (điện thoại Samsung) khi thiết bị chưa cài PWA nhưng không thấy toast "Cài MemoX lên máy".
+- **Nguyên nhân trực tiếp:**
+  PwaInstallPrompt chỉ gọi window.addEventListener('beforeinstallprompt', ...) bên trong useEffect sau khi tải xong bundle JS và mount React; không có script trong index.html để giữ lại sự kiện nếu trình duyệt phát sớm.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Khi Chrome Android phát beforeinstallprompt trước khi React mount xong PwaInstallPrompt, chưa có listener nào lắng nghe nên sự kiện bị bỏ lỡ và toast cài đặt không bao giờ xuất hiện.
+  2. Toàn bộ logic lắng nghe beforeinstallprompt được đặt bên trong useEffect của React component mà không có bộ đệm bắt sớm ở tầng HTML/bootstrap.
+  3. Unit test và e2e (pwa.spec.ts) đều chỉ dispatch sự kiện beforeinstallprompt sau khi component/trang đã mount xong, không kiểm thử kịch bản sự kiện phát trước lúc React khởi động.
+- **Nguyên nhân gốc:**
+  Code và test mặc định giả định sự kiện khởi động một lần của trình duyệt (beforeinstallprompt) luôn phát sau khi React mount, nên không có cơ chế bắt sớm ở index.html và không có test cho trường hợp sự kiện đến sớm.
+- **Cách sửa:**
+  Thêm inline script `<script data-pwa-install-capture>` trong <head> của apps/web/index.html để bắt sớm beforeinstallprompt (gọi preventDefault và lưu vào window.__pwaInstallPrompt) và xoá khi có appinstalled; cập nhật PwaInstallPrompt đọc và tiêu thụ window.__pwaInstallPrompt ngay khi mount (và xoá buffer khi nhận sự kiện trực tiếp).
+- **Phát hiện thế nào:**
+  Người dùng báo khi kiểm tra thực tế trên Chrome Android (Samsung); kiểm tra apps/web/src/app/pwa/pwa-install-prompt.tsx và apps/web/index.html thấy không có listener bắt sớm beforeinstallprompt trước khi React mount.
+- **Vì sao lọt qua các kiểm tra:**
+  Unit test pwa-install-prompt.test.tsx và e2e pwa.spec.ts đều render xong trang/component rồi mới tự dispatch Event('beforeinstallprompt'), nên không tái hiện được race condition khi Chrome Android bắn sự kiện trước lúc bundle JS mount xong; e2e hiện cũng đang tắt.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Script <head> của apps/web/index.html (first-paint appearance, launch splash) và vòng đời toast cài PWA trong PwaInstallPrompt (bao gồm snooze 30 ngày, standalone, appinstalled).
+  - Đã kiểm: Chạy unit/contract test pwa-install-prompt.test.tsx, first-paint.contract.test.ts, launch.contract.test.ts và pnpm gate (vùng web + registry). (`apps/web/src/app/pwa/pwa-install-prompt.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "addEventListener" apps/web/src/app/`
+  - `not_applicable` apps/web/src/app/pwa/reload-on-chunk-error.ts: Đã gắn đồng bộ ngay ở đầu main.tsx trước createRoot và chỉ xảy ra khi nạp dynamic chunk sau đó.
+  - `not_applicable` apps/web/src/app/routing/web-push-navigation.ts: Gắn đồng bộ ở đầu main.tsx vào notificationIntents buffer và chỉ kích hoạt khi người dùng bấm thông báo.
+  - `not_applicable` apps/web/src/app/pwa/watch-for-updates.ts: Nghe visibilitychange, online, updatefound/statechange gắn sau khi Service Worker đăng ký và có kiểm trạng thái waiting hiện tại.
+  - `not_applicable` apps/web/src/app/shell/push-device-sync.tsx: Chỉ nghe visibilitychange cho các lần chuyển tab về sau.
+  - `not_applicable` apps/web/src/app/shell/use-frame-sync.ts: Chỉ nghe visibilitychange cho các lần quay lại tab về sau.
+  - `not_applicable` apps/web/src/app/shell/use-toggle-theme.ts: Đọc trạng thái matchMedia hiện tại trước khi nghe sự kiện change về sau.
+  - Kết luận: Đã rà mọi addEventListener trong apps/web/src/app/; chỉ beforeinstallprompt là sự kiện một-lần của trình duyệt có thể phát ngay khi parse HTML/manifest trước khi JS bundle chạy.
+- **Phòng ngừa:**
+  - `test`: Thêm unit test tiêu thụ pending prompt khi mount và contract test eval trực tiếp script data-pwa-install-capture của apps/web/index.html rồi mount PwaInstallPrompt sau khi beforeinstallprompt đã phát. (`apps/web/src/app/pwa/pwa-install-prompt.test.tsx`)
+- **File liên quan:** `apps/web/index.html`, `apps/web/src/app/pwa/pwa-install-prompt.tsx`, `apps/web/src/app/pwa/pwa-install-prompt.test.tsx`
+- **Thẻ:** `pwa`, `beforeinstallprompt`, `mobile`, `android-chrome`, `bootstrap`
 
 <a id="2026-12-26-story-editions-design-ignored-sync-quotas"></a>
 ### 2026-12-26-story-editions-design-ignored-sync-quotas — Thiết kế bản đọc của truyện chỉ tính dung lượng database, bỏ sót hạn mức PowerSync, để toàn văn truyện nằm trong Postgres và đi qua PowerSync
