@@ -163,7 +163,21 @@ Lần đầu có 1.388 tài liệu, khoảng 93 MB trước nén: mỗi lượt 
 
 - Chủ dự án đã tạo bucket `memox-story-editions`: vị trí APAC, Standard, `r2.dev` tắt, không custom domain, không bucket lock; vòng đời chỉ có quy tắc mặc định huỷ multipart dở sau 7 ngày (không xoá object).
 - CORS do chủ dự án đặt: `GET` từ `https://memoxlearning.com`, `https://www.memoxlearning.com`, `https://localhost`, `capacitor://localhost`, `http://localhost:5173`. R2 nhận cả origin `capacitor://`.
-- Chưa biết: token R2 của `media` đã có quyền trên bucket này chưa (API không cho đọc phạm vi token; bước 6 của phần Thiết lập sẽ cho thấy). Bước 4 tới 7 chưa làm.
+- Chưa biết: token R2 của `media` đã có quyền trên bucket này chưa (API không cho đọc phạm vi token; lượt phát hành đầu tiên sẽ cho thấy: thiếu quyền thì mọi dòng `failed` và log có `story_editions.publish_failed`).
+
+### Trạng thái triển khai trên Supabase (2026-12-26, chi tiết ở [`production.md`](production.md) §1)
+
+| Bước | Trạng thái |
+|---|---|
+| 1. Bucket | xong (chủ dự án) |
+| 2. Token R2 | **chưa biết**, xem dòng trên |
+| 3. CORS | xong (chủ dự án) |
+| 4. Migration | xong 09:20–09:28 UTC (agent, qua MCP): 21 migration, hàm kiểm trả 0 dòng, 1.388 dòng mục lục chờ phát hành |
+| 5. Function | xong 09:35 UTC (agent, qua MCP): `media` bản 30, `verify_jwt` bật, 16 file khớp `main`. Chưa kiểm được `MEDIA_CLEANUP_SECRET` có đang đặt không (agent không đọc được secret của function) |
+| 6. Thử tay | **chưa làm**: cần `MEDIA_CLEANUP_SECRET` hoặc phiên đăng nhập của một editor |
+| 7. Vault | 2 trên 3: có `story_editions_publish_url` và `story_editions_publish_jwt` (khoá anon); **thiếu `story_editions_publish_secret`**, nên cron chạy mỗi phút nhưng chưa gửi gì |
+
+Việc của chủ dự án để bật phát hành: làm bước 6 (nên làm, để thấy kết quả của một lượt trước khi cron tự chạy), rồi chạy đúng một câu trong SQL Editor: `select vault.create_secret('<giá trị của MEDIA_CLEANUP_SECRET>', 'story_editions_publish_secret');`. Sau đó theo mục "Theo dõi và xử lý". Các mục BLOCKED 11–17 chỉ đổi khi có kết quả của lượt phát hành thật.
 
 ### Theo dõi và xử lý
 
