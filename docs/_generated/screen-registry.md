@@ -3424,7 +3424,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
-| ST-C-GAME-RECALL-HIDDEN | interaction | Answer hidden | Card shown | Answer hidden: the meaning on the front of a flip card on the mist focus space; reveal by the button, a tap on the card, Space or Enter; optional timer (study.recall.timeLeft); keycap hints Space, 1, 2, R from md up (study.keys.*) |
+| ST-C-GAME-RECALL-HIDDEN | interaction | Answer hidden | Card shown | Answer hidden: the meaning on the front of a flip card on the mist focus space; reveal by the button, a tap on the card, Space or Enter; optional timer (study.recall.timeLeft); keycap hint Space from md up (study.keys.*); 1, 2 and R appear once the answer is shown |
 | ST-C-GAME-RECALL-REVEALED | interaction | Revealed | Reveal pressed / timer ends | The card turns in 3D with its edge and shadow (a plain swap under reduced motion) to the word, its reading and the meaning, with the speak button (it pulses while reading); Remembered / Forgot tiles, keys 1 and 2, or the card dragged right or left with a soft edge glow and a haptic tick (no drag under reduced motion; study.recall.swipeHint on a phone) |
 
 **State không áp dụng:** access — inherited:parent screen; connectivity — inherited:parent screen; data — Card supplied by session.; domain — Session states live on SCR-C-LEARN / SCR-C-REVIEW.
