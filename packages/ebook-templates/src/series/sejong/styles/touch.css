@@ -84,7 +84,7 @@
   [data-ebook-root][data-book^="sejong/"] .sj-vocab-pair-sj-vocab-rows [data-block-kind="vocab-grid"] .sj-vocab-chip {
     align-items: center;
   }
-  [data-ebook-root][data-book^="sejong/"] [data-vocab-kind="glossary-box"] .grid {
+  [data-ebook-root][data-book^="sejong/"] [data-vocab-kind="glossary-box"] [data-vocab-cells] {
     row-gap: 6px;
   }
   [data-ebook-root][data-book^="sejong/"] .sj-page [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] {

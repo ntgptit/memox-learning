@@ -64,6 +64,76 @@ async function renderBook(): Promise<HTMLElement> {
   return render(<EbookChapterRenderer document={DOCUMENT} host={host} volume={volume} mode="crafted" activePageId={null} />).container
 }
 
+const blank = (blankId: string, answer: string) => ({ kind: 'blank' as const, blankId, acceptedAnswers: [answer], size: 'm' as const })
+const twoLines = (id: string) => [
+  { lineId: `${id}a`, speaker: '가', segments: [{ kind: 'text' as const, text: '무엇이 보여요?' }] },
+  { lineId: `${id}b`, speaker: '나', segments: [blank(`${id}b-b`, '별'), { kind: 'text' as const, text: '이 보여요.' }] },
+]
+
+/** One item of every shape that draws a row, a head line or a picture beside its lines, each with a picture. */
+const ROWS_DOCUMENT = {
+  schemaVersion: 1,
+  pages: [
+    {
+      pageId: 'hk-rows',
+      pageOrder: 1,
+      pageLabel: '1',
+      pageKind: 'lesson',
+      blocks: [
+        {
+          kind: 'exercise-fill',
+          blockId: 'hk-single',
+          exerciseVersion: 1,
+          payload: {
+            prompt: '그림을 보고 쓰십시오.',
+            items: [
+              { itemId: 'hk-s1', assetId: 'pic', acceptedAnswers: ['별'] },
+              { itemId: 'hk-s2', assetId: 'pic', promptBefore: '밤에 보여요', acceptedAnswers: ['달'] },
+              { itemId: 'hk-s3', assetId: 'pic', promptBefore: '낮에', promptAfter: '가 보여요.', acceptedAnswers: ['해'] },
+            ],
+          },
+        },
+        {
+          kind: 'exercise-fill',
+          blockId: 'hk-lines',
+          exerciseVersion: 1,
+          payload: { prompt: '대화를 완성하십시오.', items: [{ itemId: 'hk-l1', assetId: 'pic', lines: twoLines('hk-l1') }] },
+        },
+        {
+          kind: 'exercise-choice',
+          blockId: 'hk-choice',
+          exerciseVersion: 1,
+          payload: {
+            prompt: '알맞은 것을 고르십시오.',
+            items: [
+              { itemId: 'hk-c1', assetId: 'pic', prompt: '밤에 무엇이 보여요?', options: [{ optionId: 'a', label: '① 별이 보여요.' }, { optionId: 'b', label: '② 해가 보여요.' }, { optionId: 'c', label: '③ 비가 와요.' }], correctOptionIds: ['a'] },
+              { itemId: 'hk-c2', assetId: 'pic', prompt: '낮에는 달이 밝아요.', options: [{ optionId: 'o', label: '○' }, { optionId: 'x', label: '×' }], correctOptionIds: ['x'] },
+            ],
+          },
+        },
+        { kind: 'vocab-grid', blockId: 'hk-vocab', payload: { entries: [{ vocabId: 'hk-v1', term: '별' }, { vocabId: 'hk-v2', term: '달' }] } },
+        { kind: 'glossary-box', blockId: 'hk-glossary', payload: { entries: [{ vocabId: 'hk-g1', term: '구름' }, { vocabId: 'hk-g2', term: '바람' }] } },
+      ],
+    },
+  ],
+}
+
+async function renderRows(templateKey: string): Promise<HTMLElement> {
+  const volume = await loadVolumeDefinition(templateKey)
+  const document = ebookChapterDocumentSchema.parse({ ...ROWS_DOCUMENT, templateKey })
+  const wrong = { value: { kind: 'text' as const, value: '오답' }, exerciseVersion: 1, checked: true }
+  const rowsHost: EbookRuntimeHost = {
+    ...host,
+    resolveMediaUrl: () => 'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22/%3E',
+    answers: { 'hk-single:hk-s1': wrong, 'hk-single:hk-s2': wrong, 'hk-single:hk-s3': wrong },
+  }
+  return render(<EbookChapterRenderer document={document} host={rowsHost} volume={volume} mode="crafted" activePageId={null} />).container
+}
+
+const flexBoxes = (root: ParentNode): Element[] => all(root, '*').filter((el) => el.classList.contains('flex'))
+const holds = (selector: string) => (el: Element) => el.querySelector(selector) !== null
+const holdsDirectly = (selector: string) => (el: Element) => [...el.children].some((child) => child.matches(selector))
+
 const all = (root: ParentNode, selector: string): Element[] => [...root.querySelectorAll(selector)]
 
 /**
@@ -105,3 +175,53 @@ describe('the neutral hooks of Core a series stylesheet may hold on to', () => {
     expect(all(box, ':scope > [data-line-role="caption"] [data-slot="source-text"]')).toEqual(textByTags)
   })
 })
+
+/**
+ * A series lays out a row of an exercise through the role Core names on each box of the row, never through the utility class that
+ * happens to draw the box. Each case sets the boxes a stylesheet used to find by `.flex` or `.grid` beside the hook that names them.
+ */
+describe('the boxes of an exercise row a series stylesheet may hold on to', () => {
+  it('names the body beside the number in every numbered row', async () => {
+    const root = await renderRows('korean-general/book-1')
+    const rows = all(root, '[data-numbered-row]')
+    expect(rows.length).toBeGreaterThanOrEqual(6)
+    for (const row of rows) expect(all(row, ':scope > [data-row-body]'), row.outerHTML.slice(0, 80)).toEqual([row.lastElementChild])
+  })
+
+  it('names the head line of a single-blank item in its three shapes: every box of the row that holds its picture is named', async () => {
+    const block = (await renderRows('korean-general/book-1')).querySelector('[data-block="hk-single"]')!
+    const rows = all(block, '[data-numbered-row]')
+    expect(rows).toHaveLength(3)
+    for (const row of rows) {
+      const aroundPicture = flexBoxes(row).filter(holds('[data-media-slot]'))
+      expect(aroundPicture.length, row.textContent ?? '').toBeGreaterThanOrEqual(2)
+      expect(aroundPicture.filter((el) => !el.matches('[data-row-body], [data-item-line]')).filter(holds('input[data-ebook-blank]'))).toEqual([])
+      const withBadge = flexBoxes(row).filter(holdsDirectly('[data-grade-badge]'))
+      expect(withBadge, 'the line that carries the mark of a checked answer').toHaveLength(1)
+      expect(all(row, '[data-item-line]')).toEqual(withBadge)
+    }
+  })
+
+  it.each(['korean-general/book-1', 'korean-grammar-in-use/beginner'])('names the row that sets a picture beside the lines of an item (%s)', async (templateKey) => {
+    const block = (await renderRows(templateKey)).querySelector('[data-block="hk-lines"]')!
+    const beside = flexBoxes(block).filter(holds('[data-media-slot]')).filter(holdsDirectly('[data-fill-lines]'))
+    expect(beside).toHaveLength(1)
+    expect(all(block, '[data-media-row]')).toEqual(beside)
+  })
+
+  it('names the body, the stem and the head line of a choice of two short answers', async () => {
+    const item = (await renderRows('korean-general/book-1')).querySelector('[data-block="hk-choice"] [data-choice-layout="binary-compact"]')!
+    const aroundPicture = flexBoxes(item.querySelector('[data-numbered-row]')!).filter(holds('[data-media-slot]'))
+    expect(aroundPicture.map((el) => ['data-row-body', 'data-choice-body', 'data-choice-stem', 'data-item-line'].find((name) => el.hasAttribute(name)))).toEqual(['data-row-body', 'data-choice-body', 'data-choice-stem', 'data-item-line'])
+  })
+
+  it('names the cells of a word grid and of a glossary', async () => {
+    const root = await renderRows('korean-general/book-1')
+    for (const kind of ['vocab-grid', 'glossary-box']) {
+      const grids = all(root, `[data-vocab-kind="${kind}"] *`).filter((el) => el.classList.contains('grid'))
+      expect(grids, kind).toHaveLength(1)
+      expect(all(root, `[data-vocab-kind="${kind}"] [data-vocab-cells]`), kind).toEqual(grids)
+    }
+  })
+})
+

@@ -33,18 +33,7 @@
       "src/volumes/korean-grammar-in-use/intermediate": 13,
       "src/volumes/sejong/1": 6
     },
-    "naming-prefix": {
-      "src/series/sejong/styles/family-tree.css": 1,
-      "src/series/sejong/styles/practice.css": 1,
-      "src/series/sejong/styles/reading-ex.css": 1,
-      "src/series/sejong/styles/reading.css": 1,
-      "src/series/sejong/styles/touch.css": 1,
-      "src/series/sejong/styles/wave1-exercises.css": 1,
-      "src/series/sejong/styles/wave1-layout.css": 1,
-      "src/series/sejong/styles/wave2-a.css": 1,
-      "src/series/sejong/styles/wave2-b.css": 1,
-      "src/series/sejong/styles/wave2-c.css": 1
-    },
+    "naming-prefix": {},
     "series-targets-one-volume": {
       "src/series/korean-grammar-in-use/audio-disc.tsx": 3,
       "src/series/korean-grammar-in-use/styles/examples-and-emphasis.css": 13,

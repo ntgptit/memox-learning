@@ -178,9 +178,9 @@
     font-size: calc(10.8 * var(--sj-pt));
     letter-spacing: -0.02em;
   }
-  [data-ebook-root][data-book^="sejong/"] [data-exercise-set] [data-sj-fill-bank-below="true"] .sj-single-blank-wrap .flex:has(> [data-grade-badge]) { display: grid; grid-template-columns: calc(73.5 * var(--sj-pt)) auto; grid-template-rows: calc(68.2 * var(--sj-pt)) auto; align-items: center; column-gap: 0.75rem; row-gap: calc(4 * var(--sj-pt)); }
-  [data-ebook-root][data-book^="sejong/"] [data-exercise-set] [data-sj-fill-bank-below="true"] .sj-single-blank-wrap .flex:has(> [data-grade-badge]) :has(> input[data-ebook-blank]) { grid-column: 2; grid-row: 1; padding-right: 0; }
-  [data-ebook-root][data-book^="sejong/"] [data-exercise-set] [data-sj-fill-bank-below="true"] .sj-single-blank-wrap .flex:has(> [data-grade-badge]) [data-grade-badge] { grid-column: 2; grid-row: 2; justify-self: start; margin: 0 0 0 calc(7.0 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] [data-exercise-set] [data-sj-fill-bank-below="true"] .sj-single-blank-wrap [data-item-line]:has(> [data-grade-badge]) { display: grid; grid-template-columns: calc(73.5 * var(--sj-pt)) auto; grid-template-rows: calc(68.2 * var(--sj-pt)) auto; align-items: center; column-gap: 0.75rem; row-gap: calc(4 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] [data-exercise-set] [data-sj-fill-bank-below="true"] .sj-single-blank-wrap [data-item-line]:has(> [data-grade-badge]) :has(> input[data-ebook-blank]) { grid-column: 2; grid-row: 1; padding-right: 0; }
+  [data-ebook-root][data-book^="sejong/"] [data-exercise-set] [data-sj-fill-bank-below="true"] .sj-single-blank-wrap [data-item-line]:has(> [data-grade-badge]) [data-grade-badge] { grid-column: 2; grid-row: 2; justify-self: start; margin: 0 0 0 calc(7.0 * var(--sj-pt)); }
   [data-ebook-root][data-book^="sejong/"] [data-exercise-set] [data-sj-fill-bank-below="true"] .sj-single-blank-wrap .eb-revealed-answer { display: inline-flex; margin-top: calc(4 * var(--sj-pt)); }
 
   [data-ebook-root][data-book^="sejong/"] [data-exercise-set] [data-sj-fill-bank-below="true"] img[data-media-slot] {

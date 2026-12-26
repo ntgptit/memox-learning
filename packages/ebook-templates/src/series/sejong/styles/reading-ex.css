@@ -246,7 +246,7 @@
     color: var(--eb-ink);
   }
   [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] [data-numbered-row] { gap: calc(2.0 * var(--sj-pt)); align-items: baseline; }
-  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] [data-numbered-row] .flex > .flex:has(.eb-choice-btn):not(:has(> .eb-choice-btn)) { display: grid; grid-template-columns: calc(203.0 * var(--sj-pt)) auto; align-items: start; justify-content: start; column-gap: 0; }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] [data-numbered-row] [data-row-body] > [data-choice-body]:has(.eb-choice-btn):not(:has(> .eb-choice-btn)) { display: grid; grid-template-columns: calc(203.0 * var(--sj-pt)) auto; align-items: start; justify-content: start; column-gap: 0; }
   [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-sj-item-number] { min-width: calc(10.0 * var(--sj-pt)); }
   [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] [data-numbered-row] p,
   [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] [data-numbered-row] span:not([lang="vi"]):not(.eb-choice-btn *):not([data-grade-badge]):not([data-grade-badge] *),

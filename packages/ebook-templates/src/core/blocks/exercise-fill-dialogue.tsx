@@ -190,7 +190,7 @@ export function ExerciseFillDialogue({
           </div>
         ) : null}
         {hint}
-        <div className={`flex flex-wrap items-baseline gap-x-1.5 gap-y-1.5 ${isContext ? 'text-[var(--eb-ink)]' : ''}`}>
+        <div data-item-line="" className={`flex flex-wrap items-baseline gap-x-1.5 gap-y-1.5 ${isContext ? 'text-[var(--eb-ink)]' : ''}`}>
           {item.sourceLabel ? <coreKit.ItemNumber value={item.sourceLabel} /> : null}
           {media}
           {content}

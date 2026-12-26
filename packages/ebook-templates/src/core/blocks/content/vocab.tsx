@@ -27,7 +27,7 @@ export const renderVocabList = (ctx: ContentViewContext, block: VocabListBlock):
   return (
     <div data-vocab-kind={block.kind} className={wrapperClass}>
       <SmallBlockTitle blockId={block.blockId} title={block.payload.title} className="text-sm font-semibold" />
-      <div className={gridClass}>
+      <div data-vocab-cells="" className={gridClass}>
         {block.payload.entries.map((entry) => {
           const meaning = host.translations[translationKey.vocab(entry.vocabId)]
           const pronunciation = entry.pronunciation ? `[${entry.pronunciation}]` : undefined

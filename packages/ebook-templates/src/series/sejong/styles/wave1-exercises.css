@@ -84,7 +84,7 @@
 [data-ebook-root][data-book^="sejong/"] .sj-page [data-appearance="sj-ox-cards"] .eb-choice-btn[data-choice-selected]::before { background-color: var(--eb-accent); border-color: var(--eb-accent); }
 [data-ebook-root][data-book^="sejong/"] [data-appearance="sj-ox-cards"] div:has(> [data-choice-layout="binary-compact"]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 [data-ebook-root][data-book^="sejong/"] [data-appearance="sj-ox-cards"] [data-sj-item-number] { display: none; }
-[data-ebook-root][data-book^="sejong/"] [data-appearance="sj-ox-cards"] [data-numbered-row] .flex:has([data-media-slot]) { flex-direction: column; align-items: center; gap: 0.5rem; width: 100%; }
+[data-ebook-root][data-book^="sejong/"] [data-appearance="sj-ox-cards"] [data-numbered-row] :is([data-row-body], [data-choice-body], [data-choice-stem], [data-item-line]):has([data-media-slot]) { flex-direction: column; align-items: center; gap: 0.5rem; width: 100%; }
 [data-ebook-root][data-book^="sejong/"] [data-appearance="sj-ox-cards"] [data-media-slot] { width: 100%; height: 5.5rem; object-fit: contain; background-color: var(--sj-gp-bg); border-radius: 0.625rem; padding: 0.5rem; }
 [data-ebook-root][data-book^="sejong/"] .sj-choice-row[data-sj-text-options="true"] { gap: 0.75rem; }
 [data-ebook-root][data-book^="sejong/"] .sj-choice-row[data-sj-text-options="true"] .sj-choice-media [data-media-slot] { width: 100%; max-width: 10.5rem; height: auto; border-radius: 0.5rem; object-fit: cover; }
@@ -161,7 +161,7 @@
     line-height: 1.25;
   }
   [data-ebook-root][data-book^="sejong/"] [data-exercise-part] [data-choice-layout="binary-compact"] [lang] { font-size: calc(8.8 * var(--sj-pt) * var(--eb-font-scale, 1)); }
-  [data-ebook-root][data-book^="sejong/"] [data-exercise-part] [data-choice-layout="binary-compact"] [data-numbered-row] .flex > .flex:has(.eb-choice-btn):not(:has(> .eb-choice-btn)) {
+  [data-ebook-root][data-book^="sejong/"] [data-exercise-part] [data-choice-layout="binary-compact"] [data-numbered-row] [data-row-body] > [data-choice-body]:has(.eb-choice-btn):not(:has(> .eb-choice-btn)) {
     display: grid;
     grid-template-columns: calc(215.6 * var(--sj-pt)) auto;
     align-items: center;

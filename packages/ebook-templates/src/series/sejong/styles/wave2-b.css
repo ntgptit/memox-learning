@@ -182,7 +182,7 @@
 
 @media (min-width: 640px) {
   [data-ebook-root][data-book^="sejong/"] [data-block-kind="vocab-grid"][data-appearance="sj-vocab-words"] { padding: calc(6 * var(--sj-pt)) calc(12 * var(--sj-pt)); }
-  [data-ebook-root][data-book^="sejong/"] [data-block-kind="vocab-grid"][data-appearance="sj-vocab-words"] .grid { row-gap: calc(6 * var(--sj-pt)); column-gap: calc(20 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="vocab-grid"][data-appearance="sj-vocab-words"] [data-vocab-cells] { row-gap: calc(6 * var(--sj-pt)); column-gap: calc(20 * var(--sj-pt)); }
   [data-ebook-root][data-book^="sejong/"] [data-block-kind="vocab-grid"][data-appearance="sj-vocab-words"] .sj-vocab-media img,
   [data-ebook-root][data-book^="sejong/"] [data-block-kind="vocab-grid"][data-appearance="sj-vocab-words"] .sj-vocab-media [data-media-slot] { width: calc(66 * var(--sj-pt)); height: auto; aspect-ratio: 1.54 / 1; border-radius: calc(4 * var(--sj-pt)); object-fit: contain; }
   [data-ebook-root][data-book^="sejong/"] [data-block-kind="vocab-grid"][data-appearance="sj-vocab-words"] .sj-vocab-term { font-size: calc(11.5 * var(--sj-pt) * var(--eb-font-scale, 1)); font-weight: 700; }
