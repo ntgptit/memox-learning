@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { registerCustomBlockValidator } from '../../core/schema/index.ts'
+import { registerCustomBlockValidator } from '../../../core/schema/index.ts'
 
 export const KOREAN_GENERAL_PRONUNCIATION_RULE_BOX_TYPE_ID = 'korean-general/book-1:pronunciation-rule-box'
 export const BOOK2_PRONUNCIATION_RULE_BOX_TYPE_ID = 'korean-general/book-2:pronunciation-rule-box'

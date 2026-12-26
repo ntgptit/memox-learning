@@ -3,7 +3,7 @@ import { CORE_BLOCK_KINDS, registerCustomBlockAlias } from '../../../core/schema
 import {
   BOOK2_PRONUNCIATION_RULE_BOX_TYPE_ID,
   KOREAN_GENERAL_PRONUNCIATION_RULE_BOX_TYPE_ID,
-} from '../../../series/korean-general/pronunciation-rule-box.schema.ts'
+} from '../../../series/korean-general/schema.ts'
 
 export { BOOK2_PRONUNCIATION_RULE_BOX_TYPE_ID, KOREAN_GENERAL_PRONUNCIATION_RULE_BOX_TYPE_ID }
 

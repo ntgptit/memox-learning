@@ -1,13 +1,7 @@
-import type { EbookCustomBlockRenderProps } from '../../core/kit/contract.ts'
-import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import { translationKey } from '../../core/schema/index.ts'
+import type { EbookCustomBlockRenderProps } from '../../../core/kit/contract.ts'
+import { renderInlineEmphasis } from '../../../core/primitives/book-inline-text.tsx'
+import { translationKey } from '../../../core/schema/index.ts'
 import { pronunciationRuleBoxDataSchema } from './pronunciation-rule-box.schema.ts'
-
-export {
-  BOOK2_PRONUNCIATION_RULE_BOX_TYPE_ID,
-  KOREAN_GENERAL_PRONUNCIATION_RULE_BOX_TYPE_ID,
-  pronunciationRuleBoxDataSchema,
-} from './pronunciation-rule-box.schema.ts'
 
 export function renderPronunciationRuleBox({ blockId, data, fallbackText, mode, host }: EbookCustomBlockRenderProps) {
   const parsed = pronunciationRuleBoxDataSchema.safeParse(data)
