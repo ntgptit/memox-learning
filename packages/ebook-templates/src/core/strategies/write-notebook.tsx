@@ -22,6 +22,7 @@ export const notebookWriteStrategy: WriteSurfaceStrategy = {
     value,
     onChange,
     surface,
+    lines,
     mode,
     status,
     disabled,
@@ -41,6 +42,7 @@ export const notebookWriteStrategy: WriteSurfaceStrategy = {
       <BookWriteArea
         value={value}
         surface={surface !== 'default' && mode === 'crafted' ? 'notebook' : 'default'}
+        lines={lines}
         status={status}
         disabled={disabled}
         ariaLabel={ariaLabel}

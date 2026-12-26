@@ -10,7 +10,7 @@ import {
 import { renderInlineEmphasis, stripInlineEmphasis } from './book-inline-text.tsx'
 import { ScrollableTableBox } from './book-scroll-table-box.tsx'
 import { mergeRowNotesIntoLastCell } from './book-table-notes.tsx'
-import { BookTableColumnGroupRow, columnsUnderBlankGroups, type BookTableColumnGroup } from './book-table-groups.tsx'
+import { BookTableColumnGroupRow, BookTableColumnWidths, columnsUnderBlankGroups, type BookTableColumnGroup } from './book-table-groups.tsx'
 
 export { detectRepeatingColumnGroups, type CueTableCellMeta, type CueTableHeaderCellView }
 
@@ -34,6 +34,7 @@ export interface DefaultCueTableProps {
   headerHidden?: boolean
   rowHeader?: boolean
   headerColumns?: number
+  columnWeights?: readonly number[]
   cellEmpty?: readonly (readonly boolean[])[]
   translationLang?: string
   fallbackLabel: string
@@ -57,6 +58,7 @@ export function DefaultCueTable({
   headerHidden = false,
   rowHeader = false,
   headerColumns,
+  columnWeights,
   cellEmpty,
   translationLang,
   fallbackLabel,
@@ -135,6 +137,7 @@ export function DefaultCueTable({
               </div>
             </caption>
           ) : null}
+          <BookTableColumnWidths weights={columnWeights} />
           <thead>
             <BookTableColumnGroupRow
               groups={columnGroups}
