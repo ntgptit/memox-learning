@@ -65,6 +65,12 @@ test('BK1: the web app never selects one ebook', () => {
   assert.deepEqual(bk1({ 'features/a/index.ts': '', 'features/a/ui/reader.tsx': '', 'features/a/ui/reader.test.tsx': "root.querySelector('[data-book=\"x/y\"]')" }), [])
 })
 
+test('BK1 takes no baseline: a listed path is still a new violation', () => {
+  const result = compareToBaseline([{ rule: 'BK1', path: 'index.css' }, { rule: 'L1', path: 'a.ts' }], { BK1: ['index.css'], L1: ['a.ts'] })
+  assert.deepEqual(result.fresh, [{ rule: 'BK1', path: 'index.css' }])
+  assert.equal(result.grandfathered, 1)
+})
+
 test('D1: domain has no React', () => {
   assert.deepEqual(rules({ 'features/a/index.ts': '', 'features/a/domain/x.ts': "import { useState } from 'react'" }), ['D1'])
   assert.deepEqual(rules({ 'features/a/index.ts': '', 'features/a/domain/x.tsx': '' }), ['D1'])

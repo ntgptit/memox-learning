@@ -77,10 +77,27 @@ const STANDARD_NON_CORE_CLASSES = new Set([
   'not',
 ])
 
+export interface KnownBooks {
+  readonly series: readonly string[]
+  readonly prefixes: readonly string[]
+}
+
+const escapeForRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const NEVER_MATCHES = /(?!)/g
+
+/** `[data-<prefix or folder of a series>-…]`: an attribute a series named after itself. */
+function privateDataAttrRe(books: KnownBooks): RegExp {
+  const owners = [...books.prefixes.map((prefix) => prefix.replace(/-$/, '')), ...books.series].filter((name) => name !== '')
+  if (owners.length === 0) return NEVER_MATCHES
+  return new RegExp(`\\[(data-(?:${owners.map(escapeForRegExp).join('|')})-[a-z0-9_-]*)`, 'g')
+}
+
 export function collectPrivateStyleTokens(
   coreCssContents: readonly string[],
   bookCssContents: readonly string[],
+  books: KnownBooks,
 ): { classes: Set<string>; dataAttrs: Set<string> } {
+  const privateDataAttr = privateDataAttrRe(books)
   const coreClasses = new Set<string>()
   for (const css of coreCssContents) {
     const clean = stripCssComments(css)
@@ -102,7 +119,7 @@ export function collectPrivateStyleTokens(
       if (cls.startsWith('eb-') || cls.startsWith('ebook-') || coreClasses.has(cls) || STANDARD_NON_CORE_CLASSES.has(cls)) continue
       classes.add(cls)
     }
-    for (const m of strippedRules.matchAll(/\[(data-(?:kgiu|tr|kg|topik)-[a-z0-9_-]*)/g)) {
+    for (const m of strippedRules.matchAll(privateDataAttr)) {
       if (m[1]) dataAttrs.add(m[1])
     }
   }
@@ -111,13 +128,6 @@ export function collectPrivateStyleTokens(
 }
 
 /** The books Core must not know: the folders of src/volumes/ and the class prefixes of series-conformance.json. */
-export interface KnownBooks {
-  readonly series: readonly string[]
-  readonly prefixes: readonly string[]
-}
-
-const escapeForRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const NEVER_MATCHES = /(?!)/g
 
 function volumeLiteralRe(series: readonly string[]): RegExp {
   if (series.length === 0) return NEVER_MATCHES

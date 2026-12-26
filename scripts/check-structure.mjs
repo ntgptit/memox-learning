@@ -456,13 +456,18 @@ export function checkStructure(paths, read) {
   return out
 }
 
+/** Rules that were clean when they were added: a baseline entry for one of them excuses nothing. */
+const NO_BASELINE = new Set(['BK1'])
+
 /**
  * Splits the violations against the baseline ({ RULE: [path, ...] }).
  * `fresh` fails the check; `fixed` are baseline entries that no longer violate (the list may only shrink).
  */
 export function compareToBaseline(violations, baseline) {
   const key = (rule, path) => `${rule} ${path}`
-  const listed = new Set(Object.entries(baseline).flatMap(([rule, paths]) => (Array.isArray(paths) ? paths.map((path) => key(rule, path)) : [])))
+  const listed = new Set(
+    Object.entries(baseline).flatMap(([rule, paths]) => (Array.isArray(paths) && !NO_BASELINE.has(rule) ? paths.map((path) => key(rule, path)) : [])),
+  )
   const current = new Set(violations.map(({ rule, path }) => key(rule, path)))
   return {
     fresh: violations.filter(({ rule, path }) => !listed.has(key(rule, path))),

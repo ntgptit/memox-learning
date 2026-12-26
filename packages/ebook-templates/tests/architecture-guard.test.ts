@@ -263,12 +263,12 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
         return rel.startsWith('src/series/') || rel.startsWith('src/volumes/')
       })
       .map((file) => readFileSync(file, 'utf8'))
-    const privateTokens = collectPrivateStyleTokens(coreCss, bookCss)
     const conformance = JSON.parse(readFileSync(resolve(pkgRoot, 'series-conformance.json'), 'utf8')) as { classPrefix: Record<string, string> }
     const books = {
       series: readdirSync(resolve(pkgRoot, 'src/volumes'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name),
       prefixes: Object.values(conformance.classPrefix),
     }
+    const privateTokens = collectPrivateStyleTokens(coreCss, bookCss, books)
 
     const PREEXISTING_CORE_TOKEN_ALLOWLIST: Readonly<Record<string, number>> = {
       'src/core/blocks/artifact-surfaces.tsx': 1,
@@ -313,6 +313,15 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     expect(check('<div className="ys-dialogue" />')).toEqual(['src/core/blocks/fake.tsx:1: private token "ys-dialogue"'])
     expect(check('<td data-ys-rank="1" style={{ color: "var(--ys-ink)" }} className="eb-keys-row" />')).toEqual([])
     expect(check("import { x } from './books/yonsei.ts'")).toEqual([])
+  })
+
+  it('takes the private data attributes of a series from its prefix and its folder, so a series added later is covered (G-a)', () => {
+    const books = { series: ['yonsei'], prefixes: ['ys-'] }
+    const css = '[data-ebook-root][data-book^="yonsei/"] [data-ys-mode="drill"] .ys-card[data-slot="title"] { color: red; } [data-yonsei-part] { color: blue; }'
+    const tokens = collectPrivateStyleTokens([], [css], books)
+    expect([...tokens.dataAttrs].sort()).toEqual(['data-yonsei-part', 'data-ys-mode'])
+    expect(checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div data-ys-mode="drill" />', tokens, books)).toEqual(['src/core/blocks/fake.tsx:1: private token "data-ys-mode"'])
+    expect(collectPrivateStyleTokens([], [css], { series: [], prefixes: [] }).dataAttrs.size).toBe(0)
   })
 
   it('forbids reading appearance semantics anywhere in src/core via strict allowlist (G-b / UO2-48)', () => {

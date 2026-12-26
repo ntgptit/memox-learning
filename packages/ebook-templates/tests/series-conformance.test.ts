@@ -22,7 +22,9 @@ import {
   compareTotals,
   compareWithBaseline,
   countByPath,
+  overgrownBookFiles,
   totalsBySeries,
+  unregisteredSeries,
   validateExceptions,
   type SeriesConformanceConfig,
   type SeriesConformanceScan,
@@ -40,7 +42,9 @@ const scan = collectSeriesConformance(pkgRoot, config.classPrefix)
 const afterExceptions = applyExceptions(scan.violations, config.exceptions)
 const actual = Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, countByPath(afterExceptions[rule])])) as SeriesConformanceConfig['baseline']
 
-type BranchPoint = { state: 'found'; scan: SeriesConformanceScan; exceptions: SeriesConformanceConfig['exceptions'] } | { state: 'no git, or no origin/main to compare with' }
+type BranchPoint =
+  | { state: 'found'; scan: SeriesConformanceScan; exceptions: SeriesConformanceConfig['exceptions']; registered: readonly string[] }
+  | { state: 'no git, or no origin/main to compare with' }
 
 const BASE_REF = 'origin/main'
 
@@ -56,8 +60,13 @@ function scanBranchPoint(): BranchPoint {
     if (archive.status !== 0) return { state: 'no git, or no origin/main to compare with' }
     if (spawnSync('tar', ['-x', '-C', root], { input: archive.stdout }).status !== 0) return { state: 'no git, or no origin/main to compare with' }
     const before = git('show', `${from}:packages/ebook-templates/series-conformance.json`)
-    const exceptions = before.status === 0 ? (JSON.parse(before.stdout) as SeriesConformanceConfig).exceptions : []
-    return { state: 'found', scan: collectSeriesConformance(join(root, 'packages/ebook-templates'), config.classPrefix), exceptions }
+    const configBefore = before.status === 0 ? (JSON.parse(before.stdout) as SeriesConformanceConfig) : null
+    return {
+      state: 'found',
+      scan: collectSeriesConformance(join(root, 'packages/ebook-templates'), config.classPrefix),
+      exceptions: configBefore?.exceptions ?? [],
+      registered: Object.keys(configBefore?.classPrefix ?? {}),
+    }
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -216,7 +225,8 @@ describe('series conformance (ADR-0014)', () => {
   it('declares one prefix per series, and no two owners share one', () => {
     expect(scan.problems).toEqual([])
     expect(checkPrefixRegistry(['demo', 'other'], { demo: 'demo-' })).toHaveLength(1)
-    expect(checkPrefixRegistry(['demo'], { demo: 'demo-', gone: 'gone-' })).toHaveLength(1)
+    expect(checkPrefixRegistry(['demo'], { demo: 'demo-', soon: 'soon-' })).toEqual([])
+    expect(checkPrefixRegistry(['demo'], { demo: 'demo-', soon: 'demo-' })).toHaveLength(1)
     expect(checkPrefixRegistry(['demo'], { demo: 'eb-' })).toHaveLength(1)
     expect(checkPrefixRegistry(['demo'], { demo: 'demo' })).toHaveLength(1)
     expect(checkPrefixRegistry(['demo', 'other'], { demo: 'dm-', other: 'dm-' })).toHaveLength(1)
@@ -284,6 +294,16 @@ describe('series conformance (ADR-0014)', () => {
   it.skipIf(branchPoint.state !== 'found')(`adds no violation to the ones main had when this branch left it, whatever the baseline and the exceptions of this branch say (${branchPoint.state})`, () => {
     if (branchPoint.state !== 'found') return
     expect(addedSince(scan.violations, branchPoint.scan.violations, branchPoint.exceptions)).toEqual([])
+  })
+
+  it.skipIf(branchPoint.state !== 'found')(`starts no series that main does not know: a new series is registered on main first, by a change of its own (${branchPoint.state})`, () => {
+    if (branchPoint.state !== 'found') return
+    expect(unregisteredSeries([...scan.series.keys()], [...branchPoint.scan.series.keys()], branchPoint.registered)).toEqual([])
+  })
+
+  it.skipIf(branchPoint.state !== 'found')(`lets no file of a series or a volume grow past 300 lines, or past the length main had if that was longer (${branchPoint.state})`, () => {
+    if (branchPoint.state !== 'found') return
+    expect(overgrownBookFiles(scan.sizes, branchPoint.scan.sizes)).toEqual([])
   })
 
   it('keeps Korean General, the series every volume of which is a palette, at zero', () => {
@@ -427,6 +447,36 @@ describe('adding a book (ADR-0014), on a tree built for the test', () => {
       const after = scanTree(kitInTheVolume).violations
       expect(addedSince(after, before, [])).toContain('volume-files: demo: was 0, now 1')
       expect(addedSince(after, before, [excuse])).not.toContain('volume-files: demo: was 0, now 1')
+    })
+
+    it('rejects a series that is born on the branch, and accepts it once main has registered its prefix', () => {
+      const known = [...scanTree().series.keys()]
+      const fresh = {
+        'src/volumes/fresh/first/index.ts': "import './styles/palette.css'\n",
+        'src/volumes/fresh/first/manifest.ts': "export const manifest = { templateKey: 'fresh/first' }\n",
+        'src/volumes/fresh/first/styles/palette.css': '[data-ebook-root][data-book="fresh/first"] .fr-card { display: grid; }\n',
+      }
+      const withFresh = [...scanTree(fresh, { ...FIXTURE_PREFIXES, fresh: 'fr-' }).series.keys()]
+      expect(unregisteredSeries(withFresh, known, known)).toEqual(['fresh'])
+      expect(unregisteredSeries(withFresh, known, [...known, 'fresh'])).toEqual([])
+      expect(unregisteredSeries([...scanTree(demoVolume('vol-3')).series.keys()], known, [])).toEqual([])
+    })
+
+    it('holds a file of a series or a volume to 300 lines, and one that was longer to the length main had', () => {
+      const kit = 'src/series/demo/kit.tsx'
+      expect(overgrownBookFiles({ [kit]: 300 }, {})).toEqual([])
+      expect(overgrownBookFiles({ [kit]: 301 }, {})).toEqual([`${kit}: 301 lines, the limit is 300`])
+      expect(overgrownBookFiles({ [kit]: 464 }, { [kit]: 464 })).toEqual([])
+      expect(overgrownBookFiles({ [kit]: 310 }, { [kit]: 464 })).toEqual([])
+      expect(overgrownBookFiles({ [kit]: 465 }, { [kit]: 464 })).toEqual([`${kit}: 465 lines, the limit is 464 (its length on main)`])
+      expect(overgrownBookFiles({ 'src/series/demo/kit-2.tsx': 464 }, { [kit]: 464 })).toHaveLength(1)
+    })
+
+    it('measures the files of the books, not those of Core', () => {
+      const long = 'export const filler = 1\n'.repeat(301)
+      const sizes = scanTree({ 'src/series/demo/long.tsx': long, 'src/volumes/demo/vol-1/styles/long.css': long, 'src/core/long.ts': long }).sizes
+      expect(Object.keys(sizes).filter((rel) => sizes[rel] === 301).sort()).toEqual(['src/series/demo/long.tsx', 'src/volumes/demo/vol-1/styles/long.css'])
+      expect(sizes['src/core/long.ts']).toBeUndefined()
     })
 
     it('lets the files of a series trade a violation, and lets the count fall', () => {

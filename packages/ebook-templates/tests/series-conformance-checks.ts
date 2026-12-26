@@ -331,13 +331,44 @@ export function checkPrefixRegistry(seriesKeys: readonly string[], classPrefix: 
   }
   const owners = new Map<string, string>([[CORE_PREFIX, 'Core']])
   for (const [series, prefix] of Object.entries(classPrefix)) {
-    if (!seriesKeys.includes(series)) problems.push(`series-conformance.json: classPrefix names "${series}", which is not a series of this package`)
     if (!/^[a-z][a-z0-9]*-$/.test(prefix)) problems.push(`series-conformance.json: prefix "${prefix}" of "${series}" must be lowercase letters or digits followed by one dash`)
     const owner = owners.get(prefix)
     if (owner !== undefined) problems.push(`series-conformance.json: prefix "${prefix}" of "${series}" already belongs to ${owner}`)
     owners.set(prefix, series)
   }
   return problems
+}
+
+/**
+ * The series this tree has that main did not know where the branch left it: neither a folder of src/volumes/ there,
+ * nor a prefix registered in its series-conformance.json. A series is announced on main before its first volume is written.
+ */
+export function unregisteredSeries(now: readonly string[], before: readonly string[], registeredBefore: readonly string[]): string[] {
+  const known = new Set([...before, ...registeredBefore])
+  return now.filter((series) => !known.has(series)).sort()
+}
+
+export const BOOK_FILE_LINE_LIMIT = 300
+const BOOK_FILE_RE = /^src\/(?:series|volumes)\/.+\.(?:css|tsx?)$/
+
+function lineCount(text: string): number {
+  return text.split('\n').length - (text.endsWith('\n') ? 1 : 0)
+}
+
+/**
+ * The files of the series and the volumes that are too long: past the limit, or, for a file that was already past it
+ * where the branch left main, longer than it was there. A file under a new path starts with no allowance.
+ */
+export function overgrownBookFiles(now: Readonly<Record<string, number>>, before: Readonly<Record<string, number>>): string[] {
+  const findings: string[] = []
+  for (const rel of Object.keys(now).sort()) {
+    const lines = now[rel] ?? 0
+    const inherited = before[rel] ?? 0
+    if (lines <= Math.max(BOOK_FILE_LINE_LIMIT, inherited)) continue
+    const limit = inherited > BOOK_FILE_LINE_LIMIT ? `${String(inherited)} (its length on main)` : String(BOOK_FILE_LINE_LIMIT)
+    findings.push(`${rel}: ${String(lines)} lines, the limit is ${limit}`)
+  }
+  return findings
 }
 
 export function pathKeyOf(message: string): string {
@@ -450,6 +481,8 @@ export interface SeriesConformanceScan {
   readonly series: ReadonlyMap<string, readonly string[]>
   readonly multiVolumeSeries: readonly string[]
   readonly violations: SeriesViolations
+  /** Line count of every code and style file under src/series and src/volumes. */
+  readonly sizes: Readonly<Record<string, number>>
   /** Files in a place no book may use: no baseline, no exception. */
   readonly layout: readonly string[]
   /** Faults of series-conformance.json itself. */
@@ -514,6 +547,7 @@ export function collectSeriesConformance(pkgRoot: string, classPrefix: Readonly<
     series,
     multiVolumeSeries,
     violations,
+    sizes: Object.fromEntries(files.filter((file) => BOOK_FILE_RE.test(file.rel)).map((file) => [file.rel, lineCount(file.text)])),
     layout: checkSourceLayout(files.map((file) => file.rel), series),
     problems: checkPrefixRegistry(seriesKeys, classPrefix),
   }
