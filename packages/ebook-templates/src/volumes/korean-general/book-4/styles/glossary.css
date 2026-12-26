@@ -1,0 +1,100 @@
+/* New words at the end of a unit: a tab, and a line that runs from it round the list */
+[data-ebook-root][data-book="korean-general/book-4"] .b4-glossary {
+  position: relative;
+  min-height: calc(700 * var(--b4-u));
+  margin-top: calc(120 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-glossary::before {
+  content: "";
+  position: absolute;
+  inset: calc(19 * var(--b4-u)) 0 0 calc(200 * var(--b4-u));
+  border-top: calc(4 * var(--b4-u)) solid var(--b4-tabline);
+  border-right: calc(4 * var(--b4-u)) solid var(--b4-tabline);
+  border-top-right-radius: calc(86 * var(--b4-u));
+  pointer-events: none;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-glossary-tab {
+  position: relative;
+  width: calc(345 * var(--b4-u));
+  margin: 0 0 calc(24 * var(--b4-u)) calc(-42 * var(--b4-u));
+  padding: 0 calc(12 * var(--b4-u)) 0 calc(48 * var(--b4-u));
+  border-radius: 0 calc(24 * var(--b4-u)) calc(24 * var(--b4-u)) 0;
+  font-family: var(--b4-sans);
+  font-size: calc(26 * var(--b4-f));
+  font-weight: 600;
+  line-height: calc(47 * var(--b4-u) + 3px);
+  background-color: var(--eb-banner);
+  color: #ffffff;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-glossary-under {
+  margin: calc(-14 * var(--b4-u)) 0 calc(14 * var(--b4-u)) calc(6 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-glossary-list {
+  position: relative;
+  margin: 0;
+  padding: 0 calc(20 * var(--b4-u)) 0 calc(40 * var(--b4-u));
+  list-style: none;
+  column-gap: calc(42 * var(--b4-u));
+}
+
+@media (min-width: 480px) {
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-glossary-list {
+    columns: 2;
+  }
+}
+
+@media (min-width: 700px) {
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-glossary-list {
+    columns: 3;
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-glossary-list[data-columns="4"] {
+    columns: 4;
+    padding-right: calc(16 * var(--b4-u));
+    column-gap: calc(16 * var(--b4-u));
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-glossary-list li[data-fresh] {
+    break-before: column;
+  }
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-glossary-list li {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: calc(17 * var(--b4-u));
+  break-inside: avoid;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-glossary-list .b4-word {
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0;
+  text-align: left;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-glossary-list .b4-word-term {
+  font-family: var(--b4-sans);
+  font-size: calc(23.5 * var(--b4-f));
+  letter-spacing: -0.05em;
+  line-height: 1.4;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-glossary-list .b4-word-meaning {
+  font-family: var(--b4-vi-serif);
+  font-size: calc(15.6 * var(--b4-f));
+  line-height: 1.55;
+}
+
+/* A long list starts at the top of the page */
+[data-ebook-root][data-book="korean-general/book-4"] .b4-glossary[data-long] {
+  margin-top: calc(-10 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-glossary[data-long] .b4-glossary-list li {
+  margin-bottom: calc(9 * var(--b4-u));
+}

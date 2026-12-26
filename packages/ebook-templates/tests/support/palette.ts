@@ -37,7 +37,7 @@ export function tokensOf(css: string, selector: string): Record<string, string> 
   if (!match) throw new Error(`missing block ${selector}`)
   const out: Record<string, string> = {}
   for (const line of match[1]!.split('\n')) {
-    const m = /^\s*(--eb-[a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/.exec(line)
+    const m = /^\s*(--(?:eb|b4)-[a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/.exec(line)
     if (m) out[m[1]!] = m[2]!.toLowerCase()
   }
   return out

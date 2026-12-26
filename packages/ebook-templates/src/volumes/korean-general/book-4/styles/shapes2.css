@@ -1,0 +1,209 @@
+/* A name in a grey cell, an empty column between two tables that stand side by side */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-table [data-cell-tone="name"],
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-exercise-table] td[data-cell-tone="name"] {
+  font-family: var(--b4-sans);
+  font-size: calc(19 * var(--b4-f));
+  background-color: var(--eb-surface-soft);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-table td[data-cell-tone="gap"],
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-table thead td:not(:first-child) {
+  min-width: 0;
+  padding: 0;
+  border-bottom-color: transparent;
+  background: none;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-table td[data-cell-tone="after"] {
+  border-left-width: 0;
+  background-color: var(--eb-surface-soft);
+  font-family: var(--b4-sans);
+  font-size: calc(19 * var(--b4-f));
+}
+
+/* Words of a cell from its left edge, close to the rule */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-table [data-cell-tone="flush"],
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place [data-exercise-table] tbody td[data-cell-tone="flush"] {
+  padding-left: calc(14 * var(--b4-u));
+  background: none;
+  text-align: left;
+}
+
+/* Rows that belong together have no rule between them */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place[data-b4-look="grouped"] [data-exercise-table] tbody td {
+  height: calc(33 * var(--b4-u));
+  padding-block: 0;
+  text-align: center;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place[data-b4-look="grouped"] [data-exercise-table] tbody td[data-cell-tone="group"] {
+  padding-left: calc(32 * var(--b4-u));
+  background: none;
+  text-align: left;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place[data-b4-look="grouped"] [data-exercise-table] tbody tr:has(+ tr):not(:has(+ tr > td:nth-child(3))) td:not([rowspan]) {
+  border-bottom-width: 0;
+}
+
+/* A name of two rows at the left of the head, the names under it on grey */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place[data-b4-look="tall-name"] [data-exercise-table] thead tr:first-child td:first-child {
+  border-bottom-width: 0;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place[data-b4-look="tall-name"] [data-exercise-table] thead tr:last-child th:first-child {
+  padding-block: 0;
+  line-height: 0;
+  vertical-align: top;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place[data-b4-look="tall-name"] [data-exercise-table] tbody td:first-child {
+  background-color: var(--eb-surface-soft);
+}
+
+/* Pictures in their printed size, close together */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-gallery[data-b4-look="near"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(16 * var(--b4-u)) calc(84 * var(--b4-u));
+  justify-content: center;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-gallery[data-b4-look="near"] .b4-picture {
+  width: calc(var(--b4-photo-w) * var(--b4-u));
+  height: calc(var(--b4-photo-h) * var(--b4-u));
+  object-fit: cover;
+  aspect-ratio: auto;
+}
+
+/* "(1)" at the left of a picture, its words under it */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-figure:has(> .b4-figure-number) {
+  position: relative;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-figure-number {
+  position: absolute;
+  left: calc(-38 * var(--b4-u));
+  font-size: calc(19 * var(--b4-f));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-gallery[data-b4-look="panel"] figcaption {
+  font-family: var(--b4-sans);
+  font-size: calc(21.4 * var(--b4-f));
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+/* Pictures beside the paragraphs of a coloured paper */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-text .b4-para-picture[style] {
+  width: calc(var(--b4-photo-w) * var(--b4-u));
+  max-width: 48%;
+  height: calc(var(--b4-photo-h) * var(--b4-u));
+  clear: left;
+  object-fit: cover;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-fill .b4-fill-rows[data-photo] {
+  display: block;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-fill-photo {
+  float: left;
+  width: calc(var(--b4-photo-w) * var(--b4-u));
+  max-width: 44%;
+  margin: calc(8 * var(--b4-u)) calc(18 * var(--b4-u)) calc(4 * var(--b4-u)) 0;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place .b4-fill-photo .b4-picture {
+  width: 100%;
+  max-width: none;
+  height: calc(var(--b4-photo-h) * var(--b4-u));
+  object-fit: cover;
+}
+
+/* Two points to fill in, one over the other */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place[data-b4-look="bullet-pairs"] [data-exercise-table] td[data-cell="input"] {
+  position: relative;
+  padding-left: calc(48 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place[data-b4-look="bullet-pairs"] [data-exercise-table] td[data-cell="input"]::before {
+  content: "\2022\A\2022";
+  position: absolute;
+  top: 50%;
+  left: calc(26 * var(--b4-u));
+  line-height: calc(38 * var(--b4-u));
+  white-space: pre;
+  transform: translateY(-50%);
+}
+
+/* Answers in a table without grey names */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-fill[data-heads="plain"] .b4-fill-head {
+  background: none;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-fill[data-heads="plain"] .b4-fill-cell {
+  padding-left: calc(31 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-fill[data-heads="plain"] .b4-fill-cell .eb-blank-input:where([data-blank-size]) {
+  width: auto !important;
+  border-bottom-color: var(--b4-rule);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place [data-part-look] .b4-fill-group .b4-item-body,
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place [data-exercise-part][data-part-look] .b4-fill-group .eb-f-text {
+  text-align: center;
+}
+
+/* The title of a text that is left for the learner */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-text[data-b4-look="grey-titled"] .b4-para:nth-child(1) .eb-text-underline {
+  display: inline-block;
+  min-width: calc(278 * var(--b4-u));
+}
+
+/* A sheet that starts further right than its question */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place[data-b4-look="indented"] .b4-write {
+  margin-left: calc(36 * var(--b4-u));
+}
+
+/* A sheet or a table that leaves the edge of the column free */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place[data-b4-look="short"] .b4-write {
+  margin-right: calc(35 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-place[data-b4-look="moved"] [data-exercise-table] {
+  margin-left: calc(35 * var(--b4-u));
+}
+
+/* A small square to tick in a wide cell */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-exercise-table] [data-table-check] {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-height: calc(30 * var(--b4-u));
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-exercise-table] [data-table-check]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: calc(22 * var(--b4-u));
+  height: calc(22 * var(--b4-u));
+  margin: auto;
+  border: 1px solid var(--eb-ink-muted);
+}
+
+@media (pointer: coarse) {
+  [data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-exercise-table] [data-table-check] {
+    min-height: 44px;
+  }
+}
+
+/* The words of three columns to connect run a little closer */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-match[data-widths] .b4-match-text {
+  letter-spacing: -0.04em;
+}

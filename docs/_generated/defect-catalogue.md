@@ -509,6 +509,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. ([2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis))
 - [ ] `convention`: docs/runbooks/verify-screen.md ghi seed qua executeAll làm đầy ps_crud; phép đo thời gian phải chạy DELETE FROM ps_crud sau seed. ([2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue))
 - [ ] `test`: printed-exercise-number.test.tsx và grammar-box-print-order.test.tsx giữ số bài, thứ tự đề, ngữ liệu và bảng như bản in. ([2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print))
+- [ ] `test`: book4-print-core.test.tsx và book4-print-kit.test.tsx giữ các móc của Core và hình vẽ riêng của Quyển 4; core-regression-baseline.test.tsx giữ các quyển khác không đổi. ([2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print))
 - [ ] `process`: Trước khi phát hành một quyển, đặt mọi trang dựng lại cạnh ảnh quét và so chữ hai chiều với OCR; chạy cùng cách này cho các quyển 1, 2, 3, 5, 6 dựng bằng cùng quy trình. ([2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print))
 
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
@@ -5816,17 +5817,18 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Triệu chứng:**
   Đuôi -냬요 (Bài 4) ghi thành -내요 nên người học gõ đúng bị chấm sai; mất tiểu từ in sau chỗ trống ở tr. 43 và 223; mất tiêu đề đoạn ở tr. 103 và 121; một cặp A/B bị đánh thành hai câu ở tr. 57, 201, 219. Toàn cuốn không hiện số bài lớn, bài đọc và tranh đứng trước đề, bảng ngữ pháp đứng sau ví dụ, một số câu nằm ở trang kề.
 - **Nguyên nhân trực tiếp:**
-  Người số hoá đọc nhầm nét ㅑ/ㅐ của 냬 và lược chữ in cạnh chỗ trống; schema không có chỗ ghi số bài in, ngữ liệu của bảng và nhóm bài, hay vị trí bảng ngữ pháp, nên builder đặt khối theo thứ tự tiện dựng.
+  Người số hoá đọc nhầm nét ㅑ/ㅐ của 냬 và lược chữ in cạnh chỗ trống; schema không có chỗ ghi số bài in, ngữ liệu của bảng và nhóm bài, hay vị trí bảng ngữ pháp, nên builder đặt khối theo thứ tự tiện dựng. Quyển 4 dùng kit chung nên ô gộp, chữ viết tay, giấy ghi chú, bảng gợi ý, ô TIPS và màu của bản in không có chỗ vẽ.
 - **Cách sửa:**
-  Kit: thêm exerciseNumber, itemNumbers, materialBlockIds cho exercise-table và exercise-set, tableBlockId và examplesOnNextPage cho grammar-box (content-schema.md, C16). Nội dung sửa trong builder ở workspace ngoài git; còn OPEN tới khi kit lên production và 15 chương được phát hành lại.
+  Kit: thêm exerciseNumber, itemNumbers, materialBlockIds cho exercise-table và exercise-set, tableBlockId và examplesOnNextPage cho grammar-box (content-schema.md, C16); sau đó Quyển 4 có kit vẽ theo số đo trên trang in (C17), templateVersion 2. Nội dung sửa trong builder ở workspace ngoài git; còn OPEN tới khi kit lên production và 15 chương được phát hành lại.
 - **Phát hiện thế nào:**
   Chủ dự án yêu cầu audit quyển 4 với bản in ngày 2026-12-26: đặt từng ảnh quét cạnh trang dựng lại (270 trang), so chữ hai chiều với OCR, so mọi đáp án với trang đáp án in.
 - **Vì sao lọt qua các kiểm tra:**
   Cổng 5A kiểm schema, lời dịch, chấm điểm và phụ lục, không so chữ với ảnh quét; các vòng review nhìn từng khối, không so thứ tự và số bài của cả trang với bản in.
 - **Phòng ngừa:**
   - `test`: printed-exercise-number.test.tsx và grammar-box-print-order.test.tsx giữ số bài, thứ tự đề, ngữ liệu và bảng như bản in.
+  - `test`: book4-print-core.test.tsx và book4-print-kit.test.tsx giữ các móc của Core và hình vẽ riêng của Quyển 4; core-regression-baseline.test.tsx giữ các quyển khác không đổi.
   - `process`: Trước khi phát hành một quyển, đặt mọi trang dựng lại cạnh ảnh quét và so chữ hai chiều với OCR; chạy cùng cách này cho các quyển 1, 2, 3, 5, 6 dựng bằng cùng quy trình.
-- **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/schema/document.ts`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/tests/printed-exercise-number.test.tsx`, `packages/ebook-templates/tests/grammar-box-print-order.test.tsx`
+- **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/schema/document.ts`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/volumes/korean-general/book-4/index.ts`, `packages/ebook-templates/tests/book4-print-core.test.tsx`, `packages/ebook-templates/tests/book4-print-kit.test.tsx`, `packages/ebook-templates/tests/printed-exercise-number.test.tsx`, `packages/ebook-templates/tests/grammar-box-print-order.test.tsx`
 - **Thẻ:** `ebooks`, `print-fidelity`, `korean-general`
 
 <a id="2026-12-26-exam-format-title-oversized-on-desktop"></a>

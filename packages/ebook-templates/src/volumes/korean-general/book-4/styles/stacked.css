@@ -1,0 +1,36 @@
+/* A table too wide for the page lays its cells under each other: the printed heights, widths and lines of the cells no longer hold. */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-table-fit="stacked"] tbody > tr {
+  gap: calc(8 * var(--b4-u)) calc(16 * var(--b4-u));
+  padding: calc(12 * var(--b4-u)) 0;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-table-fit="stacked"] tbody > tr > :is(td, th) {
+  position: relative !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  text-align: left !important;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-table-fit="stacked"] tbody > tr > [data-col-title] {
+  padding: calc(4 * var(--b4-u)) calc(8 * var(--b4-u)) !important;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-table-fit="stacked"] [data-cell-floor],
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-table-fit="stacked"] td .eb-text-underline {
+  text-align: left;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-table-fit="stacked"] tbody > tr > td .eb-blank-input {
+  border-bottom-color: var(--b4-rule) !important;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-b4-look="bullets"] [data-table-fit="stacked"] :is(tr:has(td[rowspan]), tr:not(:has(td[data-cell="static"]))) td[data-cell="input"] {
+  grid-column: 1 / -1;
+  padding-left: calc(24 * var(--b4-u)) !important;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-b4-look="bullets"] [data-table-fit="stacked"] :is(tr:has(td[rowspan]), tr:not(:has(td[data-cell="static"]))) td[data-cell="input"]::before {
+  left: calc(8 * var(--b4-u));
+}

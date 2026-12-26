@@ -1,0 +1,35 @@
+/* A finger needs more room than the printed line gives: the blank takes the space over it, the line stays where it is. */
+@media (pointer: coarse) {
+  [data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .eb-blank-input {
+    box-sizing: content-box;
+    margin-top: -14px;
+    padding: 14px 0 0;
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-spoken-button::before,
+  [data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .eb-reveal-btn::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto auto;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translateY(-50%);
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .eb-reveal-btn {
+    position: relative;
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-item:not([data-unnumbered]) .b4-spoken-button {
+    position: relative;
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-drill .b4-answers .eb-reveal-btn,
+  [data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-answers.b4-answers .eb-reveal-btn {
+    min-height: 44px;
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-exercise-table]:not([data-table-fit="stacked"]) td:has(.eb-blank-input) {
+    height: 44px !important;
+  }
+}

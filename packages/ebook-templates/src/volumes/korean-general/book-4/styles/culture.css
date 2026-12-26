@@ -1,0 +1,91 @@
+/* The text about the culture stands on a white sheet, its pictures at the left side of the words */
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .eb-item-materials {
+  display: block;
+  margin-left: calc(-58 * var(--b4-u));
+  padding: calc(30 * var(--b4-u)) calc(34 * var(--b4-u));
+  border: 1px solid var(--b4-edge);
+  border-radius: calc(48 * var(--b4-u));
+  box-shadow: 3px 4px 6px var(--b4-shadow);
+  background-color: var(--eb-paper);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .eb-item-materials::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .eb-item-materials .b4-para-picture {
+    width: calc(var(--b4-photo-w, 206) * var(--b4-u));
+    max-width: 42%;
+    height: calc(var(--b4-photo-h, 140) * var(--b4-u));
+    object-fit: cover;
+    margin: calc(6 * var(--b4-u)) calc(26 * var(--b4-u)) calc(18 * var(--b4-u)) calc(6 * var(--b4-u));
+    clear: left;
+    border: calc(10 * var(--b4-u)) solid #ffffff;
+    border-radius: 0;
+    box-shadow: 3px 3px 5px var(--b4-shadow);
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .eb-item-materials [data-block-kind="illustration"],
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .eb-item-materials [data-block-kind="illustration-gallery"],
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .eb-item-materials [data-block-kind="artifact-card"] {
+    float: left;
+    clear: left;
+    width: 36%;
+    margin: calc(6 * var(--b4-u)) calc(22 * var(--b4-u)) calc(16 * var(--b4-u)) 0;
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .eb-item-materials .b4-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .eb-item-materials .b4-para p:not(.b4-tr) {
+  font-size: calc(20.4 * var(--b4-f));
+  line-height: 1.43;
+  letter-spacing: -0.012em;
+}
+
+/* Two pictures side by side above the words */
+@media (min-width: 640px) {
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .eb-item-materials [data-block-kind="illustration-gallery"]:has(> [data-b4-look="row"]) {
+    float: none;
+    width: auto;
+    margin: 0 0 calc(18 * var(--b4-u));
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .eb-item-materials .b4-gallery[data-b4-look="row"] {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .eb-item-materials .b4-gallery[data-b4-look="row"] .b4-picture {
+    width: calc(var(--b4-photo-w, 216) * var(--b4-u));
+    height: calc(var(--b4-photo-h, 135) * var(--b4-u));
+    border: calc(10 * var(--b4-u)) solid #ffffff;
+    border-radius: 0;
+    box-shadow: 3px 3px 5px var(--b4-shadow);
+  }
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .b4-subhead {
+  justify-content: center;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .b4-subhead-mark {
+  display: none;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .b4-subhead-under {
+  flex-basis: 100%;
+  text-align: center;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="culture"] .eb-item-materials .b4-picture {
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+}
