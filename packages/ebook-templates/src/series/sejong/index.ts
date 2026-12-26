@@ -10,7 +10,7 @@ export {
 } from './content.tsx'
 export { SejongFrameGroup, sejongPageLayout } from './frames.tsx'
 export { SejongChapterHeader, SejongSectionHeading } from './headings.tsx'
-export { createSejongStrategies, sejongSeriesCoreKit, sejongSeriesOptionalCapabilities } from './kit.tsx'
+export { createSejongStrategies, sejongSeriesCoreKit, sejongSeriesKit, sejongSeriesOptionalCapabilities } from './kit.tsx'
 export { SejongNoteCallout } from './notes.tsx'
 export { SejongPageFrame, useSejongPageContext, type SejongPageContextValue } from './page-frame.tsx'
 export { createSejongQuestionStrategy } from './question.tsx'
