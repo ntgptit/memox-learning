@@ -31,7 +31,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field) | verify-screen báo viền focus 1:1 cho ô nhập nằm khuất dưới chân hộp thoại, dù viền thật vẫn rõ | verification-gap | minor | OPEN | agent |
 | [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff) | Thêm test đọc file bằng fs mà quên danh sách ALWAYS thì gate chỉ báo khi diff có đụng scripts/ | verification-gap | minor | OPEN | gate |
 | [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly) | Lỗi mạng chờ 7 giây thử lại khi máy chưa có sách, và lúc mở app một câu quét cả hàng đợi tải lên | performance | minor | OPEN | agent |
-| [2026-12-26-admin-chapter-screen-test-times-out-in-full-suite](#2026-12-26-admin-chapter-screen-test-times-out-in-full-suite) | Test màn soạn chương (admin-chapter-screen) hết giờ 5 giây khi gate chạy cả bộ unit trên Windows, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-26-admin-chapter-screen-test-times-out-in-full-suite](#2026-12-26-admin-chapter-screen-test-times-out-in-full-suite) | Test màn soạn chương (admin-chapter-screen) và màn nguồn nội dung (sources-screen) hết giờ 5 giây khi gate chạy cả bộ unit trên Windows, chạy riêng thì xanh | other | minor | OPEN | gate |
 
 ## 1. Lỗi kỹ thuật
 
@@ -171,7 +171,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue) | Báo cáo "mở cơ sở dữ liệu cục bộ chậm 2 giây khi máy có nhiều chương sách" là do phép đo seed qua view làm đầy hàng đợi tải lên | verification-gap | minor | FIXED | agent |
 | [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly) | Lỗi mạng chờ 7 giây thử lại khi máy chưa có sách, và lúc mở app một câu quét cả hàng đợi tải lên | performance | minor | OPEN | agent |
 | [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user |
-| [2026-12-26-admin-chapter-screen-test-times-out-in-full-suite](#2026-12-26-admin-chapter-screen-test-times-out-in-full-suite) | Test màn soạn chương (admin-chapter-screen) hết giờ 5 giây khi gate chạy cả bộ unit trên Windows, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-26-admin-chapter-screen-test-times-out-in-full-suite](#2026-12-26-admin-chapter-screen-test-times-out-in-full-suite) | Test màn soạn chương (admin-chapter-screen) và màn nguồn nội dung (sources-screen) hết giờ 5 giây khi gate chạy cả bộ unit trên Windows, chạy riêng thì xanh | other | minor | OPEN | gate |
 | [2026-12-26-box-ladder-reserved-space-pushes-button-below-fold](#2026-12-26-box-ladder-reserved-space-pushes-button-below-fold) | Màn kết thúc phiên ở 360×640, nút chính rơi khỏi màn đầu vì bậc thang hộp ôn chừa chỗ trống | other | minor | FIXED | agent |
 | [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) | Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề" | ui-regression | minor | FIXED | user |
 | [2026-12-26-game-card-word-not-centred](#2026-12-26-game-card-word-not-centred) | Từ và nghĩa trên thẻ của năm mode học lệch trái, sau khi đã polish vẫn không nằm giữa thẻ | ui-regression | minor | FIXED | user |
@@ -5742,24 +5742,28 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Thẻ:** `study-card`, `alignment`, `desktop`
 
 <a id="2026-12-26-admin-chapter-screen-test-times-out-in-full-suite"></a>
-### 2026-12-26-admin-chapter-screen-test-times-out-in-full-suite — Test màn soạn chương (admin-chapter-screen) hết giờ 5 giây khi gate chạy cả bộ unit trên Windows, chạy riêng thì xanh
+### 2026-12-26-admin-chapter-screen-test-times-out-in-full-suite — Test màn soạn chương (admin-chapter-screen) và màn nguồn nội dung (sources-screen) hết giờ 5 giây khi gate chạy cả bộ unit trên Windows, chạy riêng thì xanh
 
 - **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · OPEN
 - **Pattern kỹ thuật:** `environment-assumption`
 - **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
-- **Khu vực:** stories
+- **Khu vực:** stories, content
 - **Triệu chứng:**
   Bước "unit tests by diff" của pnpm gate đỏ: ca đầu của admin-chapter-screen.test.tsx ("shows the blocks with their translation…")
   báo "Test timed out in 5000ms" (5107 ms). 873/874 file còn lại xanh. Diff của nhánh (feat/stories-editions-server) không đụng file này
   hay màn này.
+  Lần chạy thứ hai cùng ngày (875 file, 743 giây): ca đó lại hết giờ (5127 ms) và thêm ca "adds one: a link that is not http(s)…"
+  của sources-screen.test.tsx (5024 ms); 873 file còn lại xanh. File thứ hai cũng không nằm trong diff.
 - **Phát hiện thế nào:**
   pnpm gate --keep-going --jobs 2 trên Windows, 2026-12-26. unit-affected in "full web suite (145 targeted test(s) exceed Windows
   command-line limit)", nên cả 874 file chạy trong 616 giây (environment 43%, import 32%). Chạy riêng file hai lần: 15/15 xanh,
   ca này mất 1048 ms. Ca gõ 23 ký tự bằng userEvent sau lần nạp đầu của màn, nên nó là ca chậm nhất của file.
+  Sau lần chạy thứ hai, chạy riêng hai file: 19/19 xanh trong 24 giây. Hai ca hết giờ đều vượt mốc dưới 130 ms, nên đây là
+  lỗi theo tải của máy, không phải của một màn.
   Chưa tái hiện có chủ đích khi máy bận và chưa đo từng phần của ca.
 - **Phòng ngừa:**
   - `process`: Tái hiện khi máy bận và đo từng phần của ca (nạp màn, gõ, lưu) trước khi sửa; nạp màn trong beforeAll nếu lần nạp đầu chiếm phần lớn, không tăng timeout để che (như 2026-12-23-ebook-tests-race-volume-import).
-- **File liên quan:** `apps/web/src/features/stories/screens/admin-chapter-screen.test.tsx`
+- **File liên quan:** `apps/web/src/features/stories/screens/admin-chapter-screen.test.tsx`, `apps/web/src/features/content/screens/sources-screen.test.tsx`
 - **Thẻ:** `flaky`, `gate`, `vitest`, `windows`, `timeout`
 
 <a id="2026-12-26-admin-support-closed-tab-resets-and-loses-header"></a>
