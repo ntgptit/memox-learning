@@ -52,7 +52,7 @@ similar:
   - where: packages/ebook-templates/src/volumes/korean-grammar-in-use/
     action: fixed
     note: "Đã nâng toàn bộ 3 tệp palette.css của Sơ cấp, Trung cấp, Cao cấp sang [data-ebook-root][data-book...]."
-  - where: packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe.css
+  - where: "packages/ebook-templates/src/series/topik/styles/ (page.css, recipe.css, exam.css, blocks.css; trước 2026-12-26 là volumes/topik/topik-2-recipe/kit/recipe.css)"
     action: follow_up
     ref: packages/ebook-templates/tests/architecture-guard.test.ts
     note: "Phát hiện TOPIK II có 175 phần tử .eb-text-underline ở unit-01 (và 2 ở unit-02, 36 ở unit-04, 1 ở unit-06) đổi theo thứ tự nạp CSS. Sách đang phát hành nên giữ nguyên trong legacy cap, báo chủ dự án quyết định."

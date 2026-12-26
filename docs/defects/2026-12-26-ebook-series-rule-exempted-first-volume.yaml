@@ -41,13 +41,15 @@ escape: |
 fix: |
   Guard không còn bỏ qua bộ một tập (series-conformance-checks.ts); ca thử đổi chiều: kit trong tập duy nhất bị cả bốn luật 1–4 bắt,
   bộ mới được nhận khi kit ở series và tập là ba file. Phần dựng kit và phần nạp phông của sejong chuyển lên src/series/sejong/
-  (commit riêng; bản build trước và sau giống nhau từng byte ở 1.058 file CSS và phông). Kit của topik ghi thành nợ có đếm trong
-  baseline. Sửa AGENTS.md, hai bản skill ebook-production, architecture.md, book-design-guide.md, lessons-learned.md, ADR-0014 (mục
+  (commit riêng; bản build trước và sau giống nhau từng byte ở 1.058 file CSS và phông). Kit của topik chuyển lên
+  src/series/topik/ trong cùng nhánh, sáu commit refactor: 11 file chuyển nguyên, ba file trên 300 dòng tách lúc chuyển (kit.tsx,
+  ranking-table.tsx, recipe.css), bảng token không ai import và bảy token bảng màu không ai đọc bị xoá, 158 selector đổi sang
+  [data-book^="topik/"]. Sửa AGENTS.md, hai bản skill ebook-production, architecture.md, book-design-guide.md, lessons-learned.md, ADR-0014 (mục
   "Sửa đổi") và mục lục ADR.
 regression:
   risk: medium
-  affected: "Mọi bộ sách. Nhánh đang làm dở mà thêm file hay CSS vẽ hình vào volumes/topik/topik-2-recipe/, hoặc thêm gì ngoài ba file vào volumes/sejong/1/, sẽ đỏ ở gate sau khi gộp main. Bộ nhiều tập không đổi: số baseline của korean-general và korean-grammar-in-use giữ nguyên."
-  verified: "Ca thử trên cây mã dựng riêng; thử phá trên cây mã thật (thêm thuộc tính vẽ vào palette của sejong/1, thêm file kit vào topik-2-recipe: đỏ ở cả phép so baseline và phép so main; hoàn nguyên: xanh); toàn bộ test của package (102 file, 1.237 test); build web trước và sau khi chuyển kit sejong so mã băm từng file CSS, phông và chunk JS của sejong/1."
+  affected: "Mọi bộ sách. Nhánh đang làm dở mà thêm gì ngoài ba file vào volumes/topik/topik-2-recipe/ hoặc volumes/sejong/1/ sẽ đỏ ở gate sau khi gộp main; nhánh đang sửa file trong volumes/topik/topik-2-recipe/kit hay model sẽ xung đột khi gộp, vì file đã sang src/series/topik/ (lúc chuyển không có PR nào đang mở). Bộ nhiều tập không đổi: số baseline của korean-general và korean-grammar-in-use giữ nguyên."
+  verified: "Ca thử trên cây mã dựng riêng; thử phá trên cây mã thật (thêm thuộc tính vẽ vào palette của sejong/1, thêm file kit vào topik-2-recipe: đỏ ở cả phép so baseline và phép so main; hoàn nguyên: xanh); toàn bộ test của package (102 file, 1.237 test); build web trước và sau khi chuyển kit sejong so mã băm từng file CSS, phông và chunk JS của sejong/1. Kit topik: build web trước và sau cùng 1.515 file, 1.512 file giống nội dung khi không tính tên băm, CSS của tập giống từng ký tự sau khi quy hai dạng selector theo sách về một và bỏ 15 khai báo của bảy token đã xoá, thứ tự nạp các file CSS của tập trong danh sách preload giữ nguyên; trang showcase của TOPIK trong Chromium (360 và 1440 px, sáng và tối, 2.920 phần tử mỗi cấu hình) giữ nguyên thuộc tính, khung và computed style của mọi phần tử, trừ bảy custom property đã xoá; cố ý gỡ một khai báo CSS thì phép so báo 48 chỗ khác; thử phá ở trạng thái cuối (thêm một file vào tập, thêm một selector nhắm riêng một tập vào CSS của series): đỏ, gỡ ra: xanh."
   ref: packages/ebook-templates/tests/series-conformance-adding-a-book.test.ts
 similar:
   query: "rg -n -i \"từ hai tập|bộ một tập|tập thứ hai|viết độc lập|chưa tạo .src/series|one-volume|multi-volume\" AGENTS.md docs/architecture docs/product/features/ebooks .claude/skills .agents/skills (mọi nơi ghi ngưỡng); rg -n \"continue$|\\.skipIf|length (>|<|>=|===) \\d\" packages/ebook-templates/tests/series-conformance*.ts (mọi chỗ guard bỏ qua theo điều kiện); rg -n \"startsWith\\('src/\" packages/ebook-templates/tests/architecture-guard.test.ts (luật chỉ phủ một phần cây mã)."
@@ -64,9 +66,9 @@ similar:
       note: "Chuyển lên src/series/sejong/kit.tsx và fonts.ts. Còn 6 token trong bảng màu chưa có nơi đọc, giữ trong baseline vì bộ đang được dựng tiếp."
       ref: packages/ebook-templates/tests/series-conformance.test.ts
     - where: packages/ebook-templates/src/volumes/topik/topik-2-recipe (15 file kit và model trong tập, chưa có src/series/topik/)
-      action: follow_up
-      note: "Ghi thành nợ trong baseline, chỉ được giảm. Chuyển lên series phải tách ba file trên 300 dòng (luật 9) và sửa đường dẫn trong 8 file test; là một refactor riêng, chờ chủ dự án quyết thời điểm."
-      ref: docs/architecture/decisions/0014-ebook-series-conformance.md
+      action: fixed
+      note: "Chủ dự án yêu cầu chuyển trước khi mở PR. Kit nay ở src/series/topik/, tập còn ba file; baseline của bộ về 0 ở luật 1, 2, 3, 5, 6. Luật 4 còn 13 token: 10 token biểu đồ Core đọc bằng tên ghép lúc chạy (guard không thấy) và 3 token chỉ có test đọc."
+      ref: packages/ebook-templates/tests/series-conformance.test.ts
     - where: packages/ebook-templates/tests/series-conformance.test.ts (ba test so với main dùng skipIf khi không có git hoặc origin/main)
       action: not_applicable
       note: "Miễn theo môi trường chạy, không theo sách; đã ghi ở mục giới hạn của ADR-0014 và tên test in rõ trạng thái."
@@ -93,6 +95,11 @@ files:
   - packages/ebook-templates/src/series/sejong/kit.tsx
   - packages/ebook-templates/src/series/sejong/fonts.ts
   - packages/ebook-templates/src/volumes/sejong/1/index.ts
+  - packages/ebook-templates/src/series/topik/kit.tsx
+  - packages/ebook-templates/src/series/topik/styles/series.css
+  - packages/ebook-templates/src/volumes/topik/topik-2-recipe/index.ts
+  - packages/ebook-templates/src/volumes/topik/topik-2-recipe/styles/palette.css
+  - packages/ebook-templates/tests/architecture-guard.test.ts
   - .claude/skills/ebook-production/SKILL.md
   - .agents/skills/ebook-production/SKILL.md
   - AGENTS.md

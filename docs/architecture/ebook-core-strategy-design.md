@@ -17,7 +17,7 @@ Khi dựng cuốn `topik/topik-2-recipe` đúng bản in, kiến trúc Core hi�
 
 **Mục tiêu (Goals):**
 - Hoàn thiện mô hình **Headless Core + Abstract Factory + Strategy** để mỗi bộ sách kiểm soát trọn vẹn hình thức sách in (viền trang, gáy sách, cột `해설`, biểu đồ, bố cục câu hỏi, **원고지**, icon audio, webfont) mà **không sửa Core** và **không xung đột với sách cũ**.
-- Áp dụng **tường minh cho 100% kit** trong repo (`koreanGeneralSeriesKit` cho Tập 1–6, `topikRecipeKit`, `fallbackReadingKit`), xóa bỏ sự phân biệt giữa "đường cũ" và "đường mới".
+- Áp dụng **tường minh cho 100% kit** trong repo (`koreanGeneralSeriesKit` cho Tập 1–6, `topikSeriesKit`, `fallbackReadingKit`), xóa bỏ sự phân biệt giữa "đường cũ" và "đường mới".
 - Tách các file lõi bị phình (`exercise-blocks.tsx`, `chart-block.tsx`) về **≤ 300 dòng/file**.
 - Khóa cứng chuỗi bảo vệ hành vi chấm bài bằng **Grading Guard Chain** ở tầng domain thuần (`core/schema/grading.ts`).
 
@@ -88,7 +88,7 @@ flowchart TD
   subgraph KITS["100% Kit khai báo tường minh strategies"]
     FB["core/kit/reading/ (fallbackReadingKit)"]
     KG["series/korean-general/kit.tsx (dùng chung book-1..6)"]
-    TR["volumes/topik/topik-2-recipe/kit/ (topikRecipeKit)"]
+    TR["series/topik/ (topikSeriesKit)"]
   end
 
   REN --> BLK --> STR
@@ -148,7 +148,7 @@ Mọi Strategy có thuộc tính định danh `readonly id: string` (phục vụ
 
 **Ranh giới vị trí file (quyết định kỹ thuật để giữ chunk PWA gọn):**
 - **`core/strategies/`** *(nằm trong core chunk, chỉ dùng token `--eb-*`, KHÔNG chứa `--tr-*` hay chuỗi tiếng Hàn cố định)*: chứa `contracts.ts` và các strategy dùng chung tái sử dụng được cho nhiều bộ sách (`stackedPageLayout`, factory tổng quát `createSplitAsidePageLayout`, `screenChartStrategy`, `printChartStrategy`, `textbookQuestionStrategy`, `notebookWriteStrategy`, `capsuleAudioStrategy`).
-- **`volumes/topik/topik-2-recipe/kit/`** *(nằm trong chunk lazy `ebook-vol-topik-topik-2-recipe`, được phép dùng token `--tr-*` và chi tiết bản in riêng)*: chứa các strategy đặc thù của cuốn luyện thi (`examPaperQuestionStrategy`, `wongojiWriteStrategy`, `headphoneAudioStrategy` và bản cấu hình `topikPageLayout` tạo từ `createSplitAsidePageLayout`). Nhờ đó Tập 1–6 không bao giờ phải tải mã trình bày của TOPIK.
+- **`series/topik/`** *(đi vào chunk lazy của tập dùng nó, hiện là `ebook-vol-topik-topik-2-recipe`; được phép dùng token `--tr-*` và chi tiết bản in riêng)*: chứa các strategy đặc thù của cuốn luyện thi (`examPaperQuestionStrategy`, `wongojiWriteStrategy`, `headphoneAudioStrategy` và bản cấu hình `topikPageLayout` tạo từ `createSplitAsidePageLayout`). Nhờ đó Tập 1–6 không bao giờ phải tải mã trình bày của TOPIK.
 
 #### Strategy 1 — `PageLayoutStrategy` (thay `asideColumn` & `sm:grid-cols-3`)
 
@@ -167,7 +167,7 @@ export interface PageLayoutStrategy {
 
 - **`stackedPageLayout`** (`id: 'stacked'`, trong `core/strategies/`, dùng cho `koreanGeneralSeriesKit` và `fallbackReadingKit`):
   - Render tuần tự `blocks` theo 1 cột dọc (giữ nguyên hành vi hiện tại của Tập 1–6, kể cả các block có `region: 'right-col'` ở Tập 2–3).
-- **`createSplitAsidePageLayout(options?)`** (`id: 'split-aside'`, factory tổng quát trong `core/strategies/`, cấu hình tại `topikRecipeKit`):
+- **`createSplitAsidePageLayout(options?)`** (`id: 'split-aside'`, factory tổng quát trong `core/strategies/`, cấu hình tại `topikSeriesKit`):
   - **Cấu trúc ghép theo hàng (row-paired alignment — quyết định kỹ thuật):** mỗi block chính đi liền với các block `region === 'right-col'` kế tiếp nó tạo thành một hàng `data-region-row` chia 2 cột desktop tỷ lệ ~72% : 28% (`grid-cols-1 sm:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)]`), tự động thành 1 cột ở 360 px với thứ tự đọc xen kẽ tự nhiên `Q1 → N1 → Q2 → N2` (không dồn hết lời giải xuống cuối trang mobile) và luôn giữ `N2` thẳng hàng cạnh `Q2` trên desktop.
   - **Cột `해설` liền mạch không lặp pill:** khi nhiều hàng `(main, aside)` nối tiếp nhau thành một cụm liên tục, `createSplitAsidePageLayout` cung cấp ngữ cảnh `AsideContinuationContext` (`isContinuation: boolean`) để lời giải thứ 2 trở đi trong cùng cụm ẩn pill `해설` lặp lại và nối liền đường kẻ dọc mảnh từ hàng trên xuống (khối `해설` độc lập không thuộc `right-col`, như `tr-b09-haeseol`, luôn giữ pill đầy đủ).
   - **Khối không có `right-col` đứng sau hoặc xen giữa cụm:** tự động ngắt cụm và render full-width 100% (giữ đúng hành vi `example-box` sau `n-1` ở `tests/topik-recipe-print.test.tsx`).
@@ -187,7 +187,7 @@ export interface PageLayoutStrategy {
     SectionHeading: (props: { title: string; subtitle?: string; translation?: string; badge?: string; level?: 1 | 2 | 3 }) => ReactNode
     ```
   - `ebook-chapter-renderer.tsx` truyền `pageIndex` (0-based) và `pageCount` (`document.pages.length`) xuống `PageFrame`.
-  - `content-blocks.tsx` tách riêng `subtitle={block.payload.subtitle}` (phụ đề in gốc, ví dụ `TOPIK Ⅱ (3급)` hay `▶비교`) và `translation={tr(translationKey.block(block.blockId))}` (bản dịch tiếng Việt bật/tắt). `koreanGeneralSeriesKit` và `fallbackReadingKit` hiển thị `subtitle ?? translation` để giữ nguyên 100% đầu ra cũ; `topikRecipeKit` đặt `translation` ở dòng nhỏ gọn **ngoài/dưới** khung trang trí bản in (quyết định của chủ dự án 2026-12-20).
+  - `content-blocks.tsx` tách riêng `subtitle={block.payload.subtitle}` (phụ đề in gốc, ví dụ `TOPIK Ⅱ (3급)` hay `▶비교`) và `translation={tr(translationKey.block(block.blockId))}` (bản dịch tiếng Việt bật/tắt). `koreanGeneralSeriesKit` và `fallbackReadingKit` hiển thị `subtitle ?? translation` để giữ nguyên 100% đầu ra cũ; `topikSeriesKit` đặt `translation` ở dòng nhỏ gọn **ngoài/dưới** khung trang trí bản in (quyết định của chủ dự án 2026-12-20).
 
 #### Strategy 2 — `ChartRenderStrategy` (thay `chartStyle` & tách `chart-block.tsx`)
 
@@ -220,7 +220,7 @@ export interface ChartRenderStrategy {
 
 - **Headless `ChartBlockView` (`core/blocks/chart-block.tsx`, ≤ 200 dòng):** chuẩn hóa text (`stripInlineEmphasis`), tra bản dịch qua `host`, tính `svgProps` (`role="img"`, `aria-labelledby`/`aria-label`, `aria-describedby`), dựng bảng dữ liệu a11y (`renderDataTable`) và đo `fitWidth` bằng `useFitWidth()`, sau đó giao hoàn toàn việc dựng SVG/legend/unit cho `strategies.chart.Render(...)`.
 - **`screenChartStrategy`** (`id: 'screen'`, `style: 'screen'`, dùng cho `koreanGeneralSeriesKit` và `fallbackReadingKit`): giữ nguyên 100% hành vi biểu đồ Tập 4–6.
-- **`printChartStrategy`** (`id: 'print'`, `style: 'print'`, dùng cho `topikRecipeKit`): chuyển toàn bộ logic in (viền cột/lát, nét đứt, dấu điểm, đơn vị trên trục, nhãn cạnh lát bánh, legend theo dạng biểu đồ) vào `core/strategies/chart-print.tsx` (≤ 250 dòng). Xóa hoàn toàn `usePrintCharts()`.
+- **`printChartStrategy`** (`id: 'print'`, `style: 'print'`, dùng cho `topikSeriesKit`): chuyển toàn bộ logic in (viền cột/lát, nét đứt, dấu điểm, đơn vị trên trục, nhãn cạnh lát bánh, legend theo dạng biểu đồ) vào `core/strategies/chart-print.tsx` (≤ 250 dòng). Xóa hoàn toàn `usePrintCharts()`.
 
 #### Strategy 3 — `QuestionPresentationStrategy` (tách `exercise-blocks.tsx`)
 
@@ -299,7 +299,7 @@ export interface QuestionPresentationStrategy {
   - `ChoiceList` / `ChoiceOption` / `VisualOptionGrid` / `VisualOptionCard`: áp dụng cho `exercise-choice` dạng chuẩn (chữ, ảnh, biểu đồ).
   - Các điều khiển dạng chip/token tương tác (`exercise-match`, `exercise-order`, `FillChoiceSegment`, và `binary-compact` Đúng/Sai) **giữ nguyên `BookChoiceButton` trong Core** vì đây là chip/token thao tác chứ không phải dòng lựa chọn `①②③④` của tờ đề thi.
 - **`textbookQuestionStrategy`** (`id: 'textbook'`, trong `core/strategies/`, dùng cho `koreanGeneralSeriesKit` và `fallbackReadingKit`): bọc nguyên `BookChoiceButton`, `BookImageOptionCard`, `BookChartOptionCard` và cấu trúc `NumberedRow` hiện hành → DOM Tập 1–6 giữ nguyên 100%.
-- **`examPaperQuestionStrategy`** (`id: 'exam-paper'`, trong `volumes/topik/topik-2-recipe/kit/`, dùng cho `topikRecipeKit`):
+- **`examPaperQuestionStrategy`** (`id: 'exam-paper'`, trong `series/topik/`, dùng cho `topikSeriesKit`):
   - `BlockPrompt`: câu lệnh `[1~2]...` có cỡ chữ `≥` cỡ lựa chọn (Bold cho lệnh chính, Regular xám cho `(각 2점)`), sửa triệt để lỗi đảo ngược thứ bậc chữ.
   - `ItemFrame`: bố cục **hanging-indent** — đặt `ItemNumber` (`1.`, `2.`, `53.`) ở cột lề trái ngang đỉnh của khung tư liệu/biểu đồ (`materials`) hoặc câu hỏi, toàn bộ phần nội dung + lựa chọn thẳng trục cột phải.
   - `ChoiceList` / `ChoiceOption`: 1 cột văn bản serif phẳng, mép trái chữ `①` thẳng trục mép trái khung biểu đồ (không thụt `px-3` kiểu nút bấm), giữ vùng bấm `≥ 44 px`.
@@ -334,7 +334,7 @@ export interface WriteSurfaceStrategy {
   - `countChars`: dùng `countWriteChars` hiện có.
   - `Container`: giữ nguyên `<div data-write-surface={...} className="eb-notebook-surface ...">` khi `surface !== 'default' && mode === 'crafted'` (bảo toàn 100% vở gáy lò xo ở `series.css`).
   - `Input`: dùng `BookWriteArea`.
-- **`wongojiWriteStrategy`** (`id: 'wongoji'`, trong `volumes/topik/topik-2-recipe/kit/`, dùng cho `topikRecipeKit`):
+- **`wongojiWriteStrategy`** (`id: 'wongoji'`, trong `series/topik/`, dùng cho `topikSeriesKit`):
   - `Container`: nền giấy trắng thuần (xóa bỏ hoàn toàn hộp xám bo góc `rounded-2xl` bọc câu `53.`).
   - `Input` (**quyết định kỹ thuật**):
     - Khi `surface === 'notebook'` (các bài viết đoạn 200–300자 / 600–700자 như câu 53–54): render **lưới ô 원고지 IME-safe** — dùng đúng **1 `<textarea>` thật** làm nguồn nhập liệu/con trỏ chuẩn OS (giữ trọn bộ gõ tiếng Hàn Hangul composition, copy/paste, bàn phím mobile, screen-reader) kết hợp lớp lưới **원고지** (20 ô/dòng trên desktop, tự co số ô/dòng theo chiều rộng ở 360 px để không tràn ngang, kẻ đôi mảnh giữa các dòng); nhấn Enter (`\n`) đẩy ký tự tiếp theo sang đầu hàng 20 ô kế tiếp trên lớp lưới hiển thị.
@@ -361,12 +361,12 @@ export interface AudioTriggerStrategy {
 ```
 
 - **`capsuleAudioStrategy`** (`id: 'capsule'`, trong `core/strategies/`, dùng cho `koreanGeneralSeriesKit` và `fallbackReadingKit`): giữ nguyên `BookAudioCapsule`.
-- **`headphoneAudioStrategy`** (`id: 'headphone'`, trong `volumes/topik/topik-2-recipe/kit/`, dùng cho `topikRecipeKit`): vẽ icon tai nghe mảnh 2 vành đỏ gạch (`var(--tr-track)`) ôm số track (`18`, `19`…) nằm gọn inline ngay sau lệnh bài, kèm vùng chạm tối thiểu `44 × 44 px` (qua `min-h-11 min-w-11` hoặc pseudo hit-box), vẫn hiển thị trạng thái `loading`/`playing` và `transcriptFallback` đầy đủ.
+- **`headphoneAudioStrategy`** (`id: 'headphone'`, trong `series/topik/`, dùng cho `topikSeriesKit`): vẽ icon tai nghe mảnh 2 vành đỏ gạch (`var(--tr-track)`) ôm số track (`18`, `19`…) nằm gọn inline ngay sau lệnh bài, kèm vùng chạm tối thiểu `44 × 44 px` (qua `min-h-11 min-w-11` hoặc pseudo hit-box), vẫn hiển thị trạng thái `loading`/`playing` và `transcriptFallback` đầy đủ.
 
 #### Strategy 6 — `ExerciseBehaviorStrategy` (bổ sung 2026-12-23, TypeScript thuần không JSX)
 
 Tách hành vi sau khi kiểm tra bài khỏi trình bày câu hỏi (`core/strategies/exercise-behavior.ts`), loại bỏ hoàn toàn cờ boolean khỏi `*Strategy`:
-- **`lockOnCheckBehavior`** (`id: 'lock-on-check'`, mặc định cho `fallbackReadingKit`, `koreanGeneralSeriesKit`, `topikRecipeKit`): khóa mọi câu đã kiểm tra, không hiện nút xem đáp án sai, không ghi đè đếm điểm theo nhóm chỗ trống.
+- **`lockOnCheckBehavior`** (`id: 'lock-on-check'`, mặc định cho `fallbackReadingKit`, `koreanGeneralSeriesKit`, `topikSeriesKit`): khóa mọi câu đã kiểm tra, không hiện nút xem đáp án sai, không ghi đè đếm điểm theo nhóm chỗ trống.
 - **`retryThenRevealBehavior`** (`id: 'retry-then-reveal'`, dùng cho bộ `korean-grammar-in-use`): giữ câu sai mở để làm lại cho tới khi người học bấm xem đáp án, và tính điểm theo từng câu đối với `exercise-fill` có nhiều chỗ trống trong cùng một câu.
 
 Đồng thời mở rộng điểm cắm nhận **mảnh có tên** (Core giữ logic, chấm điểm, ARIA, khóa; kit chỉ xếp bố cục theo `appearance`):
@@ -375,7 +375,7 @@ Tách hành vi sau khi kiểm tra bài khỏi trình bày câu hỏi (`core/stra
 - Core gắn móc CSS có tên (`data-slot="dialogue-body"`, `data-slot="source-text"`, `data-slot="artifact-surface"`, `data-slot="placeholder-label"`, `data-sticky-col="true"`) để CSS của series/volume không bám vào thứ tự thẻ con nội bộ của Core.
 
 **Hợp đồng Webfont lazy theo Volume (quyết định kỹ thuật đảm bảo pnpm isolation + lint + PWA):**
-- Cài `@fontsource/noto-serif-kr` (chỉ import `400.css` và `700.css`) vào **`packages/ebook-templates/package.json`** (để `packages/ebook-templates` tự resolve khi chạy `tsc --noEmit` / `vitest`, đồng thời không kích hoạt cảnh báo `unused-deps.mjs` của `apps/web`), và chỉ `import` bên trong `packages/ebook-templates/src/volumes/topik/topik-2-recipe/index.ts`.
+- Cài `@fontsource/noto-serif-kr` (chỉ import `400.css` và `700.css`) vào **`packages/ebook-templates/package.json`** (để `packages/ebook-templates` tự resolve khi chạy `tsc --noEmit` / `vitest`, đồng thời không kích hoạt cảnh báo `unused-deps.mjs` của `apps/web`), và chỉ `import` ở series: `packages/ebook-templates/src/series/topik/fonts.ts` (ADR-0014; trước 2026-12-26 dòng import nằm trong `index.ts` của tập).
 - Trong `apps/web/vite.config.ts`:
   - Định tuyến `node_modules/@fontsource/noto-serif-kr/` vào nhóm chunk lazy `ebook-vol-font-noto-serif-kr` (khớp mẫu `EBOOK_VOLUME_CHUNKS` → CSS `@font-face` không lọt vào precache ban đầu).
   - Thêm `'noto-serif-kr'` vào `OPTIONAL_FONT_FILES` để toàn bộ `assets/noto-serif-kr-*.woff2` nằm trong `globIgnores` của Workbox.
@@ -429,9 +429,9 @@ export function evaluateGradeGuardChain(input: GradeGuardInput): EbookItemGradeR
 2. **`koreanGeneralSeriesKit` (`series/korean-general/kit.tsx` — áp cho cả 6 cuốn `book-1..6`):**
    - Dùng `defineEbookKit` với `koreanGeneralStrategies` tường minh (5 strategy giống bộ sách giáo khoa hiện hành).
    - `volumes/korean-general/book-1..6/*`: **0 dòng thay đổi**.
-3. **`topikRecipeKit` (`volumes/topik/topik-2-recipe/`):**
+3. **`topikSeriesKit` (`series/topik/`):**
    - Dùng `defineEbookKit` với 5 strategy riêng (`splitAsidePageLayout`, `printChartStrategy`, `examPaperQuestionStrategy`, `wongojiWriteStrategy`, `headphoneAudioStrategy`).
-   - Dọn sạch mọi CSS hack `:has(> div > ...)` trong `recipe.css` và xử lý trọn bộ hạng mục P0/P1/P2 từ bản review thiết kế bản in:
+   - Dọn sạch mọi CSS hack `:has(> div > ...)` trong CSS của series (`series/topik/styles/`) và xử lý trọn bộ hạng mục P0/P1/P2 từ bản review thiết kế bản in:
      - `PageFrame`: bóng gáy trái/phải theo `side`, lề gáy rộng hơn lề ngoài, chiều cao trang cân đối + chân trang neo đáy (cỡ số trang `14–16px` Bold, có dấu chấm `·` ở trang trái).
      - `RecipeChapterHeader`: băng hanji bo góc phải + chừa lề trên, hoa văn `창살` rõ nét, bỏ `-webkit-text-stroke` 6 px khỏi số `"7"` và **giữ đúng màu hanji bản in trên cả băng (`PRINT_BANDS` giữ nguyên) kết hợp lớp phủ tối mềm cục bộ (localized gradient scrim) phía sau vùng tam giác + số `"7"` để chữ trắng mảnh đạt `≥ 3:1` trên cả 4 cấp** (quyết định của chủ dự án 2026-12-20), đường gạch đứt trắng 1 px ngang thân số; dòng dịch tiếng Việt (`translation`) khi bật nằm gọn dưới băng, không chen vào trong băng.
      - `SectionNumber` / `LabelFrame` / `YesangTab` / `exam-cover`: bỏ dòng `▶` dịch thừa cạnh `황금 레시피`, `YesangTab` góc vuông viền mảnh không kèm phụ đề ngang (khi bật Dịch, `translation` hiển thị thành dòng nhỏ màu xám bên dưới/ngoài khung trang trí — quyết định của chủ dự án 2026-12-20), `exam-cover` trang giấy trắng + hộp than giữa trang như `p139.jpg`, gỡ `tr-serif` khỏi `RecipeCard` và cột nhãn phụ bảng tr.133, bổ sung accent 6급 `quaternary`.

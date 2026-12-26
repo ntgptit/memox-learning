@@ -59,7 +59,7 @@ Toàn bộ mã template nằm trong workspace package `packages/ebook-templates/
   - Mỗi `EbookTemplateKit` gồm đúng 3 phần tường minh:
     1. `coreKit` (bắt buộc): `PageFrame`, `ChapterHeader`, `SectionHeading`, `ExampleFrame`, `DialogueItem`, `VocabChip`, `AnswerLine`, `ItemNumber`, `NoteCallout`, `IllustrationFrame`.
     2. `optionalCapabilities` (tùy chọn): chỉ khai báo những capability tập sách dùng (`WritingGridCell`, `WordBank`, `CueTable`, `MatchConnector`, `IllustrationGallery`, `LabeledDiagramOverlay`, `LabeledDiagram`, `DialogueBlock`, `ExampleBox`, `SpeakingDrill`, `ExerciseMatch`, `MissingPicture`…). Nếu tập không cung cấp, Core rơi về bản mặc định sạch.
-    3. `strategies` (**bắt buộc khai báo tường minh trên 100% kit**, gồm `koreanGeneralSeriesKit`, `topikRecipeKit`, `kgiu*Kit`, `fallbackReadingKit`): `pageLayout`, `chart`, `question`, `exerciseBehavior`, `writeSurface`, `audioTrigger`. Không thêm thành viên kiểu `boolean` vào interface `*Strategy`. Thêm một strategy tùy chọn là `text` (`TextPresentationStrategy`: thẻ ngôn ngữ ở gốc sách, dấu ★ và dạng ngữ pháp, xuống dòng trong câu điền, bề rộng ô trống theo đáp án): kit không khai thì chữ vẽ y như sách đã phát hành.
+    3. `strategies` (**bắt buộc khai báo tường minh trên 100% kit**, gồm `koreanGeneralSeriesKit`, `topikSeriesKit`, `kgiu*Kit`, `fallbackReadingKit`): `pageLayout`, `chart`, `question`, `exerciseBehavior`, `writeSurface`, `audioTrigger`. Không thêm thành viên kiểu `boolean` vào interface `*Strategy`. Thêm một strategy tùy chọn là `text` (`TextPresentationStrategy`: thẻ ngôn ngữ ở gốc sách, dấu ★ và dạng ngữ pháp, xuống dòng trong câu điền, bề rộng ô trống theo đáp án): kit không khai thì chữ vẽ y như sách đã phát hành.
 - **Grading Guard Chain (`core/schema/grading.ts`):** mọi dạng bài tập đi qua đúng thứ tự bất biến:
   `context → missing media (unavailable_media) → ungraded (draft/omit) → unanswered → evaluate`.
   Nhờ đó khi mất mạng thiếu ảnh/audio, bài tập không bao giờ bị chấm sai oan.
@@ -156,7 +156,7 @@ Mọi kit và màn Ebook bắt buộc thỏa mãn 8 quy tắc đã kiểm chứn
 1. **Phạm vi CSS tuyệt đối:** mọi selector trong `palette.css` và `recipe.css` của một volume phải được scope dưới `[data-book="<templateKey>"]` — kể cả quy tắc bên trong `@media (...) { [data-book="..."] ... }`. Không viết selector toàn cục hay `@media` trần (gây đỏ guard phạm vi CSS).
 2. **Không đụng ID giữa nhiều instance:** tên `@keyframes`, `@font-face` gắn tiền tố theo `templateKey`; mọi `<defs>`, `<pattern>`, `<clipPath>` trong `<svg>` sinh `id` qua `useId()` của React.
 3. **Webfont riêng tải lười theo chunk tập sách:**
-   - Cài gói font nguồn mở (ví dụ `@fontsource/noto-serif-kr`) trong `packages/ebook-templates/package.json` và **import ở `series/<bộ>/`**, không ở từng tập (ADR-0014; mẫu: `series/sejong/fonts.ts`). `volumes/topik/topik-2-recipe/index.ts` và ba tập Korean Grammar in Use còn import phông trong tập: đó là nợ ghi trong baseline, không phải mẫu.
+   - Cài gói font nguồn mở (ví dụ `@fontsource/noto-serif-kr`) trong `packages/ebook-templates/package.json` và **import ở `series/<bộ>/`**, không ở từng tập (ADR-0014; mẫu: `series/sejong/fonts.ts`, `series/topik/fonts.ts`). Ba tập Korean Grammar in Use còn import phông trong tập: đó là nợ ghi trong baseline, không phải mẫu.
    - Trong `apps/web/vite.config.ts`, gom vào nhóm chunk `ebook-vol-font-*` (khớp `EBOOK_VOLUME_CHUNKS`) và loại các tệp `.woff2` tùy chọn (`OPTIONAL_FONT_FILES`) khỏi Workbox `globPatterns` để không làm phình dung lượng tải đầu của toàn ứng dụng.
 
 ---

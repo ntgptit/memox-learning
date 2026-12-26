@@ -171,7 +171,7 @@ Mọi trường thêm mới đều là `optional()` trên `schemaVersion: 1` (0%
   - `exerciseItem`: `sourceCitation?: string` (chú thích kỳ thi `TOPIK Ⅱ 〈...〉` căn phải đáy cột trái), `choiceLayout?: 'stack' | 'row'` (xếp 4 phương án ngắn trên 1 hàng), `displayModelInGrid?: boolean` (điền `sampleAnswer` trực tiếp vào lưới 원고지 khi Study Guide mở).
   - `chart.payload.captionBadge?: string` (nhãn đối tượng góc dưới phải biểu đồ, khoá dịch **`chartCaptionBadge:<blockId>`** trong `core/schema/ids.ts`).
   - Cú pháp nội tuyến mở rộng trong `book-inline-text.tsx`: `==text==`, `==a|b|c:text==`, `@A`/`@B`/`@C` (ẩn hoàn toàn khi Study Guide khóa), `[[anchorId|text]]` (tạo neo `inline:<anchorId>`), và chỗ trống chuẩn `({{blank}})` / `({{blank:㉠}})`.
-- **4 Custom blocks của `topik/topik-2-recipe` (`templateVersion: 3`, validator thuần trong `volumes/topik/topik-2-recipe/model/custom-blocks.schema.ts`, tất cả dùng `payloadVersion: 1`):**
+- **4 Custom blocks của `topik/topik-2-recipe` (`templateVersion: 3`, validator thuần trong `series/topik/custom-blocks.schema.ts`, tất cả dùng `payloadVersion: 1`):**
   1. `topik/topik-2-recipe:level-opener`: bìa mở đầu cấp độ (`levelNumber`, `levelUnit?`, `scoreLabel`, `scoreValue`, `groups: [{ groupId, rows: [{ nodes: [{ label, sublabel? }] }] }]`).
   2. `topik/topik-2-recipe:recipe-pattern`: thẻ công thức giải đề hoặc mẫu hội thoại phân nhánh theo `variant`:
      - `variant: 'formula'`: `{ variant, lead?, formula, choices?, steps? }`.
