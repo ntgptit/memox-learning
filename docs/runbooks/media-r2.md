@@ -157,27 +157,27 @@ Thứ tự có lý do: ba secret của Vault là công tắc. Có secret mà ch�
    select vault.create_secret('<một JWT của project mà cổng verify_jwt nhận, như khoá anon ở bước 6>', 'story_editions_publish_jwt');
    ```
 
-Lần đầu có 1.388 tài liệu, khoảng 93 MB trước nén: mỗi lượt 4 MiB, mỗi phút một lượt, nên hàng chờ về 0 sau khoảng nửa giờ.
+Lần đầu (2026-12-26) có 1.388 tài liệu, 91,1 MB trước nén và 33,2 MB sau nén: mỗi lượt 4 MiB, mỗi phút một lượt, hàng chờ về 0 sau 22 lượt, 21 phút.
 
 ### Trạng thái trên Cloudflare (đọc qua API 2026-12-26, agent không sửa gì)
 
 - Chủ dự án đã tạo bucket `memox-story-editions`: vị trí APAC, Standard, `r2.dev` tắt, không custom domain, không bucket lock; vòng đời chỉ có quy tắc mặc định huỷ multipart dở sau 7 ngày (không xoá object).
 - CORS do chủ dự án đặt: `GET` từ `https://memoxlearning.com`, `https://www.memoxlearning.com`, `https://localhost`, `capacitor://localhost`, `http://localhost:5173`. R2 nhận cả origin `capacitor://`.
-- Chưa biết: token R2 của `media` đã có quyền trên bucket này chưa (API không cho đọc phạm vi token; lượt phát hành đầu tiên sẽ cho thấy: thiếu quyền thì mọi dòng `failed` và log có `story_editions.publish_failed`).
+- Token R2 của `media` là Account API token `studybloom-r2-media` (Object Read & Write). Lúc đầu nó chỉ áp dụng cho hai bucket media, nên 15 lượt phát hành đầu (09:57–10:11 UTC) trả `failed: 10` và log ghi `story_editions.publish_failed` với `PUT was refused with 403`. Chủ dự án thêm `memox-story-editions` vào token (Edit, không Roll) khoảng 10:11 UTC; lượt 10:12 chạy được ngay, không phải đổi secret nào. Thêm bucket mới sau này thì nhớ bước này: API không cho agent đọc phạm vi token, chỉ lượt ghi đầu tiên mới cho thấy.
 
 ### Trạng thái triển khai trên Supabase (2026-12-26, chi tiết ở [`production.md`](production.md) §1)
 
 | Bước | Trạng thái |
 |---|---|
 | 1. Bucket | xong (chủ dự án) |
-| 2. Token R2 | **chưa biết**, xem dòng trên |
+| 2. Token R2 | xong 10:11 UTC (chủ dự án), xem dòng trên |
 | 3. CORS | xong (chủ dự án) |
 | 4. Migration | xong 09:20–09:28 UTC (agent, qua MCP): 21 migration, hàm kiểm trả 0 dòng, 1.388 dòng mục lục chờ phát hành |
-| 5. Function | xong 09:35 UTC (agent, qua MCP): `media` bản 30, `verify_jwt` bật, 16 file khớp `main`. Chưa kiểm được `MEDIA_CLEANUP_SECRET` có đang đặt không (agent không đọc được secret của function) |
-| 6. Thử tay | **chưa làm**: cần `MEDIA_CLEANUP_SECRET` hoặc phiên đăng nhập của một editor |
-| 7. Vault | 2 trên 3: có `story_editions_publish_url` và `story_editions_publish_jwt` (khoá anon); **thiếu `story_editions_publish_secret`**, nên cron chạy mỗi phút nhưng chưa gửi gì |
+| 5. Function | xong 09:35 UTC (agent, qua MCP): `media` bản 30, `verify_jwt` bật, 16 file khớp `main`. `MEDIA_CLEANUP_SECRET` do chủ dự án đặt cùng ngày; cron dùng được nó |
+| 6. Thử tay | bỏ qua: chủ dự án đặt thẳng secret thứ ba, các lượt cron đầu đóng vai trò lượt thử |
+| 7. Vault | xong: `story_editions_publish_url` và `story_editions_publish_jwt` (khoá anon) do agent tạo 09:38 UTC, `story_editions_publish_secret` do chủ dự án tạo 09:56 UTC |
 
-Việc của chủ dự án để bật phát hành: làm bước 6 (nên làm, để thấy kết quả của một lượt trước khi cron tự chạy), rồi chạy đúng một câu trong SQL Editor: `select vault.create_secret('<giá trị của MEDIA_CLEANUP_SECRET>', 'story_editions_publish_secret');`. Sau đó theo mục "Theo dõi và xử lý". Các mục BLOCKED 11–17 chỉ đổi khi có kết quả của lượt phát hành thật.
+Phát hành lần đầu, 10:12–10:33 UTC: 22 lượt cron, mỗi lượt 31 tới 83 bản, mọi lượt 200 với `failed: 0`, lượt cuối `drained: true`; lượt lâu nhất 32 giây. Sau đó hàng chờ 0, 1.388 dòng có `published_hash = content_hash`, hàm kiểm trả 0 dòng, `fc_stories_dispatch_edition_publish()` trả `false` và cron không gọi function nữa. Bucket: 1.388 object, 33.195.349 byte, lớn nhất 96.811 byte. Database vẫn 312 MB. Bằng chứng từng mục ở bảng BLOCKED 11, 14, 15, 16; mục 12, 13, 17 còn chờ (cần màn đọc của WP 42.2, một tài khoản học viên, và object mồ côi cũ hơn một ngày).
 
 ### Theo dõi và xử lý
 
@@ -225,12 +225,12 @@ Chưa có thông tin đăng nhập Cloudflare trong môi trường phát triển
 | 8 | `cleanup` xoá object mồ côi cũ và không đụng object đang dùng; quy tắc vòng đời `uploads/` hoạt động | BLOCKED |
 | 9 | Hành vi `list-type=2` của R2 (phân trang, `LastModified`) khớp bộ phân tích | BLOCKED |
 | 10 | `import-provider-avatar` (đăng nhập Google, [thiết kế](../product/features/2026-12-17-google-sign-in-design.md)): function tải ảnh Google thật (`lh3.googleusercontent.com`, `=s256-c`) rồi `putObject` bằng URL ký PUT lên bucket nháp; ảnh được gắn khi tài khoản chưa có ảnh. Test giả ở `core/provider-avatar.test.ts` | BLOCKED |
-| 11 | Bản đọc của truyện: `putObject` với `Content-Encoding` và `Cache-Control` nằm trong chữ ký được R2 nhận; object lưu đúng ba header. Test giả ở `core/r2-storage.test.ts`, `core/story-editions.test.ts` | BLOCKED |
+| 11 | Bản đọc của truyện: `putObject` với `Content-Encoding` và `Cache-Control` nằm trong chữ ký được R2 nhận; object lưu đúng ba header. Test giả ở `core/r2-storage.test.ts`, `core/story-editions.test.ts` | ĐÃ KIỂM 2026-12-26: R2 nhận 1.388 lượt PUT; liệt kê bucket qua API Cloudflare, cả 1.388 object có tên `v1/<64 hex>.json` và đúng ba header (`application/json; charset=utf-8`, `gzip`, `private, max-age=31536000, immutable`). Tải 4 object qua API, giải nén, in lại theo cách `jsonb::text` rồi băm SHA-256: cả 4 bằng tên object. Chữ ký PUT với ba header trùng chữ ký của `aws4fetch` trên cùng đầu vào |
 | 12 | `GET` bằng URL ký của bucket bản đọc từ trình duyệt qua CORS: R2 trả `Content-Encoding: gzip`, trình duyệt giải nén, SHA-256 của chữ nhận được bằng `hash` | BLOCKED |
 | 13 | `story-edition-urls` với JWT thật của một học viên: `fc_stories_list_chapter_edition_keys` chạy dưới danh nghĩa người đó (client của `index.ts` mang `Authorization` của người gọi); chương nháp không có URL; không token thì 401 | BLOCKED |
-| 14 | Cron tới được function: `fc_stories_dispatch_edition_publish` qua `pg_net` và cổng `verify_jwt` bằng JWT trong Vault, `net._http_response` ghi 200 | BLOCKED |
-| 15 | Một lượt phát hành đầy (4 MiB tài liệu) nằm trong 2 giây CPU của worker (không lỗi 546), và `pg_net` chờ đủ 60 giây | BLOCKED |
-| 16 | Lần đầu: hàng chờ 1.388 dòng về 0, `private.fc_stories_validate_chapter_editions()` trả 0 dòng | BLOCKED |
+| 14 | Cron tới được function: `fc_stories_dispatch_edition_publish` qua `pg_net` và cổng `verify_jwt` bằng JWT trong Vault, `net._http_response` ghi 200 | ĐÃ KIỂM 2026-12-26: 37 lượt từ 09:57 tới 10:33 UTC đều 200 (15 lượt đầu `failed: 10` vì token R2, 22 lượt sau `failed: 0`); không lượt nào `timed_out` |
+| 15 | Một lượt phát hành đầy (4 MiB tài liệu) nằm trong 2 giây CPU của worker (không lỗi 546), và `pg_net` chờ đủ 60 giây | ĐÃ KIỂM 2026-12-26: 22 lượt, 52 tới 83 bản mỗi lượt (lượt cuối 31), đều 200, không 546; lượt lâu nhất 32 giây theo `function_edge_logs`, `pg_net` nhận đủ thân trả lời của mọi lượt. Chưa có lượt nào vượt 5 giây mặc định của `pg_net` mà hỏng, nên phần "chờ đủ 60 giây" được kiểm tới 32 giây |
+| 16 | Lần đầu: hàng chờ 1.388 dòng về 0, `private.fc_stories_validate_chapter_editions()` trả 0 dòng | ĐÃ KIỂM 2026-12-26: 10:34 UTC hàng chờ 0, 1.388 dòng đã phát hành (1.388 băm khác nhau), hàm kiểm trả 0 dòng, bucket có đúng 1.388 object |
 | 17 | `cleanup` liệt kê bucket bản đọc, xoá object mồ côi cũ hơn một ngày và không đụng object đang dùng | BLOCKED |
 
 ## Mở rộng sau MVP
