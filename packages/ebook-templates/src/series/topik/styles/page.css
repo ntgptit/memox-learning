@@ -16,9 +16,9 @@
 [data-ebook-root][data-book^="topik/"] [data-block-kind="reading-passage"],
 [data-ebook-root][data-book^="topik/"] [data-block-kind="dialogue"],
 [data-ebook-root][data-book^="topik/"] [data-artifact-variant="chalkboard-poster"] [data-artifact-lines] p:not(.eb-translation-line),
-[data-ebook-root][data-book^="topik/"] [data-artifact-variant="browser-window"] [data-artifact-lines] > div > span > span:first-child,
-[data-ebook-root][data-book^="topik/"] [data-artifact-variant="email"] [data-artifact-lines] > div > span > span:first-child,
-[data-ebook-root][data-book^="topik/"] [data-artifact-variant="sms"] .eb-artifact-sms-bubble > p:not(.eb-muted-ink) {
+[data-ebook-root][data-book^="topik/"] [data-artifact-variant="browser-window"] [data-artifact-lines] [data-artifact-line-text],
+[data-ebook-root][data-book^="topik/"] [data-artifact-variant="email"] [data-artifact-lines] [data-artifact-line-text]:not([data-artifact-quote] *),
+[data-ebook-root][data-book^="topik/"] [data-artifact-variant="sms"] .eb-artifact-sms-bubble [data-artifact-line-text] {
   font-family: var(--tr-serif);
 }
 

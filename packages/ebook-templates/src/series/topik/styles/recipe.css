@@ -17,14 +17,14 @@
   text-align: center;
 }
 
-[data-ebook-root][data-book^="topik/"] [data-tr-recipe-group] [data-example-captioned] > div:not(.tr-example) {
+[data-ebook-root][data-book^="topik/"] [data-tr-recipe-group] [data-example-captioned] > [data-line-role="caption"] {
   color: var(--eb-ink-muted);
   font-family: var(--tr-sans);
   font-size: var(--text-sm);
   letter-spacing: 0.04em;
 }
 
-[data-ebook-root][data-book^="topik/"] [data-tr-recipe-group] [data-example-captioned] > div:not(.tr-example) p {
+[data-ebook-root][data-book^="topik/"] [data-tr-recipe-group] [data-example-captioned] > [data-line-role="caption"] [data-slot="source-text"] {
   white-space: pre-wrap;
   word-spacing: 1.4em;
 }

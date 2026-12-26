@@ -141,10 +141,7 @@
     "volume-css-scope": {},
     "web-imports-fixtures": {},
     "core-css-containment": {},
-    "css-dom-coupling": {
-      "src/series/topik/styles/page.css": 3,
-      "src/series/topik/styles/recipe.css": 2
-    },
+    "css-dom-coupling": {},
     "core-names-book": {},
     "core-reads-appearance": {},
     "strategy-flags": {},
