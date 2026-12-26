@@ -100,4 +100,29 @@ describe('SessionComplete (S13)', () => {
     expect(within(attention).getAllByText('Sai 2 lần')).toHaveLength(5)
     expect(within(attention).getByText('Và 2 thẻ khác')).toBeInTheDocument()
   })
+
+  const week = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'].map((day, index) => ({ day, studied: index < 4, today: index === 3 }))
+
+  it('shows the week with today marked under the streak line, nothing to press in it (ST-C-REVIEW-COMPLETE-FIRST-TODAY, ST-C-LEARN-COMPLETE-FIRST-TODAY)', async () => {
+    await renderWithRouter(<SessionComplete title="Xong vòng ôn, 2 thẻ" mood={{ streakDays: 4, minutes: 2, week }} primary={{ label: 'Bắt đầu vòng mới', onClick: vi.fn() }} />)
+    const list = await screen.findByRole('list', { name: 'Các ngày của tuần này' })
+    const days = within(list).getAllByRole('listitem')
+    expect(days).toHaveLength(7)
+    expect(within(list).getByText('T5: đã học (hôm nay)')).toBeInTheDocument()
+    expect(within(list).getByText('T6: chưa học')).toBeInTheDocument()
+    expect(days.map((day) => day.querySelector('.motion-safe\\:animate-pop') !== null)).toEqual([false, false, false, true, false, false, false])
+    expect(within(list).queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.getByText('Chuỗi 4 ngày liên tiếp · 2 phút')).toBeInTheDocument()
+  })
+
+  it('says a round without a mistake was one, and only then (ST-C-REVIEW-COMPLETE-CLEAN, ST-C-LEARN-COMPLETE-CLEAN)', async () => {
+    const end = (clean: boolean) => <SessionComplete title="Xong vòng ôn, 2 thẻ" clean={clean} mood={{ streakDays: 4, minutes: 2, week: null }} primary={{ label: 'Bắt đầu vòng mới', onClick: vi.fn() }} />
+    const first = await renderWithRouter(end(true))
+    expect((await screen.findByText('Không sai thẻ nào')).closest('p')).toHaveClass('text-success')
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    first.unmount()
+    await renderWithRouter(end(false))
+    expect(await screen.findByText('Chuỗi 4 ngày liên tiếp · 2 phút')).toBeInTheDocument()
+    expect(screen.queryByText('Không sai thẻ nào')).not.toBeInTheDocument()
+  })
 })

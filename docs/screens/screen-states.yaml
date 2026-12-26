@@ -1793,6 +1793,20 @@ states:
   trigger: Queue empty
   expected: 'review.done.title; the streak and the minutes on one line (study.complete.streak, study.complete.minutes); the box ladder of the round, each card a chip that moves from its box at the start to its box now, captioned review.done.movedUp, review.done.nowLearned, review.done.toFirst (review.doneNote when nothing moved); study.complete.attention lists the forgotten cards with their box move; one filled review.newRound, Xong outlined'
   verify: e2e
+- id: ST-C-REVIEW-COMPLETE-FIRST-TODAY
+  screen: SCR-C-REVIEW-COMPLETE
+  category: domain
+  state: First study of the day
+  trigger: The round made today a study day
+  expected: 'The week under the streak line, Monday first (today.week.label), today marked with a tick that pops once (still with reduced motion); later rounds of the day keep the streak line alone'
+  verify: unit
+- id: ST-C-REVIEW-COMPLETE-CLEAN
+  screen: SCR-C-REVIEW-COMPLETE
+  category: domain
+  state: No mistake
+  trigger: Round done with no wrong answer and no forgotten card
+  expected: 'study.complete.clean under the streak line, no attention list'
+  verify: unit
 - id: ST-C-LEARN-COMPLETE-DEFAULT
   screen: SCR-C-LEARN-COMPLETE
   category: domain
@@ -1807,6 +1821,20 @@ states:
   trigger: No new cards left
   expected: study.complete.allLearnedBody
   verify: e2e
+- id: ST-C-LEARN-COMPLETE-FIRST-TODAY
+  screen: SCR-C-LEARN-COMPLETE
+  category: domain
+  state: First study of the day
+  trigger: The window made today a study day
+  expected: 'The week under the streak line, Monday first (today.week.label), today marked with a tick that pops once (still with reduced motion); later rounds of the day keep the streak line alone'
+  verify: unit
+- id: ST-C-LEARN-COMPLETE-CLEAN
+  screen: SCR-C-LEARN-COMPLETE
+  category: domain
+  state: No mistake
+  trigger: Window played from its start with no wrong answer, retry or forgotten card; a resumed window never says so
+  expected: 'study.complete.clean under the streak line, no attention list'
+  verify: unit
 - id: ST-C-GAME-RECALL-HIDDEN
   screen: SCR-C-GAME-RECALL
   category: interaction

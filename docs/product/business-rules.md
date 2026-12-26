@@ -568,6 +568,9 @@ Cài đặt: `apps/web/src/features/decks/` (domain + repository).
   - Học mới hết việc, hoặc Ôn tập xong: **Xong**, và khi các bộ còn thẻ đến hạn thì thêm nút phụ **Ôn tiếp · K** mở màn Hôm nay (K = tổng thẻ đến hạn của các bộ gốc, cách đếm như Hôm nay; đọc khi màn kết thúc hiện, không đọc trong lúc học).
   - Kiểm tra, Ôn sớm, Một game: **Bắt đầu vòng mới** · Xong (như cũ).
   - Tự phát giữ lớp phủ "Phát lại / Thoát" trong thẻ.
+- **Ngày học vừa được tính và vòng không sai (chủ dự án 2026-12-26; [thiết kế](../plans/2026-12-26-session-complete-week-and-clean-round-design.md)):** áp dụng cho màn kết thúc của cả Học mới và Ôn tập, dưới dòng "Chuỗi N ngày liên tiếp · M phút". **S**
+  - **Dải tuần** (thứ Hai → Chủ nhật, hôm nay có dấu) chỉ hiện sau vòng làm hôm nay từ chưa học thành đã học. Mốc so sánh lấy lại ở mỗi vòng và gắn với ngày: vòng qua nửa đêm xét theo ngày mới. Hôm nay đã thi thử thì đã là ngày học. Trả lời vài câu, thoát rồi vào lại làm xong thì không hiện dải.
+  - **"Không sai thẻ nào"** khi vòng có thẻ được chấm và không có câu sai, cặp ghép sai, câu Điền phải thử lại hay thẻ bấm "Tôi quên". Lượt Học mới mở lại giữa chừng không hiện câu này, vì phiên lưu không giữ các cặp ghép sai trước đó.
 
 ## 6c. Thẻ
 

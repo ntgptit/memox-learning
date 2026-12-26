@@ -149,7 +149,6 @@ export const ALLOW = [
   { file: "apps/web/src/features/stats/index.ts", name: "readStudyMs", reason: "Re-export của ./data/study-minutes chưa có feature nào import; nguồn nằm trong vùng cấm sửa M24, dọn cùng nguồn sau khi gộp main." },
   { file: "apps/web/src/features/stats/index.ts", name: "STUDY_MS_TABLES", reason: "Re-export của ./data/study-minutes chưa có feature nào import; nguồn nằm trong vùng cấm sửa M24, dọn cùng nguồn sau khi gộp main." },
   { file: "apps/web/src/features/stats/index.ts", name: "TodayProgressState", reason: "Re-export của ./domain/today-progress chưa có feature nào import; nguồn nằm trong vùng cấm sửa M24, dọn cùng nguồn sau khi gộp main." },
-  { file: "apps/web/src/features/stats/index.ts", name: "StreakWeekDay", reason: "Re-export của ./domain/study-streak chưa có feature nào import; nguồn nằm trong vùng cấm sửa M24, dọn cùng nguồn sau khi gộp main." },
   { file: "apps/web/src/features/stats/index.ts", name: "StatsData", reason: "Re-export của ./data/stats-reader chưa có feature nào import; nguồn nằm trong vùng cấm sửa M24, dọn cùng nguồn sau khi gộp main." },
   { file: "apps/web/src/features/stats/index.ts", name: "StreakCalendarData", reason: "Re-export của ./data/study-streak chưa có feature nào import; nguồn nằm trong vùng cấm sửa M24, dọn cùng nguồn sau khi gộp main." },
   { file: "apps/web/src/features/stats/index.ts", name: "CalendarMonth", reason: "Re-export của ./domain/streak-calendar chưa có feature nào import; nguồn nằm trong vùng cấm sửa M24, dọn cùng nguồn sau khi gộp main." },

@@ -11,6 +11,7 @@ import { StudySessionRepository } from '../data/study-session-repository'
 import { fillOutcome, fillStays, type FillResolution } from '../domain/fill-answer'
 import { answerGuess, answerMatch, answerQuestion, countReviewPage, forgetFill, moveReview, retryFill, reviewPages, skipFinishedReview, type SessionTransition } from '../domain/new-learning-session'
 import type { SessionCard } from '../domain/session-card'
+import { isSlip } from '../domain/session-slip'
 import type { LearningScope, NewLearningState, SessionLanguagePair } from '../domain/session-state'
 import { learnLockName, useLearnLock } from '../hooks/use-learn-lock'
 import { useSessionWatch, type SessionChange } from '../hooks/use-session-watch'
@@ -26,7 +27,7 @@ export type LearnPhase =
   | { kind: 'nothing'; deckName: string | null }
   | { kind: 'error' }
   | { kind: 'running'; resumed: boolean }
-  | { kind: 'complete'; learned: number; minutes: number }
+  | { kind: 'complete'; learned: number; minutes: number; clean: boolean }
 
 export interface LearnSession {
   phase: LearnPhase
@@ -83,6 +84,7 @@ export function useLearnSession(database: SqlDatabase | null, ownerId: string, s
   const writerRef = useRef<SessionWriter | null>(null)
   const startedAt = useRef(0)
   const fillHadWrong = useRef(false)
+  const clean = useRef(false)
   const runId = useRef(0)
   const finished = useRef(false)
 
@@ -102,6 +104,7 @@ export function useLearnSession(database: SqlDatabase | null, ownerId: string, s
       const before = stateRef.current
       if (before === null) return
       const next = transition.state
+      if (isSlip(before, transition)) clean.current = false
       show(next, before.currentStep)
       if (options.newQuestion !== false) {
         fillHadWrong.current = false
@@ -117,7 +120,7 @@ export function useLearnSession(database: SqlDatabase | null, ownerId: string, s
       void Promise.all([saved, new Promise<void>((resolve) => window.setTimeout(resolve, FINISH_HOLD_MS))]).then(() => {
         if (run !== runId.current) return
         setFinishing(false)
-        setPhase({ kind: 'complete', learned: next.learned.length, minutes })
+        setPhase({ kind: 'complete', learned: next.learned.length, minutes, clean: clean.current })
       })
     },
     [show],
@@ -165,6 +168,7 @@ export function useLearnSession(database: SqlDatabase | null, ownerId: string, s
         setCards(opened.cards)
         setLanguages(opened.languages)
         finished.current = false
+        clean.current = !opened.resumed
         setFinishing(false)
         stateRef.current = opened.session.state
         show(opened.session.state, null)
