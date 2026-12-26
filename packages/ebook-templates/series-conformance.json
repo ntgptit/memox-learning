@@ -151,7 +151,6 @@
       "src/core/schema/diff-semantics.ts": 2,
       "src/core/schema/document.ts": 5,
       "src/core/schema/evidence.ts": 4,
-      "src/core/strategies/page-layout.tsx": 6,
       "src/core/study-guide/context.tsx": 1,
       "src/core/study-guide/item-ownership.ts": 1
     },

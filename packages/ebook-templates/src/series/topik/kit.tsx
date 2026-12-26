@@ -5,8 +5,8 @@ import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives
 import { mergeRowNotesIntoLastCell } from '../../core/primitives/book-table-notes.tsx'
 import { printChartStrategy } from '../../core/strategies/chart-print.tsx'
 import { lockOnCheckBehavior } from '../../core/strategies/exercise-behavior.ts'
-import { createSplitAsidePageLayout } from '../../core/strategies/page-layout.tsx'
 import { headphoneAudioStrategy } from './strategies/audio-trigger-strategy.tsx'
+import { recipePageLayoutStrategy } from './strategies/page-layout-strategy.tsx'
 import { examPaperQuestionStrategy } from './strategies/question-strategy.tsx'
 import { wongojiWriteStrategy } from './strategies/write-surface-strategy.tsx'
 import { PageFrameContext, RecipeChapterHeader, RecipeSectionHeading } from './ui/headings.tsx'
@@ -195,13 +195,7 @@ export const topikSeriesKit: EbookTemplateKit = defineEbookKit({
   coreKit: recipeCoreKit,
   optionalCapabilities: recipeCapabilities,
   strategies: {
-    pageLayout: createSplitAsidePageLayout({
-      gridClassName: 'eb-region-row grid gap-4 sm:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)] sm:gap-6',
-      asideBridgeClassName:
-        "relative sm:after:pointer-events-none sm:after:absolute sm:after:top-full sm:after:left-0 sm:after:h-6 sm:after:border-l sm:after:border-[var(--tr-haeseol-line)] sm:after:content-['']",
-      alignHeadingWithAside: true,
-      groupRecipeExample: true,
-    }),
+    pageLayout: recipePageLayoutStrategy,
     chart: printChartStrategy,
     question: examPaperQuestionStrategy,
     exerciseBehavior: lockOnCheckBehavior,
