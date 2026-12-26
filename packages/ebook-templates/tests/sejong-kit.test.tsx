@@ -21,7 +21,7 @@ import {
   SEJONG_APPEARANCES,
   SEJONG_FRAME_KINDS,
   SEJONG_PAGE_KINDS,
-} from '../src/series/sejong/index.ts'
+} from '../src/series/sejong/model/tokens.ts'
 import { getVolumeManifest, listRegisteredVolumes, loadVolumeDefinition } from '../src/volumes/registry.ts'
 
 afterEach(cleanup)
