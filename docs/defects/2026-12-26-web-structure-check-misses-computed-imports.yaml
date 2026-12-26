@@ -1,0 +1,37 @@
+id: 2026-12-26-web-structure-check-misses-computed-imports
+analysis_version: 2
+title: "Máy kiểm cấu trúc của web (check-structure) không thấy import() có đích tính toán và import.meta.glob"
+status: OPEN
+kind: technical
+found_by: agent
+severity: minor
+area: [tooling]
+class: verification-gap
+pattern: evidence-misleading
+symptom: |
+  Ba file thử đặt ở `apps/web/src/features/decks/domain/`, cùng kéo code của `features/admin` (luật I3 cấm business module
+  import `features/admin` bằng bất kỳ đường nào):
+  - `import('../../admin/index.ts')`: `node scripts/check-structure.mjs` báo 1 vi phạm;
+  - ``import(`../../admin/screens/${name}.tsx`)``: không báo;
+  - `import.meta.glob('../../admin/**/*.tsx')`: không báo.
+  `rg` trên `apps/web/src` cho 0 kết quả với hai dạng sau, nên hiện chưa có vi phạm thật trong code; lỗ nằm ở máy kiểm.
+detection: |
+  Tìm chỗ tương tự (横展開) của mục 2026-12-26-ebook-guard-passes-imports-it-cannot-read: cùng ba phép thử chạy trên máy kiểm của
+  web, rồi xoá ba file thử.
+direct_cause: |
+  `moduleImports` của `scripts/check-structure.mjs` chỉ đọc import có đích là một chuỗi thường; import có đích tính toán và
+  `import.meta.glob` (Vite) không nằm trong kết quả nên các luật I1, I2, I3 không xét.
+regression:
+  risk: none
+  affected: "Chưa đổi gì."
+  verified: "Chưa sửa."
+similar:
+  query: "Cùng phép thử ở mục 2026-12-26-ebook-guard-passes-imports-it-cannot-read"
+  results: []
+  note: "Mục này là chỗ tương tự còn mở của mục trên; phần còn lại đã ghi ở đó."
+prevention:
+  - type: guard
+    what: "Việc cần làm: check-structure từ chối import() có đích tính toán và import.meta.glob trong apps/web/src (hoặc chỉ nhận ở một danh sách file đã duyệt), kèm ca thử trong scripts/check-structure.test.mjs và cập nhật skill folder-architecture. scripts/check-structure.mjs là file luật: merge cần chủ dự án đồng ý."
+files:
+  - scripts/check-structure.mjs
+tags: [tooling, check-structure, imports]

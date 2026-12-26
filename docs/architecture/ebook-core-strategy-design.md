@@ -40,7 +40,7 @@ Khi dựng cuốn `topik/topik-2-recipe` đúng bản in, kiến trúc Core hi�
 1. **Tương thích ngược tuyệt đối với dữ liệu Tập 1–6:**
    - `document_json`, `schemaVersion = 1`, `blockId`, `itemId`, `exerciseVersion`, `translationKey` giữ nguyên 100%.
    - `volumes/korean-general/book-1..6/*`: **0 dòng sửa**.
-   - Các selector CSS mà `series/korean-general/series.css` móc vào (`.eb-notebook-surface`, `.eb-memo-card`, `.eb-glossary-surface`, `.eb-artifact-banner`) và các `data-*` attribute hiện có của Tập 1–6 được bảo toàn 100%.
+   - Các selector CSS mà `series/korean-general/styles/series.css` móc vào (`.eb-notebook-surface`, `.eb-memo-card`, `.eb-glossary-surface`, `.eb-artifact-banner`) và các `data-*` attribute hiện có của Tập 1–6 được bảo toàn 100%.
 2. **Luật ranh giới module (`architecture-guard.test.ts`):**
    - `./schema` là TypeScript thuần, 0 import React.
    - `core/` (gồm `core/strategies/`) không bao giờ import tĩnh `registry`, `series/` hoặc `volumes/`.

@@ -21,9 +21,9 @@ flowchart TD
     SCHEMA["./schema: Content Schema (Zod, TS thuần không React) + registry validator custom thuần"]
     CORE["./renderer: Core Blocks · Behaviors · coreKit + optionalCapabilities + strategies · defineEbookKit · Fallback Reading Kit"]
     REG["./registry: src/volumes/registry.ts (Nạp động qua host/import() theo templateKey)"]
-    SER["src/series/<series-id>/ (Chỉ tách từ tập 2-3 bằng composition/spread)"]
-    VOL1["src/volumes/<series>/<vol-1a>/ (palette.css · tokens · kit · custom-blocks · [tùy chọn sheet/])"]
-    VOL2["src/volumes/<series>/<vol-2a>/ (palette.css · tokens · kit · custom-blocks · [tùy chọn sheet/])"]
+    SER["src/series/<series-id>/ (có từ tập đầu; khung chung: index.ts · schema.ts · kit.tsx · fonts.ts · model/ · ui/ · strategies/ · blocks/ · styles/ · fonts/)"]
+    VOL1["src/volumes/<series>/<vol-1a>/ (index.ts · manifest.ts · styles/palette.css)"]
+    VOL2["src/volumes/<series>/<vol-2a>/ (index.ts · manifest.ts · styles/palette.css)"]
   end
 
   subgraph BACKEND["Hạ tầng MemoX"]
@@ -67,16 +67,33 @@ flowchart TD
 - **Bộ có `src/series/<series-id>/` ngay từ tập đầu tiên** (chủ dự án 2026-12-26; thay quy tắc cũ "Tập 1 viết độc lập, chưa tạo `src/series/`"): một cuốn dựng từ cuốn đã có phải tìm thấy hình vẽ ở series, không phải gỡ nó ra khỏi tập cũ.
 - **Mỗi tập chỉ là bảng màu, kể cả tập đầu tiên và duy nhất ([ADR-0014](../../../architecture/decisions/0014-ebook-series-conformance.md), chủ dự án 2026-12-26, thay câu "rút phần thật sự dùng chung" và cách ghép `{ ...seriesKit, DialogueItem: Vol2DialogueItem }` trước đây).** Mọi component, CSS vẽ hình và phông của bộ nằm ở series và phục vụ mọi tập; tập khác nhau bằng token, bằng `appearance` trong dữ liệu, hoặc bằng lựa chọn có tên mà `index.ts` của tập truyền cho hàm dựng kit của series. Series không nhắm riêng một tập (CSS chỉ chọn `[data-book^="<series>/"]`, code không nêu khoá của một tập). Không dùng kế thừa class.
 
+- **Mọi bộ cùng một khung thư mục ([ADR-0015](../../../architecture/decisions/0015-ebook-series-skeleton.md), chủ dự án 2026-12-26).** Biết một bộ là biết mọi bộ: file cùng vai trò mang cùng tên, ở cùng chỗ.
+
+  | Mục của `src/series/<bộ>/` | Chứa | Được import (trong bộ) |
+  |---|---|---|
+  | `index.ts` | **cửa cho `index.ts` của tập**: nạp `fonts.ts` và `styles/series.css`, export `<bộ>SeriesKit` (hoặc `create<Bộ>SeriesKit`) và `<bộ>SeriesCustomBlockRenderers`; không định nghĩa gì | `fonts.ts`, `styles/series.css`, `kit.tsx`, `blocks/renderers.ts` |
+  | `schema.ts` | **cửa cho `manifest.ts` của tập**: import mọi `blocks/*.schema.ts`; chỉ có khi bộ có custom block; không React | `blocks/*.schema.ts` |
+  | `kit.tsx` | nơi duy nhất gọi `defineEbookKit`/`extendEbookKit` | `model/`, `ui/`, `strategies/`, `blocks/` |
+  | `fonts.ts` | nơi duy nhất import gói phông và CSS `@font-face` | `styles/` |
+  | `model/` | file `.ts` thuần: hằng, bảng tra, hàm thuần; không React | `model/` |
+  | `ui/` | file `.tsx`: component vẽ cho các ô của kit | `ui/`, `model/` |
+  | `strategies/` | `<ô>-strategy.ts(x)`, `<ô>` là tên ô trong `EbookStrategies` của Core viết kebab-case | `strategies/`, `ui/`, `model/` |
+  | `blocks/` | mỗi custom block một cặp `<tên>.tsx` + `<tên>.schema.ts`; `renderers.ts` là bảng renderer của bộ | `blocks/`, `ui/`, `model/` |
+  | `styles/` | file `.css`; `series.css` là file vào, các file khác nối bằng `@import './tên.css'` | — |
+  | `fonts/` | tệp phông và giấy phép | — |
+
+  `index.ts` của tập import từ bộ đúng một file (`src/series/<bộ>/index.ts`) và import nó trước `./styles/palette.css`; `manifest.ts` chỉ import `src/series/<bộ>/schema.ts`; `registry.ts` không import file nào của bộ. Bộ mẫu: `korean-general` và `topik`. `sejong` và `korean-grammar-in-use` chưa chuyển, nợ có đếm trong baseline và chỉ được giảm. Máy kiểm: bốn luật `series-layout`, `series-door`, `series-layers`, `series-names` trong `tests/series-conformance.test.ts`.
+
 ### Cấp 3 — `Volume` (Cấp từng tập — plugin độc lập theo `templateKey`)
 Mỗi tập đăng ký trong `src/volumes/registry.ts` với khóa có namespace bất biến theo ấn bản `templateKey = "<series>/<volume>[@<edition>]"` và khai báo metadata tương thích:
 - `templateKey`, `templateVersion` (số nguyên; Studio ghi đúng số này vào `min_template_version` của revision khi xuất bản; phải tăng cả khi chỉ tăng `payloadVersion` của `custom-block` hoặc thêm giá trị cho một trường đóng, xem [`content-schema.md`](content-schema.md) §3.1), `kitVersion`, `supportedSchemaVersions`, `supportedBlockKinds`, `modes`, `sheetPageKinds?`.
 - **Mọi tập, kể cả tập đầu tiên của một bộ:** thư mục của tập chỉ có `index.ts`, `manifest.ts`, `styles/palette.css` (chỉ gán token); các mục 2–5 dưới đây đặt ở `src/series/<series>/`. Máy kiểm: `tests/series-conformance.test.ts`; vi phạm cũ và ngoại lệ (phải có ADR) ghi ở `packages/ebook-templates/series-conformance.json`. Chỉ còn bộ Korean Grammar in Use giữ file kit trong tập (nợ có đếm trong baseline, chỉ được giảm).
 - **Thành phần của một tập (mục 1 ở `src/volumes/<series>/<volume>/`) và của bộ (mục 2–5 ở `src/series/<series>/`):**
   1. `styles/palette.css`: màu trích từ PDF, **bắt buộc scope dưới `[data-book="<templateKey>"]`**; tên `@keyframes` và `@font-face` có tiền tố theo `templateKey`; mọi `id` bên trong `<svg>` (`<defs>`, `<pattern>`, `<clipPath>`) **bắt buộc có tiền tố theo từng instance (`useId()`)** để mở 2 preview cùng một `templateKey` cũng không đụng ID.
-  2. `model/tokens.ts`: thông số đo/chuẩn hóa của tập.
-  3. `kit/`: triển khai đủ `coreKit` + các `optionalCapabilities` mà tập dùng theo chuẩn Mức 1.5.
-  4. `custom-blocks/` (**hợp đồng bắt buộc**): mỗi khối đặc thù phải có `customTypeId` (dạng `<series>/<volume>:<name>`), `payloadVersion`, **validator Zod thuần nạp qua registry thuần theo nhu cầu trong `./schema` (tránh `Core` import tĩnh `Volume`)**, quy tắc chấm (nếu là bài tập), **bản hiển thị `reading` dự phòng** và **văn bản dự phòng (`fallbackText`) trong JSON** để `Core` tự hiển thị an toàn ngay cả khi thiếu chunk của tập. Nếu sau này nâng một `custom-block` lên `Series` hoặc `Core`, phải giữ tương thích khóa dữ liệu/bài làm cũ (hoặc cung cấp migrator).
-  5. `sheet/` *(tùy chọn Giai đoạn 2 — Mức 1)*: renderer đọc từ `sheetLayoutProfile` (chi tiết ở [`content-schema.md`](content-schema.md) §5).
+  2. `model/`: thông số đo/chuẩn hóa, bảng tra và hàm thuần của bộ.
+  3. `kit.tsx` cùng `ui/` và `strategies/`: triển khai đủ `coreKit` + các `optionalCapabilities` mà bộ dùng theo chuẩn Mức 1.5.
+  4. `blocks/` cùng cửa `schema.ts` (**hợp đồng bắt buộc**): mỗi khối đặc thù phải có `customTypeId` (dạng `<series>/<volume>:<name>`), `payloadVersion`, **validator Zod thuần nạp qua registry thuần theo nhu cầu trong `./schema` (tránh `Core` import tĩnh `Volume`)**, quy tắc chấm (nếu là bài tập), **bản hiển thị `reading` dự phòng** và **văn bản dự phòng (`fallbackText`) trong JSON** để `Core` tự hiển thị an toàn ngay cả khi thiếu chunk của tập. Nếu sau này nâng một `custom-block` lên `Series` hoặc `Core`, phải giữ tương thích khóa dữ liệu/bài làm cũ (hoặc cung cấp migrator).
+  5. Trang luyện viết *(tùy chọn Giai đoạn 2 — Mức 1, chưa có code)*: renderer đọc từ `sheetLayoutProfile` (chi tiết ở [`content-schema.md`](content-schema.md) §5). Khung của ADR-0015 chưa có mục riêng cho phần này: thông số đặt ở `model/`, component ở `ui/`; cần một mục `sheet/` thì sửa ADR-0015 trước khi viết code.
 
 - **Tương thích phiên bản app:** Khi dữ liệu từ server có `schemaVersion` hoặc `templateKey` chưa tồn tại trong phiên bản app hiện tại, trình đọc phải thông báo cần cập nhật ứng dụng (hoặc rơi về `Fallback Reading Kit` nếu schema đọc được cơ bản), **không crash và không xóa dữ liệu bài làm cục bộ**. Khối có `kind` lạ thành khối giữ chỗ hiện `fallbackText`; kit trên máy có `templateVersion` nhỏ hơn `min_template_version` của revision thì trình đọc chỉ mở chế độ `reading` (luật đầy đủ: [`content-schema.md`](content-schema.md) §3.1).
 

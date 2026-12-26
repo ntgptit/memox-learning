@@ -66,7 +66,7 @@ Hook chỉ chạy trong phiên Claude Code nạp `.claude/settings.json` của r
 2. Khác **hình hay bố cục**: viết component ở series, mọi tập dùng được. Dữ liệu chương chọn nó bằng `appearance`, hoặc `index.ts` của tập truyền một lựa chọn có tên cho hàm dựng kit của series (`createXKit({ opener: 'ring' })`). Tên lựa chọn nói về hình, không nói về tập.
 3. Không làm được bằng hai cách trên: viết ADR nêu vì sao, rồi thêm một dòng `exceptions`, **trong một PR riêng vào `main` trước PR của sách**. Chủ dự án duyệt ADR đó; agent không tự thêm ngoại lệ, và máy không nhận ngoại lệ viết cùng nhánh với sách.
 
-Bộ một tập cũng dựng kit ở `src/series/<bộ>/`; tập đầu tiên của nó là ba file như mọi tập. Mẫu: `src/series/sejong/` với `src/volumes/sejong/1/`, và `src/series/topik/` với `src/volumes/topik/topik-2-recipe/`. Bộ `topik` dựng trước luật; kit của nó đã chuyển lên series (mục "Sửa đổi"). File sang đường dẫn mới phải vừa 300 dòng (luật 9), nên ba file 679, 487, 331 dòng đã được tách lúc chuyển.
+Bộ một tập cũng dựng kit ở `src/series/<bộ>/`; tập đầu tiên của nó là ba file như mọi tập. Bên trong `src/series/<bộ>/` theo khung của [ADR-0015](0015-ebook-series-skeleton.md); mẫu: `src/series/topik/` với `src/volumes/topik/topik-2-recipe/`, và `src/series/korean-general/` với sáu tập của nó. Bộ `topik` dựng trước luật; kit của nó đã chuyển lên series (mục "Sửa đổi"). File sang đường dẫn mới phải vừa 300 dòng (luật 9), nên ba file 679, 487, 331 dòng đã được tách lúc chuyển.
 
 Sách thuộc một bộ chưa có: mở bộ trước bằng PR riêng (luật 8), rồi trên nhánh rẽ từ `main` đã có dòng đó dựng kit ở `src/series/<bộ>/` và tập đầu tiên là ba file.
 
@@ -129,3 +129,11 @@ Chủ dự án yêu cầu chuyển kit của `topik` trước khi mở PR cho s�
 - Kiểm chứng: bản build production trước và sau đều có 1.515 file, 1.512 file giống nội dung khi không tính tên băm. Ba file khác là CSS của tập (giống từng ký tự sau khi quy hai dạng selector theo sách về một và bỏ 15 khai báo của bảy token đã xoá), JS của tập (dài hơn 24 byte) và chunk `registry` (hai mục preload JS đổi thứ tự; thứ tự nạp các file CSS giữ nguyên). Trên trang showcase của TOPIK trong Chromium (360 và 1440 px, sáng và tối, 2.920 phần tử mỗi cấu hình), thuộc tính, khung và computed style của mọi phần tử giống trước khi chuyển, trừ bảy custom property đã xoá; cố ý gỡ một khai báo CSS thì phép so báo 48 chỗ khác.
 - Baseline của `topik`: luật 1, 2, 3, 5, 6 về 0; luật 4 còn 13 (mục "Hệ quả").
 - Hệ quả cho nhánh đang làm dở: nhánh sửa file trong `volumes/topik/topik-2-recipe/kit/` hay `model/` sẽ xung đột khi gộp `main`, vì file đã đổi chỗ và ba file đã tách; phần sửa chuyển sang file tương ứng ở `src/series/topik/`. Lúc chuyển không có PR nào đang mở.
+
+### 2026-12-26: bên trong một bộ theo một khung chung (ADR-0015)
+
+ADR này nói cái gì thuộc về tập và cái gì thuộc về bộ. [ADR-0015](0015-ebook-series-skeleton.md) nói bên trong `src/series/<bộ>/` xếp thế nào: một khung thư mục chung, import một chiều, tập và `registry.ts` chỉ đi qua cửa của bộ. Bốn luật của nó (`series-layout`, `series-door`, `series-layers`, `series-names`) chạy trong cùng guard, cùng `baseline`, cùng phép so với cây mã của `main`, cùng điều kiện về ngoại lệ.
+
+- Đường dẫn trong ADR này viết theo lúc nó ra đời. `korean-general` và `topik` đã vào khung, nên file của hai bộ đã đổi chỗ: ví dụ `src/series/topik/headings.tsx` nay là `src/series/topik/ui/headings.tsx`.
+- Lệnh ghi baseline nhận số đầu tiên của một luật mới với trần là số của cây mã `main` dưới luật đó; luật đã có trong file vẫn chỉ được giảm.
+- Ba đường lách có sẵn từ trước đã đóng cùng lúc: `registry.ts` import file của bộ, `import()` tính toán và `import.meta.glob`, `@import` trong CSS sang thư mục khác.

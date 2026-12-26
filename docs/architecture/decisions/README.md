@@ -18,3 +18,4 @@ Mỗi quyết định một file `NNNN-chu-de.md` (4 chữ số, không dùng l�
 | [0012](0012-still-life-illustration-style.md) | Bộ minh hoạ mặc định và hình hoàn thành vẽ kiểu tĩnh vật (token `--still-*`), thay chất liệu đất sét của 0007 mục 5 và 0008 mục 1 |
 | [0013](0013-ebook-explanation-marks.md) | Dữ liệu ebook ghi rõ đoạn nào là lời giảng (`explanation`), trình đọc thay theo ngôn ngữ người học chọn |
 | [0014](0014-ebook-series-conformance.md) | Mỗi tập sách chỉ là bảng màu (ba file), kể cả tập đầu tiên của một bộ; mọi hình vẽ nằm ở series; sáu luật do `series-conformance.test.ts` kiểm, ngoại lệ phải có ADR (sửa EB3) |
+| [0015](0015-ebook-series-skeleton.md) | Mọi bộ sách cùng một khung thư mục (`index.ts`, `schema.ts`, `kit.tsx`, `fonts.ts`, `model/`, `ui/`, `strategies/`, `blocks/`, `styles/`, `fonts/`), import một chiều, tập và registry chỉ đi qua cửa của bộ; bốn luật `series-layout`, `series-door`, `series-layers`, `series-names` chạy trong guard của 0014 |

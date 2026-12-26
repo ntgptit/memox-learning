@@ -171,7 +171,7 @@ Mọi trường thêm mới đều là `optional()` trên `schemaVersion: 1` (0%
   - `exerciseItem`: `sourceCitation?: string` (chú thích kỳ thi `TOPIK Ⅱ 〈...〉` căn phải đáy cột trái), `choiceLayout?: 'stack' | 'row'` (xếp 4 phương án ngắn trên 1 hàng), `displayModelInGrid?: boolean` (điền `sampleAnswer` trực tiếp vào lưới 원고지 khi Study Guide mở).
   - `chart.payload.captionBadge?: string` (nhãn đối tượng góc dưới phải biểu đồ, khoá dịch **`chartCaptionBadge:<blockId>`** trong `core/schema/ids.ts`).
   - Cú pháp nội tuyến mở rộng trong `book-inline-text.tsx`: `==text==`, `==a|b|c:text==`, `@A`/`@B`/`@C` (ẩn hoàn toàn khi Study Guide khóa), `[[anchorId|text]]` (tạo neo `inline:<anchorId>`), và chỗ trống chuẩn `({{blank}})` / `({{blank:㉠}})`.
-- **4 Custom blocks của `topik/topik-2-recipe` (`templateVersion: 3`, validator thuần trong `series/topik/custom-blocks.schema.ts`, tất cả dùng `payloadVersion: 1`):**
+- **4 Custom blocks của `topik/topik-2-recipe` (`templateVersion: 3`, validator thuần trong `series/topik/blocks/<tên>.schema.ts`, mỗi block một file, tập nạp qua `series/topik/schema.ts`, tất cả dùng `payloadVersion: 1`):**
   1. `topik/topik-2-recipe:level-opener`: bìa mở đầu cấp độ (`levelNumber`, `levelUnit?`, `scoreLabel`, `scoreValue`, `groups: [{ groupId, rows: [{ nodes: [{ label, sublabel? }] }] }]`).
   2. `topik/topik-2-recipe:recipe-pattern`: thẻ công thức giải đề hoặc mẫu hội thoại phân nhánh theo `variant`:
      - `variant: 'formula'`: `{ variant, lead?, formula, choices?, steps? }`.
@@ -182,7 +182,7 @@ Mọi trường thêm mới đều là `optional()` trên `schemaVersion: 1` (0%
      - **Quy ước biên soạn cho trang `after-check`:** bỏ hẳn `data.audioCue` trên `listening-transcript` (giữ `audioCue` duy nhất trên khối bài tập cha để mỗi track thuộc đúng một bài tập). Khi chạy bản không có volume renderer (`volume=null`), nhánh dự phòng trong `core/blocks/content-blocks.tsx` (dòng 1244–1249) kiểm tra `!studyGuide.isProtectedBlockUnlocked(block.blockId)` để hiển thị `studyGuide.hiddenHintForNote(block.blockId) || host.t('ebook.studyGuide.afterCheckHint')` thay vì `payload.fallbackText`; còn `payload.fallbackText` được dùng khi khối đã mở khóa hoặc ở client cũ chưa có nhánh bảo vệ này. Vì vậy vẫn bắt buộc đặt chuỗi giữ chỗ an toàn `"듣기 대본은 정답을 확인한 후에 볼 수 있습니다."` vào **`payload.fallbackText`** của khối `custom` ngoài cùng làm lớp phòng thủ chiều sâu.
      - **Chống lộ lời thoại khi mất mạng (`AudioTrigger`):** `core/blocks/audio-trigger.tsx` tự động ẩn `audioCue.transcriptFallback` trên trang `studyGuideMode === 'after-check'` khi `!studyGuide.isBlockGuideVisible(ownerBlockId)` (các khối bài tập `exercise-blocks.tsx`, `exercise-choice.tsx` truyền `ownerBlockId={block.blockId}`).
 
-Ví dụ tối thiểu hợp lệ cho cả 4 custom block (khớp `validateCustomBlockPayload` tại `custom-blocks.schema.ts`):
+Ví dụ tối thiểu hợp lệ cho cả 4 custom block (khớp `validateCustomBlockPayload` với schema ở `series/topik/blocks/*.schema.ts`):
 ```json
 { "blockId": "u01-lvl", "kind": "custom", "payload": { "customTypeId": "topik/topik-2-recipe:level-opener", "payloadVersion": 1, "fallbackText": "3급 목표", "data": { "levelNumber": "3", "levelUnit": "급", "scoreLabel": "목표 점수", "scoreValue": "120점", "groups": [{ "groupId": "g1", "rows": [{ "nodes": [{ "label": "문법·어휘" }] }] }] } } }
 { "blockId": "u01-rec", "kind": "custom", "payload": { "customTypeId": "topik/topik-2-recipe:recipe-pattern", "payloadVersion": 1, "fallbackText": "합격 공식", "data": { "variant": "formula", "lead": "핵심 전략", "formula": "A + B", "steps": ["1단계 확인"] } } }

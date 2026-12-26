@@ -61,9 +61,9 @@ prevention:
     what: Tách tiêu đề hộp tip, và giữ dấu gạch với đuôi ngữ pháp mà không đổi chữ.
     ref: packages/ebook-templates/tests/tip-title.test.tsx
 files:
-  - packages/ebook-templates/src/series/korean-general/pronunciation-rule-box.tsx
+  - packages/ebook-templates/src/series/korean-general/blocks/pronunciation-rule-box.tsx
   - packages/ebook-templates/src/series/korean-general/kit.tsx
-  - packages/ebook-templates/src/series/korean-general/tip-title.ts
+  - packages/ebook-templates/src/series/korean-general/model/tip-title.ts
   - packages/ebook-templates/src/core/primitives/book-inline-text.tsx
   - packages/ebook-templates/src/core/strategies/page-layout.tsx
   - packages/ebook-templates/tests/layout/layout-document.ts

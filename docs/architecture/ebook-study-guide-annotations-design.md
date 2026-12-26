@@ -111,7 +111,7 @@ flowchart LR
      - Đặt viền trái `1px solid var(--tr-haeseol-line)` trên cột `[data-region-aside]` ở mức grid track (chiều cao tự giãn 100% hàng) kèm cầu bù `sm:after:top-full` đúng `row-gap` giữa các hàng trong cùng một cụm (`data-aside-bridge-next="true"`, giữ đúng hợp đồng hình học của `codex-review-fixes.test.tsx`), tắt cầu ở mobile `< 640px`.
      - Hàng đầu cụm (không phải trang tiếp nối) có thêm `border-top: 1px solid var(--tr-haeseol-line)` và `rounded-tl-[20px]`, với viên thuốc `.tr-haeseol-pill` đặt `position: absolute; top: 0; left: 20px; transform: translateY(-50%)` (nằm vắt chính giữa đường kẻ ngang đỉnh khung!).
      - **Trang tiếp nối (`p093` sau `p092`) — không xung đột test cũ:** thêm trường optional **`continuation?: boolean`** vào `pageNoteBlockSchema.payload` và `EbookCoreKit['NoteCallout']`. Chỉ khi `continuation === true` mới vẽ đường kẻ dọc `1px solid var(--tr-haeseol-line)` không có góc bo/viên thuốc; một `page-note` `info` không tiêu đề không gắn `continuation: true` (như dòng nguồn cũ) vẫn ngắt cụm như `codex-review-fixes.test.tsx:421-448` đang khóa!
-2. **Phân tích dòng trong `series/topik/recipe-lines.ts` (`explanationLines`):**
+2. **Phân tích dòng trong `series/topik/model/recipe-lines.ts` (`explanationLines`):**
    - Dòng đáp án mở đầu `정답은 ③번`: tách `lead: '정답은 '`, `highlight: '③번'`, `rest`.
    - Dòng phương án đúng có số tròn đặc **`❶`–`❹`** (`^[❶❷❸❹]`):
      - Tách thành `kind: 'correct-option'` với `badge: '❸'`, `middle: '60대 < 40대'`, `tail: '정답'` (nếu kết thúc bằng `정답`).
@@ -207,21 +207,21 @@ export const ebookEvidenceLinkSchema = z.object({
 
 Áp dụng trực tiếp trong kit của TOPIK, nay ở `packages/ebook-templates/src/series/topik/` (và 2 mở rộng optional sạch ở `core/`):
 
-1. **`RecipeChapterHeader` (`series/topik/headings.tsx`, `ornaments.tsx`, `styles/page.css`):**
+1. **`RecipeChapterHeader` (`series/topik/ui/headings.tsx`, `ui/ornaments.tsx`, `styles/page.css`):**
    - Tách lớp vỏ ngoài có đệm đỉnh `pt-8` (`32px`) đặt `ChapterTriangle` nhô lên trên băng hanji + `LatticeCorner` chạm đỉnh `y=0`, còn bản thân `[data-tr-opener]` là **băng hanji** giữ nguyên `overflow-hidden` (đảm bảo `topik-recipe-kit.test.tsx:87` không bị phá!), cao gọn `min-h-26 sm:min-h-28` (~`104–112px` ở desktop thay vì `176px`), rộng `sm:w-[92%]` sát mép trái, bo góc phải `rounded-r-2xl` (`16px`).
    - Họa tiết chữ Hunminjeongeum chỉ phủ `20%` mép phải băng.
    - Số chương `"7"` đổi từ `font-light` sang **`font-bold` (`700`)**, bỏ dải scrim chữ nhật tối nặng (`.tr-opener-scrim`), thay bằng bóng chữ mềm cực nhẹ sát nét số để chữ trắng vẫn dễ đọc mà mặt giấy hanji trong trẻo như sách in.
    - Đường đứt dọc trắng (`border-l-2 border-dashed`) chỉ chạy bên trong chiều cao băng hanji giữa số và tiêu đề.
    - Giữ nguyên bảng màu `quaternary` đã có trong `palette.css:163-189`, bổ sung `'quaternary'` vào `LAB_ACCENTS` ở `ebook-lab-page.tsx`.
-2. **`RecipeCard` (`series/topik/recipe-notes.tsx`, `core/strategies/page-layout.tsx`, `series/topik/styles/recipe.css`):**
+2. **`RecipeCard` (`series/topik/ui/recipe-notes.tsx`, `core/strategies/page-layout.tsx`, `series/topik/styles/recipe.css`):**
    - Thu gọn bước dọc của danh sách nồi (`gap-2.5`, biểu tượng nồi `size-7` gọn gàng hơn).
    - **Gom `tip` + `example-box` liền kề bằng tầng layout (KHÔNG dùng `:has(> div)` bị `architecture-guard.test.ts:204-215` cấm):** trong `createSplitAsidePageLayout` (khi bật `groupRecipeExample: true` cho TOPIK kit), cặp block liền kề `[page-note(tone='tip'), example-box]` được bọc chung trong một `<div data-tr-recipe-group="" className="tr-recipe-card ...">`, sao cho các bước nồi + `<그래프>` + `★ 읽지 말고 확인합시다.` (đỏ đậm căn giữa) + hàng ngang `① 비교 ② 비교 ③ 비교 ④ 비교` nằm gọn trong **1 thẻ bo tròn đổ bóng mềm** như `p126`.
    - Nhãn gợi ý từ vựng `어휘와 표현(p.17)을 미리 공부하자!` (`tone: 'warning'`): thu nhỏ xuống `text-xs font-bold` + nồi đặc `size-4` + thụt lề ngang hàng đoạn dẫn `▶`.
-3. **`YesangTab` (`series/topik/headings.tsx`, `styles/page.css`):**
+3. **`YesangTab` (`series/topik/ui/headings.tsx`, `styles/page.css`):**
    - Sửa thành **ngoặc mở phía trên (`┌──────────┐`)**: viền trên + 2 chân dọc dày `1.5px` màu `#c66e77`, chiều cao gọn `min-h-10` (`~40px`), chữ `예상문제` cỡ `text-2xl font-extrabold` lệch trái bên trong, không viền dưới.
-4. **`headphoneAudioStrategy` (`series/topik/audio-strategy.tsx`):**
+4. **`headphoneAudioStrategy` (`series/topik/strategies/audio-trigger-strategy.tsx`):**
    - Tách SVG thành **2 màu**: `<path>` vòm tai nghe dùng `--tr-headphone-arch` (`#4a4648` sáng / `#c4c2cc` tối), số track dùng cùng màu than, **2 `<rect>` ốp tai** dùng `--tr-track` (`#a83e40` sáng / `#f08f8a` tối). Giữ vùng chạm tối thiểu `44×44px`.
-5. **`examPaperQuestionStrategy` (`core/strategies/contracts.ts`, `core/blocks/exercise-choice.tsx`, `series/topik/question-strategy.tsx`):**
+5. **`examPaperQuestionStrategy` (`core/strategies/contracts.ts`, `core/blocks/exercise-choice.tsx`, `series/topik/strategies/question-strategy.tsx`):**
    - Mở rộng `QuestionPresentationStrategy`: thêm `choiceLayout?: 'stack' | 'row'` vào `ChoiceList`, thêm `itemId` vào `ChoiceOption`, và `sourceCitation?: string` cho chân mục câu hỏi.
    - Giữ đệm trái chọn đáp án đã sửa ở PR #923 (`-ml-2.5 px-2.5 w-[calc(100%+0.625rem)]`) cho `'stack'`; **tắt phần tràn âm này khi `choiceLayout === 'row'`** (tránh đè vào rãnh cột trong lưới 4 cột ngang `grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2` như `p092` Q19!).
    - Gắn `data-evidence-anchor="option:<itemId>:<optionId>"` trên dòng phương án và `<span data-evidence-anchor="option-end:<itemId>:<optionId>">` là span nội tuyến rộng 0 bên trong chuỗi `{label}`.
@@ -230,21 +230,21 @@ export const ebookEvidenceLinkSchema = z.object({
    - Thêm trường optional `captionBadge?: string` trên `chartPayloadSchema` (tiếng Hàn thuần đạt `language-purity.ts`, kèm khóa dịch optional `chart:<blockId>:captionBadge` trong `ids.ts`/`document.ts`, đi qua `renderInlineEmphasis`/`stripInlineEmphasis`, render trên **cả `PrintChartView` lẫn `ScreenChartView`** để không mất nội dung khi ở Reading mode!): ở Print mode vẽ dải chữ nhật nền `--tr-chart-tag-bg` (`#525256`) chữ trắng sát góc dưới phải khung biểu đồ (`p128`).
    - Truyền `blockId` + `categoryIds` vào `LabelledPieChart`, `VerticalChart`, `HorizontalChart`; gắn `data-evidence-anchor="chart:<blockId>:<categoryId>"` trực tiếp lên phần tử chữ nhãn (`<text>` trên pie, không dính `<path d={label.leader}>`).
    - Tinh chỉnh màu cột in mặc định của TOPIK kit (`#3f3f44`, `#8e8e93`, `#5b5b60`, `#747478`) đạt toàn bộ ngưỡng tương phản & khoảng cách `oklab` của `tests/chart-palette.test.ts`.
-7. **`exam-cover` (`series/topik/headings.tsx`, `styles/exam.css`):**
+7. **`exam-cover` (`series/topik/ui/headings.tsx`, `styles/exam.css`):**
    - Truyền `pageKind` từ `PageFrame` xuống `RecipeChapterHeader` qua context nội bộ nhẹ (`PageKindContext`). Khi `pageKind === 'exam-cover'`, dựng đúng **4 tầng trên nền giấy trắng** như `p139` (vẫn giữ `<h1>실전모의고사</h1>` để pass `topik-recipe-kit.test.tsx:78`, tự tách `subtitle` dạng `"TOPIK Ⅱ (3급) · 듣기, 쓰기, 읽기"` theo dấu `·` thành tầng 3 và tầng 4):
      1. Dòng nhỏ căn phải trên mép hộp (`한·국·어·능·력·시·험·T·O·P·I·K·Ⅱ`).
      2. Hộp bo góc `rounded-2xl` (`16px`) nền `#3a3e39` chữ trắng đậm `<h1>실전모의고사</h1>`.
      3. Hai đường kẻ ngang mảnh `1px` kẹp tiêu đề lớn `TOPIK Ⅱ (3급)` trên giấy trắng.
      4. Thanh chữ nhật xám `#c4c4c4` căn giữa ghi `듣기, 쓰기, 읽기`.
-8. **`wongojiWriteStrategy` (`core/schema/blocks.ts`, `core/strategies/contracts.ts`, `core/blocks/exercise-write.tsx`, `series/topik/write-strategy.tsx`):**
+8. **`wongojiWriteStrategy` (`core/schema/blocks.ts`, `core/strategies/contracts.ts`, `core/blocks/exercise-write.tsx`, `series/topik/strategies/write-surface-strategy.tsx`):**
    - Tái sử dụng trường **`sampleAnswer`** sẵn có của mục `exercise-write` (đã được miễn kiểm ngôn ngữ ở `language-purity.ts:24` và nối sẵn vào `grading.ts`) + chỉ thêm cờ boolean optional **`displayModelInGrid?: boolean`** (không tạo thêm trường trùng lặp `modelAnswer`!).
    - Truyền `itemId`, `sampleAnswer`, `displayModelInGrid`, `sourceCitation` qua `WriteSurfaceRenderProps`:
      - Khi `displayModelInGrid === true` và `studyGuide.visible === true`: điền `sampleAnswer` thẳng vào lưới 원고지 20 cột (gộp số 2 chữ số như `20`, `00`, `80` vào 1 ô, gắn `data-evidence-anchor="inline:<id>"` lên cụm `[[id|...]]` để nối mũi tên `p134`–`p135`), ẩn `<textarea>` & `BookWriteCounter` và cung cấp `<p className="sr-only">{stripInlineEmphasis(sampleAnswer)}</p>` cho trình đọc màn hình!
      - Khi `studyGuide.visible === false`: chuyển mượt sang lưới nhập trống + `<textarea>` + `BookWriteCounter` để người học tự viết.
    - Viền ô 원고지 đổi sang `#c8c6ca` mảnh gọn với khoảng cách dòng đôi `5px` đúng `p134`/`p136`.
-9. **`RankingTable` (`series/topik/ranking-table.tsx`, `ranking-table-layouts.tsx`, `styles/exam.css`, `styles/blocks.css`):**
+9. **`RankingTable` (`series/topik/ui/ranking-table.tsx`, `ui/ranking-table-layouts.tsx`, `styles/exam.css`, `styles/blocks.css`):**
    - Ruy-băng `Ranking 10` dùng dáng nghiêng màu `#c26a52` (`clip-path` góc vát nhẹ), bỏ viền dọc nặng, chỉ kẻ đường ngang mảnh, cột thứ tự có nền ấm `#fcf5f3` và số `01`, `02` nằm trong vòng tròn trắng (`p080`).
-10. **`SectionNumber` (`series/topik/headings.tsx`):**
+10. **`SectionNumber` (`series/topik/ui/headings.tsx`):**
     - Thu gọn hộp số `[ 1 ]` từ `size-10` về `size-7` (`28×28px`, viền `1.5px`) cho cân tỉ lệ với chữ tiêu đề như `p126`/`p240`.
 11. **Độc lập chuỗi dịch & khoảng cách dọc (`series/topik/styles/page.css`):**
     - Đảm bảo mọi dòng dịch tiếng Việt trong `reading-passage` và `dialogue` luôn dùng `--tr-sans` (không thừa hưởng serif).
