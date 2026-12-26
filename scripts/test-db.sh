@@ -399,4 +399,39 @@ if [ "$STATE" != "23503" ] || [ "$RESULT" != "1,1,1" ] || ! awk "BEGIN { exit !(
   exit 1
 fi
 echo "the delete waited ${ELAPSED}s for the upload and was refused with $STATE: $RESULT"
+echo "== an editor saves a chapter while another adds a language to its story (stories-editions.md ED4: the read model stays exact)"
+new_database edition_race
+psql_db -d edition_race >/dev/null <<'SQL'
+insert into auth.users (id, email) values ('00000000-0000-4000-8000-0000000000e1', 'race-editor@example.test');
+insert into public.user_roles (user_id, role_code) values ('00000000-0000-4000-8000-0000000000e1', 'editor');
+insert into public.languages (id, code, iso639_3, iso639_1, name, native_name, locale, sort_group, importance, text_direction, kind) values
+  (900, 'xx-race-a', null, null, 'Lang 900', 'Lang 900', null, 9, 0, 'ltr', 'language'),
+  (901, 'xx-race-b', null, null, 'Lang 901', 'Lang 901', null, 9, 0, 'ltr', 'language');
+insert into public.media_assets (id, object_path, kind, mime_type, size_bytes, original_name, status, published_at) values
+  ('00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-0000000000f1.webp', 'image', 'image/webp', 1000, 'cover.webp', 'published', now());
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-0000000000e1', false);
+create table public.race_story as
+select public.fc_stories_save_story(null, 'Race', '', '00000000-0000-4000-8000-0000000000f1', 5::smallint, '{900}'::smallint[], null, false, false, null) as story_id,
+  null::uuid as chapter_id;
+update public.race_story set chapter_id = public.fc_stories_save_chapter(null, story_id, 'One');
+select public.fc_stories_save_chapter_content(chapter_id, '[{"id": "00000000-0000-4000-8000-000000000b01", "kind": "text", "text": "Before."}]') from public.race_story;
+select public.fc_stories_set_chapter_status(chapter_id, 'published') from public.race_story;
+select public.fc_stories_set_story_status(story_id, 'published') from public.race_story;
+SQL
+as_race_editor() { echo "select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-0000000000e1', false);"; }
+# Editor 1 changes the text of the chapter and keeps the transaction open for two seconds; editor 2 adds language 901 meanwhile.
+# Unserialised, the edition in 901 is built from the text editor 2 can see, the old one, and stays that way.
+psql_db -d edition_race -c "begin; $(as_race_editor) select public.fc_stories_save_chapter_content(chapter_id, '[{\"id\": \"00000000-0000-4000-8000-000000000b01\", \"kind\": \"text\", \"text\": \"After.\"}]') from public.race_story; select pg_sleep(2); commit;" >/dev/null &
+FIRST=$!
+sleep 0.5
+START=$(date +%s.%N)
+psql_db -d edition_race -c "$(as_race_editor) select public.fc_stories_save_story(story_id, 'Race', '', '00000000-0000-4000-8000-0000000000f1', 5::smallint, '{900,901}'::smallint[], null, false, false, null) from public.race_story;" >/dev/null
+ELAPSED=$(awk "BEGIN { print $(date +%s.%N) - $START }")
+wait "$FIRST"
+RESULT=$(psql_db -d edition_race -At -c "select (select count(*) from public.story_chapter_editions where document -> 'blocks' -> 0 ->> 'text' = 'After.') || ' exact, ' || (select count(*) from private.fc_stories_validate_chapter_editions()) || ' wrong'")
+if [ "$RESULT" != "3 exact, 0 wrong" ] || ! awk "BEGIN { exit !($ELAPSED >= 1.0) }"; then
+  echo "FAIL: expected the language change to wait for the chapter save and leave three exact editions; got '$RESULT' after ${ELAPSED}s" >&2
+  exit 1
+fi
+echo "the language change waited ${ELAPSED}s for the chapter save: $RESULT"
 echo "test-db: ok"

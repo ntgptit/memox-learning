@@ -27,6 +27,7 @@
 # Added on 19c4d6f by PERMISSION_MATRIX=record-new: 14 cells of routines new since the snapshot.
 # Added on a16b6ca by PERMISSION_MATRIX=record-new: 7 cells of routines new since the snapshot.
 # Added on 11d9a3f by PERMISSION_MATRIX=record-new: 7 cells of routines new since the snapshot.
+# Added on 3ee3768 by PERMISSION_MATRIX=record-new: 7 cells of routines new since the snapshot.
 create_exam(personal)|admin|42501
 create_exam(personal)|deactivated_admin|42501
 create_exam(personal)|editor|42501
@@ -1962,6 +1963,13 @@ fc_stories_get_chapter(p_id uuid, p_language_id smallint)|editor+teacher|22023
 fc_stories_get_chapter(p_id uuid, p_language_id smallint)|none|22023
 fc_stories_get_chapter(p_id uuid, p_language_id smallint)|super_admin|22023
 fc_stories_get_chapter(p_id uuid, p_language_id smallint)|teacher|22023
+fc_stories_get_chapter_edition(p_chapter_id uuid, p_language_id smallint)|admin|22023
+fc_stories_get_chapter_edition(p_chapter_id uuid, p_language_id smallint)|deactivated_admin|22023
+fc_stories_get_chapter_edition(p_chapter_id uuid, p_language_id smallint)|editor|22023
+fc_stories_get_chapter_edition(p_chapter_id uuid, p_language_id smallint)|editor+teacher|22023
+fc_stories_get_chapter_edition(p_chapter_id uuid, p_language_id smallint)|none|22023
+fc_stories_get_chapter_edition(p_chapter_id uuid, p_language_id smallint)|super_admin|22023
+fc_stories_get_chapter_edition(p_chapter_id uuid, p_language_id smallint)|teacher|22023
 fc_stories_get_chapter_editor(p_id uuid)|admin|22023
 fc_stories_get_chapter_editor(p_id uuid)|deactivated_admin|42501
 fc_stories_get_chapter_editor(p_id uuid)|editor|22023
