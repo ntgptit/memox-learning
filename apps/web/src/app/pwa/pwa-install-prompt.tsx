@@ -19,6 +19,16 @@ export interface PwaInstallEnvironment {
   storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | undefined
   isStandalone: () => boolean
   now: () => number
+  takePendingPrompt?: () => BeforeInstallPromptEvent | null
+}
+
+type PwaPromptWindow = Window & { __pwaInstallPrompt?: BeforeInstallPromptEvent | null }
+
+function takeBrowserPendingPrompt(): BeforeInstallPromptEvent | null {
+  const win = window as PwaPromptWindow
+  const pending = win.__pwaInstallPrompt ?? null
+  win.__pwaInstallPrompt = null
+  return pending
 }
 
 function browserEnvironment(): PwaInstallEnvironment {
@@ -27,6 +37,7 @@ function browserEnvironment(): PwaInstallEnvironment {
     storage: safeLocalStorage(),
     isStandalone: () => window.matchMedia('(display-mode: standalone)').matches,
     now: () => Date.now(),
+    takePendingPrompt: takeBrowserPendingPrompt,
   }
 }
 
@@ -93,6 +104,7 @@ export function PwaInstallPrompt({ environment }: { environment?: PwaInstallEnvi
 
     function onBeforeInstallPrompt(event: Event) {
       event.preventDefault()
+      env.takePendingPrompt?.()
       if (env.isStandalone() || isSnoozed(env)) return
       const alreadyShown = offer.deferred !== null
       offer.deferred = event as BeforeInstallPromptEvent
@@ -116,6 +128,7 @@ export function PwaInstallPrompt({ environment }: { environment?: PwaInstallEnvi
     }
 
     function onInstalled() {
+      env.takePendingPrompt?.()
       offer.deferred = null
       offer.closingAfterPrompt = true
       writeSnooze(env, null)
@@ -124,6 +137,8 @@ export function PwaInstallPrompt({ environment }: { environment?: PwaInstallEnvi
 
     env.target.addEventListener('beforeinstallprompt', onBeforeInstallPrompt)
     env.target.addEventListener('appinstalled', onInstalled)
+    const pending = env.takePendingPrompt?.() ?? null
+    if (pending !== null) onBeforeInstallPrompt(pending)
     return () => {
       env.target.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt)
       env.target.removeEventListener('appinstalled', onInstalled)
