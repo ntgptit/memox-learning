@@ -71,8 +71,8 @@ describe('synced table lists stay aligned', () => {
     expect(appSchema.tables.filter((table) => table.insertOnly).map((table) => table.name)).toEqual(['client_logs', 'notification_marks', 'support_marks', 'srs_reminder_receipts_queue', 'story_chapter_resets'])
   })
 
-  it('covers the 21 learner tables, the 21 exam and curated tables (docs/architecture/offline-sync.md), the 2 inbox tables, the 2 support chat tables, the 12 story tables and the 13 ebook tables, never deleted_rows', () => {
-    expect(clientTables).toHaveLength(71)
+  it('covers the 21 learner tables, the 21 exam and curated tables (docs/architecture/offline-sync.md), the 2 inbox tables, the 2 support chat tables, the 13 story tables and the 13 ebook tables, never deleted_rows', () => {
+    expect(clientTables).toHaveLength(72)
     expect(clientTables).not.toContain('deleted_rows')
   })
 
@@ -154,5 +154,18 @@ describe('synced table lists stay aligned', () => {
     for (const query of userQueries) {
       expect(query).toMatch(/ WHERE user_id = auth\.user_id\(\)$/)
     }
+  })
+
+  it('syncs a story per language: story_reading filters by story and language, and the catalogue lists only published languages', () => {
+    const readingQueries = streamQueries('story_reading')
+    expect(readingQueries.map((query) => / FROM (\w+)/.exec(query)?.[1])).toEqual(['story_chapter_editions', 'story_glossary_terms'])
+    for (const query of readingQueries) {
+      expect(query).toContain("subscription.parameter('story_id')")
+      expect(query).toContain("language_id = subscription.parameter('language_id')")
+    }
+    expect(readingQueries[1]).toMatch(/\bis_visible = true\b/)
+    const languageQuery = streamQueries('global_story_catalogue').find((query) => / FROM story_translation_languages\b/.test(query))
+    expect(languageQuery).toMatch(/ WHERE status = 'published' AND /)
+    expect(syncedColumns().get('story_chapter_editions')?.has('content_hash')).toBe(false)
   })
 })
