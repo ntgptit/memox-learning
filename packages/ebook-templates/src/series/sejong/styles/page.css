@@ -1,0 +1,278 @@
+[data-ebook-root][data-book^="sejong/"] .sj-page {
+  color: var(--eb-ink);
+  background-color: var(--eb-surface-soft);
+  font-family: 'NanumBarunGothic', 'Noto Sans KR Variable', sans-serif;
+  container-type: inline-size;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-page-canvas {
+  --sj-pt: 1px;
+}
+[data-ebook-root][data-book^="sejong/"] .eb-example-line-source,
+[data-ebook-root][data-book^="sejong/"] .eb-reading-paragraphs p,
+[data-ebook-root][data-book^="sejong/"] .sj-note-body,
+[data-ebook-root][data-book^="sejong/"] .eb-f-lines,
+[data-ebook-root][data-book^="sejong/"] .eb-f-text {
+  color: var(--eb-ink);
+}
+[data-ebook-root][data-book^="sejong/"] .sj-gloss,
+[data-ebook-root][data-book^="sejong/"] .sj-page [lang="vi"],
+[data-ebook-root][data-book^="sejong/"] [lang="vi"],
+[data-ebook-root][data-book^="sejong/"] .eb-f-tr {
+  font-family: 'Source Sans 3', 'Be Vietnam Pro', sans-serif;
+  word-spacing: normal;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-page .eb-study-guide-toggle,
+[data-ebook-root][data-book^="sejong/"] .sj-page .eb-audio-capsule,
+[data-ebook-root][data-book^="sejong/"] .sj-page [data-exercise-footer] :is(button, span),
+[data-ebook-root][data-book^="sejong/"] .sj-page p[data-study-guide-masked],
+[data-ebook-root][data-book^="sejong/"] .sj-page [data-grade-badge],
+[data-ebook-root][data-book^="sejong/"] .sj-page [data-grade-badge] span {
+  font-family: 'Source Sans 3', 'Be Vietnam Pro', 'NanumBarunGothic', sans-serif;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-gloss {
+  color: var(--sj-gray);
+  font-size: max(0.8125rem, calc(0.8125rem * var(--eb-font-scale, 1)));
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-page-canvas-sheet { padding: 0.75rem 0.625rem 1rem; gap: 0.75rem; }
+[data-ebook-root][data-book^="sejong/"] .sj-even-band,
+[data-ebook-root][data-book^="sejong/"] .sj-odd-band-back,
+[data-ebook-root][data-book^="sejong/"] .sj-odd-band-front,
+[data-ebook-root][data-book^="sejong/"] .sj-part-disc,
+[data-ebook-root][data-book^="sejong/"] .sj-sheet-shadow,
+[data-ebook-root][data-book^="sejong/"] .sj-card-hatch-shadow,
+[data-ebook-root][data-book^="sejong/"] .sj-sheet-frame-svg,
+[data-ebook-root][data-book^="sejong/"] .sj-standalone-border-svg { display: none; }
+[data-ebook-root][data-book^="sejong/"] .sj-odd-running-head {
+  display: block;
+  background-color: var(--sj-part2);
+  color: var(--eb-banner-text);
+  font-size: 0.875rem;
+  font-weight: 400;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+}
+[data-ebook-root][data-book^="sejong/"] [data-sj-part="02"] .sj-odd-running-head { background-color: var(--eb-banner); }
+[data-ebook-root][data-book^="sejong/"] .sj-part-disc-review {
+  display: inline-flex;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background-color: var(--sj-part3);
+  color: var(--sj-part3-ink);
+}
+[data-ebook-root][data-book^="sejong/"] .sj-sheet-card {
+  background-color: var(--eb-paper);
+  border: 1.5px solid var(--sj-card-edge);
+  border-radius: 0.875rem;
+  padding: 1rem 0.875rem 1.5rem;
+  gap: 1rem;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-vocab-cards { gap: 1.25rem; }
+[data-ebook-root][data-book^="sejong/"] .sj-page-footer {
+  color: var(--eb-ink);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  gap: 0.625rem;
+  padding: 0.25rem 0.375rem;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-illustration-img { border: 0; }
+[data-ebook-root][data-book^="sejong/"] .sj-illustration-placeholder { border-color: var(--eb-field-edge); }
+[data-ebook-root][data-book^="sejong/"] .sj-sheet-card-path,
+[data-ebook-root][data-book^="sejong/"] .sj-fold-flap { fill: var(--eb-paper); stroke: var(--sj-card-edge); }
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book^="sejong/"] .sj-page-canvas {
+    --sj-pt: calc(100cqw / 532.913);
+    min-height: calc(720 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-page-canvas-sheet {
+    padding: 0 0 calc(46 * var(--sj-pt));
+    gap: 0;
+  }
+  [data-ebook-root][data-book^="sejong/"] .eb-f-lines {
+    column-gap: calc(3.2 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] .eb-f-text[data-fill="line"] {
+    display: block;
+    line-height: 1.45;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-even-band { display: block; position: absolute; left: calc(23.3 * var(--sj-pt)); top: calc(29.4 * var(--sj-pt)); right: 0; height: calc(139.2 * var(--sj-pt)); border-radius: calc(14.2 * var(--sj-pt)) 0 0 calc(14.2 * var(--sj-pt)); z-index: 1; }
+  [data-ebook-root][data-book^="sejong/"] .sj-even-band-part-1,
+  [data-ebook-root][data-book^="sejong/"] .sj-odd-band-back-part-1,
+  [data-ebook-root][data-book^="sejong/"] .sj-odd-band-front-part-2 { background-color: var(--eb-banner); }
+  [data-ebook-root][data-book^="sejong/"] .sj-even-band-part-2,
+  [data-ebook-root][data-book^="sejong/"] .sj-odd-band-back-part-2,
+  [data-ebook-root][data-book^="sejong/"] .sj-odd-band-front-part-1 { background-color: var(--sj-part2); }
+  [data-ebook-root][data-book^="sejong/"] .sj-odd-band-back { display: block; position: absolute; left: 0; top: calc(29.4 * var(--sj-pt)); width: calc(266.7 * var(--sj-pt)); height: calc(139.2 * var(--sj-pt)); border-radius: 0 calc(14.2 * var(--sj-pt)) calc(14.2 * var(--sj-pt)) 0; z-index: 1; }
+  [data-ebook-root][data-book^="sejong/"] .sj-odd-band-front { display: block; position: absolute; left: calc(98 * var(--sj-pt)); top: calc(53.4 * var(--sj-pt)); right: 0; height: calc(131.3 * var(--sj-pt)); border-radius: calc(14.2 * var(--sj-pt)) 0 0 0; z-index: 2; }
+  [data-ebook-root][data-book^="sejong/"] .sj-odd-running-head {
+    position: absolute;
+    left: calc(112 * var(--sj-pt));
+    right: calc(170.5 * var(--sj-pt));
+    top: calc(56 * var(--sj-pt));
+    height: calc(30.6 * var(--sj-pt));
+    width: auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--eb-banner-text);
+    font-family: 'NanumBarunGothic', sans-serif;
+    font-size: calc(10.1 * var(--sj-pt) * var(--eb-font-scale, 1));
+    font-weight: 400;
+    letter-spacing: -0.008em;
+    word-spacing: 0.01em;
+    transform: scaleX(0.99);
+    transform-origin: right center;
+    line-height: 1.15;
+    text-align: right;
+    white-space: normal;
+    z-index: 3;
+  }
+  [data-ebook-root][data-book^="sejong/"] [data-sj-part="02"] .sj-odd-running-head {
+    background-color: transparent;
+    right: calc(179.6 * var(--sj-pt));
+    font-size: calc(9.5 * var(--sj-pt) * var(--eb-font-scale, 1));
+    letter-spacing: -0.018em;
+    transform: scaleX(0.975);
+    top: calc(56.2 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-part-disc {
+    display: inline-flex;
+    position: absolute;
+    left: calc(371.1 * var(--sj-pt));
+    top: calc(32.8 * var(--sj-pt));
+    width: calc(105.1 * var(--sj-pt));
+    height: calc(105.1 * var(--sj-pt));
+    border-radius: 50%;
+    background-color: var(--sj-part-disc);
+    color: var(--sj-part-disc-ink);
+    padding-top: calc(19.5 * var(--sj-pt));
+    gap: calc(2.5 * var(--sj-pt));
+    z-index: 2;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-part-disc-02 {
+    left: calc(370.7 * var(--sj-pt));
+    background-color: var(--sj-part-disc-2);
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-part-disc-label {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: calc(18 * var(--sj-pt));
+    font-weight: 400;
+    letter-spacing: 0.025em;
+    line-height: 0.9;
+    transform: scaleX(0.94);
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-part-disc-num {
+    font-family: 'Gmarket Sans', 'NanumSquare', sans-serif;
+    font-size: calc(32 * var(--sj-pt));
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 0.95;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-part-disc-02 .sj-part-disc-num {
+    font-size: calc(31.4 * var(--sj-pt));
+    letter-spacing: -0.02em;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-page-stage {
+    z-index: 3;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-page-stage [data-study-guide-toolbar] {
+    position: absolute;
+    top: calc(108 * var(--sj-pt));
+    right: calc(52 * var(--sj-pt));
+    margin: 0;
+    z-index: 20;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-sheet-wrap {
+    margin-top: calc(103.3 * var(--sj-pt));
+    margin-left: calc(43.77 * var(--sj-pt));
+    width: calc(446.87 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] [data-sj-side="right"] .sj-sheet-wrap {
+    margin-left: calc(40.35 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] [data-sj-page="vocab"][data-sj-side="right"] .sj-sheet-wrap {
+    margin-top: calc(101.5 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-sheet-shadow,
+  [data-ebook-root][data-book^="sejong/"] .sj-card-hatch-shadow {
+    display: block;
+    position: absolute;
+    left: calc(7.35 * var(--sj-pt));
+    top: calc(8.84 * var(--sj-pt));
+    width: calc(100% - 0.97 * var(--sj-pt));
+    height: calc(100% - 1.24 * var(--sj-pt));
+    border-radius: calc(14.2 * var(--sj-pt));
+    background-color: var(--eb-paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8.0645' height='3.4' viewBox='0 0 8.0645 3.4'%3E%3Cpath d='M0 0L8.0645 3.4M0 -3.4L8.0645 0M0 3.4L8.0645 6.8' stroke='%23808285' stroke-width='0.31' fill='none'/%3E%3C/svg%3E");
+    background-size: calc(8.0645 * var(--sj-pt)) calc(3.4 * var(--sj-pt));
+    z-index: 0;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-sheet-card {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    min-height: calc(566.17 * var(--sj-pt));
+    background-color: transparent;
+    border: 0;
+    border-radius: calc(14.2 * var(--sj-pt));
+    padding: calc(24 * var(--sj-pt)) calc(26 * var(--sj-pt)) calc(24 * var(--sj-pt));
+    gap: calc(14 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-sheet-frame-svg { display: block; z-index: -1; }
+  [data-ebook-root][data-book^="sejong/"] .sj-sheet-frame-body { display: block; position: absolute; inset: calc(-0.75 * var(--sj-pt)); background-color: var(--eb-paper); border: calc(1.5 * var(--sj-pt)) solid var(--sj-card-edge); border-radius: calc(14.92 * var(--sj-pt)) calc(14.92 * var(--sj-pt)) 0 calc(14.92 * var(--sj-pt)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28.08 * var(--sj-pt)), calc(100% - 29.31 * var(--sj-pt)) 100%, 0 100%); }
+  [data-ebook-root][data-book^="sejong/"] .sj-sheet-fold-svg { right: calc(-1.44 * var(--sj-pt)); bottom: calc(-1.67 * var(--sj-pt)); width: calc(31 * var(--sj-pt)); height: calc(30 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-standalone-border-svg {
+    display: block;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-standalone-border-rect {
+    stroke: var(--sj-card-edge);
+    stroke-width: calc(1.5 * var(--sj-pt));
+    rx: calc(14.2 * var(--sj-pt));
+    ry: calc(14.2 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-vocab-cards {
+    margin-top: calc(102.5 * var(--sj-pt));
+    margin-left: calc(43 * var(--sj-pt));
+    width: calc(446.9 * var(--sj-pt));
+    gap: calc(37.4 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-card-wrap [data-sj-standalone-card="true"] { position: relative; z-index: 1; }
+  [data-ebook-root][data-book^="sejong/"] .sj-card-wrap:has([data-sj-card-rows="1"]) { margin-bottom: calc(-3.3 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-card-wrap .sj-card-hatch-shadow { left: calc(6.8 * var(--sj-pt)); top: calc(7.7 * var(--sj-pt)); height: calc(100% - 2.4 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-card-wrap:has([data-sj-card-rows="1"]) .sj-card-hatch-shadow { top: calc(6.3 * var(--sj-pt)); height: calc(100% - 0.7 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-card-wrap:last-child .sj-card-hatch-shadow { top: calc(10.7 * var(--sj-pt)); height: calc(100% - 4.0 * var(--sj-pt)); background-position: 0 calc(2.1 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-page-footer {
+    position: absolute;
+    bottom: calc(23.1 * var(--sj-pt));
+    left: calc(47.6 * var(--sj-pt));
+    right: calc(45.2 * var(--sj-pt));
+    padding: 0;
+    line-height: 1;
+    gap: calc(7.7 * var(--sj-pt));
+    z-index: 4;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-running-text {
+    position: relative;
+    top: calc(-0.8 * var(--sj-pt));
+    font-family: 'NanumBarunGothic', 'NanumSquare', sans-serif;
+    font-size: calc(6.7 * var(--sj-pt));
+    font-weight: 400;
+    letter-spacing: -0.024em;
+    word-spacing: -0.014em;
+    transform: scaleX(0.982);
+    transform-origin: right center;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-page-num {
+    font-family: 'NanumBarunGothic', sans-serif;
+    font-size: calc(9 * var(--sj-pt));
+    font-weight: 400;
+    transform: scaleX(0.9);
+    transform-origin: left center;
+  }
+}

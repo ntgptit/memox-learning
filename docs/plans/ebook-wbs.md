@@ -170,6 +170,18 @@ Chặng 6 — Tập 4–6 (Trung cấp 4, Cao cấp 5, Cao cấp 6) làm đồng
 |---|---|---|---|---|---|---|
 | `WBS-EBK-V456-00..05` | Nguồn, Macro Audit ba cuốn, mở rộng schema, UI Kit Tập 4–6, Style Bible + bìa, khởi tạo trên Supabase | `VOL3-12` | L (gộp, từng WP ở file chi tiết) | P2 | Theo bảng WP của `ebook-book456-wbs.md` | 🔶 `V456-00`, `V456-01` ✅ 2026-12-17 (ba tài liệu Macro Audit, hợp đồng schema chung ở mục 1.3 của `ebook-book456-wbs.md`); `V456-02..04` đang làm |
 | `WBS-EBK-V456-06..13` | Pilot Bài 01 × 3, ba lô Bài 02–15, đối soát phụ lục, audio, kiểm chứng live, review đối kháng lượt cuối | `V456-05` | L (gộp, từng WP ở file chi tiết) | P2 | 45/45 bài qua cổng 5A–5B ở mục 4 của `ebook-book456-wbs.md`; mọi track gắn và phát; review cuối đạt trước khi gộp | ⬜ |
+
+### Giai đoạn J — Bộ sách 세종학당 한국어 (`WBS-SJ`, làm từng cuốn một)
+
+*(Chi tiết cấu trúc 4 tầng, Cast Table, bản đồ Components, phân công Agent/Model và WBS từng cuốn một: [`docs/plans/ebook-sejong-wbs.md`](ebook-sejong-wbs.md).)*
+
+| ID | Tên task | Phụ thuộc | Cỡ | Priority | Đầu ra & Tiêu chí nghiệm thu (DoD) | Trạng thái |
+|---|---|---|---|---|---|---|
+| `WBS-SJ-FND-00..03` | Nền móng Series Sejong: chốt đầu vào, `EBOOK_WORKSPACE`/MP3, Style Bible + Cast Table, lõi `series/sejong` Kit (Core v2) | — | L | P2 | Theo `ebook-sejong-wbs.md` Chặng S0; `architecture-guard` và `core-regression-baseline` xanh | 🔶 |
+| `WBS-SJ-B1` / `B0` / `B2` | Sơ cấp từng cuốn 1: `sejong/1` (Pilot khóa Kit v1) → `sejong/intro` (+3 component Hangul) → `sejong/2` | `SJ-FND-03` | XL | P2 | Từng cuốn vượt đủ Cổng 5A, Review đối kháng ≤ 2 vòng, Staging 5B, Production 5C & `C10` | ⬜ |
+| `WBS-SJ-B3A..B4B` | Trung cấp từng cuốn 1: `3A` → `3B` → `4A` → `4B` (gộp `[연습문제]` vào cuối mỗi bài) | `SJ-B2-08` | XL | P2 | Từng cuốn vượt đủ Cổng 5A, Review đối kháng ≤ 2 vòng, Staging 5B, Production 5C & `C10` | ⬜ |
+| `WBS-SJ-B5A..B6B` | Cao cấp từng cuốn 1: `5A` (+`sejong:concept-map`) → `5B` → `6A` → `6B` (tự biên dịch VI) | `SJ-B4B-05` | XL | P2 | Từng cuốn vượt đủ Cổng 5A, Review đối kháng ≤ 2 vòng, Staging 5B, Production 5C & `C10` | ⬜ |
+| `WBS-SJ-WB-01..11` | Đợt 2 (Backlog): 10 cuốn `익힘책` (`1-wb` → `6b-wb`, +`sejong:self-check`) | `SJ-B1-08` | XL | P3 | Triển khai từng cuốn theo nhu cầu sau bộ Giáo trình chính | ⬜ |
 ---
 
 ## 4. Năm việc nên làm ngay đầu tiên

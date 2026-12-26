@@ -20,11 +20,13 @@ import { ebookChapterDocumentSchema, type EbookChapterDocument } from '../../src
 import { loadVolumeDefinition } from '../../src/volumes/registry.ts'
 
 import { LAYOUT_ASSETS, LAYOUT_PAGE, LAYOUT_TRANSLATIONS_VI } from './layout-document.ts'
+import { SEJONG_LAYOUT_DOCUMENT, SEJONG_LAYOUT_TRANSLATIONS_VI, SEJONG_LAYOUT_WRONG_ANSWERS } from './sejong-layout-document.ts'
 
 const templateKey = new URLSearchParams(location.search).get('book') ?? 'korean-general/book-1'
 const isTopik = templateKey.startsWith('topik/')
-const base = isTopik ? TOPIK_RECIPE_SHOWCASE_DOCUMENT : KOREAN_GENERAL_UNIT1_DOCUMENT
-const extraPages = isTopik ? [] : [BOOK3_ARTIFACT_PAGE, BOOK456_SCHEMA_A_PAGE, BOOK456_SCHEMA_B_PAGE, BOOK456_ARTIFACT_PAGE]
+const isSejong = templateKey.startsWith('sejong/')
+const base = isSejong ? SEJONG_LAYOUT_DOCUMENT : isTopik ? TOPIK_RECIPE_SHOWCASE_DOCUMENT : KOREAN_GENERAL_UNIT1_DOCUMENT
+const extraPages = isSejong || isTopik ? [] : [BOOK3_ARTIFACT_PAGE, BOOK456_SCHEMA_A_PAGE, BOOK456_SCHEMA_B_PAGE, BOOK456_ARTIFACT_PAGE]
 
 const chapter: EbookChapterDocument = {
   ...base,
@@ -32,16 +34,18 @@ const chapter: EbookChapterDocument = {
   pages: [LAYOUT_PAGE, ...base.pages, ...extraPages].map((page, idx) => ({ ...page, pageOrder: idx + 1 })),
 }
 
-const translations = isTopik
-  ? { ...TOPIK_RECIPE_SHOWCASE_TRANSLATIONS_VI, ...LAYOUT_TRANSLATIONS_VI }
-  : {
-      ...KOREAN_GENERAL_UNIT1_TRANSLATIONS_VI,
-      ...BOOK3_ARTIFACT_TRANSLATIONS_VI,
-      ...BOOK456_SCHEMA_A_TRANSLATIONS_VI,
-      ...BOOK456_SCHEMA_B_TRANSLATIONS_VI,
-      ...BOOK456_ARTIFACT_TRANSLATIONS_VI,
-      ...LAYOUT_TRANSLATIONS_VI,
-    }
+const translations = isSejong
+  ? { ...SEJONG_LAYOUT_TRANSLATIONS_VI, ...LAYOUT_TRANSLATIONS_VI }
+  : isTopik
+    ? { ...TOPIK_RECIPE_SHOWCASE_TRANSLATIONS_VI, ...LAYOUT_TRANSLATIONS_VI }
+    : {
+        ...KOREAN_GENERAL_UNIT1_TRANSLATIONS_VI,
+        ...BOOK3_ARTIFACT_TRANSLATIONS_VI,
+        ...BOOK456_SCHEMA_A_TRANSLATIONS_VI,
+        ...BOOK456_SCHEMA_B_TRANSLATIONS_VI,
+        ...BOOK456_ARTIFACT_TRANSLATIONS_VI,
+        ...LAYOUT_TRANSLATIONS_VI,
+      }
 
 function picture(assetId: string): string {
   const [width, height] = LAYOUT_ASSETS[assetId] ?? [480, 320]
@@ -64,7 +68,7 @@ const host: EbookRuntimeHost = {
     Textarea: () => null,
   },
   resolveMediaUrl: picture,
-  answers: {},
+  answers: isSejong ? SEJONG_LAYOUT_WRONG_ANSWERS : {},
   onAnswerChange: ignore,
   onCheckBlock: ignore,
   onRequestResetBlock: ignore,
@@ -73,6 +77,7 @@ const host: EbookRuntimeHost = {
   onPlayAudio: ignore,
   audioState: { activeCueId: null, status: 'idle' },
   showTranslation: true,
+  translationLang: 'vi',
   translations,
 }
 

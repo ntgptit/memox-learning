@@ -132,8 +132,8 @@ const publishedKeys = keys.filter((key) => !isKgiu(key))
 const defaultDrawings = [...publishedKeys.map((key) => [key, 'crafted'] as const), ...keys.map((key) => [key, 'reading'] as const)]
 
 describe('drawing of published books', () => {
-  it('covers the six Korean General books and TOPIK', () => {
-    expect(publishedKeys).toHaveLength(7)
+  it('covers the six Korean General books, TOPIK, and Sejong', () => {
+    expect(publishedKeys).toHaveLength(8)
   })
 
   it.each(defaultDrawings)('%s, %s: blanks keep one width whatever the answer, and grow only with the text typed', async (key, drawing) => {
@@ -168,7 +168,8 @@ describe('drawing of published books', () => {
     expect(root.querySelector('[data-block="paper"] [data-fill-surface]')!.className).toBe('flex flex-col gap-3')
     const lost = root.querySelector('[data-group-stimulus] .eb-image-placeholder')!
     expect([lost.textContent, lost.className]).toEqual(['', 'eb-image-placeholder h-24 w-full rounded-lg'])
-    expect([...root.querySelectorAll('[data-paragraph="same"] p')].map((p) => p.textContent)).toEqual(isKgiu(key) ? ['KTX'] : ['KTX', 'KTX'])
+    const hidesRepeated = isKgiu(key) || key.startsWith('sejong/')
+    expect([...root.querySelectorAll('[data-paragraph="same"] p')].map((p) => p.textContent)).toEqual(hidesRepeated ? ['KTX'] : ['KTX', 'KTX'])
   })
 
   it.each(keys)('%s, reading: a table title without a badge has nothing beside it', async (key) => {

@@ -102,7 +102,7 @@ export function collectPrivateStyleTokens(
       if (cls.startsWith('eb-') || cls.startsWith('ebook-') || coreClasses.has(cls) || STANDARD_NON_CORE_CLASSES.has(cls)) continue
       classes.add(cls)
     }
-    for (const m of strippedRules.matchAll(/\[(data-(?:kgiu|tr|kg|topik)-[a-z0-9_-]*)/g)) {
+    for (const m of strippedRules.matchAll(/\[(data-(?:kgiu|tr|kg|topik|sj)-[a-z0-9_-]*)/g)) {
       if (m[1]) dataAttrs.add(m[1])
     }
   }
@@ -110,8 +110,8 @@ export function collectPrivateStyleTokens(
   return { classes, dataAttrs }
 }
 
-const VOLUME_TEMPLATE_LITERAL_RE = /\b(?:topik\/topik-2-recipe(?::[a-z0-9-]+)?|korean-grammar-in-use\/[a-z-]+|korean-general\/book-\d)\b/g
-const PRIVATE_SERIES_PREFIX_RE = /(?<![a-zA-Z0-9_-])(?:kgiu-[a-z0-9_-]+)(?![a-zA-Z0-9_-])/g
+const VOLUME_TEMPLATE_LITERAL_RE = /\b(?:topik\/topik-2-recipe(?::[a-z0-9-]+)?|korean-grammar-in-use\/[a-z-]+|korean-general\/book-\d|sejong\/[a-z0-9-]+)\b/g
+const PRIVATE_SERIES_PREFIX_RE = /(?<![a-zA-Z0-9_-])(?:kgiu-|sj-|data-sj-|--sj-)[a-z0-9_-]+(?![a-zA-Z0-9_-])/g
 
 export function checkCorePrivateTokens(
   relPath: string,
