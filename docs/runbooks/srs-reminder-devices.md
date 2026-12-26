@@ -5,7 +5,7 @@ Checklist cho chủ dự án sau khi bật server (WP 41.7). Thiết kế: [`doc
 ## Điều kiện trước
 
 - WP 41.7 đã xong: migration `20261218140000` → `20261218150200` đã áp, Vault và secret của function đã đặt, `srs-reminders` đã deploy, job `dispatch-srs-reminders` đang chạy.
-- Bản app trên máy được build từ commit đã gộp PR #918 (Android: APK mới; PWA: bản Vercel mới, tải lại hai lần để Service Worker mới nhận).
+- Bản app trên máy được build từ commit đã gộp PR #918 (Android: APK mới; PWA: bản Cloudflare mới tại `https://memoxlearning.com`, tải lại hai lần để Service Worker mới nhận).
 - Hai tài khoản thử A và B; một bộ thẻ có thẻ sẽ đến hạn trong vài phút (học thẻ mới rồi chờ mốc đầu).
 - Ghi lại cho mỗi dòng: máy, phiên bản hệ điều hành, bản app (commit), giờ, kết quả ĐẠT, KHÔNG ĐẠT hoặc BỎ (kèm lý do), ảnh màn hình khi KHÔNG ĐẠT.
 
