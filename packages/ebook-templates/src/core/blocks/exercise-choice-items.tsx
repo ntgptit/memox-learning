@@ -193,7 +193,7 @@ export function BinaryCompactChoiceItem({
             <BookItemHint id={hintId} text={item.hint} />
             {correctionNode}
           </div>
-          <div {...optionGroup} className="flex shrink-0 items-center gap-2">
+          <div {...optionGroup} data-choice-pair="" className="flex shrink-0 items-center gap-2">
             {item.options.map((opt) => (
               <BookChoiceButton
                 key={opt.optionId}

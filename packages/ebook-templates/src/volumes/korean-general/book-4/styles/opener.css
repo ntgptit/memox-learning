@@ -1,0 +1,192 @@
+/* First page of a unit */
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] {
+  border-color: transparent;
+  background-color: var(--eb-opener-band);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-sheet-body {
+  margin: calc(66 * var(--b4-u)) 0 calc(86 * var(--b4-u)) calc(73 * var(--b4-u));
+  padding: 0;
+  overflow: hidden;
+  border: calc(14 * var(--b4-u)) solid var(--b4-rim);
+  border-right: 0;
+  border-radius: calc(95 * var(--b4-u)) 0 0 calc(95 * var(--b4-u));
+  background-color: var(--eb-paper);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-place {
+  padding-left: 0;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-chapter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(16 * var(--b4-u)) 0;
+  padding: calc(78 * var(--b4-u)) calc(30 * var(--b4-u)) calc(30 * var(--b4-u)) calc(48 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-chapter-number {
+  font-family: "Be Vietnam Pro", var(--b4-sans);
+  width: calc(268 * var(--b4-u));
+  margin-right: calc(-51 * var(--b4-u));
+  transform: scaleX(0.81);
+  transform-origin: left;
+  font-size: calc(196 * var(--b4-u));
+  font-weight: 100;
+  line-height: 0.74;
+  letter-spacing: -0.05em;
+  color: var(--b4-number);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-chapter-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 calc(24 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-chapter-title {
+  margin: 0;
+  font-family: var(--b4-serif);
+  font-size: calc(89 * var(--b4-u));
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-chapter-under {
+  font-family: var(--b4-vi);
+  font-size: calc(24 * var(--b4-f));
+  color: var(--eb-ink-muted);
+}
+
+/* The questions about the picture: grey numbers without brackets, closed by a thin line in the colour of the unit */
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-place[data-b4-shape="exercise"] {
+  padding: calc(18 * var(--b4-u)) 0 calc(8 * var(--b4-u)) calc(88 * var(--b4-u));
+  border-bottom: 1px solid var(--b4-rim);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-item {
+  grid-template-columns: calc(25 * var(--b4-u)) minmax(0, 1fr);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-item-number {
+  font-weight: 700;
+  color: var(--b4-grey);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-item-number i {
+  display: none;
+}
+
+/* The questions run to the edge of the page, their pencils stand before the numbers */
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-item {
+  position: relative;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-item-head {
+  letter-spacing: -0.045em;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-item .b4-spoken-button {
+  position: absolute;
+  top: calc(-2 * var(--b4-u));
+  left: calc(-10 * var(--b4-u) - 32px);
+  margin: 0;
+}
+
+/* The pictures of the unit on a grey strip */
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-strip {
+  display: flex;
+  height: calc(411 * var(--b4-u) + 56 * var(--b4-u));
+  padding-block: calc(28 * var(--b4-u));
+  background-color: var(--b4-strip);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-strip-column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-strip-figure {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-place .b4-strip-figure .b4-picture {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-strip-figure figcaption {
+  position: absolute;
+  right: 0;
+  bottom: calc(5 * var(--b4-u));
+  left: 0;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0 calc(6 * var(--b4-u));
+  border-radius: calc(4 * var(--b4-u));
+  background-color: var(--b4-chip);
+  font-family: var(--b4-sans);
+  font-size: calc(18 * var(--b4-f));
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] [data-words="top"] figcaption {
+  bottom: 100%;
+  width: auto;
+  overflow: hidden;
+  background: none;
+  font-size: calc(18 * var(--b4-u));
+  font-weight: 600;
+  line-height: calc(28 * var(--b4-u));
+  white-space: nowrap;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-strip-told {
+  margin: 0;
+  padding: calc(10 * var(--b4-u)) calc(30 * var(--b4-u)) 0 calc(108 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-place[data-b4-look="hero-full"] .b4-picture {
+  width: 100%;
+  max-width: none;
+  height: calc(411 * var(--b4-u));
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-place:not([data-b4-look]) .b4-figure > .b4-picture {
+  width: auto;
+  height: calc(413 * var(--b4-u));
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-place[data-b4-look="hero-tall"] .b4-figure {
+  padding-block: 0;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-sheet[data-b4-page="opener"] .b4-place[data-b4-look="hero-tall"] .b4-picture {
+  width: calc(100% - 55 * var(--b4-u));
+  max-width: none;
+  height: auto;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}

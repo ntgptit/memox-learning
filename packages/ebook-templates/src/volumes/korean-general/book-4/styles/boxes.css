@@ -1,0 +1,235 @@
+/* TIPS */
+[data-ebook-root][data-book="korean-general/book-4"] .b4-tips {
+  position: relative;
+  margin-top: calc(20 * var(--b4-u));
+  margin-left: calc(10 * var(--b4-u));
+  padding: calc(14 * var(--b4-u)) calc(24 * var(--b4-u)) calc(12 * var(--b4-u)) calc(28 * var(--b4-u));
+  border: 2px solid var(--b4-tips-edge);
+  border-radius: calc(12 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-tips-head {
+  position: absolute;
+  bottom: 100%;
+  left: calc(-12 * var(--b4-u));
+  display: flex;
+  align-items: flex-end;
+  width: calc(248 * var(--b4-u));
+  height: calc(20 * var(--b4-u));
+  border-radius: calc(14 * var(--b4-u)) calc(14 * var(--b4-u)) 0 0;
+  background-color: var(--b4-tips-edge);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-tips-badge {
+  position: absolute;
+  top: calc(-10 * var(--b4-u));
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: calc(42 * var(--b4-u));
+  height: calc(42 * var(--b4-u));
+  border: 2px solid var(--b4-tips-edge);
+  border-radius: 50%;
+  font-family: var(--b4-vi);
+  font-size: calc(15.5 * var(--b4-u));
+  font-weight: 700;
+  line-height: 1;
+  background-color: var(--eb-paper);
+  color: var(--b4-tips-edge);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-tips-tab {
+  padding-left: calc(52 * var(--b4-u));
+  font-family: var(--b4-vi);
+  font-size: calc(16.5 * var(--b4-u));
+  font-weight: 700;
+  line-height: calc(20 * var(--b4-u));
+  white-space: nowrap;
+  color: var(--b4-tips-label);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-tips-title {
+  margin: 0 0 calc(4 * var(--b4-u));
+  font-family: var(--b4-vi);
+  font-size: calc(18 * var(--b4-f));
+  font-weight: 700;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-tips-body,
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-tips-body [lang="vi"] {
+  max-width: none;
+  font-family: var(--b4-vi);
+  font-size: calc(16.4 * var(--b4-f));
+  line-height: 1.58;
+  letter-spacing: -0.008em;
+  text-align: justify;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-tips-examples {
+  padding: calc(6 * var(--b4-u)) 0 calc(4 * var(--b4-u)) calc(12 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-tips-line {
+  display: grid;
+  grid-template-columns: calc(26 * var(--b4-f)) minmax(0, 1fr);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-tips-mark,
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-tips-examples .b4-said {
+  font-size: calc(18.4 * var(--b4-f));
+  line-height: 1.62;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-tips .b4-table {
+  margin: calc(8 * var(--b4-u)) calc(18 * var(--b4-u)) calc(6 * var(--b4-u)) 0;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-tips .b4-table th {
+  height: auto;
+  padding-block: calc(3 * var(--b4-u));
+  font-family: var(--b4-vi);
+  font-size: calc(17.6 * var(--b4-f));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-tips .b4-table td {
+  height: auto;
+  padding: 0 calc(30 * var(--b4-u));
+  border-bottom-width: 0;
+  font-size: calc(18.4 * var(--b4-f));
+  text-align: left;
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-tips-examples[data-columns="2"] {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    column-gap: calc(46 * var(--b4-u));
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-tips-line[data-column="2"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-tips-line[data-column="2"] .b4-tips-mark {
+    display: none;
+  }
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-note {
+  padding: calc(18 * var(--b4-u)) calc(26 * var(--b4-u));
+  border-radius: calc(20 * var(--b4-u));
+  background-color: var(--eb-surface-soft);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-note-title {
+  margin: 0 0 calc(8 * var(--b4-u));
+  font-family: var(--b4-sans);
+  font-size: calc(21 * var(--b4-f));
+  font-weight: 700;
+}
+
+/* Grey box */
+[data-ebook-root][data-book="korean-general/book-4"] .b4-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(6 * var(--b4-u)) calc(12 * var(--b4-u));
+  align-items: start;
+  padding: calc(20 * var(--b4-u)) calc(28 * var(--b4-u));
+  border-radius: calc(20 * var(--b4-u));
+  background-color: var(--eb-surface-soft);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-box-body {
+  min-width: 0;
+  line-height: 1.82;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-model .b4-box-label {
+  line-height: calc(1.9 * 21.4 * var(--b4-f));
+}
+
+/* The name of the model stands in front of its first line */
+@media (min-width: 640px) {
+  [data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-box[data-b4-look="beside"] {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: calc(38 * var(--b4-u));
+    padding-block: calc(14 * var(--b4-u));
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-box[data-b4-look="beside"] .b4-box-label {
+    line-height: calc(1.82 * 21.4 * var(--b4-f));
+  }
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-box-captions {
+  margin-top: calc(10 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-model-picture {
+  width: fit-content;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-model-picture .eb-item-picture {
+  width: calc(130 * var(--b4-u));
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  border: 1px solid var(--b4-edge);
+  border-radius: calc(14 * var(--b4-u));
+  background-color: #ffffff;
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-model {
+    grid-template-columns: auto minmax(0, 1fr);
+    margin-right: calc(12 * var(--b4-u));
+    padding: calc(10 * var(--b4-u)) calc(18 * var(--b4-u));
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-model[data-pictured] {
+    grid-template-columns: auto calc(130 * var(--b4-u)) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-model .b4-box-label,
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-model .b4-box-body {
+    padding-top: calc(10 * var(--b4-u));
+  }
+
+  [data-ebook-root][data-book="korean-general/book-4"] .b4-model .b4-box-body {
+    padding-left: calc(6 * var(--b4-u));
+  }
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  gap: calc(4 * var(--b4-u)) calc(20 * var(--b4-u));
+  margin: 0;
+  padding: calc(9 * var(--b4-u)) calc(12 * var(--b4-u));
+  list-style: none;
+  border: 1px solid var(--b4-edge);
+  border-radius: calc(14 * var(--b4-u));
+  background-color: var(--eb-paper);
+}
+
+/* Words to talk with: two or three centred lines with wide gaps */
+[data-ebook-root][data-book="korean-general/book-4"] .b4-word-lines {
+  gap: calc(2 * var(--b4-u));
+  padding-block: calc(36 * var(--b4-u));
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] .b4-word-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(40 * var(--b4-u));
+  justify-content: space-evenly;
+  margin: 0;
+  line-height: 2.1;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] .b4-word-lines .b4-tr {
+  text-align: center;
+}

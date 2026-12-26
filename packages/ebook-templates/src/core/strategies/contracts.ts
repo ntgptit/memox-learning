@@ -230,6 +230,8 @@ export interface WriteSurfaceRenderProps {
   value: string
   onChange: (nextValue: string) => void
   surface: WriteSurfaceKind
+  /** Lines the book prints for the answer. */
+  lines?: number
   mode: 'crafted' | 'reading' | 'sheet'
   status?: EbookItemGradeStatus
   disabled?: boolean

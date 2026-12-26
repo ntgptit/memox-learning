@@ -83,3 +83,16 @@ export function BookTableGroupLabel({
     </span>
   )
 }
+
+/** Widths of the columns as printed; without weights the browser shares the width as before. */
+export function BookTableColumnWidths({ weights }: { weights?: readonly number[] }): ReactNode {
+  if (weights === undefined) return null
+  const total = weights.reduce((sum, weight) => sum + weight, 0)
+  return (
+    <colgroup>
+      {weights.map((weight, idx) => (
+        <col key={idx} style={{ width: `${String(Math.round((weight / total) * 10000) / 100)}%` }} />
+      ))}
+    </colgroup>
+  )
+}

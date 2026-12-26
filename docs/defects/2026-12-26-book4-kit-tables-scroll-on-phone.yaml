@@ -1,0 +1,56 @@
+id: 2026-12-26-book4-kit-tables-scroll-on-phone
+analysis_version: 2
+title: Bảng của kit Quyển 4 phải vuốt ngang ở điện thoại vì không dùng cơ chế thu gọn của Core
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: partial-rollout
+symptom: |
+  Ở 360 px, 26 bảng của 15 chương Quyển 4 (nội dung thật, bản chưa phát hành) rộng hơn trang và phải vuốt ngang, gồm bảng ngữ pháp 8 cột; câu không có số vẫn khai là dòng có số nên luật căn lề số báo lệch.
+detection: |
+  pnpm gate trên nhánh feat/ebook-book4-print-kit: bước "component layout" báo 7 lỗi (table-scroll 4, number-inset 2, bảng dạng thẻ 1).
+direct_cause: |
+  CueTable riêng của Quyển 4 có khung cuộn và min-width theo bản in nhưng không gọi useTableFit, stackedCellProps; ItemFrame luôn gắn data-numbered-row kể cả khi không vẽ số.
+why_chain:
+  - Bảng rộng hơn trang nhưng không thu nhỏ, vì kit mới tự vẽ bảng thay cho bảng của bộ sách.
+  - Kit mới không nối lại phần thu gọn, vì hợp đồng CueTable của Core không nói rằng bảng phải tự vừa với trang hẹp.
+  - Không ai thấy trong lúc dựng, vì phép đo dùng khi dựng (tràn trang, chữ bị cắt) coi khung cuộn là hợp lệ và layout-check.mjs chỉ được chạy ở cổng cuối.
+escape: |
+  Unit test chạy trong jsdom nên không có bề rộng thật; script đo riêng của đợt dựng bỏ qua phần tử nằm trong khung cuộn.
+root_cause: |
+  Phép đo bố cục trên trình duyệt thật chỉ nằm ở cổng cuối, còn quy trình dựng kit không yêu cầu chạy nó khi thay một khối của Core.
+fix: |
+  CueTable của Quyển 4 dùng useTableFit, stackedCellProps và isCalendarTable; styles/stacked.css có hình thu nhỏ và hình xếp dọc (bảng 8 cột thành hai hàng bốn từ). Chỉ dòng có số mới mang data-numbered-row. Đo lại 15 chương bằng reading-rules.mjs: table-scroll 26 còn 0; ở máy tính các trang không đổi hình.
+regression:
+  risk: low
+  affected: Chỉ kit của Quyển 4; các quyển khác không dùng CueTable và ItemFrame này.
+  verified: |
+    layout-check.mjs đỏ 7 lỗi trước khi sửa, xanh sau khi sửa. Đo 15 chương thật ở 360 và 1440 px bằng reading-rules.mjs, chụp lại 270 trang ở máy tính và so từng điểm ảnh.
+  ref: packages/ebook-templates/tests/layout/layout-check.mjs
+similar:
+  query: "rg -n 'overflow-x-auto|<table' packages/ebook-templates/src/volumes packages/ebook-templates/src/series --glob '*.tsx'"
+  results:
+    - where: packages/ebook-templates/src/volumes/korean-general/book-4/kit/tables.tsx
+      action: fixed
+      note: Dùng useTableFit.
+    - where: packages/ebook-templates/src/volumes/korean-general/book-4/kit/boxes.tsx
+      action: not_applicable
+      note: Bảng nhỏ co theo trang; đo 15 chương không thấy vuốt ngang.
+    - where: packages/ebook-templates/src/series/korean-general/kit.tsx
+      action: not_applicable
+      note: CueTable của bộ sách đã dùng useTableFit.
+    - where: packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/ranking-table.tsx
+      action: not_applicable
+      note: Có hình xếp dọc riêng cho điện thoại; layout-check.mjs đo quyển này và không báo.
+prevention:
+  - type: process
+    what: Khi một kit tự vẽ bảng, câu hỏi hay tranh, chạy `node packages/ebook-templates/tests/layout/layout-check.mjs --book <khoá>` trong lúc dựng, không đợi cổng cuối.
+files:
+  - packages/ebook-templates/src/volumes/korean-general/book-4/kit/tables.tsx
+  - packages/ebook-templates/src/volumes/korean-general/book-4/kit/question.tsx
+  - packages/ebook-templates/src/volumes/korean-general/book-4/styles/stacked.css
+  - packages/ebook-templates/tests/layout/layout-check.mjs
+tags: [ebooks, responsive, tables]

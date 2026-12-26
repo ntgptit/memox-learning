@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 64 | 6 | 15 | 34 | 26 | 145 |
+| Lỗi kỹ thuật | 64 | 6 | 16 | 34 | 26 | 146 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **66** | **6** | **15** | **34** | **29** | **150** |
+| **Tổng** | **66** | **6** | **16** | **34** | **29** | **151** |
 
 Chưa sửa (`OPEN`): **8**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **150/150** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **151/151** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -174,6 +174,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly) | Lỗi mạng chờ 7 giây thử lại khi máy chưa có sách, và lúc mở app một câu quét cả hàng đợi tải lên | performance | minor | OPEN | agent |
 | [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user |
 | [2026-12-26-admin-chapter-screen-test-times-out-in-full-suite](#2026-12-26-admin-chapter-screen-test-times-out-in-full-suite) | Test màn soạn chương (admin-chapter-screen) và màn nguồn nội dung (sources-screen) hết giờ 5 giây khi gate chạy cả bộ unit trên Windows, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-26-book4-kit-tables-scroll-on-phone](#2026-12-26-book4-kit-tables-scroll-on-phone) | Bảng của kit Quyển 4 phải vuốt ngang ở điện thoại vì không dùng cơ chế thu gọn của Core | ui-regression | minor | FIXED | gate |
 | [2026-12-26-box-ladder-reserved-space-pushes-button-below-fold](#2026-12-26-box-ladder-reserved-space-pushes-button-below-fold) | Màn kết thúc phiên ở 360×640, nút chính rơi khỏi màn đầu vì bậc thang hộp ôn chừa chỗ trống | other | minor | FIXED | agent |
 | [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) | Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề" | ui-regression | minor | FIXED | user |
 | [2026-12-26-game-card-word-not-centred](#2026-12-26-game-card-word-not-centred) | Từ và nghĩa trên thẻ của năm mode học lệch trái, sau khi đã polish vẫn không nằm giữa thẻ | ui-regression | minor | FIXED | user |
@@ -238,7 +239,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `transient-state-as-stable` | 6 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite), [2026-12-24-ebook-reopen-lands-off-saved-place](#2026-12-24-ebook-reopen-lands-off-saved-place) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 9 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens), [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
-| `partial-rollout` | 24 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words), [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed), [2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text), [2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click), [2026-12-25-ebook-detail-holds-skeleton-until-server-answers](#2026-12-25-ebook-detail-holds-skeleton-until-server-answers), [2026-12-26-game-card-word-not-centred](#2026-12-26-game-card-word-not-centred), [2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save](#2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save) |
+| `partial-rollout` | 25 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words), [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed), [2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text), [2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click), [2026-12-25-ebook-detail-holds-skeleton-until-server-answers](#2026-12-25-ebook-detail-holds-skeleton-until-server-answers), [2026-12-26-book4-kit-tables-scroll-on-phone](#2026-12-26-book4-kit-tables-scroll-on-phone), [2026-12-26-game-card-word-not-centred](#2026-12-26-game-card-word-not-centred), [2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save](#2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 10 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge), [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages), [2026-12-24-ebook-general-books-translations-never-drawn](#2026-12-24-ebook-general-books-translations-never-drawn), [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) |
 | `access-control-gap` | 0 | — |
@@ -490,6 +491,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Mở rộng `behaviour-layers.contract.test.ts` và thêm test trong `admin-frame.test.tsx` xác nhận `AdminFrame` phát đúng `sidebar-container` và `admin-header` và giữ nguyên hai node này khi chọn mục menu. ([2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click))
 - [ ] `test`: Test của StudyCard cỡ laptop giữ từ, phiên âm và chân thẻ canh giữa. ([2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop))
 - [ ] `convention`: DESIGN.md, mục Vật thể, ghi từ trên thẻ của khối tối nằm giữa ở mọi bề rộng. ([2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop))
+- [ ] `process`: Khi một kit tự vẽ bảng, câu hỏi hay tranh, chạy `node packages/ebook-templates/tests/layout/layout-check.mjs --book <khoá>` trong lúc dựng, không đợi cổng cuối. ([2026-12-26-book4-kit-tables-scroll-on-phone](#2026-12-26-book4-kit-tables-scroll-on-phone))
 - [ ] `test`: ExamFormatCard dùng type-heading và không dùng type-title cho tên loại đề. ([2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop))
 - [ ] `test`: Mọi cỡ StudyCard giữ từ và phiên âm ở giữa. ([2026-12-26-game-card-word-not-centred](#2026-12-26-game-card-word-not-centred))
 - [ ] `test`: Thẻ của game giữ chữ giữa thẻ và lề hai bên bằng nhau. ([2026-12-26-game-card-word-not-centred](#2026-12-26-game-card-word-not-centred))
@@ -529,6 +531,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. ([2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis))
 - [ ] `convention`: docs/runbooks/verify-screen.md ghi seed qua executeAll làm đầy ps_crud; phép đo thời gian phải chạy DELETE FROM ps_crud sau seed. ([2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue))
 - [ ] `test`: printed-exercise-number.test.tsx và grammar-box-print-order.test.tsx giữ số bài, thứ tự đề, ngữ liệu và bảng như bản in. ([2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print))
+- [ ] `test`: book4-print-core.test.tsx và book4-print-kit.test.tsx giữ các móc của Core và hình vẽ riêng của Quyển 4; core-regression-baseline.test.tsx giữ các quyển khác không đổi. ([2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print))
 - [ ] `process`: Trước khi phát hành một quyển, đặt mọi trang dựng lại cạnh ảnh quét và so chữ hai chiều với OCR; chạy cùng cách này cho các quyển 1, 2, 3, 5, 6 dựng bằng cùng quy trình. ([2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print))
 - [ ] `process`: Khi một lượt gate, test hay build đang chạy trong một worktree, không chạy `git switch`, `git checkout`, `git merge` hay `git stash` ở worktree đó. Cần đọc nhánh khác thì dùng `git show <ref>:<path>`, `git ls-tree -r <ref>`, `git diff <a> <b>`; cần cây file của nhánh khác thì dùng worktree khác. ([2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches))
 - [ ] `process`: Lỡ đổi cây làm việc giữa lượt chạy thì coi mọi bước khởi động sau thời điểm đó là chưa chạy, chạy lại chúng trên đúng commit và ghi rõ trong báo cáo; không dùng dòng "ok" cũ. ([2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches))
@@ -5842,6 +5845,43 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/routes/_admin/admin/support.tsx`, `apps/web/src/features/support/hooks/use-support-inbox.ts`, `apps/web/src/features/support/screens/support-admin-screen.tsx`, `apps/web/src/features/support/ui/support-admin-inbox.tsx`, `apps/web/src/features/support/ui/support-admin-view.tsx`
 - **Thẻ:** `admin`, `support`, `closed-tab`, `master-detail`, `remount`
 
+<a id="2026-12-26-book4-kit-tables-scroll-on-phone"></a>
+### 2026-12-26-book4-kit-tables-scroll-on-phone — Bảng của kit Quyển 4 phải vuốt ngang ở điện thoại vì không dùng cơ chế thu gọn của Core
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ở 360 px, 26 bảng của 15 chương Quyển 4 (nội dung thật, bản chưa phát hành) rộng hơn trang và phải vuốt ngang, gồm bảng ngữ pháp 8 cột; câu không có số vẫn khai là dòng có số nên luật căn lề số báo lệch.
+- **Nguyên nhân trực tiếp:**
+  CueTable riêng của Quyển 4 có khung cuộn và min-width theo bản in nhưng không gọi useTableFit, stackedCellProps; ItemFrame luôn gắn data-numbered-row kể cả khi không vẽ số.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Bảng rộng hơn trang nhưng không thu nhỏ, vì kit mới tự vẽ bảng thay cho bảng của bộ sách.
+  2. Kit mới không nối lại phần thu gọn, vì hợp đồng CueTable của Core không nói rằng bảng phải tự vừa với trang hẹp.
+  3. Không ai thấy trong lúc dựng, vì phép đo dùng khi dựng (tràn trang, chữ bị cắt) coi khung cuộn là hợp lệ và layout-check.mjs chỉ được chạy ở cổng cuối.
+- **Nguyên nhân gốc:**
+  Phép đo bố cục trên trình duyệt thật chỉ nằm ở cổng cuối, còn quy trình dựng kit không yêu cầu chạy nó khi thay một khối của Core.
+- **Cách sửa:**
+  CueTable của Quyển 4 dùng useTableFit, stackedCellProps và isCalendarTable; styles/stacked.css có hình thu nhỏ và hình xếp dọc (bảng 8 cột thành hai hàng bốn từ). Chỉ dòng có số mới mang data-numbered-row. Đo lại 15 chương bằng reading-rules.mjs: table-scroll 26 còn 0; ở máy tính các trang không đổi hình.
+- **Phát hiện thế nào:**
+  pnpm gate trên nhánh feat/ebook-book4-print-kit: bước "component layout" báo 7 lỗi (table-scroll 4, number-inset 2, bảng dạng thẻ 1).
+- **Vì sao lọt qua các kiểm tra:**
+  Unit test chạy trong jsdom nên không có bề rộng thật; script đo riêng của đợt dựng bỏ qua phần tử nằm trong khung cuộn.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ kit của Quyển 4; các quyển khác không dùng CueTable và ItemFrame này.
+  - Đã kiểm: layout-check.mjs đỏ 7 lỗi trước khi sửa, xanh sau khi sửa. Đo 15 chương thật ở 360 và 1440 px bằng reading-rules.mjs, chụp lại 270 trang ở máy tính và so từng điểm ảnh. (`packages/ebook-templates/tests/layout/layout-check.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'overflow-x-auto|<table' packages/ebook-templates/src/volumes packages/ebook-templates/src/series --glob '*.tsx'`
+  - `fixed` packages/ebook-templates/src/volumes/korean-general/book-4/kit/tables.tsx: Dùng useTableFit.
+  - `not_applicable` packages/ebook-templates/src/volumes/korean-general/book-4/kit/boxes.tsx: Bảng nhỏ co theo trang; đo 15 chương không thấy vuốt ngang.
+  - `not_applicable` packages/ebook-templates/src/series/korean-general/kit.tsx: CueTable của bộ sách đã dùng useTableFit.
+  - `not_applicable` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/ranking-table.tsx: Có hình xếp dọc riêng cho điện thoại; layout-check.mjs đo quyển này và không báo.
+- **Phòng ngừa:**
+  - `process`: Khi một kit tự vẽ bảng, câu hỏi hay tranh, chạy `node packages/ebook-templates/tests/layout/layout-check.mjs --book <khoá>` trong lúc dựng, không đợi cổng cuối.
+- **File liên quan:** `packages/ebook-templates/src/volumes/korean-general/book-4/kit/tables.tsx`, `packages/ebook-templates/src/volumes/korean-general/book-4/kit/question.tsx`, `packages/ebook-templates/src/volumes/korean-general/book-4/styles/stacked.css`, `packages/ebook-templates/tests/layout/layout-check.mjs`
+- **Thẻ:** `ebooks`, `responsive`, `tables`
+
 <a id="2026-12-26-box-ladder-reserved-space-pushes-button-below-fold"></a>
 ### 2026-12-26-box-ladder-reserved-space-pushes-button-below-fold — Màn kết thúc phiên ở 360×640, nút chính rơi khỏi màn đầu vì bậc thang hộp ôn chừa chỗ trống
 
@@ -5886,17 +5926,18 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Triệu chứng:**
   Đuôi -냬요 (Bài 4) ghi thành -내요 nên người học gõ đúng bị chấm sai; mất tiểu từ in sau chỗ trống ở tr. 43 và 223; mất tiêu đề đoạn ở tr. 103 và 121; một cặp A/B bị đánh thành hai câu ở tr. 57, 201, 219. Toàn cuốn không hiện số bài lớn, bài đọc và tranh đứng trước đề, bảng ngữ pháp đứng sau ví dụ, một số câu nằm ở trang kề.
 - **Nguyên nhân trực tiếp:**
-  Người số hoá đọc nhầm nét ㅑ/ㅐ của 냬 và lược chữ in cạnh chỗ trống; schema không có chỗ ghi số bài in, ngữ liệu của bảng và nhóm bài, hay vị trí bảng ngữ pháp, nên builder đặt khối theo thứ tự tiện dựng.
+  Người số hoá đọc nhầm nét ㅑ/ㅐ của 냬 và lược chữ in cạnh chỗ trống; schema không có chỗ ghi số bài in, ngữ liệu của bảng và nhóm bài, hay vị trí bảng ngữ pháp, nên builder đặt khối theo thứ tự tiện dựng. Quyển 4 dùng kit chung nên ô gộp, chữ viết tay, giấy ghi chú, bảng gợi ý, ô TIPS và màu của bản in không có chỗ vẽ.
 - **Cách sửa:**
-  Kit: thêm exerciseNumber, itemNumbers, materialBlockIds cho exercise-table và exercise-set, tableBlockId và examplesOnNextPage cho grammar-box (content-schema.md, C16). Nội dung sửa trong builder ở workspace ngoài git; còn OPEN tới khi kit lên production và 15 chương được phát hành lại.
+  Kit: thêm exerciseNumber, itemNumbers, materialBlockIds cho exercise-table và exercise-set, tableBlockId và examplesOnNextPage cho grammar-box (content-schema.md, C16); sau đó Quyển 4 có kit vẽ theo số đo trên trang in (C17), templateVersion 2. Nội dung sửa trong builder ở workspace ngoài git; còn OPEN tới khi kit lên production và 15 chương được phát hành lại.
 - **Phát hiện thế nào:**
   Chủ dự án yêu cầu audit quyển 4 với bản in ngày 2026-12-26: đặt từng ảnh quét cạnh trang dựng lại (270 trang), so chữ hai chiều với OCR, so mọi đáp án với trang đáp án in.
 - **Vì sao lọt qua các kiểm tra:**
   Cổng 5A kiểm schema, lời dịch, chấm điểm và phụ lục, không so chữ với ảnh quét; các vòng review nhìn từng khối, không so thứ tự và số bài của cả trang với bản in.
 - **Phòng ngừa:**
   - `test`: printed-exercise-number.test.tsx và grammar-box-print-order.test.tsx giữ số bài, thứ tự đề, ngữ liệu và bảng như bản in.
+  - `test`: book4-print-core.test.tsx và book4-print-kit.test.tsx giữ các móc của Core và hình vẽ riêng của Quyển 4; core-regression-baseline.test.tsx giữ các quyển khác không đổi.
   - `process`: Trước khi phát hành một quyển, đặt mọi trang dựng lại cạnh ảnh quét và so chữ hai chiều với OCR; chạy cùng cách này cho các quyển 1, 2, 3, 5, 6 dựng bằng cùng quy trình.
-- **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/schema/document.ts`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/tests/printed-exercise-number.test.tsx`, `packages/ebook-templates/tests/grammar-box-print-order.test.tsx`
+- **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/schema/document.ts`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/volumes/korean-general/book-4/index.ts`, `packages/ebook-templates/tests/book4-print-core.test.tsx`, `packages/ebook-templates/tests/book4-print-kit.test.tsx`, `packages/ebook-templates/tests/printed-exercise-number.test.tsx`, `packages/ebook-templates/tests/grammar-box-print-order.test.tsx`
 - **Thẻ:** `ebooks`, `print-fidelity`, `korean-general`
 
 <a id="2026-12-26-exam-format-title-oversized-on-desktop"></a>

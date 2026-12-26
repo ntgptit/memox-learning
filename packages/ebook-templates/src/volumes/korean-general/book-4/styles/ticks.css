@@ -1,0 +1,60 @@
+/* "(this one [ ], that one [ ])": two words in the sentence, each with a box to tick */
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-fill-choice] [role="group"] {
+  display: inline;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-fill-choice] [role="group"]::before {
+  content: "(";
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-fill-choice] [role="group"]:not(:has([data-fill-choice-trailing]))::after,
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-fill-choice-trailing]::before {
+  content: ")";
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-fill-choice] .eb-choice-btn {
+  display: inline-flex;
+  gap: calc(4 * var(--b4-u));
+  align-items: center;
+  min-width: 0;
+  min-height: calc(30 * var(--b4-u));
+  padding: 0 1px;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-fill-choice] .eb-choice-btn:not([data-choice-correct-revealed]):not([data-choice-wrong]) {
+  background: none;
+  color: var(--eb-ink);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-fill-choice] .eb-choice-btn::after {
+  content: "";
+  display: inline-grid;
+  place-items: center;
+  width: calc(22 * var(--b4-u));
+  height: calc(22 * var(--b4-u));
+  border: 1px solid var(--eb-ink-muted);
+  font-family: var(--b4-sans);
+  font-size: calc(19 * var(--b4-u));
+  line-height: 1;
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-fill-choice] .eb-choice-btn[aria-pressed="true"]::after {
+  content: "\2714";
+  color: var(--eb-ink-accent);
+}
+
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-fill-choice] [role="group"] > .eb-choice-btn + *::before {
+  content: ",";
+  margin-right: 0.3em;
+}
+
+@media (pointer: coarse) {
+  [data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] [data-fill-choice] .eb-choice-btn {
+    min-height: 44px;
+  }
+}

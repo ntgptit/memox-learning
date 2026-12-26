@@ -54,6 +54,10 @@ export const vocabEntrySchema = z.object({
   assetId: mediaAssetIdSchema.optional(),
   flagCode: flagCodeSchema.optional(),
   srsEligible: z.boolean().optional(),
+  /** Printed vocabulary table: columns the cell of this word covers. */
+  colSpan: z.number().int().min(2).max(5).optional(),
+  /** Printed vocabulary table: the word opens a new row and leaves the rest of the row before it empty. */
+  startsRow: z.literal(true).optional(),
 })
 
 export const highlightedTermSchema = z.object({
@@ -120,6 +124,8 @@ export const pageNoteBlockSchema = blockBaseSchema.extend({
   payload: z.object({
     tone: z.enum(['info', 'tip', 'culture', 'pronunciation', 'warning']).default('info'),
     title: z.string().trim().min(1).optional(),
+    /** Printed name of the box, for a kit that draws one. */
+    label: z.string().trim().min(1).max(40).optional(),
     body: z.string().optional(),
     continuation: z.boolean().optional(),
     translationPlacement: z.enum(TRANSLATION_PLACEMENTS).optional(),
@@ -142,11 +148,20 @@ export const dividerBlockSchema = blockBaseSchema.extend({
 
 export const vocabGridBlockSchema = blockBaseSchema.extend({
   kind: z.literal('vocab-grid'),
-  payload: z.object({
-    title: z.string().trim().min(1).optional(),
-    columns: z.number().int().min(1).max(4).optional(),
-    entries: z.array(vocabEntrySchema).min(1),
-  }),
+  payload: z
+    .object({
+      title: z.string().trim().min(1).optional(),
+      columns: z.number().int().min(1).max(5).optional(),
+      entries: z.array(vocabEntrySchema).min(1),
+    })
+    .superRefine((payload, ctx) => {
+      const columns = payload.columns ?? 2
+      payload.entries.forEach((entry, idx) => {
+        if (entry.colSpan !== undefined && entry.colSpan > columns) {
+          ctx.addIssue({ code: 'custom', path: ['entries', idx, 'colSpan'], message: `colSpan ${String(entry.colSpan)} exceeds the ${String(columns)} columns of the vocab-grid` })
+        }
+      })
+    }),
 })
 
 export const vocabStripBlockSchema = blockBaseSchema.extend({
@@ -206,6 +221,8 @@ export const readingPassageParagraphSchema = z.object({
   lineId: scopedIdSchema,
   speaker: z.string().trim().min(1).optional(),
   avatarAssetId: mediaAssetIdSchema.optional(),
+  /** What the picture shows, when it is not the portrait of the speaker. */
+  avatarAlt: z.string().trim().min(1).optional(),
   text: z.string().trim().min(1),
   audioCue: ebookAudioCueSchema.optional(),
   highlightedTerms: z.array(highlightedTermSchema).optional(),
@@ -255,6 +272,8 @@ export const grammarBoxBlockSchema = blockBaseSchema.extend({
           speaker: z.string().trim().min(1).optional(),
           text: z.string().trim().min(1),
           audioCue: ebookAudioCueSchema.optional(),
+          /** The book leaves a gap before this line. */
+          groupStart: z.literal(true).optional(),
         }),
       )
       .min(1),
@@ -561,12 +580,48 @@ function refineCueTableSpans(
     }
   }
 
+  payload.rows.forEach((row, rowIdx) => {
+    row.cells.forEach((cell, cellIdx) => checkCellId(cell, ['rows', rowIdx, 'cells', cellIdx]))
+  })
+  refineCellSpans(payload.rows, numCols, ctx)
+}
+
+interface SpannedCell {
+  rowSpan?: number
+  colSpan?: number
+}
+
+const spanOf = (cell: unknown): Required<SpannedCell> => {
+  const spans = typeof cell === 'object' && cell !== null ? (cell as SpannedCell) : {}
+  return { rowSpan: spans.rowSpan ?? 1, colSpan: spans.colSpan ?? 1 }
+}
+
+/** Column in which every cell starts once the merged cells before it are counted. */
+export function tableCellColumns(rows: ReadonlyArray<{ cells: readonly unknown[] }>): number[][] {
+  const openUntil: number[] = []
+  return rows.map((row, rowIdx) => {
+    let col = 0
+    return row.cells.map((cell) => {
+      while ((openUntil[col] ?? 0) > rowIdx) col += 1
+      const start = col
+      const { rowSpan, colSpan } = spanOf(cell)
+      for (; col < start + colSpan; col += 1) openUntil[col] = rowIdx + rowSpan
+      return start
+    })
+  })
+}
+
+/** Merged cells must cover the table exactly; a table without merged cells is not checked. */
+function refineCellSpans(
+  rows: ReadonlyArray<{ group?: string; subGroup?: string; cells: ReadonlyArray<string | SpannedCell> }>,
+  numCols: number,
+  ctx: z.RefinementCtx,
+): void {
   let hasExplicitSpans = false
   let hasRowGroups = false
-  payload.rows.forEach((row, rowIdx) => {
+  rows.forEach((row) => {
     if (row.group !== undefined || row.subGroup !== undefined) hasRowGroups = true
-    row.cells.forEach((cell, cellIdx) => {
-      checkCellId(cell, ['rows', rowIdx, 'cells', cellIdx])
+    row.cells.forEach((cell) => {
       if (typeof cell !== 'string' && (cell.rowSpan !== undefined || cell.colSpan !== undefined)) {
         hasExplicitSpans = true
       }
@@ -584,10 +639,10 @@ function refineCueTableSpans(
     return
   }
 
-  const numRows = payload.rows.length
+  const numRows = rows.length
   const occupied: boolean[][] = Array.from({ length: numRows }, () => Array.from({ length: numCols }, () => false))
 
-  payload.rows.forEach((row, rowIdx) => {
+  rows.forEach((row, rowIdx) => {
     let col = 0
     row.cells.forEach((cell, cellIdx) => {
       while (col < numCols && occupied[rowIdx]![col]) col += 1
@@ -643,6 +698,14 @@ function refineCueTableSpans(
   })
 }
 
+/** How wide the columns of the printed table are next to each other, one number per column. */
+const columnWeightsSchema = z.array(z.number().positive().max(1000)).min(1).optional()
+
+function refineColumnWeights(payload: { headers: readonly string[]; columnWeights?: readonly number[] }, ctx: z.RefinementCtx): void {
+  if (payload.columnWeights === undefined || payload.columnWeights.length === payload.headers.length) return
+  ctx.addIssue({ code: 'custom', path: ['columnWeights'], message: `columnWeights needs one number for each of the ${String(payload.headers.length)} table columns` })
+}
+
 export const cueTableBlockSchema = blockBaseSchema.extend({
   kind: z.literal('cue-table'),
   payload: z
@@ -655,11 +718,12 @@ export const cueTableBlockSchema = blockBaseSchema.extend({
       translationPlacement: z.enum(TRANSLATION_PLACEMENTS).optional(),
       widthPercent: widthPercentSchema,
       columnGroups: z.array(tableColumnGroupSchema).min(1).optional(),
-      headers: z.array(z.string().trim().min(1)).min(1),
+      headers: z.array(z.string().trim()).min(1),
       headerCells: z.array(cueTableCellSchema).min(1).optional(),
       headerHidden: z.boolean().optional(),
       rowHeader: z.boolean().optional(),
       headerColumns: z.number().int().min(0).optional(),
+      columnWeights: columnWeightsSchema,
       rows: z
         .array(
           z.object({
@@ -679,6 +743,7 @@ export const cueTableBlockSchema = blockBaseSchema.extend({
           message: `headerColumns (${String(payload.headerColumns)}) cannot exceed the ${String(payload.headers.length)} table columns`,
         })
       }
+      refineColumnWeights(payload, ctx)
       refineTableGroups(payload, ctx, () => true)
       refineCueTableSubGroups(payload, ctx)
       refineCueTableSpans(payload, ctx)
@@ -1478,6 +1543,8 @@ export const exerciseWriteBlockSchema = exerciseBaseSchema.extend({
     mediaSize: z.literal('large').optional(),
     materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
     surface: z.enum(['default', 'notebook', 'translation', 'email', 'letter-pad']).optional(),
+    /** Ruled lines the book prints for the answer; the writing area opens with this many. */
+    lines: z.number().int().min(1).max(20).optional(),
     replayOf: z.object({ blockId: scopedIdSchema }).strict().optional(),
     responseLanguage: z.string().regex(TRANSLATION_SOURCE_LANGUAGE_REGEX, 'responseLanguage must be a language code such as "vi"').optional(),
     items: z
@@ -1498,6 +1565,8 @@ export const exerciseWriteBlockSchema = exerciseBaseSchema.extend({
             audioCue: ebookAudioCueSchema.optional(),
             translationSource: translationSourceSchema.optional(),
             cueChips: z.array(z.string().trim().min(1)).min(1).max(4).optional(),
+            /** Ruled lines of this item where the items of a block have different numbers of lines. */
+            lines: z.number().int().min(1).max(20).optional(),
             ...exerciseItemSourceFields,
           })
           .superRefine((item, ctx) => {
@@ -1557,14 +1626,27 @@ export const exerciseWriteBlockSchema = exerciseBaseSchema.extend({
   })
 })
 
+const cellSpanFields = {
+  rowSpan: z.number().int().min(1).optional(),
+  colSpan: z.number().int().min(1).optional(),
+  /** How the kit sets the words of the cell, as in the tables without answers. */
+  tone: z.string().trim().min(1).optional(),
+}
+
 export const exerciseTableCellSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('static'),
     text: z.string(),
+    ...cellSpanFields,
   }),
   z.object({
     kind: z.literal('input'),
     itemId: scopedIdSchema,
+    /** What the book prints in front of the place to write, such as "(2)". */
+    leadText: z.string().trim().min(1).max(40).optional(),
+    /** What the book prints after it. */
+    tailText: z.string().trim().min(1).max(40).optional(),
+    ...cellSpanFields,
     acceptedAnswers: z.array(z.string().trim().min(1)).optional(),
     caseSensitive: z.boolean().optional(),
     ignorePunctuation: z.boolean().optional(),
@@ -1602,10 +1684,18 @@ export const exerciseTableBlockSchema = exerciseBaseSchema.extend({
       audioCue: ebookAudioCueSchema.optional(),
       materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
       columnGroups: z.array(tableColumnGroupSchema).min(1).optional(),
-      headers: z.array(z.string().trim().min(1)).min(1),
+      /** An empty string is a head cell the book leaves empty. */
+      headers: z.array(z.string().trim()).min(1),
+      /** The book prints no head row; `headers` then only name the columns for screen readers. */
+      headerHidden: z.literal(true).optional(),
+      columnWeights: columnWeightsSchema,
       rows: z.array(exerciseTableRowSchema).min(1),
     })
-    .superRefine((payload, ctx) => refineTableGroups(payload, ctx, (cell) => (cell as ExerciseTableCell).kind === 'static')),
+    .superRefine((payload, ctx) => {
+      refineColumnWeights(payload, ctx)
+      refineTableGroups(payload, ctx, (cell) => (cell as ExerciseTableCell).kind === 'static')
+      refineCellSpans(payload.rows as ReadonlyArray<{ group?: string; cells: readonly SpannedCell[] }>, payload.headers.length, ctx)
+    }),
 })
 
 export const speakingDrillModelLineSchema = z.object({
@@ -1644,6 +1734,10 @@ export const speakingDrillBlockSchema = blockBaseSchema.extend({
     modelAssetId: mediaAssetIdSchema.optional(),
     modelAlt: z.string().trim().min(1).optional(),
     cuePairs: z.array(speakingDrillCuePairSchema).optional(),
+    /** The cue-table of the page the book prints inside the model, above its lines. */
+    modelTableBlockId: scopedIdSchema.optional(),
+    /** The cue-table of the page the book prints under the model for the practice. */
+    cueTableBlockId: scopedIdSchema.optional(),
     variant: z.string().trim().min(1).optional(),
   }),
 })
@@ -1803,6 +1897,8 @@ export const customBlockSchema = blockBaseSchema.extend({
 
 const exerciseSetPartFields = {
   partId: scopedIdSchema,
+  /** A look of the book for this part, as `appearance` of a block. */
+  appearance: z.string().trim().min(1).optional(),
   prompt: z.string().trim().min(1).optional(),
 }
 
@@ -2049,7 +2145,7 @@ export type EbookExerciseSetPartBlock = Exclude<EbookExerciseBlock, { kind: 'exe
 
 export function exerciseSetPartBlocks(block: EbookExerciseSetBlock): EbookExerciseSetPartBlock[] {
   return block.payload.parts.map(
-    (part) => ({ kind: part.kind, blockId: block.blockId, exerciseVersion: block.exerciseVersion, payload: part.payload }) as EbookExerciseSetPartBlock,
+    (part) => ({ kind: part.kind, blockId: block.blockId, exerciseVersion: block.exerciseVersion, ...(part.appearance === undefined ? {} : { appearance: part.appearance }), payload: part.payload }) as EbookExerciseSetPartBlock,
   )
 }
 

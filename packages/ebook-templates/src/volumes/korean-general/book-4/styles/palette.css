@@ -9,14 +9,14 @@
   --eb-subbar: #b4c0c6;
   --eb-subbar-ink: #1f2328;
   --eb-surface-soft: #ededed;
-  --eb-paper: #fffdf9;
+  --eb-paper: #ffffff;
   --eb-paper-edge: #e5ddd2;
   --eb-ink: #1c1c1c;
   --eb-ink-muted: #575d66;
   --eb-field-edge: #8c8378;
   --eb-badge-ink: #ffffff;
   --eb-notebook-rule: #d9dce0;
-  --eb-memo-bg: #fcfcc9;
+  --eb-memo-bg: #fcfac8;
   --eb-memo-border: #e2dc8a;
   --eb-memo-tape: rgba(216, 27, 85, 0.22);
   --eb-chart-2: #106e9b;
@@ -26,6 +26,38 @@
   --eb-chart-6: #0c999a;
   --eb-chart-7: #293a76;
   --eb-chart-8: #161b20;
+  --b4-step-ink: #ffffff;
+  --b4-rim: #de2454;
+  --b4-number: #cc2b57;
+  --b4-title: #d6245b;
+  --b4-strong: #8a1038;
+  --b4-dot: #9d9d9d;
+  --b4-grey: #6a6a6a;
+  --b4-rule: #1c1c1c;
+  --b4-edge: #8e8e8e;
+  --b4-strip: #d3d3d3;
+  --b4-tabline: #b9b9b9;
+  --b4-headline: #2b3f7a;
+  --b4-tips-edge: #a3bbc7;
+  --b4-tips-label: #1a1a1a;
+  --b4-mint: #e4f6ef;
+  --b4-mint-paper: #d7f1ea;
+  --b4-mint-bar: #a5dfce;
+  --b4-leaves-bg: #fbd9dd;
+  --b4-tiles-bg: #fffdf8;
+  --b4-veil: rgba(255, 246, 246, 0.72);
+  --b4-frame: #1c1c1c;
+  --b4-screen: #f3f5f5;
+  --b4-tape: #f6dcc0;
+  --b4-chip: rgb(255 255 255 / 80%);
+  --b4-thumb: #6fb7d4;
+  --b4-thumb-soft: #c4dcf5;
+  --b4-tool: #ece9d8;
+  --b4-felt: #f4eee0;
+  --b4-tag: #1f7f84;
+  --b4-culture: #fdebef;
+  --b4-shadow: rgba(0, 0, 0, 0.32);
+  --b4-ring: #b9bcc0;
 }
 
 .dark [data-book="korean-general/book-4"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
@@ -56,6 +88,38 @@
   --eb-chart-6: #6bdddd;
   --eb-chart-7: #667dbf;
   --eb-chart-8: #e9eff6;
+  --b4-step-ink: #f3f4f6;
+  --b4-rim: #d3295a;
+  --b4-number: #f2709a;
+  --b4-title: #f58bad;
+  --b4-strong: #f9a8c1;
+  --b4-dot: #8d8a86;
+  --b4-grey: #aaa59d;
+  --b4-rule: #6d675f;
+  --b4-edge: #7d766d;
+  --b4-strip: #3b3936;
+  --b4-tabline: #57534e;
+  --b4-headline: #a9bbf0;
+  --b4-tips-edge: #5f7884;
+  --b4-tips-label: #ffffff;
+  --b4-mint: #1c2f28;
+  --b4-mint-paper: #1d342e;
+  --b4-mint-bar: #35604f;
+  --b4-leaves-bg: #4a2b31;
+  --b4-tiles-bg: #33302b;
+  --b4-veil: rgba(28, 26, 24, 0.86);
+  --b4-frame: #7d766d;
+  --b4-screen: #22211f;
+  --b4-tape: #6a5744;
+  --b4-chip: rgb(24 22 20 / 80%);
+  --b4-thumb: #3c6f85;
+  --b4-thumb-soft: #2c4656;
+  --b4-tool: #35332c;
+  --b4-felt: #2f2b23;
+  --b4-tag: #1c5d61;
+  --b4-culture: #26191d;
+  --b4-shadow: rgba(0, 0, 0, 0.6);
+  --b4-ring: #6b6761;
 }
 
 [data-book="korean-general/book-4"][data-chapter-accent="secondary"] {
@@ -67,6 +131,11 @@
   --eb-accent-soft: #e8f5de;
   --eb-ink-accent: #3a6820;
   --eb-memo-tape: rgba(76, 131, 39, 0.24);
+  --b4-rim: #45ab38;
+  --b4-number: #4aa53f;
+  --b4-title: #3f9434;
+  --b4-strong: #2b6b1f;
+  --b4-culture: #eff8e9;
 }
 
 .dark [data-book="korean-general/book-4"][data-chapter-accent="secondary"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
@@ -78,6 +147,11 @@
   --eb-accent-soft: #1f2e16;
   --eb-ink-accent: #a9df84;
   --eb-memo-tape: rgba(143, 208, 96, 0.3);
+  --b4-rim: #4a8f2c;
+  --b4-number: #8fd060;
+  --b4-title: #9bd873;
+  --b4-strong: #b5e594;
+  --b4-culture: #1b2416;
 }
 
 [data-book="korean-general/book-4"][data-chapter-accent="tertiary"] {
@@ -89,6 +163,11 @@
   --eb-accent-soft: #fdefd6;
   --eb-ink-accent: #7e5008;
   --eb-memo-tape: rgba(164, 104, 11, 0.24);
+  --b4-rim: #e26414;
+  --b4-number: #d66a1c;
+  --b4-title: #d15a10;
+  --b4-strong: #963c08;
+  --b4-culture: #fef4e6;
 }
 
 .dark [data-book="korean-general/book-4"][data-chapter-accent="tertiary"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
@@ -100,4 +179,9 @@
   --eb-accent-soft: #33260f;
   --eb-ink-accent: #f6c06c;
   --eb-memo-tape: rgba(240, 165, 53, 0.3);
+  --b4-rim: #c25a14;
+  --b4-number: #f0a535;
+  --b4-title: #f4b04e;
+  --b4-strong: #f8c887;
+  --b4-culture: #272013;
 }

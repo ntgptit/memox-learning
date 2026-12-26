@@ -84,6 +84,7 @@ export {
   exerciseTableCellSchema,
   isOpenFillBlank,
   tableColumnGroupSchema,
+  tableCellColumns,
   tableRowGroupSpans,
   tableRowSubGroupSpans,
   exerciseTableRowSchema,
