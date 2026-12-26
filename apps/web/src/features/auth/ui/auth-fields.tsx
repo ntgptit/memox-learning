@@ -108,6 +108,43 @@ export function PasswordField<Values extends FieldValues>({
   )
 }
 
+export function OtpCodeField<Values extends FieldValues>({ control, name, label, error, hint, disabled, part }: FieldProps<Values>) {
+  const id = useId()
+  const describedBy = [hint === undefined ? null : `${id}-hint`, error === undefined ? null : `${id}-error`].filter(Boolean).join(' ')
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <Field data-part={part} data-invalid={error === undefined ? undefined : true} data-disabled={disabled ? true : undefined}>
+          <FieldLabel data-part={subPart(part, 'fl')} htmlFor={id}>
+            {label}
+          </FieldLabel>
+          <Input
+            {...field}
+            data-part={subPart(part, 'fi')}
+            id={id}
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            spellCheck={false}
+            disabled={disabled}
+            aria-invalid={error === undefined ? undefined : true}
+            aria-describedby={describedBy === '' ? undefined : describedBy}
+          />
+          {hint === undefined ? null : (
+            <FieldDescription data-part={subPart(part, 'fh')} id={`${id}-hint`}>
+              {hint}
+            </FieldDescription>
+          )}
+          {error === undefined ? null : <FieldError id={`${id}-error`}>{error}</FieldError>}
+        </Field>
+      )}
+    />
+  )
+}
+
 export function SubmitButton({ label, busyLabel, pending, disabled }: { label: string; busyLabel: string; pending: boolean; disabled?: boolean }) {
   return (
     <Button type="submit" size="lg" data-part="authbox/authr/authf/btn" className="w-full" disabled={pending || disabled}>

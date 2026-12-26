@@ -85,6 +85,42 @@ describe('AuthService', () => {
     auth.signInWithPassword.mockResolvedValue({ data: {}, error })
     await expect(service.signIn({ email: 'a@b.co', password: 'x' })).rejects.toBe(error)
   })
+
+  it('stores the chosen UI locale in user_metadata on sign-up', async () => {
+    const { auth, service } = fakeSupabase()
+    await service.signUp({ email: 'a@b.co', password: 'abcdefgh' }, '/study', 'ko')
+    expect(auth.signUp).toHaveBeenCalledWith({
+      email: 'a@b.co',
+      password: 'abcdefgh',
+      options: { emailRedirectTo: `${TEST_ORIGIN}/auth/callback?next=%2Fstudy`, data: { locale: 'ko' } },
+    })
+  })
+
+  it('resends the signup confirmation email with the callback URL', async () => {
+    const { auth, service } = fakeSupabase()
+    await service.resendSignUpConfirmation('a@b.co', '/decks')
+    expect(auth.resend).toHaveBeenCalledWith({
+      type: 'signup',
+      email: 'a@b.co',
+      options: { emailRedirectTo: `${TEST_ORIGIN}/auth/callback?next=%2Fdecks` },
+    })
+  })
+
+  it('verifies a 6-digit signup OTP code', async () => {
+    const { auth, service } = fakeSupabase()
+    await service.verifySignUpCode('a@b.co', '482916')
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ email: 'a@b.co', token: '482916', type: 'signup' })
+  })
+
+  it('verifies an email token_hash and refuses an invite token_hash while already signed in', async () => {
+    const { auth, service } = fakeSupabase()
+    await service.verifyEmailTokenHash('hash-1', 'signup')
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: 'hash-1', type: 'signup' })
+
+    const signedIn = fakeSupabase(fakeSession())
+    await expect(signedIn.service.verifyEmailTokenHash('hash-2', 'invite')).rejects.toThrow(/signed-in/)
+    expect(signedIn.auth.verifyOtp).not.toHaveBeenCalled()
+  })
 })
 
 describe('AuthService.changePassword', () => {

@@ -24,14 +24,23 @@ export function SignUpScreen({ search }: { search: NextSearch }) {
     <AuthFrame>
       <SignUpView
         control={form.control}
+        otpControl={form.otpControl}
         next={destination}
         unavailable={form.unavailable || google.failed}
         pending={form.pending}
+        resendPending={form.resendPending}
+        otpPending={form.otpPending}
         lockout={form.lockout}
         errorText={form.errorText}
+        confirmationErrorText={form.confirmationErrorText}
         emailError={form.emailError}
         passwordError={form.passwordError}
+        otpError={form.otpError}
         confirmationSentTo={form.confirmationSentTo}
+        resent={form.resent}
+        resendSecondsLeft={form.resendSecondsLeft}
+        onResend={form.resend}
+        onSubmitOtp={form.submitOtp}
         onUseDifferentEmail={form.forgetConfirmation}
         onSubmit={form.submit}
         google={{ pending: google.pending, onStart: google.start }}
