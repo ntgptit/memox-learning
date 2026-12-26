@@ -391,6 +391,7 @@ reset role;
 set local role authenticated;
 select t.expect_error($$select * from public.fc_stories_list_unreferenced_edition_hashes(array[repeat('a', 64)])$$, '42501');
 reset role;
+-- Two statements on purpose: t.pending() is STABLE, so in the statement that publishes it would still see the rows waiting.
 select t.expect('the waiting editions are published', t.publish() = 3);
 select t.expect('nothing waits after the scheduler tests', t.pending() = '{}');
 select t.expect('the hash readers no longer have may go', (select array_agg(h) = array[current_setting('t.hash_published')]
