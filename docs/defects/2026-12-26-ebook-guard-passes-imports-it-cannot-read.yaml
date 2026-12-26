@@ -10,16 +10,16 @@ class: verification-gap
 pattern: evidence-misleading
 recurrence_of: 2026-12-26-ebook-guard-missed-side-effect-imports
 symptom: |
-  Trên cây mã thật của `packages/ebook-templates`, 10 trong 29 phép sửa cố ý vẫn để cả hai guard xanh
+  Trên cây mã thật của `packages/ebook-templates`, 9 trong 29 phép sửa cố ý vẫn để cả hai guard xanh
   (`tests/series-conformance.test.ts`, `tests/architecture-guard.test.ts`):
   - `src/volumes/registry.ts` import thường `../series/topik/kit.tsx`, `../series/topik/ui/ornaments.tsx` hoặc
     `./topik/topik-2-recipe/index.ts`: kit, phông và CSS của một bộ sẽ nạp cùng mọi cuốn sách (3 phép);
-  - `import()` với chuỗi template trong tập, trong `ui/` của bộ và trong Core, và `import.meta.glob` trong tập (5 phép);
+  - `import()` với chuỗi template trong tập, trong `ui/` của bộ và trong Core, và `import.meta.glob` trong tập (4 phép);
   - CSS của bộ `@import` CSS của bộ khác, hoặc bảng màu của một tập (2 phép).
   Ba loại này đi qua được cả trên `main`, không phải do luật của ADR-0015 sinh ra.
 detection: |
   Lượt "thử phá" khi nối bốn luật của ADR-0015 vào guard: một script sửa đúng một chỗ, chạy hai file test của guard, ghi test nào
-  đỏ, rồi ghi lại nội dung cũ của file. 19 phép đỏ ngay, 10 phép xanh.
+  đỏ, rồi ghi lại nội dung cũ của file. 20 phép đỏ ngay, 9 phép xanh.
 direct_cause: |
   Mọi luật ranh giới lặp trên kết quả của `extractSpecifiers`, hàm chỉ trả đích của `import … from '…'`, `import '…'`,
   `export … from '…'` và `import('…')` với đúng một chuỗi thường. Dạng không có trong kết quả thì không luật nào xét. Với CSS,

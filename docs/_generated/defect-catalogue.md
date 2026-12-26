@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 68 | 7 | 15 | 35 | 28 | 153 |
+| Lỗi kỹ thuật | 69 | 7 | 15 | 35 | 28 | 154 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 5 | 7 |
-| **Tổng** | **70** | **7** | **15** | **35** | **33** | **160** |
+| **Tổng** | **71** | **7** | **15** | **35** | **33** | **161** |
 
 Chưa sửa (`OPEN`): **9**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **160/160** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **161/161** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -178,6 +178,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user |
 | [2026-12-26-admin-chapter-screen-test-times-out-in-full-suite](#2026-12-26-admin-chapter-screen-test-times-out-in-full-suite) | Test màn soạn chương (admin-chapter-screen) và màn nguồn nội dung (sources-screen) hết giờ 5 giây khi gate chạy cả bộ unit trên Windows, chạy riêng thì xanh | other | minor | OPEN | gate |
 | [2026-12-26-box-ladder-reserved-space-pushes-button-below-fold](#2026-12-26-box-ladder-reserved-space-pushes-button-below-fold) | Màn kết thúc phiên ở 360×640, nút chính rơi khỏi màn đầu vì bậc thang hộp ôn chừa chỗ trống | other | minor | FIXED | agent |
+| [2026-12-26-ebook-break-pass-tally-added-by-hand](#2026-12-26-ebook-break-pass-tally-added-by-hand) | Số phép thử phá guard ghi sai trong commit message và ADR-0015 (19 đỏ, 10 lọt; đúng là 20 đỏ, 9 lọt) vì cộng tay từ hai lượt chạy | verification-gap | minor | FIXED | agent |
 | [2026-12-26-ebook-file-size-cap-covered-one-series](#2026-12-26-ebook-file-size-cap-covered-one-series) | Luật cỡ file 300 dòng của ebook chỉ phủ một bộ: file của series và tập khác phình không ai chặn (kit 463 dòng, CSS 679 dòng) | verification-gap | minor | FIXED | user |
 | [2026-12-26-ebook-guard-missed-side-effect-imports](#2026-12-26-ebook-guard-missed-side-effect-imports) | Guard kiến trúc ebook bỏ sót import chỉ có tác dụng phụ (import './x.css') đứng trước một import có from | verification-gap | minor | FIXED | agent |
 | [2026-12-26-ebook-guard-passes-imports-it-cannot-read](#2026-12-26-ebook-guard-passes-imports-it-cannot-read) | Guard ebook cho qua import mà nó không đọc được (import() tính toán, import.meta.glob, @import sang thư mục khác) và không có luật nào cho registry.ts | verification-gap | minor | FIXED | agent |
@@ -259,7 +260,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 10 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load), [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file), [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis), [2026-12-26-admin-chapter-screen-test-times-out-in-full-suite](#2026-12-26-admin-chapter-screen-test-times-out-in-full-suite), [2026-12-26-pwa-beforeinstallprompt-missed-before-mount](#2026-12-26-pwa-beforeinstallprompt-missed-before-mount) |
 | `evidence-misleading` | 15 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables), [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese), [2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue), [2026-12-26-ebook-guard-missed-side-effect-imports](#2026-12-26-ebook-guard-missed-side-effect-imports), [2026-12-26-ebook-guard-passes-imports-it-cannot-read](#2026-12-26-ebook-guard-passes-imports-it-cannot-read), [2026-12-26-ebook-kit-looks-unlike-printed-page](#2026-12-26-ebook-kit-looks-unlike-printed-page), [2026-12-26-web-structure-check-misses-computed-imports](#2026-12-26-web-structure-check-misses-computed-imports) |
-| `unmeasured-assumption` | 16 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table), [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly), [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents), [2026-12-26-ebook-series-guard-numeric-volume-false-positive](#2026-12-26-ebook-series-guard-numeric-volume-false-positive), [2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas) |
+| `unmeasured-assumption` | 17 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table), [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly), [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents), [2026-12-26-ebook-break-pass-tally-added-by-hand](#2026-12-26-ebook-break-pass-tally-added-by-hand), [2026-12-26-ebook-series-guard-numeric-volume-false-positive](#2026-12-26-ebook-series-guard-numeric-volume-false-positive), [2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 13 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice), [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop), [2026-12-26-box-ladder-reserved-space-pushes-button-below-fold](#2026-12-26-box-ladder-reserved-space-pushes-button-below-fold), [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop), [2026-12-26-study-games-layout-slips](#2026-12-26-study-games-layout-slips) |
 | `implicit-state-clobbered` | 3 · **lặp lại** | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card), [2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header), [2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches) |
@@ -550,6 +551,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `convention`: docs/runbooks/verify-screen.md ghi seed qua executeAll làm đầy ps_crud; phép đo thời gian phải chạy DELETE FROM ps_crud sau seed. ([2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue))
 - [ ] `test`: printed-exercise-number.test.tsx và grammar-box-print-order.test.tsx giữ số bài, thứ tự đề, ngữ liệu và bảng như bản in. ([2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print))
 - [ ] `process`: Trước khi phát hành một quyển, đặt mọi trang dựng lại cạnh ảnh quét và so chữ hai chiều với OCR; chạy cùng cách này cho các quyển 1, 2, 3, 5, 6 dựng bằng cùng quy trình. ([2026-12-26-ebook-book4-differs-from-print](#2026-12-26-ebook-book4-differs-from-print))
+- [ ] `convention`: Trong ADR-0015, số phép lọt đi kèm tên từng phép ngay trong câu, nên số và danh sách kiểm được với nhau khi đọc; số tổng không đứng một mình. ([2026-12-26-ebook-break-pass-tally-added-by-hand](#2026-12-26-ebook-break-pass-tally-added-by-hand))
+- [ ] `process`: Số của một phép đo ghi vào commit message hay tài liệu chép từ một dòng tổng do script in cho đúng tập phép đó; đo thành nhiều lượt thì chạy lại một lượt đủ (hoặc để script cộng) trước khi viết số, không cộng tay. Đối chiếu số với nguồn đo làm trước khi commit, vì message không sửa được về sau mà không viết lại lịch sử. ([2026-12-26-ebook-break-pass-tally-added-by-hand](#2026-12-26-ebook-break-pass-tally-added-by-hand))
 - [ ] `guard`: Test `lets no file of a series or a volume grow past 300 lines…` so số dòng mọi file code và CSS của series và tập với cây mã của main; không có bảng số trên nhánh. ([2026-12-26-ebook-file-size-cap-covered-one-series](#2026-12-26-ebook-file-size-cap-covered-one-series))
 - [ ] `test`: Hai ca trên cây mã dựng riêng: mức 300 và mức thừa kế từ main; chỉ đo file của sách, không đo Core. Một ca G-a với bộ thêm sau (`yonsei`, tiền tố `ys-`). ([2026-12-26-ebook-file-size-cap-covered-one-series](#2026-12-26-ebook-file-size-cap-covered-one-series))
 - [ ] `process`: Khi viết hay sửa một guard có phạm vi là thư mục: đo số file của vùng nó nói tới mà bộ lọc thật sự phủ, ghi con số vào báo cáo; tìm chỗ tương tự bằng câu hỏi 'guard nào lấy phạm vi bằng tên viết tay', trên mọi file test chứ không riêng `*-checks.ts`. ([2026-12-26-ebook-file-size-cap-covered-one-series](#2026-12-26-ebook-file-size-cap-covered-one-series))
@@ -5945,6 +5948,50 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/schema/document.ts`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/tests/printed-exercise-number.test.tsx`, `packages/ebook-templates/tests/grammar-box-print-order.test.tsx`
 - **Thẻ:** `ebooks`, `print-fidelity`, `korean-general`
 
+<a id="2026-12-26-ebook-break-pass-tally-added-by-hand"></a>
+### 2026-12-26-ebook-break-pass-tally-added-by-hand — Số phép thử phá guard ghi sai trong commit message và ADR-0015 (19 đỏ, 10 lọt; đúng là 20 đỏ, 9 lọt) vì cộng tay từ hai lượt chạy
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Commit `8aa6760` (message), ADR-0015 mục "Lượt thử phá" và mục sổ lỗi
+  `2026-12-26-ebook-guard-passes-imports-it-cannot-read` cùng ghi "29 phép: 19 đỏ ngay, 10 xanh; registry 3, import() tính toán
+  và import.meta.glob 5, @import 2". Danh sách phép lọt đi kèm chỉ có 9 phép, và 3 + 5 + 2 không khớp với danh sách đó.
+- **Nguyên nhân trực tiếp:**
+  Số tổng được cộng tay từ hai lượt chạy: lấy "19 đỏ" của lượt đầu làm số đỏ của cả 29 phép (quên phép M23 đỏ ở lượt bổ sung), rồi
+  suy 29 − 19 = 10 phép xanh và chia 10 đó cho ba loại lỗ. Script chỉ in từng dòng RED/GREEN của lượt nó chạy, không in dòng tổng
+  cho cả hai lượt.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Con số trong message và ADR là phép cộng tay từ hai kết quả riêng, không chép từ một dòng tổng nào.
+  2. Lượt bổ sung chỉ chạy 7 phép mới để tiết kiệm thời gian, nên không có lượt nào in kết quả của đủ 29 phép trên guard trước khi vá.
+  3. Trước khi commit không có bước đối chiếu số trong message với danh sách phép đi kèm; ba chỗ ghi (message, ADR, sổ lỗi) chép lẫn nhau nên cùng sai mà vẫn khớp nhau.
+  4. Bước 'đối chiếu con số với nguồn đo' chỉ nằm ở tự review cuối nhánh, sau khi commit đã tạo; với commit message, sửa lúc đó nghĩa là viết lại lịch sử.
+- **Nguyên nhân gốc:**
+  Số tổng hợp từ nhiều lượt đo được viết bằng phép cộng tay vào nơi khó sửa (commit message) trước khi có bước đối chiếu với nguồn
+  đo; các tài liệu chép số của nhau nên sự khớp giữa chúng không phải bằng chứng.
+- **Cách sửa:**
+  ADR-0015 và mục sổ lỗi kia sửa thành 20 đỏ, 9 xanh (3 + 4 + 2), và ADR liệt kê tên từng phép lọt để người đọc tự đếm được.
+  Message của `8aa6760` giữ nguyên (không viết lại lịch sử nhánh); commit sửa tài liệu ghi rõ số trong message đó sai và số đúng.
+- **Phát hiện thế nào:**
+  Tự review cuối nhánh: đối chiếu từng con số trong tài liệu với kết quả script đã in trong phiên. Lượt 1: 22 phép, 19 đỏ, 3 xanh
+  (M05, M12, M22). Lượt bổ sung: 7 phép, 1 đỏ (M23), 6 xanh (M24–M29). Tổng 20 đỏ, 9 xanh: registry 3 (M05, M22, M26), import()
+  tính toán và glob 4 (M12, M27, M28, M29), @import 2 (M24, M25). Lượt sau khi vá: 29 phép, 29 đỏ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ chữ trong tài liệu và sổ lỗi; không đổi code hay guard.
+  - Đã kiểm: defect_log check --generated và node scripts/check-structure.mjs xanh sau khi sửa.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Đối chiếu mọi con số khác đã ghi trên nhánh với nguồn đo: số baseline trong ADR-0015 mục Hệ quả với series-conformance.json (tổng theo luật và theo bộ); '55 @import' với rg -c '^\s*@import' packages/ebook-templates/src; '103 file, 1.345 ca' với đầu ra của pnpm gate; '29 phép, 29 đỏ' với lượt chạy sau khi vá; '20–30 file' trong lessons-learned với số đo ở đầu ADR-0015`
+  - `not_applicable` docs/architecture/decisions/0015-ebook-series-skeleton.md: Mục Hệ quả: sejong 25 file sai chỗ, 3 import vượt cửa, 18 import ngược hướng, 35 lỗi tên; korean-grammar-in-use 29, 24, 11, 2. Khớp từng số với tổng tính từ series-conformance.json.
+  - `fixed` docs/defects/2026-12-26-ebook-guard-passes-imports-it-cannot-read.yaml: Ba chỗ ghi số phép (10 → 9, 5 → 4, '19 đỏ, 10 xanh' → '20 đỏ, 9 xanh'). '55 @import' và '103 file, 1.345 ca' khớp với rg và với đầu ra gate.
+  - `fixed` docs/product/features/ebooks/lessons-learned.md: Dòng bài học mới ghi 'phẳng 20–30 file' cho cả bốn bộ; số đo ở đầu ADR-0015 là sejong 29, korean-grammar-in-use 30, topik 17. Sửa thành 'tới 30 file một bộ'.
+- **Phòng ngừa:**
+  - `convention`: Trong ADR-0015, số phép lọt đi kèm tên từng phép ngay trong câu, nên số và danh sách kiểm được với nhau khi đọc; số tổng không đứng một mình. (`docs/architecture/decisions/0015-ebook-series-skeleton.md`)
+  - `process`: Số của một phép đo ghi vào commit message hay tài liệu chép từ một dòng tổng do script in cho đúng tập phép đó; đo thành nhiều lượt thì chạy lại một lượt đủ (hoặc để script cộng) trước khi viết số, không cộng tay. Đối chiếu số với nguồn đo làm trước khi commit, vì message không sửa được về sau mà không viết lại lịch sử.
+- **File liên quan:** `docs/architecture/decisions/0015-ebook-series-skeleton.md`, `docs/defects/2026-12-26-ebook-guard-passes-imports-it-cannot-read.yaml`
+- **Thẻ:** `ebooks`, `verification`, `commit-message`, `counts`
+
 <a id="2026-12-26-ebook-file-size-cap-covered-one-series"></a>
 ### 2026-12-26-ebook-file-size-cap-covered-one-series — Luật cỡ file 300 dòng của ebook chỉ phủ một bộ: file của series và tập khác phình không ai chặn (kit 463 dòng, CSS 679 dòng)
 
@@ -6054,11 +6101,11 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
 - **Khu vực:** ebooks
 - **Triệu chứng:**
-  Trên cây mã thật của `packages/ebook-templates`, 10 trong 29 phép sửa cố ý vẫn để cả hai guard xanh
+  Trên cây mã thật của `packages/ebook-templates`, 9 trong 29 phép sửa cố ý vẫn để cả hai guard xanh
   (`tests/series-conformance.test.ts`, `tests/architecture-guard.test.ts`):
   - `src/volumes/registry.ts` import thường `../series/topik/kit.tsx`, `../series/topik/ui/ornaments.tsx` hoặc
     `./topik/topik-2-recipe/index.ts`: kit, phông và CSS của một bộ sẽ nạp cùng mọi cuốn sách (3 phép);
-  - `import()` với chuỗi template trong tập, trong `ui/` của bộ và trong Core, và `import.meta.glob` trong tập (5 phép);
+  - `import()` với chuỗi template trong tập, trong `ui/` của bộ và trong Core, và `import.meta.glob` trong tập (4 phép);
   - CSS của bộ `@import` CSS của bộ khác, hoặc bảng màu của một tập (2 phép).
   Ba loại này đi qua được cả trên `main`, không phải do luật của ADR-0015 sinh ra.
 - **Nguyên nhân trực tiếp:**
@@ -6084,7 +6131,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   3. Ghi vào ADR-0015 mục 4, cùng danh sách 29 phép thử.
 - **Phát hiện thế nào:**
   Lượt "thử phá" khi nối bốn luật của ADR-0015 vào guard: một script sửa đúng một chỗ, chạy hai file test của guard, ghi test nào
-  đỏ, rồi ghi lại nội dung cũ của file. 19 phép đỏ ngay, 10 phép xanh.
+  đỏ, rồi ghi lại nội dung cũ của file. 20 phép đỏ ngay, 9 phép xanh.
 - **Vì sao lọt qua các kiểm tra:**
   Phòng ngừa của mục trước (một ca thử ba dòng import, và phép so số đếm của `volume-imports` với baseline) chỉ bảo vệ các dạng
   import mà bộ tách đã biết: nó bắt được việc bộ tách đọc sót một dạng quen, không bắt được dạng bộ tách chưa từng đọc. Không có

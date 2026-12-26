@@ -1,0 +1,59 @@
+id: 2026-12-26-ebook-break-pass-tally-added-by-hand
+analysis_version: 2
+title: "Số phép thử phá guard ghi sai trong commit message và ADR-0015 (19 đỏ, 10 lọt; đúng là 20 đỏ, 9 lọt) vì cộng tay từ hai lượt chạy"
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: verification-gap
+pattern: unmeasured-assumption
+symptom: |
+  Commit `8aa6760` (message), ADR-0015 mục "Lượt thử phá" và mục sổ lỗi
+  `2026-12-26-ebook-guard-passes-imports-it-cannot-read` cùng ghi "29 phép: 19 đỏ ngay, 10 xanh; registry 3, import() tính toán
+  và import.meta.glob 5, @import 2". Danh sách phép lọt đi kèm chỉ có 9 phép, và 3 + 5 + 2 không khớp với danh sách đó.
+detection: |
+  Tự review cuối nhánh: đối chiếu từng con số trong tài liệu với kết quả script đã in trong phiên. Lượt 1: 22 phép, 19 đỏ, 3 xanh
+  (M05, M12, M22). Lượt bổ sung: 7 phép, 1 đỏ (M23), 6 xanh (M24–M29). Tổng 20 đỏ, 9 xanh: registry 3 (M05, M22, M26), import()
+  tính toán và glob 4 (M12, M27, M28, M29), @import 2 (M24, M25). Lượt sau khi vá: 29 phép, 29 đỏ.
+direct_cause: |
+  Số tổng được cộng tay từ hai lượt chạy: lấy "19 đỏ" của lượt đầu làm số đỏ của cả 29 phép (quên phép M23 đỏ ở lượt bổ sung), rồi
+  suy 29 − 19 = 10 phép xanh và chia 10 đó cho ba loại lỗ. Script chỉ in từng dòng RED/GREEN của lượt nó chạy, không in dòng tổng
+  cho cả hai lượt.
+why_chain:
+  - "Con số trong message và ADR là phép cộng tay từ hai kết quả riêng, không chép từ một dòng tổng nào."
+  - "Lượt bổ sung chỉ chạy 7 phép mới để tiết kiệm thời gian, nên không có lượt nào in kết quả của đủ 29 phép trên guard trước khi vá."
+  - "Trước khi commit không có bước đối chiếu số trong message với danh sách phép đi kèm; ba chỗ ghi (message, ADR, sổ lỗi) chép lẫn nhau nên cùng sai mà vẫn khớp nhau."
+  - "Bước 'đối chiếu con số với nguồn đo' chỉ nằm ở tự review cuối nhánh, sau khi commit đã tạo; với commit message, sửa lúc đó nghĩa là viết lại lịch sử."
+root_cause: |
+  Số tổng hợp từ nhiều lượt đo được viết bằng phép cộng tay vào nơi khó sửa (commit message) trước khi có bước đối chiếu với nguồn
+  đo; các tài liệu chép số của nhau nên sự khớp giữa chúng không phải bằng chứng.
+fix: |
+  ADR-0015 và mục sổ lỗi kia sửa thành 20 đỏ, 9 xanh (3 + 4 + 2), và ADR liệt kê tên từng phép lọt để người đọc tự đếm được.
+  Message của `8aa6760` giữ nguyên (không viết lại lịch sử nhánh); commit sửa tài liệu ghi rõ số trong message đó sai và số đúng.
+regression:
+  risk: none
+  affected: "Chỉ chữ trong tài liệu và sổ lỗi; không đổi code hay guard."
+  verified: "defect_log check --generated và node scripts/check-structure.mjs xanh sau khi sửa."
+similar:
+  query: "Đối chiếu mọi con số khác đã ghi trên nhánh với nguồn đo: số baseline trong ADR-0015 mục Hệ quả với series-conformance.json (tổng theo luật và theo bộ); '55 @import' với rg -c '^\\s*@import' packages/ebook-templates/src; '103 file, 1.345 ca' với đầu ra của pnpm gate; '29 phép, 29 đỏ' với lượt chạy sau khi vá; '20–30 file' trong lessons-learned với số đo ở đầu ADR-0015"
+  results:
+    - where: docs/architecture/decisions/0015-ebook-series-skeleton.md
+      action: not_applicable
+      note: "Mục Hệ quả: sejong 25 file sai chỗ, 3 import vượt cửa, 18 import ngược hướng, 35 lỗi tên; korean-grammar-in-use 29, 24, 11, 2. Khớp từng số với tổng tính từ series-conformance.json."
+    - where: docs/defects/2026-12-26-ebook-guard-passes-imports-it-cannot-read.yaml
+      action: fixed
+      note: "Ba chỗ ghi số phép (10 → 9, 5 → 4, '19 đỏ, 10 xanh' → '20 đỏ, 9 xanh'). '55 @import' và '103 file, 1.345 ca' khớp với rg và với đầu ra gate."
+    - where: docs/product/features/ebooks/lessons-learned.md
+      action: fixed
+      note: "Dòng bài học mới ghi 'phẳng 20–30 file' cho cả bốn bộ; số đo ở đầu ADR-0015 là sejong 29, korean-grammar-in-use 30, topik 17. Sửa thành 'tới 30 file một bộ'."
+prevention:
+  - type: convention
+    what: "Trong ADR-0015, số phép lọt đi kèm tên từng phép ngay trong câu, nên số và danh sách kiểm được với nhau khi đọc; số tổng không đứng một mình."
+    ref: docs/architecture/decisions/0015-ebook-series-skeleton.md
+  - type: process
+    what: "Số của một phép đo ghi vào commit message hay tài liệu chép từ một dòng tổng do script in cho đúng tập phép đó; đo thành nhiều lượt thì chạy lại một lượt đủ (hoặc để script cộng) trước khi viết số, không cộng tay. Đối chiếu số với nguồn đo làm trước khi commit, vì message không sửa được về sau mà không viết lại lịch sử."
+files:
+  - docs/architecture/decisions/0015-ebook-series-skeleton.md
+  - docs/defects/2026-12-26-ebook-guard-passes-imports-it-cannot-read.yaml
+tags: [ebooks, verification, commit-message, counts]
