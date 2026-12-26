@@ -87,7 +87,7 @@ export function MatchGame({ block, matched, progress, onPair, onRight, onBusyCha
     const textClassName = cn('line-clamp-2 min-w-0 break-keep', side === 'word' ? 'text-scaled-lg' : 'text-scaled-base')
     if (paired.has(id)) {
       return (
-        <div aria-hidden="true" className="flex h-full min-h-14 min-w-0 items-center justify-center rounded-2xl border border-dashed border-field-edge/40 bg-surface-raised/45 px-4 py-3 text-center md:min-h-16 text-muted-foreground">
+        <div aria-hidden="true" className="flex h-full min-h-14 min-w-0 items-center justify-center rounded-2xl border border-dashed border-field-edge/40 bg-surface-raised/45 px-4 py-3 text-center text-muted-foreground md:min-h-16">
           <span lang={face.lang} dir={face.dir} style={textStyle} className={textClassName}>
             {face.text}
           </span>
