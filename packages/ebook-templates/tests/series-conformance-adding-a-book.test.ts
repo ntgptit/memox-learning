@@ -19,7 +19,16 @@ function demoVolume(volume: string): Record<string, string> {
   }
 }
 
-/** Core, the series `demo` with two palette volumes, and the one-volume series `solo` whose kit lives in its volume. */
+function soloVolume(volume: string): Record<string, string> {
+  const dir = `src/volumes/solo/${volume}`
+  return {
+    [`${dir}/index.ts`]: `import '../../../series/solo/series.css'\nimport './styles/palette.css'\nimport { soloKit } from '../../../series/solo/kit.tsx'\nimport { manifest } from './manifest.ts'\n\nexport const volume = { ...manifest, kit: soloKit }\n`,
+    [`${dir}/manifest.ts`]: `export const manifest = { templateKey: 'solo/${volume}' }\n`,
+    [`${dir}/styles/palette.css`]: `[data-ebook-root][data-book="solo/${volume}"] { --eb-accent: #456; --solo-edge: #000; }\n`,
+  }
+}
+
+/** Core, the series `demo` with two palette volumes, and the one-volume series `solo`: one palette volume, its kit in the series. */
 const BASE_TREE: Record<string, string> = {
   'src/css.d.ts': "declare module '*.css'\n",
   'src/core/styles/primitives.css': '[data-ebook-root] { --eb-paper: #fff; }\n[data-ebook-root] .eb-page { background: var(--eb-paper); color: var(--eb-accent); }\n',
@@ -29,10 +38,9 @@ const BASE_TREE: Record<string, string> = {
   'src/volumes/registry.ts': 'export const registry = []\n',
   ...demoVolume('vol-1'),
   ...demoVolume('vol-2'),
-  'src/volumes/solo/only/index.ts': "import './styles/palette.css'\nimport { soloKit } from './kit/kit.tsx'\n\nexport const volume = { kit: soloKit }\n",
-  'src/volumes/solo/only/manifest.ts': "export const manifest = { templateKey: 'solo/only' }\n",
-  'src/volumes/solo/only/styles/palette.css': '[data-ebook-root][data-book="solo/only"] .solo-frame { display: grid; --solo-edge: #000; }\n',
-  'src/volumes/solo/only/kit/kit.tsx': 'export const soloKit = defineEbookKit({})\nexport function SoloFrame() { return <div className="solo-frame" /> }\n',
+  'src/series/solo/series.css': '[data-ebook-root][data-book^="solo/"] .solo-frame { display: grid; border-color: var(--solo-edge); }\n',
+  'src/series/solo/kit.tsx': 'export const soloKit = defineEbookKit({})\nexport function SoloFrame() { return <div className="solo-frame" /> }\n',
+  ...soloVolume('only'),
 }
 
 /** Runs the guard on BASE_TREE plus `extra` (null removes a file). */
@@ -81,15 +89,32 @@ describe('adding a book (ADR-0014), on a tree built for the test', () => {
     expect(everyFinding(result)).toEqual([])
   })
 
-  it('accepts a new one-volume series with its kit in the volume, once its prefix is declared', () => {
+  it('accepts a new series from its first volume: the kit in the series, the volume as three files, once its prefix is declared', () => {
     const fresh = {
-      'src/volumes/fresh/first/index.ts': "import './styles/palette.css'\nexport { freshKit } from './kit/kit.tsx'\n",
+      'src/series/fresh/series.css': '[data-ebook-root][data-book^="fresh/"] .fr-card { display: grid; border-color: var(--fr-edge); }\n',
+      'src/series/fresh/kit.tsx': 'export const freshKit = defineEbookKit({})\n',
+      'src/volumes/fresh/first/index.ts': "import '../../../series/fresh/series.css'\nimport './styles/palette.css'\nimport { freshKit } from '../../../series/fresh/kit.tsx'\nimport { manifest } from './manifest.ts'\n\nexport const volume = { ...manifest, kit: freshKit }\n",
       'src/volumes/fresh/first/manifest.ts': "export const manifest = { templateKey: 'fresh/first' }\n",
-      'src/volumes/fresh/first/styles/palette.css': '[data-ebook-root][data-book="fresh/first"] .fr-card { display: grid; }\n',
-      'src/volumes/fresh/first/kit/kit.tsx': 'export const freshKit = defineEbookKit({})\n',
+      'src/volumes/fresh/first/styles/palette.css': '[data-ebook-root][data-book="fresh/first"] { --eb-accent: #123; --fr-edge: #000; }\n',
     }
     expect(everyFinding(scanTree(fresh, { ...FIXTURE_PREFIXES, fresh: 'fr-' }))).toEqual([])
     expect(scanTree(fresh).problems).toEqual(['series-conformance.json: series "fresh" has no classPrefix'])
+  })
+
+  it('holds the only volume of a series to the volume rules: no series waits for a second volume to move its kit', () => {
+    const kitInTheOnlyVolume = scanTree(
+      {
+        'src/volumes/fresh/first/index.ts': "import '@fontsource/hi-melody/400.css'\nimport './styles/palette.css'\nexport { freshKit } from './kit/kit.tsx'\n",
+        'src/volumes/fresh/first/manifest.ts': "export const manifest = { templateKey: 'fresh/first' }\n",
+        'src/volumes/fresh/first/styles/palette.css': '[data-ebook-root][data-book="fresh/first"] .fr-card { display: grid; --fr-unread: #000; }\n',
+        'src/volumes/fresh/first/kit/kit.tsx': 'export const freshKit = defineEbookKit({})\n',
+      },
+      { ...FIXTURE_PREFIXES, fresh: 'fr-' },
+    ).violations
+    expect(kitInTheOnlyVolume['volume-files']).toEqual([expect.stringContaining('src/volumes/fresh/first/kit/kit.tsx')])
+    expect(kitInTheOnlyVolume['volume-css-tokens-only']).toEqual([expect.stringContaining('sets display')])
+    expect(kitInTheOnlyVolume['volume-imports']).toEqual([expect.stringContaining('@fontsource/hi-melody/400.css'), expect.stringContaining('calls defineEbookKit')])
+    expect(kitInTheOnlyVolume['volume-token-table']).toEqual([expect.stringContaining('sets --fr-unread'), expect.stringContaining('lacks --eb-accent')])
   })
 
   it.each<[string, Record<string, string>, string]>([
@@ -101,7 +126,7 @@ describe('adding a book (ADR-0014), on a tree built for the test', () => {
     ['a kit the new volume builds itself', { ...demoVolume('vol-3'), 'src/volumes/demo/vol-3/index.ts': "import { demoSeriesKit } from '../../../series/demo/kit.tsx'\n\nexport const kit = extendEbookKit(demoSeriesKit, {})\n" }, 'volume-imports'],
     ['a component the new volume defines through a helper the series re-exports', { 'src/series/demo/h.ts': "export { createElement as h } from 'react'\n", ...demoVolume('vol-3'), 'src/volumes/demo/vol-3/index.ts': "import { h } from '../../../series/demo/h.ts'\n\nexport const Tips = (props: { label: string }) => h('div', { className: 'demo-tips' }, props.label)\n" }, 'volume-imports'],
     ['a Core component the new volume wires into its kit itself', { 'src/core/blocks/tips.tsx': 'export function Tips() { return null }\n', ...demoVolume('vol-3'), 'src/volumes/demo/vol-3/index.ts': "import { Tips } from '../../../core/blocks/tips.tsx'\nimport { demoSeriesKit } from '../../../series/demo/kit.tsx'\n\nexport const volume = { kit: { ...demoSeriesKit, Tips } }\n" }, 'volume-imports'],
-    ['the kit of another series', { ...demoVolume('vol-3'), 'src/volumes/demo/vol-3/index.ts': "export { soloKit } from '../../solo/only/kit/kit.tsx'\n" }, 'volume-imports'],
+    ['the kit of another series', { ...demoVolume('vol-3'), 'src/volumes/demo/vol-3/index.ts': "export { soloKit } from '../../../series/solo/kit.tsx'\n" }, 'volume-imports'],
     ['a token of the new volume that nothing reads', { ...demoVolume('vol-3'), 'src/volumes/demo/vol-3/styles/palette.css': '[data-ebook-root][data-book="demo/vol-3"] { --eb-accent: #000; --demo-band: #eee; --v3-note-paper: #fcfcc9; }\n' }, 'volume-token-table'],
     ['a new volume without a token the series needs', { ...demoVolume('vol-3'), 'src/volumes/demo/vol-3/styles/palette.css': '[data-ebook-root][data-book="demo/vol-3"] { --eb-accent: #000; }\n' }, 'volume-token-table'],
     ['a class of the series without its prefix', { 'src/series/demo/tips.css': '[data-ebook-root][data-book^="demo/"] .v3-tips { display: grid; }\n' }, 'naming-prefix'],
@@ -184,24 +209,7 @@ describe('adding a book (ADR-0014), on a tree built for the test', () => {
     })
   })
 
-  it('turns the volume rules on the day a one-volume series gets its second volume', () => {
-    const second = {
-      'src/volumes/solo/second/index.ts': "import './styles/palette.css'\n",
-      'src/volumes/solo/second/manifest.ts': "export const manifest = { templateKey: 'solo/second' }\n",
-      'src/volumes/solo/second/styles/palette.css': '[data-ebook-root][data-book="solo/second"] { --eb-accent: #123; --solo-edge: #000; }\n',
-    }
-    const kitLeftInTheFirstVolume = scanTree(second)
-    expect(kitLeftInTheFirstVolume.violations['volume-files']).toEqual([expect.stringContaining('src/volumes/solo/only/kit/kit.tsx')])
-    expect(kitLeftInTheFirstVolume.violations['volume-css-tokens-only']).not.toEqual([])
-
-    const kitMovedToTheSeries = scanTree({
-      ...second,
-      'src/series/solo/kit.tsx': 'export const soloKit = defineEbookKit({})\nexport function SoloFrame() { return <div className="solo-frame" /> }\n',
-      'src/series/solo/series.css': '[data-ebook-root][data-book^="solo/"] .solo-frame { display: grid; border-color: var(--solo-edge); }\n',
-      'src/volumes/solo/only/kit/kit.tsx': null,
-      'src/volumes/solo/only/index.ts': "import '../../../series/solo/series.css'\nimport './styles/palette.css'\nimport { soloKit } from '../../../series/solo/kit.tsx'\n\nexport const volume = { kit: soloKit }\n",
-      'src/volumes/solo/only/styles/palette.css': '[data-ebook-root][data-book="solo/only"] { --eb-accent: #456; --solo-edge: #000; }\n',
-    })
-    expect(everyFinding(kitMovedToTheSeries)).toEqual([])
+  it('adds the second volume of a one-volume series as three files, since the first one already keeps its kit in the series', () => {
+    expect(everyFinding(scanTree(soloVolume('second')))).toEqual([])
   })
 })

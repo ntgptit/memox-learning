@@ -26,7 +26,7 @@ export function checkVolumeFile(rel: string): string[] {
   if (loose) return [`${rel}: src/volumes/${loose[1]!}/ holds volume folders only; what its volumes share lives in src/series/${loose[1]!}/`]
   const ref = volumeRef(rel)
   if (ref === null || VOLUME_FILES.includes(ref.inner)) return []
-  return [`${rel}: a volume of a multi-volume series holds only ${VOLUME_FILES.join(', ')}; move this into src/series/${ref.series}/`]
+  return [`${rel}: a volume holds only ${VOLUME_FILES.join(', ')}, from the first volume of a series on; move this into src/series/${ref.series}/`]
 }
 
 export function checkVolumeCssTokensOnly(rel: string, css: string): string[] {
@@ -67,7 +67,7 @@ export function checkVolumeImports(rel: string, source: string): string[] {
     violations.push(`${rel}: takes a value from Core ("${match[2]!}"); a volume takes its kit from src/series/${ref.series}/, and from Core only types and the constants of ${CORE_SCHEMA_DIR}`)
   }
   for (const match of source.matchAll(/\b(defineEbookKit|extendEbookKit)\s*\(/g)) {
-    violations.push(`${rel}: calls ${match[1]}; the kit of a multi-volume series is built in src/series/${ref.series}/`)
+    violations.push(`${rel}: calls ${match[1]}; the kit of a series is built in src/series/${ref.series}/`)
   }
   const withoutComments = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
   const defined = [...new Set((withoutComments.match(DEFINITION_RE) ?? []).map((found) => found.replace(/[\s({].*$/s, '')))]

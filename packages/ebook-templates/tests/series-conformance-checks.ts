@@ -42,7 +42,6 @@ function readSources(pkgRoot: string): SourceFile[] {
 export interface SeriesConformanceScan {
   /** Every series under src/volumes, with its volumes. */
   readonly series: ReadonlyMap<string, readonly string[]>
-  readonly multiVolumeSeries: readonly string[]
   readonly violations: SeriesViolations
   /** Line count of every code and style file under src/series and src/volumes. */
   readonly sizes: Readonly<Record<string, number>>
@@ -64,7 +63,6 @@ export function collectSeriesConformance(pkgRoot: string, classPrefix: Readonly<
   }
   const seriesDirs = new Set(files.map((file) => /^src\/series\/([^/]+)\//.exec(file.rel)?.[1]).filter((name) => name !== undefined))
   const seriesKeys = [...new Set([...series.keys(), ...seriesDirs])].sort()
-  const multiVolumeSeries = [...series].filter(([, volumes]) => volumes.length > 1).map(([name]) => name)
 
   const violations = Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, [] as string[]])) as SeriesViolations
   const isCss = (file: SourceFile) => file.rel.endsWith('.css')
@@ -89,8 +87,6 @@ export function collectSeriesConformance(pkgRoot: string, classPrefix: Readonly<
     if (prefix !== undefined) {
       for (const file of [...seriesFiles, ...volumeFiles].filter(isCss)) violations['naming-prefix'].push(...checkNamingPrefix(file.rel, file.text, prefix))
     }
-    if (!multiVolumeSeries.includes(name)) continue
-
     for (const file of volumeFiles) {
       violations['volume-files'].push(...checkVolumeFile(file.rel))
       if (isCss(file)) violations['volume-css-tokens-only'].push(...checkVolumeCssTokensOnly(file.rel, file.text))
@@ -108,7 +104,6 @@ export function collectSeriesConformance(pkgRoot: string, classPrefix: Readonly<
 
   return {
     series,
-    multiVolumeSeries,
     violations,
     sizes: Object.fromEntries(files.filter((file) => BOOK_FILE_RE.test(file.rel)).map((file) => [file.rel, lineCount(file.text)])),
     layout: checkSourceLayout(files.map((file) => file.rel), series),

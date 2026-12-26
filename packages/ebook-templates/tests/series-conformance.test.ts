@@ -63,11 +63,10 @@ function emptyViolations(): SeriesViolations {
   return Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, [] as string[]])) as SeriesViolations
 }
 
-/** ADR-0014: in a series with two volumes or more, a volume is a table of tokens and every drawing lives in the series. */
+/** ADR-0014: a volume is a table of tokens and every drawing lives in its series, from the first volume of the series on. */
 describe('series conformance (ADR-0014)', () => {
   it('finds the series of this package', () => {
-    expect([...scan.series.keys()].sort()).toEqual(expect.arrayContaining(['korean-general', 'korean-grammar-in-use', 'topik']))
-    expect(scan.multiVolumeSeries).toEqual(expect.arrayContaining(['korean-general', 'korean-grammar-in-use']))
+    expect([...scan.series.keys()].sort()).toEqual(expect.arrayContaining(['korean-general', 'korean-grammar-in-use', 'sejong', 'topik']))
     expect(scan.layout).toEqual([])
   })
 
