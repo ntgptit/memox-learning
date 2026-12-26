@@ -1,0 +1,56 @@
+id: 2026-12-26-ebook-skill-agents-copy-missed-rule-14-step
+analysis_version: 2
+title: Hai bản skill ebook-production lệch nhau, bản .agents thiếu bước Luật 14 (mark-explanations)
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [ebooks, tooling]
+class: other
+pattern: partial-rollout
+symptom: |
+  .agents/skills/ebook-production/SKILL.md không có bước chạy mark-explanations.mjs trong Cổng 5A của Nhánh B, còn .claude/skills/ebook-production/SKILL.md thì có. Agent đọc bản .agents khi số hoá sách in lời giảng bằng thứ tiếng khác ngôn ngữ học sẽ bỏ qua Luật 14.
+detection: |
+  diff .claude/skills/ebook-production/SKILL.md .agents/skills/ebook-production/SKILL.md in "51d50": một dòng, chỉ có ở bản .claude. git log của từng file: commit 9e5af00 (2026-12-24) có ở bản .claude, không có ở bản .agents.
+direct_cause: |
+  Commit 9e5af00 thêm bước Luật 14 vào .claude/skills/ebook-production/SKILL.md mà không sửa .agents/skills/ebook-production/SKILL.md.
+why_chain:
+  - Bản .agents thiếu bước vì commit 9e5af00 chỉ sửa bản .claude.
+  - Chỉ một bản được sửa vì skill này được giữ thành hai bản đầy đủ mà bản .claude không ghi là còn bản thứ hai, và docs/product/features/ebooks/README.md:32 gọi bản .agents là "con trỏ đa nền tảng". Hai skill còn lại ở .agents/skills (ui, tactile-clay-svg) là file con trỏ thật, dẫn về bản .claude, nên không có nội dung để lệch.
+  - Lệch mà vẫn vào main vì không máy kiểm nào so hai bản. V5 của scripts/check-ui.mjs chỉ so tên thư mục với ALLOWED_SKILLS, V6 chỉ kiểm tham chiếu có tồn tại, và diff chỉ đụng .claude/ hay docs/ chỉ chạy check-structure.
+root_cause: |
+  Một skill giữ hai bản đầy đủ mà không có kiểm tra nào buộc hai bản giống nhau, nên sửa một bản thì bản kia cũ đi mà không ai thấy.
+fix: |
+  Chép bản .claude sang bản .agents (thêm đúng một dòng của bước Luật 14). Hai file giống hệt nhau, cùng sha256.
+reported: |
+  Hai bản lẽ ra cùng nội dung nhưng đang lệch một dòng: bản `.claude` có bước sau trong mục "Nhánh B — Số hóa Chương theo Wave & Review Đối kháng", bản `.agents` không có
+escape: |
+  Commit 9e5af00 là commit tài liệu. Loại diff .claude/ và docs/ chỉ chạy check-structure, và không bước nào của lint hay gate đọc nội dung hai bản skill để so.
+regression:
+  risk: none
+  affected: Chỉ văn bản của bản .agents của skill. Không code hay test nào đọc nội dung file này; check-ui chỉ đọc tên thư mục skill và tham chiếu trong file luật.
+  verified: diff và cmp hai file thoát 0; node scripts/check-structure.mjs OK; pnpm --filter @memox/web run lint thoát 0 (check-ui OK).
+similar:
+  query: for s in ebook-production tactile-clay-svg ui; do diff -rq .claude/skills/$s .agents/skills/$s; done; rg --files --hidden --no-ignore-dot .cursor .gemini; rg -n --hidden 'mark-explanations' .claude .agents docs tools/ebook-pipeline/README.md
+  results:
+    - where: .agents/skills/ui/SKILL.md
+      action: not_applicable
+      note: File con trỏ theo thiết kế (tiêu đề "con trỏ cho mọi agent", dẫn về .claude/skills/ui/SKILL.md), không phải bản sao, nên khác bản .claude là đúng.
+    - where: .agents/skills/tactile-clay-svg/SKILL.md
+      action: not_applicable
+      note: File con trỏ theo thiết kế, giống ui.
+    - where: .cursor/skills và .gemini/skills
+      action: not_applicable
+      note: Chỉ có .gitignore, không có bản sao skill nào.
+    - where: tools/ebook-pipeline/README.md, docs/product/features/ebooks/digitization-rules.md, docs/architecture/decisions/0013-ebook-explanation-marks.md
+      action: not_applicable
+      note: Commit 9e5af00 đã ghi Luật 14 và lệnh mark-explanations ở cả ba nơi; chỉ bản .agents của skill bị sót.
+prevention:
+  - type: process
+    what: Sửa .claude/skills/ebook-production/SKILL.md thì chép sang .agents/skills/ebook-production/SKILL.md trong cùng commit rồi chạy diff hai file; lệnh phải không in gì.
+    ref: .agents/skills/ebook-production/SKILL.md
+files:
+  - .agents/skills/ebook-production/SKILL.md
+  - .claude/skills/ebook-production/SKILL.md
+refs: ["commit 9e5af00"]
+tags: [skill, ebook, mirror, agents]
