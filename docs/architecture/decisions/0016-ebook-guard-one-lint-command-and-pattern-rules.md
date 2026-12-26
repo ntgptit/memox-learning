@@ -53,7 +53,7 @@ Mười hai phép kiểm của ADR-0011 và bốn luật mới của ADR này th
 | `strategy-flags` | không cờ rẽ nhánh trên Strategy (AST) | tuyệt đối |
 | `book-reads-children` | sách không đọc props của phần tử con Core đưa cho (AST) | tuyệt đối |
 | `dark-on-light-paper` | selector `.dark` chừa nền giấy sáng; lớp nền sáng đọc từ `apps/web/src/index.css` | tuyệt đối |
-| `imports-followable` | import nào máy cũng đọc được (ADR-0015) | tuyệt đối |
+| `imports-followable` | import nào máy cũng đọc được (ADR-0015); import tương đối gọi tên file kèm đuôi, không gọi thư mục (mục 5) | tuyệt đối |
 | `core-names-book` | Core không nhắc tên riêng của sách, **kể cả tên bộ đứng một mình** (mục 3) | 48 |
 | `css-specificity-tie` | CSS của sách không ngang độ ưu tiên với luật của Core | 125 |
 | `css-dom-coupling` | CSS của sách không bám cấu trúc thẻ con của Core | 5 |
@@ -88,8 +88,8 @@ Thứ tự của chuỗi chấm (`context → thiếu media → không chấm �
 
 Theo sổ lỗi `2026-12-26-ebook-series-guard-bypassable-when-adding-book`, guard mới chỉ coi là xong sau một lượt cố lách trên cây mã thật. Mỗi phép sửa một chỗ, chạy máy kiểm, rồi ghi lại nguyên văn file đã lưu; `git status` trước và sau lượt giống nhau.
 
-- **Pattern** (typecheck, oxlint, lệnh guard, ba file test của guard): 13 phép ban đầu cộng 10 biến thể của năm lỗ (tập gọi `extendEbookKit`, tập đặt kit qua biến cục bộ, kit là bản sao bằng spread, ép kiểu qua `unknown`, CSS của Core chọn theo tên bộ, Core dùng một behaviour không mang chữ `Strategy`, Core `import()` một strategy, Core lấy strategy qua cửa của package, block của Core tự chấm, bộ sao chép kết quả chấm rồi đổi sai thành đúng). Dòng tổng của script: **23 phép, bắt 23, lọt 0; lint (oxlint hoặc guard) bắt 20**. Trước ADR này, cùng 13 phép ban đầu: bắt 8, lọt 5.
-- **Cấu trúc** (34 phép của ADR-0014 và ADR-0015, chạy qua lệnh guard thay cho hai file test cũ): dòng tổng của script: **34 phép, đỏ 34, xanh 0**.
+- **Pattern** (typecheck, oxlint, lệnh guard, ba file test của guard): 13 phép ban đầu cộng 10 biến thể của năm lỗ (tập gọi `extendEbookKit`, tập đặt kit qua biến cục bộ, kit là bản sao bằng spread, ép kiểu qua `unknown`, CSS của Core chọn theo tên bộ, Core dùng một behaviour không mang chữ `Strategy`, Core `import()` một strategy, Core lấy strategy qua cửa của package, block của Core tự chấm, bộ sao chép kết quả chấm rồi đổi sai thành đúng) và 2 biến thể "cùng thứ đó, viết khác đi" (cửa của package viết dạng thư mục, khoá viết `['status']`). Dòng tổng của script: **25 phép, bắt 25, lọt 0; lint (oxlint hoặc guard) bắt 22**. Trước ADR này, cùng 13 phép ban đầu: bắt 8, lọt 5.
+- **Cấu trúc** (34 phép của ADR-0014 và ADR-0015, chạy qua lệnh guard thay cho hai file test cũ, cộng 6 phép import dạng thư mục): dòng tổng của script: **40 phép, đỏ 40, xanh 0**.
 
 Ba phép pattern không do lint bắt, và lý do:
 
@@ -97,12 +97,14 @@ Ba phép pattern không do lint bắt, và lý do:
 - Kit là bản sao bằng spread của một kit đã dựng (`{ ...defineEbookKit({ … }) }`): kiểu vẫn hợp lệ vì spread mang theo dấu, nên chỉ test chạy thật bắt (`isBuiltEbookKit`).
 - Đổi thứ tự hai khâu của chuỗi chấm: là hành vi, `grading-guard-chain.test.ts` bắt.
 
+**Cùng đích, viết khác đi.** Lượt tự review cuối của đợt thấy luật chỉ đọc một cách viết của thứ nó canh (sổ lỗi `2026-12-26-ebook-guard-read-one-spelling-of-an-import`). Import gọi tên thư mục (`'../../sejong'`, bundler tự tìm `index.ts`) đi qua `layer-imports` cả trên `main`: Core import thẳng một tập, bộ này import bộ khác, và guard xanh. Hai luật mới của ADR này có cùng kiểu hở: cửa của package viết `'../renderer'`, khoá viết `['status']` hay getter. Sửa bằng một luật chung thay vì vá từng luật: `imports-followable` từ chối mọi import tương đối không gọi tên file kèm đuôi (cây mã có 0 vi phạm trên 1.082 import tương đối), nên các luật ranh giới chỉ còn phải hiểu một cách viết; thêm vào đó `layer-imports` nhận ra bộ và tập cả khi đường dẫn dừng ở thư mục, `core-strategy-from-kit` so thư mục mà đích gọi tên, `grade-only-in-grading` đọc khoá ở mọi dạng viết. Sáu phép cấu trúc và hai phép pattern cuối của hai lượt trên là nhóm này; trước khi sửa, hai trong sáu phép cấu trúc xanh.
+
 ### 6. Điều các luật này không giữ
 
 Năm luật đọc cú pháp, không đọc kiểu. Chúng chặn các đường đã đo, không chứng minh được rằng không còn đường nào:
 
 - `kit-built-by-builder` không thấy `as never`, `as any` hay ép tới một kiểu không gọi tên `EbookTemplateKit` (`as typeof otherKit`). Lưới cuối là test chạy thật, và nó chỉ phủ kit **tới được một tập đã đăng ký** hoặc là kit đọc mặc định.
-- `grade-only-in-grading` không thấy trạng thái tính qua một hàm rồi gán vào bản sao của kết quả (`{ ...result, status: flip(result.status) }`). Nó thấy mọi object mang đủ `itemId` và `status`, là hình mà kiểu kết quả chấm buộc phải có.
+- `grade-only-in-grading` không thấy trạng thái tính qua một hàm rồi gán vào bản sao của kết quả (`{ ...result, status: flip(result.status) }`), và không thấy khoá tính lúc chạy (`{ itemId, [key]: value }`). Nó thấy mọi object mang đủ `itemId` và `status`, là hình mà kiểu kết quả chấm buộc phải có.
 - `core-strategy-from-kit` chỉ nhìn Core. Bộ sách import strategy cụ thể của Core để lắp kit là đúng chỗ; việc đó ở đâu trong bộ do `series-layers` và `series-names` của ADR-0015 giữ.
 - Hook file luật chỉ chạy trong phiên Claude Code nạp `.claude/settings.json` (giới hạn đã ghi ở ADR-0014).
 

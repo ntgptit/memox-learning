@@ -43,8 +43,9 @@ fix: |
   `kit-built-by-builder` cấm ép kiểu thành kit, và `isBuiltEbookKit` cho test đòi kit của mọi tập đã đăng ký là kit do builder dựng.
   Abstract Factory: `volume-kit-from-door`. Strategy: `core-names-book` bắt cả tên bộ đứng một mình, `core-strategy-from-kit` chỉ cho
   Core import kiểu từ `core/strategies/`. Chuỗi chấm: `grade-only-in-grading`.
-  Lượt thử phá sau khi sửa: 23 phép pattern (13 phép ban đầu và 10 biến thể), bắt 23, lọt 0, trong đó lint bắt 20; 34 phép cấu
-  trúc của hai ADR trước, đỏ 34.
+  Lượt thử phá trên code cuối của đợt, dòng tổng của hai script: 25 phép pattern (13 phép ban đầu và 12 biến thể), bắt 25, lọt 0,
+  trong đó lint bắt 22; 40 phép cấu trúc, đỏ 40. Hai biến thể pattern và sáu phép cấu trúc cuối thêm vào ở lượt tự review (mục
+  `2026-12-26-ebook-guard-read-one-spelling-of-an-import`).
 escape: |
   Typecheck: kit là kiểu cấu trúc ba trường nên object viết tay hợp lệ. Lint và guard: chỉ có luật về import và vị trí file. Test:
   test chạy thật trên mọi tập đã đăng ký chỉ kiểm khoá gốc của kit và sáu strategy bắt buộc, không kiểm kit do ai dựng. Review: các
@@ -55,7 +56,7 @@ regression:
   verified: "tsc --noEmit của package xanh mà không phải sửa kit, tập hay test nào; lint; 105 file test, 1396 ca của package; test mới khẳng định kit không có symbol riêng lúc chạy."
   ref: packages/ebook-templates/tests/architecture-guard-patterns.test.ts
 similar:
-  query: "Lượt thử phá pattern trên cây mã thật: 23 phép sửa cố ý, mỗi phép chạy tsc --noEmit, oxlint, lệnh guard và ba file test của guard. Thêm: rg 'EbookTemplateKit|defineEbookKit|extendEbookKit' apps/web/src; rg -U object mang itemId và status trong apps/web/src/features/ebooks; lệnh guard trên cây mã thật với năm luật mới."
+  query: "Lượt thử phá pattern trên cây mã thật: 25 phép sửa cố ý, mỗi phép chạy tsc --noEmit, oxlint, lệnh guard và ba file test của guard. Thêm: rg 'EbookTemplateKit|defineEbookKit|extendEbookKit' apps/web/src; rg -U object mang itemId và status trong apps/web/src/features/ebooks; lệnh guard trên cây mã thật với năm luật mới."
   results:
     - where: packages/ebook-templates/src/volumes/korean-grammar-in-use (beginner, intermediate, advanced)
       action: follow_up

@@ -102,6 +102,16 @@ describe('Strategy: Core reaches a strategy through the kit', () => {
     expect(check("import { helper } from './index.ts'", 'src/core/blocks/b.tsx')).toEqual([])
   })
 
+  it('core-strategy-from-kit: a folder named without its index file is the same import', () => {
+    expect(check("import { lockOnCheckBehavior } from '../renderer'")).toHaveLength(1)
+    expect(check("import { lockOnCheckBehavior } from '../renderer/'")).toHaveLength(1)
+    expect(check("import { lockOnCheckBehavior } from '../renderer/index'")).toHaveLength(1)
+    expect(check("export * from '.'", 'src/core/renderer/ebook-chapter-renderer.tsx')).toHaveLength(1)
+    expect(check("import { screenChartStrategy } from '../strategies'")).toHaveLength(1)
+    expect(check("import { BookPage } from '../primitives'")).toEqual([])
+    expect(check("import { useKit } from '../kit'")).toEqual([])
+  })
+
   it('core-strategy-from-kit: lets types through, and leaves the kit, the strategies, the door of the package and the books alone', () => {
     expect(check("import type { ChartPayload } from '../strategies/contracts.ts'")).toEqual([])
     expect(check("import { type ChartPayload, type ChartPreparedData } from '../strategies/contracts.ts'")).toEqual([])
@@ -132,6 +142,14 @@ describe('Chain of Responsibility: only the grading chain says what an answer is
     expect(check("export const passed = { status: 'correct' as const }")).toEqual([`${UI}:1: sets status to the grade "correct"; only core/schema/grading.ts grades an answer (evaluateGradeGuardChain)`])
     expect(check("export const failed = { ...result, status: wrong ? 'incorrect' : result.status }")).toHaveLength(1)
     expect(check("export const grade = (itemId: string) => ({ itemId, status: 'correct' })", 'src/core/blocks/exercise-choice.tsx')).toHaveLength(1)
+  })
+
+  it('grade-only-in-grading: a key is a key however it is written', () => {
+    expect(check("export const a = (itemId: string, value: Status) => ({ itemId, ['status']: value })")).toHaveLength(1)
+    expect(check("export const b = (id: string, value: Status) => ({ 'itemId': id, \"status\": value })")).toHaveLength(1)
+    expect(check("export const c = (itemId: string, ok: boolean) => ({ itemId, get status() { return ok ? 'correct' : 'incorrect' } })")).toHaveLength(1)
+    expect(check("export const d = { ['status']: 'incorrect' as const }")).toEqual([`${UI}:1: sets status to the grade "incorrect"; only core/schema/grading.ts grades an answer (evaluateGradeGuardChain)`])
+    expect(check('export const e = (itemId: string, key: string, value: string) => ({ itemId, [key]: value })')).toEqual([])
   })
 
   it('grade-only-in-grading: lets a status be read, shown and compared, and leaves grading.ts alone', () => {

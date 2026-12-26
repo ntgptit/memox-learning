@@ -477,7 +477,8 @@ export function extractSpecifiers(source: string): Array<{ specifier: string; dy
 
 /**
  * Imports the boundary checks cannot follow, which would let a file reach across Core, a series or a volume unseen:
- * an import() whose target is not one plain string, import.meta.glob, and in CSS an @import of anything but a file of its own folder.
+ * an import() whose target is not one plain string, import.meta.glob, a relative import that names a folder or leaves the
+ * extension out (the bundler would look for the file itself), and in CSS an @import of anything but a file of its own folder.
  */
 export function checkImportsCanBeFollowed(relPath: string, source: string): string[] {
   if (relPath.endsWith('.css')) {
@@ -490,5 +491,9 @@ export function checkImportsCanBeFollowed(relPath: string, source: string): stri
   const violations: string[] = []
   if (/(?<![.\w$])import\s*\(\s*(?!(['"])[^'"\n]*\1\s*\))/.test(code)) violations.push(`${relPath}: has an import() whose target is not one plain string; the guards follow only the imports they can read`)
   if (/\bimport\.meta\.glob\b/.test(code)) violations.push(`${relPath}: uses import.meta.glob; the guards follow only the imports they can read`)
+  for (const { specifier } of extractSpecifiers(code)) {
+    if (!specifier.startsWith('.') || /[^/]\.[A-Za-z0-9]+(?:\?[\w=&-]+)?$/.test(specifier)) continue
+    violations.push(`${relPath}: imports "${specifier}", which names no file; write the file with its extension ("./x/index.ts"), the guards follow only the imports they can read`)
+  }
   return violations
 }

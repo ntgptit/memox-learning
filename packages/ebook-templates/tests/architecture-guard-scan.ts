@@ -47,9 +47,9 @@ function layerOf(rel: string): Layer {
   if (rel.startsWith('src/core/schema/')) return { layer: 'core-schema' }
   if (rel.startsWith('src/core/')) return { layer: 'core' }
   if (rel === 'src/volumes/registry.ts') return { layer: 'registry' }
-  const series = /^src\/series\/([^/]+)\//.exec(rel)
+  const series = /^src\/series\/([^/]+)(?:\/|$)/.exec(rel)
   if (series) return { layer: 'series', key: series[1] }
-  const volume = /^src\/volumes\/([^/]+\/[^/]+)\//.exec(rel)
+  const volume = /^src\/volumes\/([^/]+\/[^/]+)(?:\/|$)/.exec(rel)
   if (volume) return { layer: 'volume', key: volume[1] }
   return { layer: 'other' }
 }

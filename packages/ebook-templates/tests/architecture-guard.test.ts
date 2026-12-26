@@ -271,4 +271,16 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     expect(css("@import './sub/page.css';\n")).toHaveLength(1)
     expect(css("@import '@fontsource/hi-melody/400.css';\n")).toHaveLength(1)
   })
+
+  it('follows every import of src/: a relative import names its file, extension and all, never a folder', () => {
+    const code = (source: string) => checkImportsCanBeFollowed('src/series/demo/ui/a.tsx', source)
+    expect(code("import { a } from './a.ts'\nimport './a.css'\nimport font from './a.woff2?url'\nimport { useMemo } from 'react'\nimport { b } from '@scope/pkg/sub'\n")).toEqual([])
+    expect(code("import { kit } from '../../other'\n")).toEqual([expect.stringContaining('imports "../../other", which names no file')])
+    expect(code("import '../../other/'\n")).toHaveLength(1)
+    expect(code("import { a } from './a'\n")).toHaveLength(1)
+    expect(code("export * from '..'\n")).toHaveLength(1)
+    expect(code("export { a } from '.'\n")).toHaveLength(1)
+    expect(code("export const lazy = () => import('../../../volumes/demo/v1')\n")).toHaveLength(1)
+    expect(code("// import { a } from './a' is named in a comment only\nexport const a = 1\n")).toEqual([])
+  })
 })

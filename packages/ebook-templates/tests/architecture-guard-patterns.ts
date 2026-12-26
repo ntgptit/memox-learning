@@ -11,6 +11,7 @@ import { type TsApi, type TsNode, loadTs } from './architecture-guard-checks.ts'
  */
 const BUILDER = 'src/core/kit/builder.ts'
 export const GRADING_FILE = 'src/core/schema/grading.ts'
+const STRATEGIES = 'src/core/strategies'
 /** The door of the package (`@memox/ebook-templates/renderer`): it hands the strategies of Core to the app, so Core does not take them back from it. */
 const PACKAGE_DOOR = 'src/core/renderer/index.ts'
 const KIT_TYPE = /\b(EbookTemplateKit|EbookVolumeDefinition)\b/
@@ -53,6 +54,19 @@ function parse(repoRoot: string, rel: string, source: string): Parsed {
   const parsed: Parsed = { ts, sf, K: ts.SyntaxKind, lineOf: (node) => (sf.getLineAndCharacterOfPosition?.(node.getStart(sf)).line ?? 0) + 1, walk }
   lastParsed = { rel, source, parsed }
   return parsed
+}
+
+/** The folder a specifier names when it names an index: `./x`, `./x/`, `./x/index` and `./x/index.ts` are one module. */
+function folderOf(rel: string, specifier: string): string {
+  return posix.normalize(posix.join(posix.dirname(rel), specifier)).replace(/\/$/, '').replace(/\/index(?:\.tsx?)?$/, '')
+}
+
+/** The key of a property however it is written: `status`, `'status'`, `['status']`, `get status()`. */
+function keyOf(K: Record<string, number>, property: TsNode): string | undefined {
+  const name = at(property, 'name')
+  if (name?.kind !== K.ComputedPropertyName) return textOf(name)
+  const expression = at(name, 'expression')
+  return expression?.kind === K.StringLiteral || expression?.kind === K.NoSubstitutionTemplateLiteral ? textOf(expression) : undefined
 }
 
 /** `import type …`. */
@@ -118,12 +132,13 @@ export function checkVolumeKit(repoRoot: string, rel: string, source: string): s
 /** Strategy: outside core/kit and core/strategies, Core imports no value from core/strategies, nor from the door that re-exports them; it asks the kit. */
 export function checkCoreStrategySource(repoRoot: string, rel: string, source: string): string[] {
   if (!rel.startsWith('src/core/') || rel.startsWith('src/core/kit/') || rel.startsWith('src/core/strategies/') || rel === PACKAGE_DOOR) return []
-  if (!/strategies\/|index\.ts/.test(source)) return []
+  if (!/strategies|renderer|index|['"]\.{1,2}\/?['"]/.test(source)) return []
   const { sf, K, lineOf, walk } = parse(repoRoot, rel, source)
+  const door = folderOf(PACKAGE_DOOR, './index.ts')
   const intoStrategies = (specifier: string | undefined): specifier is string => {
     if (specifier === undefined || !specifier.startsWith('.')) return false
-    const target = posix.normalize(posix.join(posix.dirname(rel), specifier))
-    return target.startsWith('src/core/strategies/') || target === PACKAGE_DOOR
+    const target = folderOf(rel, specifier)
+    return target === STRATEGIES || target.startsWith(`${STRATEGIES}/`) || target === door
   }
   const found: string[] = []
   const report = (node: TsNode, names: readonly string[], specifier: string) => {
@@ -192,14 +207,12 @@ export function checkGradeMinting(repoRoot: string, rel: string, source: string,
   const results = new Set<TsNode>()
   walk((node) => {
     if (node.kind === K.ObjectLiteralExpression) {
-      const names = listAt(node, 'properties')
-        .filter((property) => property.kind === K.PropertyAssignment || property.kind === K.ShorthandPropertyAssignment)
-        .map((property) => textOf(at(property, 'name')))
+      const names = listAt(node, 'properties').map((property) => keyOf(K, property))
       if (!names.includes('itemId') || !names.includes('status')) return
       results.add(node)
       found.push(`${rel}:${String(lineOf(node))}: builds a grade result ({ itemId, status }); ${ONLY_GRADING}`)
     }
-    if (node.kind !== K.PropertyAssignment || textOf(at(node, 'name')) !== 'status' || (node.parent !== undefined && results.has(node.parent))) return
+    if (node.kind !== K.PropertyAssignment || keyOf(K, node) !== 'status' || (node.parent !== undefined && results.has(node.parent))) return
     const word = givenGrade(at(node, 'initializer'))
     if (word !== undefined) found.push(`${rel}:${String(lineOf(node))}: sets status to the grade "${word}"; ${ONLY_GRADING}`)
   })
