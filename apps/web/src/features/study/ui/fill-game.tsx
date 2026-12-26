@@ -115,7 +115,7 @@ export function FillGame({ card, deckName, position, label, check, wrongParts, o
         </p>
         <p className="text-muted-foreground type-meta">
           {t('study.fill.expected')}{' '}
-          <span lang={card.front.lang} className="break-keep text-foreground type-item">
+          <span lang={card.front.lang} style={wordStyle} className="break-keep text-foreground type-card-meaning">
             {card.front.text}
           </span>
         </p>
@@ -192,7 +192,7 @@ export function FillGame({ card, deckName, position, label, check, wrongParts, o
       <GameCard size="game" deckName={deckName} onSpeak={wordShown ? onSpeak : undefined} onEdit={onEdit}>
         <GameCardMeaning face={card.back} divided={false} />
         {phase.kind === 'revealed' ? (
-          <div className="mt-5 border-t border-dashed border-object-line pt-4">
+          <div className="mt-2 mb-auto border-t border-dashed border-object-line pt-3 md:mt-5 md:pt-4">
             <p lang={card.front.lang} dir={card.front.dir} style={wordStyle} className="break-keep text-object-foreground type-card-meaning">
               {card.front.text}
             </p>
@@ -261,18 +261,20 @@ export function FillGame({ card, deckName, position, label, check, wrongParts, o
           </p>
         </form>
       ) : (
-        <ActionGroup className="max-w-155 justify-center">
-          {forgetButton}
-          {phase.kind === 'wrong' ? (
-            <Button variant="outline" onClick={() => onResolve('typed_wrong_then_i_was_right')}>
-              {t('study.fill.iWasRight')}
+        <div className="flex w-full max-w-155 flex-col items-center gap-1.5">
+          <ActionGroup className="justify-center">
+            {phase.kind === 'wrong' ? (
+              <Button variant="outline" onClick={() => onResolve('typed_wrong_then_i_was_right')}>
+                {t('study.fill.iWasRight')}
+              </Button>
+            ) : null}
+            <Button onClick={retry}>
+              {t('study.fill.retry')}
+              <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
             </Button>
-          ) : null}
-          <Button onClick={retry}>
-            {t('study.fill.retry')}
-            <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
-          </Button>
-        </ActionGroup>
+          </ActionGroup>
+          {forgetButton}
+        </div>
       )}
     </>
   )

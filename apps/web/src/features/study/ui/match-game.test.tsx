@@ -51,4 +51,13 @@ describe('MatchGame, the feel of an answer (answer-feedback)', () => {
     )
     assertScreenContracts(container)
   })
+
+  it('keeps a paired tile the same height as an open one, so the board does not jump', () => {
+    renderWithIntl(<MatchGame block={BLOCK} matched={new Set(['c1'])} progress={() => ''} onPair={vi.fn()} onRight={vi.fn()} onBusyChange={vi.fn()} random={() => 0} />)
+    expect(screen.getByRole('group')).toHaveClass('auto-rows-fr')
+    const paired = screen.getByText('quả táo')
+    const open = screen.getByText('quả lê')
+    expect(paired.className).toBe(open.className)
+    expect(paired.parentElement).toHaveClass('min-h-14', 'px-4', 'py-3', 'md:min-h-16')
+  })
 })

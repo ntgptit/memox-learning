@@ -52,4 +52,13 @@ describe('GuessGame, the feel of an answer (answer-feedback)', () => {
     )
     assertScreenContracts(container)
   })
+
+  it('answers in the place of the forget button, so the page keeps its height', () => {
+    renderWithIntl(<GuessGame card={APPLE} deckName={null} position="1/2" options={OPTIONS} onPick={vi.fn()} onRight={vi.fn()} onBusyChange={vi.fn()} onForget={vi.fn()} />)
+    const forget = screen.getByRole('button', { name: 'Tôi quên từ này' })
+    fireEvent.click(screen.getByRole('button', { name: /quả lê/ }))
+    expect(forget).toHaveClass('invisible')
+    expect(screen.getByRole('status')).toHaveTextContent('Chưa đúng, chọn lại')
+    expect(screen.getByRole('status').parentElement).toBe(forget.parentElement)
+  })
 })

@@ -11,11 +11,12 @@ const SIZE: Readonly<Record<StudyCardSize, string>> = {
   hero: 'h-49 w-77 md:h-82.5 md:w-120 large-type:h-auto large-type:min-h-49 large-type:md:h-auto large-type:md:min-h-82.5',
   stage: 'h-72 w-96 large-type:h-auto large-type:min-h-72 large-type:w-84',
   laptop: 'h-56 w-80 large-type:h-auto large-type:min-h-56 large-type:w-76',
-  session: 'h-90 w-full md:h-100 large-type:h-auto large-type:min-h-90 large-type:md:h-auto large-type:md:min-h-100',
-  game: 'h-60 w-full md:h-100 large-type:h-auto large-type:min-h-60 large-type:md:h-auto large-type:md:min-h-100',
+  session: 'min-h-80 w-full tall:min-h-90 md:min-h-90',
+  game: 'min-h-44 w-full tall:min-h-60 md:min-h-60',
   small: 'h-44 w-65 large-type:h-auto large-type:min-h-44',
   compact: 'h-20 w-28 large-type:h-auto large-type:min-h-20',
 }
+const GROWS: ReadonlySet<StudyCardSize> = new Set(['session', 'game'])
 const RADIUS: Readonly<Record<StudyCardSize, string>> = {
   hero: 'rounded-4xl md:rounded-5xl',
   stage: 'rounded-5xl',
@@ -100,8 +101,8 @@ const WORD_FIT: Readonly<Record<StudyCardSize, FitTextRange>> = {
   hero: { phone: { max: 2.75, min: 1.75 }, desktop: { max: 7, min: 3 } },
   stage: { phone: { max: 2.75, min: 1.75 }, desktop: { max: 4.5, min: 2.25 } },
   laptop: { phone: { max: 2.5, min: 1.625 }, desktop: { max: 3.5, min: 2 } },
-  session: { phone: { max: 4, min: 2 }, desktop: { max: 7.5, min: 3.5 } },
-  game: { phone: { max: 3.25, min: 2 }, desktop: { max: 7.5, min: 3.5 } },
+  session: { phone: { max: 4, min: 2 }, desktop: { max: 6, min: 3.5 } },
+  game: { phone: { max: 2.75, min: 2 }, desktop: { max: 5.5, min: 3.5 } },
   small: { phone: { max: 2.875, min: 1.75 }, desktop: { max: 2.875, min: 1.75 } },
   compact: { phone: { max: 1.375, min: 1.125 }, desktop: { max: 1.375, min: 1.125 } },
 }
@@ -141,7 +142,7 @@ export function StudyCard({
       data-object=""
       data-size={size}
       data-reserve={stacked ? 'stack' : undefined}
-      className={cn('scheme-paper shrink-0', (size === 'session' || size === 'game') && 'w-full md:max-w-155', stacked && RESERVE[size], className)}
+      className={cn('scheme-paper shrink-0', GROWS.has(size) && 'w-full md:max-w-155', stacked && RESERVE[size], className)}
       {...props}
     >
       <div className={cn('relative flex', SIZE[size])}>
@@ -154,7 +155,8 @@ export function StudyCard({
         <div
           data-slot="study-card-face"
           className={cn(
-            'absolute inset-0 flex flex-col overflow-hidden border border-object-line border-t-object border-b-object-edge bg-object text-object-foreground shadow-object large-type:relative large-type:min-w-0 large-type:flex-1',
+            'flex flex-col overflow-hidden border border-object-line border-t-object border-b-object-edge bg-object text-object-foreground shadow-object',
+            GROWS.has(size) ? 'relative min-w-0 flex-1' : 'absolute inset-0 large-type:relative large-type:min-w-0 large-type:flex-1',
             FACE_MOTION,
             RADIUS[size],
             FACE[size],

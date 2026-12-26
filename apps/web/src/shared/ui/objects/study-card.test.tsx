@@ -129,7 +129,7 @@ describe('StudyCard', () => {
     expect(screen.getByText('Nhớ nghĩa không?')).not.toHaveClass('justify-between')
   })
 
-  it('is lower on a phone in a game that has options or a field under it (size game, 24.2d), and as tall as the session card on a desktop', () => {
+  it('is lower on a phone in a game that has options or a field under it (size game, 24.2d), and grows with long text instead of scrolling inside', () => {
     const { container } = renderWithIntl(
       <StudyCard size="game">
         <StudyCardHeader>Món ăn</StudyCardHeader>
@@ -137,7 +137,9 @@ describe('StudyCard', () => {
       </StudyCard>,
     )
     const box = container.querySelector('[data-slot="study-card"] > div')
-    expect(box).toHaveClass('h-60', 'md:h-100')
+    expect(box).toHaveClass('min-h-44', 'tall:min-h-60', 'md:min-h-60')
+    expect(container.querySelector('[data-slot="study-card-face"]')).toHaveClass('relative')
+    expect(container.querySelector('[data-slot="study-card-face"]')).not.toHaveClass('absolute')
     expect(screen.getByText('떡볶이')).toHaveClass('type-card-word-session', 'mt-6')
     expect(container.querySelector('[data-slot="study-card-header"]')).toHaveClass('h-11')
   })
