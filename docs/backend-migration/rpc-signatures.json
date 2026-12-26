@@ -1,39 +1,7 @@
 {
   "source": "/home/user/study-bloom-v1/src/shared/db/supabase/database.type.ts",
-  "count": 459,
+  "count": 461,
   "routines": {
-    "fc_notifications_register_push_device": {
-      "overloads": [
-        [
-          {
-            "name": "p_keys",
-            "optional": true
-          },
-          {
-            "name": "p_kind",
-            "optional": false
-          },
-          {
-            "name": "p_token",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_notifications_unregister_push_device": {
-      "overloads": [
-        [
-          {
-            "name": "p_kind",
-            "optional": false
-          },
-          {
-            "name": "p_token",
-            "optional": false
-          }
-        ]
-      ]
-    },
     "fc_accounts_assert_admin_role": {
       "overloads": [
         []
@@ -57,6 +25,20 @@
     "fc_accounts_assert_signed_in": {
       "overloads": [
         []
+      ]
+    },
+    "fc_accounts_attach_provider_avatar_service": {
+      "overloads": [
+        [
+          {
+            "name": "p_actor",
+            "optional": false
+          },
+          {
+            "name": "p_asset",
+            "optional": false
+          }
+        ]
       ]
     },
     "fc_accounts_check_admin": {
@@ -113,6 +95,16 @@
         ]
       ]
     },
+    "fc_accounts_delete_role": {
+      "overloads": [
+        [
+          {
+            "name": "p_code",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_accounts_delete_user": {
       "overloads": [
         [
@@ -129,6 +121,11 @@
             "optional": false
           }
         ]
+      ]
+    },
+    "fc_accounts_fill_my_profile_from_provider": {
+      "overloads": [
+        []
       ]
     },
     "fc_accounts_get_account_by_email": {
@@ -154,6 +151,16 @@
     "fc_accounts_get_my_profile": {
       "overloads": [
         []
+      ]
+    },
+    "fc_accounts_get_provider_avatar_service": {
+      "overloads": [
+        [
+          {
+            "name": "p_actor",
+            "optional": false
+          }
+        ]
       ]
     },
     "fc_accounts_get_user": {
@@ -229,6 +236,11 @@
         []
       ]
     },
+    "fc_accounts_list_my_permissions": {
+      "overloads": [
+        []
+      ]
+    },
     "fc_accounts_list_my_roles": {
       "overloads": [
         []
@@ -250,6 +262,11 @@
             "optional": false
           }
         ]
+      ]
+    },
+    "fc_accounts_list_role_permissions": {
+      "overloads": [
+        []
       ]
     },
     "fc_accounts_list_roles": {
@@ -388,6 +405,28 @@
         ]
       ]
     },
+    "fc_accounts_save_role": {
+      "overloads": [
+        [
+          {
+            "name": "p_code",
+            "optional": false
+          },
+          {
+            "name": "p_description",
+            "optional": false
+          },
+          {
+            "name": "p_name",
+            "optional": false
+          },
+          {
+            "name": "p_permissions",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_accounts_set_my_avatar": {
       "overloads": [
         [
@@ -436,6 +475,32 @@
           {
             "name": "context",
             "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_admin_get_client_logs_histogram": {
+      "overloads": [
+        [
+          {
+            "name": "p_app_version",
+            "optional": true
+          },
+          {
+            "name": "p_device",
+            "optional": true
+          },
+          {
+            "name": "p_from",
+            "optional": false
+          },
+          {
+            "name": "p_owner",
+            "optional": false
+          },
+          {
+            "name": "p_to",
+            "optional": true
           }
         ]
       ]
@@ -518,6 +583,28 @@
         ]
       ]
     },
+    "fc_admin_list_client_log_issues": {
+      "overloads": [
+        [
+          {
+            "name": "p_automated",
+            "optional": true
+          },
+          {
+            "name": "p_envs",
+            "optional": true
+          },
+          {
+            "name": "p_from",
+            "optional": false
+          },
+          {
+            "name": "p_levels",
+            "optional": true
+          }
+        ]
+      ]
+    },
     "fc_admin_list_client_logs": {
       "overloads": [
         [
@@ -556,32 +643,6 @@
         ]
       ]
     },
-    "fc_admin_get_client_logs_histogram": {
-      "overloads": [
-        [
-          {
-            "name": "p_app_version",
-            "optional": true
-          },
-          {
-            "name": "p_device",
-            "optional": true
-          },
-          {
-            "name": "p_from",
-            "optional": false
-          },
-          {
-            "name": "p_owner",
-            "optional": false
-          },
-          {
-            "name": "p_to",
-            "optional": true
-          }
-        ]
-      ]
-    },
     "fc_admin_list_settings": {
       "overloads": [
         []
@@ -597,6 +658,32 @@
         ]
       ]
     },
+    "fc_admin_set_client_log_issue_status": {
+      "overloads": [
+        [
+          {
+            "name": "p_defect_id",
+            "optional": true
+          },
+          {
+            "name": "p_fingerprint",
+            "optional": false
+          },
+          {
+            "name": "p_note",
+            "optional": true
+          },
+          {
+            "name": "p_resolved_in_version",
+            "optional": true
+          },
+          {
+            "name": "p_status",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_admin_set_setting": {
       "overloads": [
         [
@@ -606,6 +693,24 @@
           },
           {
             "name": "p_value",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_admin_set_setting_details": {
+      "overloads": [
+        [
+          {
+            "name": "p_default_value",
+            "optional": false
+          },
+          {
+            "name": "p_description",
+            "optional": false
+          },
+          {
+            "name": "p_key",
             "optional": false
           }
         ]
@@ -1311,6 +1416,20 @@
         ]
       ]
     },
+    "fc_classes_set_class_illustration": {
+      "overloads": [
+        [
+          {
+            "name": "p_class",
+            "optional": false
+          },
+          {
+            "name": "p_illustration_key",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_classes_set_class_join_code_enabled": {
       "overloads": [
         [
@@ -1565,6 +1684,36 @@
         ]
       ]
     },
+    "fc_content_list_content_sources_page": {
+      "overloads": [
+        [
+          {
+            "name": "p_license",
+            "optional": true
+          },
+          {
+            "name": "p_limit",
+            "optional": true
+          },
+          {
+            "name": "p_offset",
+            "optional": true
+          },
+          {
+            "name": "p_search",
+            "optional": true
+          },
+          {
+            "name": "p_sort",
+            "optional": true
+          },
+          {
+            "name": "p_state",
+            "optional": true
+          }
+        ]
+      ]
+    },
     "fc_content_list_content_tags": {
       "overloads": [
         [
@@ -1579,6 +1728,36 @@
         ]
       ]
     },
+    "fc_content_list_content_tags_page": {
+      "overloads": [
+        [
+          {
+            "name": "p_kind",
+            "optional": true
+          },
+          {
+            "name": "p_limit",
+            "optional": true
+          },
+          {
+            "name": "p_offset",
+            "optional": true
+          },
+          {
+            "name": "p_search",
+            "optional": true
+          },
+          {
+            "name": "p_sort",
+            "optional": true
+          },
+          {
+            "name": "p_state",
+            "optional": true
+          }
+        ]
+      ]
+    },
     "fc_content_list_curated_decks": {
       "overloads": [
         []
@@ -1587,6 +1766,32 @@
     "fc_content_list_curated_decks_editor": {
       "overloads": [
         [
+          {
+            "name": "p_status",
+            "optional": true
+          }
+        ]
+      ]
+    },
+    "fc_content_list_curated_decks_page": {
+      "overloads": [
+        [
+          {
+            "name": "p_limit",
+            "optional": true
+          },
+          {
+            "name": "p_offset",
+            "optional": true
+          },
+          {
+            "name": "p_search",
+            "optional": true
+          },
+          {
+            "name": "p_sort",
+            "optional": true
+          },
           {
             "name": "p_status",
             "optional": true
@@ -1743,6 +1948,478 @@
         ]
       ]
     },
+    "fc_ebooks_attach_audio_track_media": {
+      "overloads": [
+        [
+          {
+            "name": "p_duration_ms",
+            "optional": false
+          },
+          {
+            "name": "p_ebook_id",
+            "optional": false
+          },
+          {
+            "name": "p_media_asset_id",
+            "optional": false
+          },
+          {
+            "name": "p_track_key",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_check_answer_writable": {
+      "overloads": [
+        [
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_ebook_id",
+            "optional": false
+          },
+          {
+            "name": "p_revision_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_check_media_in_use": {
+      "overloads": [
+        [
+          {
+            "name": "p_media",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_publish_book": {
+      "overloads": [
+        [
+          {
+            "name": "p_ebook_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_publish_chapter_revision": {
+      "overloads": [
+        [
+          {
+            "name": "p_audio_tracks",
+            "optional": true
+          },
+          {
+            "name": "p_candidate_hash",
+            "optional": false
+          },
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_expected_published_revision_id",
+            "optional": false
+          },
+          {
+            "name": "p_idempotency_key",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_record_answer_event": {
+      "overloads": [
+        [
+          {
+            "name": "p_answer_json",
+            "optional": false
+          },
+          {
+            "name": "p_block_id",
+            "optional": false
+          },
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_client_event_at",
+            "optional": false
+          },
+          {
+            "name": "p_client_event_id",
+            "optional": false
+          },
+          {
+            "name": "p_deleted_at",
+            "optional": false
+          },
+          {
+            "name": "p_ebook_id",
+            "optional": false
+          },
+          {
+            "name": "p_exercise_version",
+            "optional": false
+          },
+          {
+            "name": "p_is_checked",
+            "optional": false
+          },
+          {
+            "name": "p_is_correct",
+            "optional": false
+          },
+          {
+            "name": "p_item_id",
+            "optional": false
+          },
+          {
+            "name": "p_revision_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_save_chapter_draft": {
+      "overloads": [
+        [
+          {
+            "name": "p_candidate_hash",
+            "optional": false
+          },
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_document_json",
+            "optional": false
+          },
+          {
+            "name": "p_draft_translations_json",
+            "optional": false
+          },
+          {
+            "name": "p_media_asset_ids",
+            "optional": false
+          },
+          {
+            "name": "p_min_template_version",
+            "optional": false
+          },
+          {
+            "name": "p_schema_version",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_set_translation_language": {
+      "overloads": [
+        [
+          {
+            "name": "p_ebook_id",
+            "optional": false
+          },
+          {
+            "name": "p_language_id",
+            "optional": false
+          },
+          {
+            "name": "p_position",
+            "optional": false
+          },
+          {
+            "name": "p_status",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_upsert_answer": {
+      "overloads": [
+        [
+          {
+            "name": "p_answer_json",
+            "optional": false
+          },
+          {
+            "name": "p_block_id",
+            "optional": false
+          },
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_client_event_at",
+            "optional": false
+          },
+          {
+            "name": "p_deleted_at",
+            "optional": false
+          },
+          {
+            "name": "p_ebook_id",
+            "optional": false
+          },
+          {
+            "name": "p_exercise_version",
+            "optional": false
+          },
+          {
+            "name": "p_is_checked",
+            "optional": false
+          },
+          {
+            "name": "p_is_correct",
+            "optional": false
+          },
+          {
+            "name": "p_item_id",
+            "optional": false
+          },
+          {
+            "name": "p_revision_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_upsert_audio_track_slot": {
+      "overloads": [
+        [
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_ebook_id",
+            "optional": false
+          },
+          {
+            "name": "p_label",
+            "optional": false
+          },
+          {
+            "name": "p_track_key",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_upsert_book": {
+      "overloads": [
+        [
+          {
+            "name": "p_access_mode",
+            "optional": false
+          },
+          {
+            "name": "p_cover_media_id",
+            "optional": false
+          },
+          {
+            "name": "p_fidelity_tier",
+            "optional": false
+          },
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_level",
+            "optional": false
+          },
+          {
+            "name": "p_series_id",
+            "optional": false
+          },
+          {
+            "name": "p_slug",
+            "optional": false
+          },
+          {
+            "name": "p_source_language_id",
+            "optional": false
+          },
+          {
+            "name": "p_status",
+            "optional": false
+          },
+          {
+            "name": "p_template_key",
+            "optional": false
+          },
+          {
+            "name": "p_title",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_upsert_book_progress": {
+      "overloads": [
+        [
+          {
+            "name": "p_block_id",
+            "optional": false
+          },
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_ebook_id",
+            "optional": false
+          },
+          {
+            "name": "p_page_id",
+            "optional": false
+          },
+          {
+            "name": "p_read_at",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_upsert_chapter": {
+      "overloads": [
+        [
+          {
+            "name": "p_chapter_number",
+            "optional": false
+          },
+          {
+            "name": "p_ebook_id",
+            "optional": false
+          },
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_page_label_range",
+            "optional": false
+          },
+          {
+            "name": "p_status",
+            "optional": false
+          },
+          {
+            "name": "p_title",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_upsert_chapter_progress": {
+      "overloads": [
+        [
+          {
+            "name": "p_block_id",
+            "optional": false
+          },
+          {
+            "name": "p_block_position",
+            "optional": false
+          },
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_char_offset",
+            "optional": false
+          },
+          {
+            "name": "p_completion_pct",
+            "optional": false
+          },
+          {
+            "name": "p_ebook_id",
+            "optional": false
+          },
+          {
+            "name": "p_page_id",
+            "optional": false
+          },
+          {
+            "name": "p_read_at",
+            "optional": false
+          },
+          {
+            "name": "p_revision_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_upsert_library": {
+      "overloads": [
+        [
+          {
+            "name": "p_added_at",
+            "optional": false
+          },
+          {
+            "name": "p_deleted_at",
+            "optional": false
+          },
+          {
+            "name": "p_ebook_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_upsert_series": {
+      "overloads": [
+        [
+          {
+            "name": "p_cover_media_id",
+            "optional": false
+          },
+          {
+            "name": "p_description",
+            "optional": false
+          },
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_language_id",
+            "optional": false
+          },
+          {
+            "name": "p_slug",
+            "optional": false
+          },
+          {
+            "name": "p_sort_order",
+            "optional": false
+          },
+          {
+            "name": "p_status",
+            "optional": false
+          },
+          {
+            "name": "p_title",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_exams_add_blank_questions": {
       "overloads": [
         [
@@ -1875,11 +2552,47 @@
         ]
       ]
     },
+    "fc_exams_assert_frame_payload": {
+      "overloads": [
+        [
+          {
+            "name": "p_frame",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_exams_assert_system_exam": {
       "overloads": [
         [
           {
             "name": "p_exam",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_assign_class_remediation": {
+      "overloads": [
+        [
+          {
+            "name": "p_class_id",
+            "optional": false
+          },
+          {
+            "name": "p_due_at",
+            "optional": true
+          },
+          {
+            "name": "p_question_refs",
+            "optional": false
+          },
+          {
+            "name": "p_title",
+            "optional": false
+          },
+          {
+            "name": "p_version_id",
             "optional": false
           }
         ]
@@ -1955,6 +2668,20 @@
         ]
       ]
     },
+    "fc_exams_check_coach_access": {
+      "overloads": [
+        [
+          {
+            "name": "p_attempt_id",
+            "optional": false
+          },
+          {
+            "name": "p_question_ref",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_exams_check_exam": {
       "overloads": [
         [
@@ -2020,6 +2747,20 @@
         [
           {
             "name": "p_attempt",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_claim_device_lease": {
+      "overloads": [
+        [
+          {
+            "name": "p_device_id",
+            "optional": false
+          },
+          {
+            "name": "p_attempt_id",
             "optional": false
           }
         ]
@@ -2136,6 +2877,16 @@
         ]
       ]
     },
+    "fc_exams_delete_frame": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_exams_delete_group": {
       "overloads": [
         [
@@ -2164,21 +2915,11 @@
         ]
       ]
     },
-    "fc_exams_restore_exams": {
+    "fc_exams_delete_mistake_vault": {
       "overloads": [
         [
           {
-            "name": "p_ids",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_soft_delete_exams": {
-      "overloads": [
-        [
-          {
-            "name": "p_ids",
+            "name": "p_id",
             "optional": false
           }
         ]
@@ -2212,6 +2953,16 @@
         ]
       ]
     },
+    "fc_exams_delete_target": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_exams_discard_attempt": {
       "overloads": [
         [
@@ -2235,6 +2986,16 @@
           },
           {
             "name": "p_question_ref",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_get_arena_standings": {
+      "overloads": [
+        [
+          {
+            "name": "p_event_id",
             "optional": false
           }
         ]
@@ -2302,6 +3063,25 @@
         ]
       ]
     },
+    "fc_exams_get_class_weak_spots": {
+      "overloads": [
+        [
+          {
+            "name": "p_class_id",
+            "optional": false
+          },
+          {
+            "name": "p_version_id",
+            "optional": true
+          }
+        ]
+      ]
+    },
+    "fc_exams_get_coach_quota": {
+      "overloads": [
+        []
+      ]
+    },
     "fc_exams_get_exam": {
       "overloads": [
         [
@@ -2341,6 +3121,16 @@
           },
           {
             "name": "p_snapshot",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_get_frame_snapshot": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
             "optional": false
           }
         ]
@@ -2487,6 +3277,16 @@
         ]
       ]
     },
+    "fc_exams_get_writing_submission_json": {
+      "overloads": [
+        [
+          {
+            "name": "p_submission",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_exams_grade_exam_attempt": {
       "overloads": [
         [
@@ -2511,9 +3311,67 @@
         ]
       ]
     },
+    "fc_exams_join_arena_event": {
+      "overloads": [
+        [
+          {
+            "name": "p_display_name",
+            "optional": true
+          },
+          {
+            "name": "p_event_id",
+            "optional": false
+          },
+          {
+            "name": "p_public_opt_in",
+            "optional": true
+          }
+        ]
+      ]
+    },
+    "fc_exams_list_arena_events": {
+      "overloads": [
+        []
+      ]
+    },
+    "fc_exams_list_exam_catalogue": {
+      "overloads": [
+        []
+      ]
+    },
     "fc_exams_list_exams": {
       "overloads": [
         []
+      ]
+    },
+    "fc_exams_list_exams_page": {
+      "overloads": [
+        [
+          {
+            "name": "p_kind",
+            "optional": true
+          },
+          {
+            "name": "p_limit",
+            "optional": true
+          },
+          {
+            "name": "p_offset",
+            "optional": true
+          },
+          {
+            "name": "p_search",
+            "optional": true
+          },
+          {
+            "name": "p_sort",
+            "optional": true
+          },
+          {
+            "name": "p_state",
+            "optional": true
+          }
+        ]
       ]
     },
     "fc_exams_list_formats": {
@@ -2522,6 +3380,11 @@
       ]
     },
     "fc_exams_list_frames": {
+      "overloads": [
+        []
+      ]
+    },
+    "fc_exams_list_frames_manage": {
       "overloads": [
         []
       ]
@@ -2583,6 +3446,21 @@
           {
             "name": "p_exam",
             "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_list_my_remediations": {
+      "overloads": [
+        []
+      ]
+    },
+    "fc_exams_list_my_writing_submissions": {
+      "overloads": [
+        [
+          {
+            "name": "p_prompt_id",
+            "optional": true
           }
         ]
       ]
@@ -2664,6 +3542,16 @@
           {
             "name": "p_version",
             "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_list_writing_prompts": {
+      "overloads": [
+        [
+          {
+            "name": "p_format_id",
+            "optional": true
           }
         ]
       ]
@@ -2754,6 +3642,30 @@
         ]
       ]
     },
+    "fc_exams_release_coach_usage": {
+      "overloads": [
+        [
+          {
+            "name": "p_usage_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_release_device_lease": {
+      "overloads": [
+        [
+          {
+            "name": "p_device_id",
+            "optional": false
+          },
+          {
+            "name": "p_attempt_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_exams_renumber_items": {
       "overloads": [
         [
@@ -2784,6 +3696,20 @@
         ]
       ]
     },
+    "fc_exams_repoint_questions": {
+      "overloads": [
+        [
+          {
+            "name": "p_before",
+            "optional": false
+          },
+          {
+            "name": "p_exam",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_exams_report_question_issue": {
       "overloads": [
         [
@@ -2806,55 +3732,29 @@
         ]
       ]
     },
-    "fc_exams_upsert_mistake_vault": {
+    "fc_exams_reserve_coach_usage": {
       "overloads": [
         [
           {
-            "name": "p_entry",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_delete_mistake_vault": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_save_target": {
-      "overloads": [
-        [
-          {
-            "name": "p_target",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_delete_target": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_repoint_questions": {
-      "overloads": [
-        [
-          {
-            "name": "p_before",
+            "name": "p_feature",
             "optional": false
           },
           {
-            "name": "p_exam",
+            "name": "p_ref_id",
+            "optional": false
+          },
+          {
+            "name": "p_user_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_restore_exams": {
+      "overloads": [
+        [
+          {
+            "name": "p_ids",
             "optional": false
           }
         ]
@@ -2901,6 +3801,80 @@
         [
           {
             "name": "p_attempt",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_save_exam_format": {
+      "overloads": [
+        [
+          {
+            "name": "p_active",
+            "optional": false
+          },
+          {
+            "name": "p_delivery",
+            "optional": false
+          },
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_level_code",
+            "optional": false
+          },
+          {
+            "name": "p_level_name",
+            "optional": false
+          },
+          {
+            "name": "p_name",
+            "optional": false
+          },
+          {
+            "name": "p_type_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_save_exam_type": {
+      "overloads": [
+        [
+          {
+            "name": "p_active",
+            "optional": false
+          },
+          {
+            "name": "p_code",
+            "optional": false
+          },
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_name",
+            "optional": false
+          },
+          {
+            "name": "p_sort_order",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_save_frame": {
+      "overloads": [
+        [
+          {
+            "name": "p_frame",
+            "optional": false
+          },
+          {
+            "name": "p_id",
             "optional": false
           }
         ]
@@ -3000,6 +3974,40 @@
         ]
       ]
     },
+    "fc_exams_save_section_templates": {
+      "overloads": [
+        [
+          {
+            "name": "p_groups",
+            "optional": false
+          },
+          {
+            "name": "p_section",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_save_target": {
+      "overloads": [
+        [
+          {
+            "name": "p_target",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_save_writing_submission": {
+      "overloads": [
+        [
+          {
+            "name": "p_submission",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_exams_set_answers": {
       "overloads": [
         [
@@ -3028,6 +4036,20 @@
         ]
       ]
     },
+    "fc_exams_set_frame_status": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_status",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_exams_set_mark": {
       "overloads": [
         [
@@ -3045,6 +4067,16 @@
           },
           {
             "name": "p_version",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_soft_delete_exams": {
+      "overloads": [
+        [
+          {
+            "name": "p_ids",
             "optional": false
           }
         ]
@@ -3086,11 +4118,43 @@
         ]
       ]
     },
+    "fc_exams_submit_arena_entry": {
+      "overloads": [
+        [
+          {
+            "name": "p_attempt_id",
+            "optional": false
+          },
+          {
+            "name": "p_event_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_exams_submit_attempt": {
       "overloads": [
         [
           {
             "name": "p_attempt",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_teacher_grade_writing": {
+      "overloads": [
+        [
+          {
+            "name": "p_feedback",
+            "optional": false
+          },
+          {
+            "name": "p_score",
+            "optional": false
+          },
+          {
+            "name": "p_submission_id",
             "optional": false
           }
         ]
@@ -3149,6 +4213,16 @@
           },
           {
             "name": "p_label",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_upsert_mistake_vault": {
+      "overloads": [
+        [
+          {
+            "name": "p_entry",
             "optional": false
           }
         ]
@@ -3330,6 +4404,16 @@
         ]
       ]
     },
+    "fc_media_delete_media_rule": {
+      "overloads": [
+        [
+          {
+            "name": "p_mime",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_media_drop_avatar_asset": {
       "overloads": [
         [
@@ -3357,6 +4441,16 @@
     "fc_media_expire_uploads": {
       "overloads": [
         []
+      ]
+    },
+    "fc_media_get_asset_usages": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          }
+        ]
       ]
     },
     "fc_media_get_media_rules": {
@@ -3398,9 +4492,69 @@
         ]
       ]
     },
+    "fc_media_list_context_entities": {
+      "overloads": [
+        [
+          {
+            "name": "p_module",
+            "optional": true
+          },
+          {
+            "name": "p_search",
+            "optional": true
+          }
+        ]
+      ]
+    },
     "fc_media_list_media": {
       "overloads": [
         []
+      ]
+    },
+    "fc_media_list_media_page": {
+      "overloads": [
+        [
+          {
+            "name": "p_entity_id",
+            "optional": true
+          },
+          {
+            "name": "p_entity_type",
+            "optional": true
+          },
+          {
+            "name": "p_kind",
+            "optional": true
+          },
+          {
+            "name": "p_limit",
+            "optional": true
+          },
+          {
+            "name": "p_module",
+            "optional": true
+          },
+          {
+            "name": "p_offset",
+            "optional": true
+          },
+          {
+            "name": "p_search",
+            "optional": true
+          },
+          {
+            "name": "p_sort",
+            "optional": true
+          },
+          {
+            "name": "p_state",
+            "optional": true
+          },
+          {
+            "name": "p_usage",
+            "optional": true
+          }
+        ]
       ]
     },
     "fc_media_list_my_media": {
@@ -3490,6 +4644,32 @@
         ]
       ]
     },
+    "fc_media_save_media_rule": {
+      "overloads": [
+        [
+          {
+            "name": "p_extension",
+            "optional": false
+          },
+          {
+            "name": "p_kind",
+            "optional": false
+          },
+          {
+            "name": "p_max_bytes",
+            "optional": false
+          },
+          {
+            "name": "p_mime",
+            "optional": false
+          },
+          {
+            "name": "p_sniff_format",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_media_task_done": {
       "overloads": [
         [
@@ -3524,6 +4704,28 @@
           {
             "name": "p_id",
             "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_media_update_asset_context": {
+      "overloads": [
+        [
+          {
+            "name": "p_entity_id",
+            "optional": true
+          },
+          {
+            "name": "p_entity_type",
+            "optional": true
+          },
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_module",
+            "optional": true
           }
         ]
       ]
@@ -3630,6 +4832,24 @@
         ]
       ]
     },
+    "fc_notifications_register_push_device": {
+      "overloads": [
+        [
+          {
+            "name": "p_keys",
+            "optional": true
+          },
+          {
+            "name": "p_kind",
+            "optional": false
+          },
+          {
+            "name": "p_token",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_notifications_resolve_notifications": {
       "overloads": [
         [
@@ -3653,6 +4873,20 @@
           },
           {
             "name": "p_recipient",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_notifications_unregister_push_device": {
+      "overloads": [
+        [
+          {
+            "name": "p_kind",
+            "optional": false
+          },
+          {
+            "name": "p_token",
             "optional": false
           }
         ]
@@ -3822,6 +5056,20 @@
         ]
       ]
     },
+    "fc_organizations_rename_organization": {
+      "overloads": [
+        [
+          {
+            "name": "p_name",
+            "optional": false
+          },
+          {
+            "name": "p_org",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_organizations_resolve_org_takeover": {
       "overloads": [
         [
@@ -3971,6 +5219,847 @@
         [
           {
             "name": "p_group",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_reference_list_catalogue": {
+      "overloads": [
+        []
+      ]
+    },
+    "fc_reference_save_gender": {
+      "overloads": [
+        [
+          {
+            "name": "p_abbreviation",
+            "optional": false
+          },
+          {
+            "name": "p_code",
+            "optional": false
+          },
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_is_active",
+            "optional": false
+          },
+          {
+            "name": "p_label_en",
+            "optional": false
+          },
+          {
+            "name": "p_label_vi",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_reference_save_language": {
+      "overloads": [
+        [
+          {
+            "name": "p_code",
+            "optional": false
+          },
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_importance",
+            "optional": false
+          },
+          {
+            "name": "p_is_active",
+            "optional": false
+          },
+          {
+            "name": "p_iso639_1",
+            "optional": false
+          },
+          {
+            "name": "p_iso639_3",
+            "optional": false
+          },
+          {
+            "name": "p_kind",
+            "optional": false
+          },
+          {
+            "name": "p_locale",
+            "optional": false
+          },
+          {
+            "name": "p_name",
+            "optional": false
+          },
+          {
+            "name": "p_native_name",
+            "optional": false
+          },
+          {
+            "name": "p_sort_group",
+            "optional": false
+          },
+          {
+            "name": "p_text_direction",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_reference_save_part_of_speech": {
+      "overloads": [
+        [
+          {
+            "name": "p_abbreviation",
+            "optional": false
+          },
+          {
+            "name": "p_code",
+            "optional": false
+          },
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_is_active",
+            "optional": false
+          },
+          {
+            "name": "p_label_en",
+            "optional": false
+          },
+          {
+            "name": "p_label_vi",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_reference_set_language_genders": {
+      "overloads": [
+        [
+          {
+            "name": "p_genders",
+            "optional": false
+          },
+          {
+            "name": "p_language",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_srs_apply_reminder_result": {
+      "overloads": [
+        [
+          {
+            "name": "p_user_id",
+            "optional": false
+          },
+          {
+            "name": "p_lease_id",
+            "optional": false
+          },
+          {
+            "name": "p_claimed_version",
+            "optional": false
+          },
+          {
+            "name": "p_next_reminder_at",
+            "optional": false
+          },
+          {
+            "name": "p_reminder",
+            "optional": true
+          }
+        ]
+      ]
+    },
+    "fc_srs_claim_reminder_batch": {
+      "overloads": [
+        [
+          {
+            "name": "p_limit",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_srs_record_reminder_receipt": {
+      "overloads": [
+        [
+          {
+            "name": "p_kind",
+            "optional": false
+          },
+          {
+            "name": "p_at",
+            "optional": false
+          },
+          {
+            "name": "p_owner_id",
+            "optional": true
+          },
+          {
+            "name": "p_trigger_due_at",
+            "optional": true
+          },
+          {
+            "name": "p_slot_at",
+            "optional": true
+          },
+          {
+            "name": "p_notification_id",
+            "optional": true
+          },
+          {
+            "name": "p_total",
+            "optional": true
+          },
+          {
+            "name": "p_decks",
+            "optional": true
+          }
+        ]
+      ]
+    },
+    "fc_srs_release_reminder_lease": {
+      "overloads": [
+        [
+          {
+            "name": "p_user_id",
+            "optional": false
+          },
+          {
+            "name": "p_lease_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_srs_touch_activity": {
+      "overloads": [
+        [
+          {
+            "name": "p_time_zone",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_add_comment": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_paragraph_id",
+            "optional": false
+          },
+          {
+            "name": "p_parent_id",
+            "optional": false
+          },
+          {
+            "name": "p_body",
+            "optional": false
+          },
+          {
+            "name": "p_story_id",
+            "optional": true
+          }
+        ]
+      ]
+    },
+    "fc_stories_assert_story_image": {
+      "overloads": [
+        [
+          {
+            "name": "p_asset",
+            "optional": false
+          },
+          {
+            "name": "p_require_published",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_ban_commenter": {
+      "overloads": [
+        [
+          {
+            "name": "p_user_id",
+            "optional": false
+          },
+          {
+            "name": "p_until",
+            "optional": false
+          },
+          {
+            "name": "p_reason",
+            "optional": true
+          }
+        ]
+      ]
+    },
+    "fc_stories_check_media_in_use": {
+      "overloads": [
+        [
+          {
+            "name": "p_media",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_count_chapter_comments": {
+      "overloads": [
+        [
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_delete_chapter": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_delete_comment": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_delete_story": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_edit_comment": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_body",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_find_deck_cards": {
+      "overloads": [
+        [
+          {
+            "name": "p_story_id",
+            "optional": false
+          },
+          {
+            "name": "p_word",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_get_chapter": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_language_id",
+            "optional": true
+          }
+        ]
+      ]
+    },
+    "fc_stories_get_chapter_editor": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_get_limit": {
+      "overloads": [
+        [
+          {
+            "name": "p_fallback",
+            "optional": false
+          },
+          {
+            "name": "p_key",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_get_story_editor": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_list_chapter_edition_keys": {
+      "overloads": [
+        [
+          {
+            "name": "p_chapter_ids",
+            "optional": false
+          },
+          {
+            "name": "p_language_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_list_comment_reports": {
+      "overloads": [
+        [
+          {
+            "name": "p_limit",
+            "optional": true
+          }
+        ]
+      ]
+    },
+    "fc_stories_list_comments": {
+      "overloads": [
+        [
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_paragraph_id",
+            "optional": true
+          },
+          {
+            "name": "p_before",
+            "optional": true
+          },
+          {
+            "name": "p_limit",
+            "optional": true
+          },
+          {
+            "name": "p_story_id",
+            "optional": true
+          },
+          {
+            "name": "p_sort",
+            "optional": true
+          },
+          {
+            "name": "p_before_likes",
+            "optional": true
+          },
+          {
+            "name": "p_before_id",
+            "optional": true
+          }
+        ]
+      ]
+    },
+    "fc_stories_list_stories_editor": {
+      "overloads": [
+        [
+          {
+            "name": "p_limit",
+            "optional": false
+          },
+          {
+            "name": "p_offset",
+            "optional": false
+          },
+          {
+            "name": "p_search",
+            "optional": false
+          },
+          {
+            "name": "p_status",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_list_unpublished_chapter_editions": {
+      "overloads": [
+        [
+          {
+            "name": "p_limit",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_mark_chapter_edition_published": {
+      "overloads": [
+        [
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_content_hash",
+            "optional": false
+          },
+          {
+            "name": "p_language_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_moderate_comment": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_action",
+            "optional": false
+          },
+          {
+            "name": "p_reason",
+            "optional": true
+          }
+        ]
+      ]
+    },
+    "fc_stories_move_chapter": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_position",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_publish_draft_chapters": {
+      "overloads": [
+        [
+          {
+            "name": "p_story_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_renumber_chapters": {
+      "overloads": [
+        [
+          {
+            "name": "p_story_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_report_comment": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_reason",
+            "optional": false
+          },
+          {
+            "name": "p_note",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_reset_chapter_progress": {
+      "overloads": [
+        [
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_reset_at",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_save_chapter": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_story_id",
+            "optional": false
+          },
+          {
+            "name": "p_title",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_save_chapter_content": {
+      "overloads": [
+        [
+          {
+            "name": "p_blocks",
+            "optional": false
+          },
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_save_chapter_position": {
+      "overloads": [
+        [
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_char_offset",
+            "optional": false
+          },
+          {
+            "name": "p_paragraph_id",
+            "optional": false
+          },
+          {
+            "name": "p_paragraph_position",
+            "optional": false
+          },
+          {
+            "name": "p_ratio",
+            "optional": false
+          },
+          {
+            "name": "p_read_at",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_save_reading_position": {
+      "overloads": [
+        [
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_char_offset",
+            "optional": false
+          },
+          {
+            "name": "p_paragraph_id",
+            "optional": false
+          },
+          {
+            "name": "p_paragraph_position",
+            "optional": false
+          },
+          {
+            "name": "p_ratio",
+            "optional": false
+          },
+          {
+            "name": "p_read_at",
+            "optional": false
+          },
+          {
+            "name": "p_read_chapter_ids",
+            "optional": false
+          },
+          {
+            "name": "p_story_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_save_story": {
+      "overloads": [
+        [
+          {
+            "name": "p_cover_asset_id",
+            "optional": false
+          },
+          {
+            "name": "p_description",
+            "optional": false
+          },
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_is_completed",
+            "optional": false
+          },
+          {
+            "name": "p_is_learnable",
+            "optional": false
+          },
+          {
+            "name": "p_level_tag_id",
+            "optional": false
+          },
+          {
+            "name": "p_tag_ids",
+            "optional": false
+          },
+          {
+            "name": "p_text_language_id",
+            "optional": false
+          },
+          {
+            "name": "p_title",
+            "optional": false
+          },
+          {
+            "name": "p_translation_language_ids",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_set_chapter_status": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_status",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_set_story_decks": {
+      "overloads": [
+        [
+          {
+            "name": "p_story_id",
+            "optional": false
+          },
+          {
+            "name": "p_deck_ids",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_set_story_illustration": {
+      "overloads": [
+        [
+          {
+            "name": "p_story_id",
+            "optional": false
+          },
+          {
+            "name": "p_illustration_key",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_set_story_status": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_status",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_set_term_disabled": {
+      "overloads": [
+        [
+          {
+            "name": "p_id",
+            "optional": false
+          },
+          {
+            "name": "p_is_disabled",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_toggle_comment_like": {
+      "overloads": [
+        [
+          {
+            "name": "p_comment_id",
             "optional": false
           }
         ]
@@ -4286,6 +6375,16 @@
         ]
       ]
     },
+    "fc_wallet_delete_coin_plan": {
+      "overloads": [
+        [
+          {
+            "name": "p_plan",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_wallet_get_my_wallet": {
       "overloads": [
         []
@@ -4304,6 +6403,32 @@
     "fc_wallet_get_user_wallet": {
       "overloads": [
         [
+          {
+            "name": "p_user",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_wallet_grant_premium": {
+      "overloads": [
+        [
+          {
+            "name": "p_days",
+            "optional": false
+          },
+          {
+            "name": "p_lifetime",
+            "optional": false
+          },
+          {
+            "name": "p_reason",
+            "optional": false
+          },
+          {
+            "name": "p_request_id",
+            "optional": false
+          },
           {
             "name": "p_user",
             "optional": false
@@ -4353,6 +6478,24 @@
         ]
       ]
     },
+    "fc_wallet_revoke_premium": {
+      "overloads": [
+        [
+          {
+            "name": "p_reason",
+            "optional": false
+          },
+          {
+            "name": "p_request_id",
+            "optional": false
+          },
+          {
+            "name": "p_user",
+            "optional": false
+          }
+        ]
+      ]
+    },
     "fc_wallet_save_coin_plan": {
       "overloads": [
         [
@@ -4382,2121 +6525,6 @@
           },
           {
             "name": "p_sort_order",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_content_list_content_tags_page": {
-      "overloads": [
-        [
-          {
-            "name": "p_kind",
-            "optional": true
-          },
-          {
-            "name": "p_limit",
-            "optional": true
-          },
-          {
-            "name": "p_offset",
-            "optional": true
-          },
-          {
-            "name": "p_search",
-            "optional": true
-          },
-          {
-            "name": "p_sort",
-            "optional": true
-          },
-          {
-            "name": "p_state",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_content_list_content_sources_page": {
-      "overloads": [
-        [
-          {
-            "name": "p_license",
-            "optional": true
-          },
-          {
-            "name": "p_limit",
-            "optional": true
-          },
-          {
-            "name": "p_offset",
-            "optional": true
-          },
-          {
-            "name": "p_search",
-            "optional": true
-          },
-          {
-            "name": "p_sort",
-            "optional": true
-          },
-          {
-            "name": "p_state",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_media_list_media_page": {
-      "overloads": [
-        [
-          {
-            "name": "p_entity_id",
-            "optional": true
-          },
-          {
-            "name": "p_entity_type",
-            "optional": true
-          },
-          {
-            "name": "p_kind",
-            "optional": true
-          },
-          {
-            "name": "p_limit",
-            "optional": true
-          },
-          {
-            "name": "p_module",
-            "optional": true
-          },
-          {
-            "name": "p_offset",
-            "optional": true
-          },
-          {
-            "name": "p_search",
-            "optional": true
-          },
-          {
-            "name": "p_sort",
-            "optional": true
-          },
-          {
-            "name": "p_state",
-            "optional": true
-          },
-          {
-            "name": "p_usage",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_content_list_curated_decks_page": {
-      "overloads": [
-        [
-          {
-            "name": "p_limit",
-            "optional": true
-          },
-          {
-            "name": "p_offset",
-            "optional": true
-          },
-          {
-            "name": "p_search",
-            "optional": true
-          },
-          {
-            "name": "p_sort",
-            "optional": true
-          },
-          {
-            "name": "p_status",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_exams_list_exams_page": {
-      "overloads": [
-        [
-          {
-            "name": "p_kind",
-            "optional": true
-          },
-          {
-            "name": "p_limit",
-            "optional": true
-          },
-          {
-            "name": "p_offset",
-            "optional": true
-          },
-          {
-            "name": "p_search",
-            "optional": true
-          },
-          {
-            "name": "p_sort",
-            "optional": true
-          },
-          {
-            "name": "p_state",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_stories_assert_story_image": {
-      "overloads": [
-        [
-          {
-            "name": "p_asset",
-            "optional": false
-          },
-          {
-            "name": "p_require_published",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_check_media_in_use": {
-      "overloads": [
-        [
-          {
-            "name": "p_media",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_delete_chapter": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_delete_story": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_get_chapter": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_language_id",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_stories_get_chapter_edition": {
-      "overloads": [
-        [
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_language_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_get_chapter_editor": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_get_limit": {
-      "overloads": [
-        [
-          {
-            "name": "p_fallback",
-            "optional": false
-          },
-          {
-            "name": "p_key",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_get_story_editor": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_list_stories_editor": {
-      "overloads": [
-        [
-          {
-            "name": "p_limit",
-            "optional": false
-          },
-          {
-            "name": "p_offset",
-            "optional": false
-          },
-          {
-            "name": "p_search",
-            "optional": false
-          },
-          {
-            "name": "p_status",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_move_chapter": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_position",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_renumber_chapters": {
-      "overloads": [
-        [
-          {
-            "name": "p_story_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_publish_draft_chapters": {
-      "overloads": [
-        [
-          {
-            "name": "p_story_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_save_chapter": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_story_id",
-            "optional": false
-          },
-          {
-            "name": "p_title",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_save_chapter_content": {
-      "overloads": [
-        [
-          {
-            "name": "p_blocks",
-            "optional": false
-          },
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_save_story": {
-      "overloads": [
-        [
-          {
-            "name": "p_cover_asset_id",
-            "optional": false
-          },
-          {
-            "name": "p_description",
-            "optional": false
-          },
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_is_completed",
-            "optional": false
-          },
-          {
-            "name": "p_is_learnable",
-            "optional": false
-          },
-          {
-            "name": "p_level_tag_id",
-            "optional": false
-          },
-          {
-            "name": "p_tag_ids",
-            "optional": false
-          },
-          {
-            "name": "p_text_language_id",
-            "optional": false
-          },
-          {
-            "name": "p_title",
-            "optional": false
-          },
-          {
-            "name": "p_translation_language_ids",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_set_chapter_status": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_status",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_set_story_status": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_status",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_set_story_decks": {
-      "overloads": [
-        [
-          {
-            "name": "p_story_id",
-            "optional": false
-          },
-          {
-            "name": "p_deck_ids",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_set_term_disabled": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_is_disabled",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_find_deck_cards": {
-      "overloads": [
-        [
-          {
-            "name": "p_story_id",
-            "optional": false
-          },
-          {
-            "name": "p_word",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_list_comments": {
-      "overloads": [
-        [
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_paragraph_id",
-            "optional": true
-          },
-          {
-            "name": "p_before",
-            "optional": true
-          },
-          {
-            "name": "p_limit",
-            "optional": true
-          },
-          {
-            "name": "p_story_id",
-            "optional": true
-          },
-          {
-            "name": "p_sort",
-            "optional": true
-          },
-          {
-            "name": "p_before_likes",
-            "optional": true
-          },
-          {
-            "name": "p_before_id",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_stories_count_chapter_comments": {
-      "overloads": [
-        [
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_add_comment": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_paragraph_id",
-            "optional": false
-          },
-          {
-            "name": "p_parent_id",
-            "optional": false
-          },
-          {
-            "name": "p_body",
-            "optional": false
-          },
-          {
-            "name": "p_story_id",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_stories_toggle_comment_like": {
-      "overloads": [
-        [
-          {
-            "name": "p_comment_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_edit_comment": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_body",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_delete_comment": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_report_comment": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_reason",
-            "optional": false
-          },
-          {
-            "name": "p_note",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_list_comment_reports": {
-      "overloads": [
-        [
-          {
-            "name": "p_limit",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_stories_moderate_comment": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_action",
-            "optional": false
-          },
-          {
-            "name": "p_reason",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_stories_ban_commenter": {
-      "overloads": [
-        [
-          {
-            "name": "p_user_id",
-            "optional": false
-          },
-          {
-            "name": "p_until",
-            "optional": false
-          },
-          {
-            "name": "p_reason",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_classes_set_class_illustration": {
-      "overloads": [
-        [
-          {
-            "name": "p_class",
-            "optional": false
-          },
-          {
-            "name": "p_illustration_key",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_set_story_illustration": {
-      "overloads": [
-        [
-          {
-            "name": "p_story_id",
-            "optional": false
-          },
-          {
-            "name": "p_illustration_key",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_wallet_grant_premium": {
-      "overloads": [
-        [
-          {
-            "name": "p_days",
-            "optional": false
-          },
-          {
-            "name": "p_lifetime",
-            "optional": false
-          },
-          {
-            "name": "p_reason",
-            "optional": false
-          },
-          {
-            "name": "p_request_id",
-            "optional": false
-          },
-          {
-            "name": "p_user",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_wallet_revoke_premium": {
-      "overloads": [
-        [
-          {
-            "name": "p_reason",
-            "optional": false
-          },
-          {
-            "name": "p_request_id",
-            "optional": false
-          },
-          {
-            "name": "p_user",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_wallet_delete_coin_plan": {
-      "overloads": [
-        [
-          {
-            "name": "p_plan",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_organizations_rename_organization": {
-      "overloads": [
-        [
-          {
-            "name": "p_name",
-            "optional": false
-          },
-          {
-            "name": "p_org",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_list_exam_catalogue": {
-      "overloads": [
-        []
-      ]
-    },
-    "fc_exams_save_exam_type": {
-      "overloads": [
-        [
-          {
-            "name": "p_active",
-            "optional": false
-          },
-          {
-            "name": "p_code",
-            "optional": false
-          },
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_name",
-            "optional": false
-          },
-          {
-            "name": "p_sort_order",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_save_exam_format": {
-      "overloads": [
-        [
-          {
-            "name": "p_active",
-            "optional": false
-          },
-          {
-            "name": "p_delivery",
-            "optional": false
-          },
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_level_code",
-            "optional": false
-          },
-          {
-            "name": "p_level_name",
-            "optional": false
-          },
-          {
-            "name": "p_name",
-            "optional": false
-          },
-          {
-            "name": "p_type_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_reference_list_catalogue": {
-      "overloads": [
-        []
-      ]
-    },
-    "fc_reference_save_language": {
-      "overloads": [
-        [
-          {
-            "name": "p_code",
-            "optional": false
-          },
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_importance",
-            "optional": false
-          },
-          {
-            "name": "p_is_active",
-            "optional": false
-          },
-          {
-            "name": "p_iso639_1",
-            "optional": false
-          },
-          {
-            "name": "p_iso639_3",
-            "optional": false
-          },
-          {
-            "name": "p_kind",
-            "optional": false
-          },
-          {
-            "name": "p_locale",
-            "optional": false
-          },
-          {
-            "name": "p_name",
-            "optional": false
-          },
-          {
-            "name": "p_native_name",
-            "optional": false
-          },
-          {
-            "name": "p_sort_group",
-            "optional": false
-          },
-          {
-            "name": "p_text_direction",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_reference_set_language_genders": {
-      "overloads": [
-        [
-          {
-            "name": "p_genders",
-            "optional": false
-          },
-          {
-            "name": "p_language",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_reference_save_part_of_speech": {
-      "overloads": [
-        [
-          {
-            "name": "p_abbreviation",
-            "optional": false
-          },
-          {
-            "name": "p_code",
-            "optional": false
-          },
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_is_active",
-            "optional": false
-          },
-          {
-            "name": "p_label_en",
-            "optional": false
-          },
-          {
-            "name": "p_label_vi",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_reference_save_gender": {
-      "overloads": [
-        [
-          {
-            "name": "p_abbreviation",
-            "optional": false
-          },
-          {
-            "name": "p_code",
-            "optional": false
-          },
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_is_active",
-            "optional": false
-          },
-          {
-            "name": "p_label_en",
-            "optional": false
-          },
-          {
-            "name": "p_label_vi",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_media_save_media_rule": {
-      "overloads": [
-        [
-          {
-            "name": "p_extension",
-            "optional": false
-          },
-          {
-            "name": "p_kind",
-            "optional": false
-          },
-          {
-            "name": "p_max_bytes",
-            "optional": false
-          },
-          {
-            "name": "p_mime",
-            "optional": false
-          },
-          {
-            "name": "p_sniff_format",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_media_delete_media_rule": {
-      "overloads": [
-        [
-          {
-            "name": "p_mime",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_admin_set_setting_details": {
-      "overloads": [
-        [
-          {
-            "name": "p_default_value",
-            "optional": false
-          },
-          {
-            "name": "p_description",
-            "optional": false
-          },
-          {
-            "name": "p_key",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_save_reading_position": {
-      "overloads": [
-        [
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_char_offset",
-            "optional": false
-          },
-          {
-            "name": "p_paragraph_id",
-            "optional": false
-          },
-          {
-            "name": "p_paragraph_position",
-            "optional": false
-          },
-          {
-            "name": "p_ratio",
-            "optional": false
-          },
-          {
-            "name": "p_read_at",
-            "optional": false
-          },
-          {
-            "name": "p_read_chapter_ids",
-            "optional": false
-          },
-          {
-            "name": "p_story_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_reset_chapter_progress": {
-      "overloads": [
-        [
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_reset_at",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_stories_save_chapter_position": {
-      "overloads": [
-        [
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_char_offset",
-            "optional": false
-          },
-          {
-            "name": "p_paragraph_id",
-            "optional": false
-          },
-          {
-            "name": "p_paragraph_position",
-            "optional": false
-          },
-          {
-            "name": "p_ratio",
-            "optional": false
-          },
-          {
-            "name": "p_read_at",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_assert_frame_payload": {
-      "overloads": [
-        [
-          {
-            "name": "p_frame",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_get_frame_snapshot": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_list_frames_manage": {
-      "overloads": [
-        []
-      ]
-    },
-    "fc_exams_save_frame": {
-      "overloads": [
-        [
-          {
-            "name": "p_frame",
-            "optional": false
-          },
-          {
-            "name": "p_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_set_frame_status": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_status",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_delete_frame": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_save_section_templates": {
-      "overloads": [
-        [
-          {
-            "name": "p_groups",
-            "optional": false
-          },
-          {
-            "name": "p_section",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_accounts_list_my_permissions": {
-      "overloads": [
-        []
-      ]
-    },
-    "fc_accounts_list_role_permissions": {
-      "overloads": [
-        []
-      ]
-    },
-    "fc_accounts_save_role": {
-      "overloads": [
-        [
-          {
-            "name": "p_code",
-            "optional": false
-          },
-          {
-            "name": "p_description",
-            "optional": false
-          },
-          {
-            "name": "p_name",
-            "optional": false
-          },
-          {
-            "name": "p_permissions",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_accounts_delete_role": {
-      "overloads": [
-        [
-          {
-            "name": "p_code",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_media_get_asset_usages": {
-      "overloads": [
-        [
-          {
-            "name": "p_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_media_list_context_entities": {
-      "overloads": [
-        [
-          {
-            "name": "p_module",
-            "optional": true
-          },
-          {
-            "name": "p_search",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_media_update_asset_context": {
-      "overloads": [
-        [
-          {
-            "name": "p_entity_id",
-            "optional": true
-          },
-          {
-            "name": "p_entity_type",
-            "optional": true
-          },
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_module",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_check_media_in_use": {
-      "overloads": [
-        [
-          {
-            "name": "p_media",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_upsert_series": {
-      "overloads": [
-        [
-          {
-            "name": "p_cover_media_id",
-            "optional": false
-          },
-          {
-            "name": "p_description",
-            "optional": false
-          },
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_language_id",
-            "optional": false
-          },
-          {
-            "name": "p_slug",
-            "optional": false
-          },
-          {
-            "name": "p_sort_order",
-            "optional": false
-          },
-          {
-            "name": "p_status",
-            "optional": false
-          },
-          {
-            "name": "p_title",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_upsert_book": {
-      "overloads": [
-        [
-          {
-            "name": "p_access_mode",
-            "optional": false
-          },
-          {
-            "name": "p_cover_media_id",
-            "optional": false
-          },
-          {
-            "name": "p_fidelity_tier",
-            "optional": false
-          },
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_level",
-            "optional": false
-          },
-          {
-            "name": "p_series_id",
-            "optional": false
-          },
-          {
-            "name": "p_slug",
-            "optional": false
-          },
-          {
-            "name": "p_source_language_id",
-            "optional": false
-          },
-          {
-            "name": "p_status",
-            "optional": false
-          },
-          {
-            "name": "p_template_key",
-            "optional": false
-          },
-          {
-            "name": "p_title",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_set_translation_language": {
-      "overloads": [
-        [
-          {
-            "name": "p_ebook_id",
-            "optional": false
-          },
-          {
-            "name": "p_language_id",
-            "optional": false
-          },
-          {
-            "name": "p_position",
-            "optional": false
-          },
-          {
-            "name": "p_status",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_upsert_chapter": {
-      "overloads": [
-        [
-          {
-            "name": "p_chapter_number",
-            "optional": false
-          },
-          {
-            "name": "p_ebook_id",
-            "optional": false
-          },
-          {
-            "name": "p_id",
-            "optional": false
-          },
-          {
-            "name": "p_page_label_range",
-            "optional": false
-          },
-          {
-            "name": "p_status",
-            "optional": false
-          },
-          {
-            "name": "p_title",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_save_chapter_draft": {
-      "overloads": [
-        [
-          {
-            "name": "p_candidate_hash",
-            "optional": false
-          },
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_document_json",
-            "optional": false
-          },
-          {
-            "name": "p_draft_translations_json",
-            "optional": false
-          },
-          {
-            "name": "p_media_asset_ids",
-            "optional": false
-          },
-          {
-            "name": "p_min_template_version",
-            "optional": false
-          },
-          {
-            "name": "p_schema_version",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_publish_chapter_revision": {
-      "overloads": [
-        [
-          {
-            "name": "p_audio_tracks",
-            "optional": true
-          },
-          {
-            "name": "p_candidate_hash",
-            "optional": false
-          },
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_expected_published_revision_id",
-            "optional": false
-          },
-          {
-            "name": "p_idempotency_key",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_upsert_audio_track_slot": {
-      "overloads": [
-        [
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_ebook_id",
-            "optional": false
-          },
-          {
-            "name": "p_label",
-            "optional": false
-          },
-          {
-            "name": "p_track_key",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_attach_audio_track_media": {
-      "overloads": [
-        [
-          {
-            "name": "p_duration_ms",
-            "optional": false
-          },
-          {
-            "name": "p_ebook_id",
-            "optional": false
-          },
-          {
-            "name": "p_media_asset_id",
-            "optional": false
-          },
-          {
-            "name": "p_track_key",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_upsert_library": {
-      "overloads": [
-        [
-          {
-            "name": "p_added_at",
-            "optional": false
-          },
-          {
-            "name": "p_deleted_at",
-            "optional": false
-          },
-          {
-            "name": "p_ebook_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_upsert_book_progress": {
-      "overloads": [
-        [
-          {
-            "name": "p_block_id",
-            "optional": false
-          },
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_ebook_id",
-            "optional": false
-          },
-          {
-            "name": "p_page_id",
-            "optional": false
-          },
-          {
-            "name": "p_read_at",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_upsert_chapter_progress": {
-      "overloads": [
-        [
-          {
-            "name": "p_block_id",
-            "optional": false
-          },
-          {
-            "name": "p_block_position",
-            "optional": false
-          },
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_char_offset",
-            "optional": false
-          },
-          {
-            "name": "p_completion_pct",
-            "optional": false
-          },
-          {
-            "name": "p_ebook_id",
-            "optional": false
-          },
-          {
-            "name": "p_page_id",
-            "optional": false
-          },
-          {
-            "name": "p_read_at",
-            "optional": false
-          },
-          {
-            "name": "p_revision_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_upsert_answer": {
-      "overloads": [
-        [
-          {
-            "name": "p_answer_json",
-            "optional": false
-          },
-          {
-            "name": "p_block_id",
-            "optional": false
-          },
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_client_event_at",
-            "optional": false
-          },
-          {
-            "name": "p_deleted_at",
-            "optional": false
-          },
-          {
-            "name": "p_ebook_id",
-            "optional": false
-          },
-          {
-            "name": "p_exercise_version",
-            "optional": false
-          },
-          {
-            "name": "p_is_checked",
-            "optional": false
-          },
-          {
-            "name": "p_is_correct",
-            "optional": false
-          },
-          {
-            "name": "p_item_id",
-            "optional": false
-          },
-          {
-            "name": "p_revision_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_record_answer_event": {
-      "overloads": [
-        [
-          {
-            "name": "p_answer_json",
-            "optional": false
-          },
-          {
-            "name": "p_block_id",
-            "optional": false
-          },
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_client_event_at",
-            "optional": false
-          },
-          {
-            "name": "p_client_event_id",
-            "optional": false
-          },
-          {
-            "name": "p_deleted_at",
-            "optional": false
-          },
-          {
-            "name": "p_ebook_id",
-            "optional": false
-          },
-          {
-            "name": "p_exercise_version",
-            "optional": false
-          },
-          {
-            "name": "p_is_checked",
-            "optional": false
-          },
-          {
-            "name": "p_is_correct",
-            "optional": false
-          },
-          {
-            "name": "p_item_id",
-            "optional": false
-          },
-          {
-            "name": "p_revision_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_check_answer_writable": {
-      "overloads": [
-        [
-          {
-            "name": "p_chapter_id",
-            "optional": false
-          },
-          {
-            "name": "p_ebook_id",
-            "optional": false
-          },
-          {
-            "name": "p_revision_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_get_coach_quota": {
-      "overloads": [
-        []
-      ]
-    },
-    "fc_exams_check_coach_access": {
-      "overloads": [
-        [
-          {
-            "name": "p_attempt_id",
-            "optional": false
-          },
-          {
-            "name": "p_question_ref",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_reserve_coach_usage": {
-      "overloads": [
-        [
-          {
-            "name": "p_feature",
-            "optional": false
-          },
-          {
-            "name": "p_ref_id",
-            "optional": false
-          },
-          {
-            "name": "p_user_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_release_coach_usage": {
-      "overloads": [
-        [
-          {
-            "name": "p_usage_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_list_writing_prompts": {
-      "overloads": [
-        [
-          {
-            "name": "p_format_id",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_exams_get_writing_submission_json": {
-      "overloads": [
-        [
-          {
-            "name": "p_submission",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_claim_device_lease": {
-      "overloads": [
-        [
-          {
-            "name": "p_device_id",
-            "optional": false
-          },
-          {
-            "name": "p_attempt_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_release_device_lease": {
-      "overloads": [
-        [
-          {
-            "name": "p_device_id",
-            "optional": false
-          },
-          {
-            "name": "p_attempt_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_save_writing_submission": {
-      "overloads": [
-        [
-          {
-            "name": "p_submission",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_list_my_writing_submissions": {
-      "overloads": [
-        [
-          {
-            "name": "p_prompt_id",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_exams_teacher_grade_writing": {
-      "overloads": [
-        [
-          {
-            "name": "p_feedback",
-            "optional": false
-          },
-          {
-            "name": "p_score",
-            "optional": false
-          },
-          {
-            "name": "p_submission_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_list_arena_events": {
-      "overloads": [
-        []
-      ]
-    },
-    "fc_exams_join_arena_event": {
-      "overloads": [
-        [
-          {
-            "name": "p_display_name",
-            "optional": true
-          },
-          {
-            "name": "p_event_id",
-            "optional": false
-          },
-          {
-            "name": "p_public_opt_in",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_exams_submit_arena_entry": {
-      "overloads": [
-        [
-          {
-            "name": "p_attempt_id",
-            "optional": false
-          },
-          {
-            "name": "p_event_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_get_arena_standings": {
-      "overloads": [
-        [
-          {
-            "name": "p_event_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_get_class_weak_spots": {
-      "overloads": [
-        [
-          {
-            "name": "p_class_id",
-            "optional": false
-          },
-          {
-            "name": "p_version_id",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_exams_assign_class_remediation": {
-      "overloads": [
-        [
-          {
-            "name": "p_class_id",
-            "optional": false
-          },
-          {
-            "name": "p_due_at",
-            "optional": true
-          },
-          {
-            "name": "p_question_refs",
-            "optional": false
-          },
-          {
-            "name": "p_title",
-            "optional": false
-          },
-          {
-            "name": "p_version_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_exams_list_my_remediations": {
-      "overloads": [
-        []
-      ]
-    },
-    "fc_accounts_fill_my_profile_from_provider": {
-      "overloads": [
-        []
-      ]
-    },
-    "fc_accounts_get_provider_avatar_service": {
-      "overloads": [
-        [
-          {
-            "name": "p_actor",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_accounts_attach_provider_avatar_service": {
-      "overloads": [
-        [
-          {
-            "name": "p_actor",
-            "optional": false
-          },
-          {
-            "name": "p_asset",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_admin_list_client_log_issues": {
-      "overloads": [
-        [
-          {
-            "name": "p_automated",
-            "optional": true
-          },
-          {
-            "name": "p_envs",
-            "optional": true
-          },
-          {
-            "name": "p_from",
-            "optional": false
-          },
-          {
-            "name": "p_levels",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_admin_set_client_log_issue_status": {
-      "overloads": [
-        [
-          {
-            "name": "p_defect_id",
-            "optional": true
-          },
-          {
-            "name": "p_fingerprint",
-            "optional": false
-          },
-          {
-            "name": "p_note",
-            "optional": true
-          },
-          {
-            "name": "p_resolved_in_version",
-            "optional": true
-          },
-          {
-            "name": "p_status",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_srs_touch_activity": {
-      "overloads": [
-        [
-          {
-            "name": "p_time_zone",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_srs_record_reminder_receipt": {
-      "overloads": [
-        [
-          {
-            "name": "p_kind",
-            "optional": false
-          },
-          {
-            "name": "p_at",
-            "optional": false
-          },
-          {
-            "name": "p_owner_id",
-            "optional": true
-          },
-          {
-            "name": "p_trigger_due_at",
-            "optional": true
-          },
-          {
-            "name": "p_slot_at",
-            "optional": true
-          },
-          {
-            "name": "p_notification_id",
-            "optional": true
-          },
-          {
-            "name": "p_total",
-            "optional": true
-          },
-          {
-            "name": "p_decks",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_srs_claim_reminder_batch": {
-      "overloads": [
-        [
-          {
-            "name": "p_limit",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_srs_release_reminder_lease": {
-      "overloads": [
-        [
-          {
-            "name": "p_user_id",
-            "optional": false
-          },
-          {
-            "name": "p_lease_id",
-            "optional": false
-          }
-        ]
-      ]
-    },
-    "fc_srs_apply_reminder_result": {
-      "overloads": [
-        [
-          {
-            "name": "p_user_id",
-            "optional": false
-          },
-          {
-            "name": "p_lease_id",
-            "optional": false
-          },
-          {
-            "name": "p_claimed_version",
-            "optional": false
-          },
-          {
-            "name": "p_next_reminder_at",
-            "optional": false
-          },
-          {
-            "name": "p_reminder",
-            "optional": true
-          }
-        ]
-      ]
-    },
-    "fc_ebooks_publish_book": {
-      "overloads": [
-        [
-          {
-            "name": "p_ebook_id",
             "optional": false
           }
         ]

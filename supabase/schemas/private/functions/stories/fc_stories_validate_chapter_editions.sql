@@ -3,7 +3,8 @@ CREATE OR REPLACE FUNCTION private.fc_stories_validate_chapter_editions(p_story_
     SET search_path TO ''
     AS $$
   -- Every place where the read model differs from the authoring tables: an edition that should exist and does not (missing),
-  -- one that should not exist (extra), one whose document is not what the authoring tables give now (stale).
+  -- one that should not exist (extra), one whose hash is not the hash of the document the authoring tables give now (stale).
+  -- Whether a document is published yet is not a difference: a row waiting for its publication is exact.
   with expected as (
     select c.id as chapter_id, s.text_language_id as language_id
     from public.story_chapters c join public.stories s on s.id = c.story_id
@@ -21,7 +22,7 @@ CREATE OR REPLACE FUNCTION private.fc_stories_validate_chapter_editions(p_story_
     case when e.chapter_id is null then 'missing' when x.chapter_id is null then 'extra' else 'stale' end
   from expected x full join stored e on e.chapter_id = x.chapter_id and e.language_id = x.language_id
   where e.chapter_id is null or x.chapter_id is null
-    or e.content_hash is distinct from md5(private.fc_stories_get_chapter_edition_document(x.chapter_id, x.language_id)::text);
+    or e.content_hash is distinct from encode(sha256(convert_to(private.fc_stories_get_chapter_edition_document(x.chapter_id, x.language_id)::text, 'UTF8')), 'hex');
 $$;
 
 REVOKE ALL ON FUNCTION private.fc_stories_validate_chapter_editions(p_story_id uuid) FROM PUBLIC, anon, authenticated;

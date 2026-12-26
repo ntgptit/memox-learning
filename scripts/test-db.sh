@@ -428,7 +428,7 @@ START=$(date +%s.%N)
 psql_db -d edition_race -c "$(as_race_editor) select public.fc_stories_save_story(story_id, 'Race', '', '00000000-0000-4000-8000-0000000000f1', 5::smallint, '{900,901}'::smallint[], null, false, false, null) from public.race_story;" >/dev/null
 ELAPSED=$(awk "BEGIN { print $(date +%s.%N) - $START }")
 wait "$FIRST"
-RESULT=$(psql_db -d edition_race -At -c "select (select count(*) from public.story_chapter_editions where document -> 'blocks' -> 0 ->> 'text' = 'After.') || ' exact, ' || (select count(*) from private.fc_stories_validate_chapter_editions()) || ' wrong'")
+RESULT=$(psql_db -d edition_race -At -c "select (select count(*) from public.story_chapter_editions e cross join lateral (select private.fc_stories_get_chapter_edition_document(e.chapter_id, e.language_id) as document) d where d.document -> 'blocks' -> 0 ->> 'text' = 'After.' and e.content_hash = encode(sha256(convert_to(d.document::text, 'UTF8')), 'hex')) || ' exact, ' || (select count(*) from private.fc_stories_validate_chapter_editions()) || ' wrong'")
 if [ "$RESULT" != "3 exact, 0 wrong" ] || ! awk "BEGIN { exit !($ELAPSED >= 1.0) }"; then
   echo "FAIL: expected the language change to wait for the chapter save and leave three exact editions; got '$RESULT' after ${ELAPSED}s" >&2
   exit 1

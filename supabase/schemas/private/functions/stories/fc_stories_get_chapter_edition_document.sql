@@ -33,9 +33,9 @@ REVOKE ALL ON FUNCTION private.fc_stories_get_chapter_edition_document(p_chapter
 comment on function private.fc_stories_get_chapter_edition_document(p_chapter_id uuid, p_language_id smallint) is '
 domain: stories
 primary_entity: story_chapter_edition
-purpose: The whole text of one chapter in one language as the JSON document of story_chapter_editions, format v1 (ED3); shared by the rebuild and the validation so both read the authoring tables the same way
+purpose: The whole text of one chapter in one language as one JSON document, format v1 (ED3), the thing published to object storage; shared by the rebuild, the validation and the publish queue so all read the authoring tables the same way
 reads: stories, story_chapters, story_paragraphs, story_paragraph_translations
 writes: none
-access: internal (called by fc_stories_rebuild_chapter_editions and fc_stories_validate_chapter_editions)
+access: internal (called by fc_stories_rebuild_chapter_editions, fc_stories_validate_chapter_editions and fc_stories_list_unpublished_chapter_editions)
 sync_impact: none
 ';

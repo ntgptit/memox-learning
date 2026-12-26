@@ -1,5 +1,6 @@
--- Chapter editions, the read model of stories (docs/product/features/stories-editions.md ED1..ED10, AC-ED01..AC-ED03): one row per
--- (visible chapter, visible language), exact after every write, written only when its document changes.
+-- Chapter editions, the read model of stories (docs/product/features/stories-editions.md ED1..ED10, ED14, ED15, AC-ED01..AC-ED03,
+-- AC-ED13): one index row per (visible chapter, visible language) carrying the hash of its document, exact after every write,
+-- written only when the document changes; the document itself is published to object storage and recorded by compare-and-set.
 -- Run by scripts/test-db.sh with every migration applied.
 --   ...e1 editor  ...e2 learner
 
@@ -10,6 +11,7 @@ grant usage on schema t to public;
 create table t.ids (name text primary key, id uuid);
 grant select on t.ids to public;
 create table t.seen (key text primary key, place tid);
+create table t.notes (name text primary key, value text);
 create function t.id(p_name text) returns uuid language sql stable as $$ select id from t.ids where name = p_name $$;
 grant execute on function t.id(text) to public;
 create function t.block(n integer) returns uuid language sql immutable as $$ select ('00000000-0000-4000-8000-000000000b' || lpad(n::text, 2, '0'))::uuid $$;
@@ -43,8 +45,27 @@ create function t.editions() returns text[] language sql stable as $$
   select coalesce(array_agg(i.name || ':' || e.language_id order by i.name, e.language_id), '{}')
   from public.story_chapter_editions e join t.ids i on i.id = e.chapter_id where e.story_id = t.id('story')
 $$;
+-- The document the authoring tables give now; the index row carries only its hash and size.
 create function t.doc(p_chapter text, p_language integer) returns jsonb language sql stable as $$
-  select e.document from public.story_chapter_editions e where e.chapter_id = t.id(p_chapter) and e.language_id = p_language
+  select private.fc_stories_get_chapter_edition_document(t.id(p_chapter), p_language::smallint)
+$$;
+create function t.hash(p_body text) returns text language sql immutable as $$ select encode(sha256(convert_to(p_body, 'UTF8')), 'hex') $$;
+create function t.edition(p_chapter text, p_language integer) returns public.story_chapter_editions language sql stable as $$
+  select e from public.story_chapter_editions e where e.chapter_id = t.id(p_chapter) and e.language_id = p_language
+$$;
+grant execute on function t.edition(text, integer) to public;
+-- The editions whose document readers do not have yet, as "chapter:language".
+create function t.pending() returns text[] language sql stable as $$
+  select coalesce(array_agg(i.name || ':' || e.language_id order by i.name, e.language_id), '{}')
+  from public.story_chapter_editions e join t.ids i on i.id = e.chapter_id where e.published_hash is distinct from e.content_hash
+$$;
+-- What the publisher does once the document is in object storage: record the hash it uploaded.
+create function t.publish_one(p_chapter text, p_language integer) returns boolean language sql as $$
+  select public.fc_stories_mark_chapter_edition_published(t.id(p_chapter), p_language::smallint, (t.edition(p_chapter, p_language)).content_hash)
+$$;
+create function t.publish() returns integer language sql as $$
+  select count(*)::integer from public.fc_stories_list_unpublished_chapter_editions(50) q
+  where public.fc_stories_mark_chapter_edition_published(q.chapter_id, q.language_id, q.content_hash)
 $$;
 -- After every write the read model is exact (AC-ED01) and holds exactly the expected editions.
 create function t.expect_editions(p_what text, p_expected text[]) returns void language plpgsql as $$
@@ -57,8 +78,10 @@ begin
   if t.editions() is distinct from p_expected then
     raise exception '%: expected the editions %, got %', p_what, p_expected, t.editions();
   end if;
-  if exists (select 1 from public.story_chapter_editions e where e.content_hash is distinct from md5(e.document::text)) then
-    raise exception '%: an edition has a hash that is not the hash of its document', p_what;
+  if exists (select 1 from public.story_chapter_editions e
+      cross join lateral (select private.fc_stories_get_chapter_edition_document(e.chapter_id, e.language_id)::text as body) d
+      where e.content_hash is distinct from t.hash(d.body) or e.byte_size is distinct from octet_length(d.body)) then
+    raise exception '%: an edition has a hash or a size that is not its document''s', p_what;
   end if;
 end;
 $$;
@@ -121,7 +144,7 @@ select t.expect('a language without a status is a draft', (select column_default
   where table_schema = 'public' and table_name = 'story_translation_languages' and column_name = 'status'));
 select t.expect('chapter titles per language start empty', (select title_translations = '{}'::jsonb from public.story_chapters where id = t.id('ch1')));
 select public.fc_stories_save_chapter_content(t.id('ch1'), t.blocks());
-select public.fc_stories_save_chapter_content(t.id('ch2'), jsonb_build_array(jsonb_build_object('id', t.block(7), 'kind', 'text', 'text', 'Next.')));
+select public.fc_stories_save_chapter_content(t.id('ch2'), jsonb_build_array(jsonb_build_object('id', t.block(7), 'kind', 'text', 'text', 'Tiếp theo, 다음.')));
 select t.expect('a marked word sits on the text language', (select language_id = 5 from public.story_glossary_terms where id = t.block(21)));
 
 -- AC-ED03: a draft chapter of a draft story has no edition.
@@ -150,12 +173,44 @@ select public.fc_stories_set_chapter_status(t.id('ch1'), 'published');
 select t.expect_editions('a published chapter of a draft story', '{}');
 select public.fc_stories_set_story_status(t.id('story'), 'published');
 select t.expect_editions('published', '{ch1:5,ch1:900,ch1:901}');
-select t.expect('the stored document is the built one', t.doc('ch1', 900) = private.fc_stories_get_chapter_edition_document(t.id('ch1'), 900::smallint));
 select t.expect('an edition carries its story', (select bool_and(e.story_id = t.id('story')) from public.story_chapter_editions e));
+select t.expect('the hash is the SHA-256 of the document as text, the size its bytes', (t.edition('ch1', 900)).content_hash = t.hash(t.doc('ch1', 900)::text)
+  and (t.edition('ch1', 900)).content_hash ~ '^[0-9a-f]{64}$' and (t.edition('ch1', 900)).byte_size = octet_length(t.doc('ch1', 900)::text));
+
+-- ED15: a new edition waits to be published. The queue hands the publisher the document as text with the hash of that very text;
+-- recording is compare-and-set on the hash, so the index never names a document the publisher did not upload.
+select t.expect('new editions wait', t.pending() = '{ch1:5,ch1:900,ch1:901}'
+  and (select bool_and(e.published_hash is null and e.published_byte_size is null and e.published_at is null) from public.story_chapter_editions e));
+select t.expect('the queue gives each document with its hash and size', (
+  select count(*) = 3 and bool_and(q.body = private.fc_stories_get_chapter_edition_document(q.chapter_id, q.language_id)::text
+    and q.content_hash = t.hash(q.body) and q.byte_size = octet_length(q.body) and q.content_hash = e.content_hash and q.byte_size = e.byte_size)
+  from public.fc_stories_list_unpublished_chapter_editions(10) q
+    join public.story_chapter_editions e on e.chapter_id = q.chapter_id and e.language_id = q.language_id));
+select t.expect('the queue is cut at the limit', (select count(*) = 2 from public.fc_stories_list_unpublished_chapter_editions(2)));
+select t.expect_error($$select * from public.fc_stories_list_unpublished_chapter_editions(0)$$, '22023');
+select t.expect_error($$select * from public.fc_stories_list_unpublished_chapter_editions(51)$$, '22023');
+select t.expect_error($$select * from public.fc_stories_list_unpublished_chapter_editions(null)$$, '22023');
+select t.expect('a hash that is not the edition''s is not recorded', public.fc_stories_mark_chapter_edition_published(t.id('ch1'), 900::smallint, repeat('0', 64)) is false
+  and public.fc_stories_mark_chapter_edition_published(gen_random_uuid(), 900::smallint, (t.edition('ch1', 900)).content_hash) is false
+  and t.pending() = '{ch1:5,ch1:900,ch1:901}');
+select t.expect('the uploaded hash is recorded', t.publish_one('ch1', 900) is true);
+select t.expect('a published edition', (select e.published_hash = e.content_hash and e.published_byte_size = e.byte_size and e.published_at is not null
+  from public.story_chapter_editions e where e.chapter_id = t.id('ch1') and e.language_id = 900) and t.pending() = '{ch1:5,ch1:901}');
+select t.expect_written('recording it again writes nothing', $$select t.publish_one('ch1', 900)$$, '{}');
+select t.expect('the rest is published', t.publish() = 2);
+select t.expect('nothing waits', t.pending() = '{}' and not exists (select 1 from public.fc_stories_list_unpublished_chapter_editions(10)));
 
 -- AC-ED02: a save writes only the editions whose document changed.
 select t.expect_written('same content', $$select public.fc_stories_save_chapter_content(t.id('ch1'), t.blocks())$$, '{}');
+insert into t.notes values ('published 900', (t.edition('ch1', 900)).published_hash);
 select t.expect_written('one translation', $$select public.fc_stories_save_chapter_content(t.id('ch1'), t.blocks(p_sun_900 => 'S900 again'))$$, '{ch1:900}');
+-- AC-ED13: the changed edition waits again; readers keep the document they have until the new one is recorded.
+select t.expect('a changed edition waits and keeps what readers have', t.pending() = '{ch1:900}'
+  and (t.edition('ch1', 900)).published_hash = (select value from t.notes where name = 'published 900')
+  and (t.edition('ch1', 900)).content_hash <> (t.edition('ch1', 900)).published_hash);
+select t.expect('an upload of the document before the change is not recorded',
+  public.fc_stories_mark_chapter_edition_published(t.id('ch1'), 900::smallint, (select value from t.notes where name = 'published 900')) is false
+  and t.pending() = '{ch1:900}');
 select t.expect_written('an original text that is translated: the others get its new length',
   $$select public.fc_stories_save_chapter_content(t.id('ch1'), t.blocks('The sun set.', 'S900 again'))$$, '{ch1:5,ch1:900,ch1:901}');
 select t.expect_written('an original text of the same length changes only the original',
@@ -166,15 +221,20 @@ select t.expect_written('a translation cleared', $$select public.fc_stories_save
 select t.expect('a cleared translation shows the original', t.doc('ch1', 900) -> 'blocks' -> 0 = jsonb_build_object('id', t.block(1), 'pos', 1, 'kind', 'heading', 'text', 'Dawn', 'src', true)
   and (t.doc('ch1', 900) ->> 'translated')::integer = 1);
 select t.expect_written('a block removed', $$select public.fc_stories_save_chapter_content(t.id('ch1'), t.blocks('The sun sat.', 'S900 again', 'Still none.', '', false))$$, '{ch1:5,ch1:900,ch1:901}');
-select t.expect('a removed block and its translation leave every edition', (select bool_and(jsonb_array_length(e.document -> 'blocks') = 5) from public.story_chapter_editions e)
+select t.expect('a removed block and its translation leave every edition',
+  (select bool_and(jsonb_array_length(private.fc_stories_get_chapter_edition_document(e.chapter_id, e.language_id) -> 'blocks') = 5) from public.story_chapter_editions e)
   and (t.doc('ch1', 901) ->> 'translated')::integer = 1 and (t.doc('ch1', 901) ->> 'total')::integer = 3);
 select t.expect_editions('after the saves', '{ch1:5,ch1:900,ch1:901}');
+select t.expect('every saved edition waits', t.pending() = '{ch1:5,ch1:900,ch1:901}');
+select t.expect('and is published', t.publish() = 3);
+select t.expect('nothing waits after the saves', t.pending() = '{}');
 
 -- The story's languages: a reorder writes nothing, a removed language takes its editions, a language added back starts untranslated.
 select t.expect_written('languages reordered', $$select t.save_story(5, '{901,900}')$$, '{}');
 select t.expect_written('language removed', $$select t.save_story(5, '{900}')$$, '{ch1:901}');
 select t.expect_editions('language removed', '{ch1:5,ch1:900}');
 select t.expect_written('language added back', $$select t.save_story(5, '{900,901}')$$, '{ch1:901}');
+select t.expect('an edition added back starts unpublished', (t.edition('ch1', 901)).published_hash is null and t.pending() = '{ch1:901}');
 select t.expect('a language without translations shows the original everywhere', (t.doc('ch1', 901) ->> 'translated')::integer = 0
   and (select bool_and(b ->> 'kind' in ('image', 'divider') or (b -> 'src') = 'true'::jsonb) from jsonb_array_elements(t.doc('ch1', 901) -> 'blocks') b));
 select t.expect_editions('language added back', '{ch1:5,ch1:900,ch1:901}');
@@ -221,28 +281,48 @@ update public.story_translation_languages set status = 'published' where story_i
 select private.fc_stories_rebuild_story_editions(t.id('story'));
 select t.expect_editions('repaired', '{ch1:5,ch1:900,ch1:901}');
 
--- Readers: the table is read-only and shows visible chapters; the RPC gives one edition in the shape of the synced row (STY-103).
+-- Readers: the table is read-only and shows visible chapters; the keys routine gives, for each asked chapter, the hash readers may
+-- fetch: the asked language once it is published, else the original (STY-103). Language 901 is left unpublished on purpose.
 insert into t.ids values ('ch4', public.fc_stories_save_chapter(null, t.id('story'), 'Four'));
 select public.fc_stories_save_chapter_content(t.id('ch4'), jsonb_build_array(jsonb_build_object('id', t.block(8), 'kind', 'text', 'text', 'Draft.')));
+select t.expect('the original is published', t.publish_one('ch1', 5));
+select t.expect('one translation is published', t.publish_one('ch1', 900));
+select t.expect('the other translation waits', t.pending() = '{ch1:901}');
+select set_config('t.hash_901', (t.edition('ch1', 901)).content_hash, true);
 set local role authenticated;
 select t.as_user('00000000-0000-4000-8000-0000000000e2');
 select t.expect('a reader sees the editions', (select count(*) = 3 from public.story_chapter_editions));
-select t.expect('the asked language', (select e ->> 'language_id' = '900' and e ->> 'chapter_id' = t.id('ch1')::text and e ->> 'story_id' = t.id('story')::text
-    and e -> 'document' = (select d.document from public.story_chapter_editions d where d.chapter_id = t.id('ch1') and d.language_id = 900)
-    and e ? 'updated_at'
-  from public.fc_stories_get_chapter_edition(t.id('ch1'), 900::smallint) e));
-select t.expect('a language the story does not have gives the original', public.fc_stories_get_chapter_edition(t.id('ch1'), 902::smallint) ->> 'language_id' = '5');
-select t.expect('no language gives the original', public.fc_stories_get_chapter_edition(t.id('ch1'), null) ->> 'language_id' = '5');
-select t.expect_error($$select public.fc_stories_get_chapter_edition(t.id('ch4'), 5::smallint)$$, '22023');
-select t.expect_error($$select public.fc_stories_get_chapter_edition(gen_random_uuid(), 5::smallint)$$, '22023');
-select t.expect_error($$update public.story_chapter_editions set content_hash = 'x'$$, '42501');
+select t.expect('the asked language', (select count(*) = 1 and bool_and(k.chapter_id = t.id('ch1') and k.language_id = 900
+    and k.published_hash = (t.edition('ch1', 900)).published_hash and k.published_byte_size = (t.edition('ch1', 900)).published_byte_size)
+  from public.fc_stories_list_chapter_edition_keys(array[t.id('ch1')], 900::smallint) k));
+select t.expect('a language not published yet gives the original', (select array_agg(k.language_id) = '{5}'
+  from public.fc_stories_list_chapter_edition_keys(array[t.id('ch1')], 901::smallint) k));
+select t.expect('a language the story does not have gives the original', (select array_agg(k.language_id) = '{5}'
+  from public.fc_stories_list_chapter_edition_keys(array[t.id('ch1')], 902::smallint) k));
+select t.expect('no language gives the original', (select array_agg(k.published_hash) = array[(t.edition('ch1', 5)).published_hash]
+  from public.fc_stories_list_chapter_edition_keys(array[t.id('ch1')], null) k));
+select t.expect('a draft or unknown chapter is left out, not reported', (select array_agg(k.chapter_id) = array[t.id('ch1')]
+  from public.fc_stories_list_chapter_edition_keys(array[t.id('ch4'), t.id('ch1'), gen_random_uuid(), t.id('ch1')], 900::smallint) k));
+select t.expect('no chapter asked, no key', not exists (select 1 from public.fc_stories_list_chapter_edition_keys('{}', 900::smallint))
+  and not exists (select 1 from public.fc_stories_list_chapter_edition_keys(null, 900::smallint)));
+select t.expect_error($$select * from public.fc_stories_list_chapter_edition_keys(array(select gen_random_uuid() from generate_series(1, 201)), 900::smallint)$$, '22023');
+select t.expect_error($$update public.story_chapter_editions set content_hash = repeat('0', 64)$$, '42501');
 select t.expect_error($$delete from public.story_chapter_editions$$, '42501');
-select t.expect_error($$insert into public.story_chapter_editions (chapter_id, language_id, story_id, document, content_hash)
-  values (t.id('ch4'), 5, t.id('story'), '{"blocks": []}', 'x')$$, '42501');
+select t.expect_error($$insert into public.story_chapter_editions (chapter_id, language_id, story_id, content_hash, byte_size)
+  values (t.id('ch4'), 5, t.id('story'), repeat('0', 64), 1)$$, '42501');
 select t.expect_error($$select private.fc_stories_rebuild_chapter_editions(t.id('ch1'))$$, '42501');
+select t.expect_error($$select * from public.fc_stories_list_unpublished_chapter_editions(1)$$, '42501');
+select t.expect_error($$select public.fc_stories_mark_chapter_edition_published(t.id('ch1'), 901::smallint, repeat('0', 64))$$, '42501');
 select t.as_user('');
-select t.expect_error($$select public.fc_stories_get_chapter_edition(t.id('ch1'), 5::smallint)$$, '42501');
+select t.expect_error($$select * from public.fc_stories_list_chapter_edition_keys(array[t.id('ch1')], 5::smallint)$$, '42501');
 reset role;
+-- The publisher is the service role: it reads the queue and records, and nothing else of the index is its to write.
+set local role service_role;
+select t.expect('the service role reads the queue', (select count(*) = 1 from public.fc_stories_list_unpublished_chapter_editions(5)));
+select t.expect('the service role records a publication',
+  public.fc_stories_mark_chapter_edition_published(t.id('ch1'), 901::smallint, current_setting('t.hash_901')) is true);
+reset role;
+select t.expect('everything is published', t.pending() = '{}');
 
 -- The second lock: were a row left behind for a hidden chapter, the policy still keeps it from readers.
 alter table public.story_chapters disable trigger trg_story_chapters__after_update_editions;
@@ -252,7 +332,7 @@ select t.expect('the rows were left behind on purpose', (select count(*) = 3 fro
 set local role authenticated;
 select t.as_user('00000000-0000-4000-8000-0000000000e2');
 select t.expect('a reader does not see them', (select count(*) = 0 from public.story_chapter_editions));
-select t.expect_error($$select public.fc_stories_get_chapter_edition(t.id('ch1'), 5::smallint)$$, '22023');
+select t.expect('nor gets a key for them', not exists (select 1 from public.fc_stories_list_chapter_edition_keys(array[t.id('ch1')], 5::smallint)));
 reset role;
 alter table public.story_chapters enable trigger trg_story_chapters__after_update_editions;
 select t.as_user('00000000-0000-4000-8000-0000000000e1');

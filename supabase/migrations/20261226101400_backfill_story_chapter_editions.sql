@@ -1,6 +1,7 @@
--- Build the editions of every chapter readers see today, then prove the read model matches the authoring tables
+-- Build the index rows of every chapter readers see today, then prove the read model matches the authoring tables
 -- (docs/product/features/stories-editions.md section 6, AC-ED01). Measured on production 2026-12-26: 694 chapters, 1388 editions,
--- about 25 s to build and as long again to validate, so the statement timeout (120 s there) is lifted for this file only.
+-- about 25 s to build the documents for their hashes and as long again to validate, so the statement timeout (120 s there) is
+-- lifted for this file only. It writes 1388 small rows and no chapter text; every row then waits for its first publication.
 -- Rollback plan: delete from public.story_chapter_editions (every row can be rebuilt).
 set statement_timeout = '30min';
 
