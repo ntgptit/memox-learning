@@ -5877,7 +5877,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   Đợt polish chỉ đo chiều dọc và vị trí nút, không đo khoảng trái và phải. business-rules.md (§3, thẻ của Xem thẻ) đã ghi "nội dung căn giữa" nhưng không được đối chiếu. verify:site không so tâm chữ với tâm thẻ.
 - **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
   - Ảnh hưởng: Năm mode học, thẻ xem trước khi soạn thẻ, thẻ trang trí ở trang đăng nhập, xem trước bộ tuyển chọn của admin
-  - Đã kiểm: Đo mực chữ trên ảnh thật 360 và 1440 px, trái và phải lệch tối đa 3 px, trên và dưới lệch tối đa 3 px; test của study-card và game-card; đo toàn site
+  - Đã kiểm: Đo mực chữ trên ảnh thật 360 và 1440 px, trái và phải lệch tối đa 3 px, trên và dưới lệch tối đa 3 px; test của study-card và game-card; đo toàn site. Lượt đo toàn site đầu tiên bắt được dòng chân thẻ lệch lưới ở /study vì lề tự động, đã đổi sang rộng hết hàng và căn giữa chữ
 - **Kiểm tra chỗ tương tự (横展開):**
   - Truy vấn: `rg -n 'StudyCardWord|StudyCardReading|<StudyCard ' apps/web/src --glob '*.tsx' --glob '!*.test.tsx'`
   - `fixed` apps/web/src/features/cards/ui/card-form-preview.tsx: Cỡ stage, sửa ở lớp chung.

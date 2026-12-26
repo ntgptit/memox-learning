@@ -160,7 +160,7 @@ describe('StudyCard', () => {
     expect(word.className).toMatch(/(^| )(mt-auto|my-auto)( |$)/)
     if (size === 'compact') return
     expect(screen.getByText('guk-su')).toHaveClass('text-center', 'last:mb-auto')
-    expect(screen.getByText('Nhớ nghĩa không?').parentElement).toHaveClass('mt-auto', '*:only:mx-auto')
+    expect(screen.getByText('Nhớ nghĩa không?').parentElement).toHaveClass('mt-auto', '*:only:w-full', '*:only:text-center')
   })
 
   it('leaves the cards behind out when it lies flat', () => {

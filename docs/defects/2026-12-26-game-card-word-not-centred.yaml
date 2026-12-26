@@ -28,7 +28,7 @@ fix: |
 regression:
   risk: low
   affected: Năm mode học, thẻ xem trước khi soạn thẻ, thẻ trang trí ở trang đăng nhập, xem trước bộ tuyển chọn của admin
-  verified: Đo mực chữ trên ảnh thật 360 và 1440 px, trái và phải lệch tối đa 3 px, trên và dưới lệch tối đa 3 px; test của study-card và game-card; đo toàn site
+  verified: Đo mực chữ trên ảnh thật 360 và 1440 px, trái và phải lệch tối đa 3 px, trên và dưới lệch tối đa 3 px; test của study-card và game-card; đo toàn site. Lượt đo toàn site đầu tiên bắt được dòng chân thẻ lệch lưới ở /study vì lề tự động, đã đổi sang rộng hết hàng và căn giữa chữ
 similar:
   query: "rg -n 'StudyCardWord|StudyCardReading|<StudyCard ' apps/web/src --glob '*.tsx' --glob '!*.test.tsx'"
   results:

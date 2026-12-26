@@ -214,6 +214,6 @@ export function StudyCardFooter({ className, ...props }: ComponentProps<'div'>) 
   const size = use(StudyCardSizeContext)
   if (size === 'compact') return null
   return (
-    <div data-slot="study-card-footer" className={cn('mt-auto flex min-w-0 items-center justify-between gap-3 *:min-w-0 *:only:mx-auto', FOOTER[size], className)} {...props} />
+    <div data-slot="study-card-footer" className={cn('mt-auto flex min-w-0 items-center justify-between gap-3 *:min-w-0 *:only:w-full *:only:text-center', FOOTER[size], className)} {...props} />
   )
 }
