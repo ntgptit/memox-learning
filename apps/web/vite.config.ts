@@ -7,6 +7,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+import { resolveBuildMeta } from './src/infrastructure/logging/build-meta.ts'
+
 /** Built file names of the Korean font (Noto Sans KR, index.css): split into many unicode subsets, so only the subsets a page draws are fetched. */
 const OPTIONAL_FONT_FILES = ['noto-sans-kr', 'noto-serif-kr', 'nanum-pen-script', 'nanum-brush-script'].map((font) => `**/assets/${font}-*.woff2`)
 const EBOOK_VOLUME_CHUNKS = ['**/assets/ebook-vol-*.{js,css}', '**/assets/ebook-series-*.{js,css}']
@@ -56,11 +58,14 @@ export default defineConfig(({ command, mode }) => {
           },
         }
       : undefined,
-    // Which deploy a client log came from (Vercel exposes the commit at build time).
-    define: {
-      __APP_VERSION__: JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'dev'),
-      __APP_ENV__: JSON.stringify(process.env.VERCEL_ENV ?? 'local'),
-    },
+    // Which deploy a client log came from (Cloudflare Workers Builds / Pages, with Vercel fallback).
+    define: (() => {
+      const buildMeta = resolveBuildMeta(process.env)
+      return {
+        __APP_VERSION__: JSON.stringify(buildMeta.version),
+        __APP_ENV__: JSON.stringify(buildMeta.env),
+      }
+    })(),
     plugins: [
       // Must run before the React plugin so route files are transformed first.
       tanstackRouter({
