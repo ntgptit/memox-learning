@@ -1,3 +1,22 @@
+/** The rules of ADR-0011 (the layers and the patterns of Core), found by architecture-guard-scan.ts. */
+export const ARCHITECTURE_RULE_IDS = [
+  'layer-imports',
+  'volume-css-scope',
+  'web-imports-fixtures',
+  'core-css-containment',
+  'css-dom-coupling',
+  'core-names-book',
+  'core-reads-appearance',
+  'strategy-flags',
+  'book-reads-children',
+  'css-specificity-tie',
+  'dark-on-light-paper',
+  'imports-followable',
+] as const
+
+export type ArchitectureRuleId = (typeof ARCHITECTURE_RULE_IDS)[number]
+
+/** Every rule the guard of the package keeps: the series rules of ADR-0014 and ADR-0015, then the rules of ADR-0011. One baseline, one way to compare. */
 export const SERIES_RULE_IDS = [
   'volume-files',
   'volume-css-tokens-only',
@@ -9,6 +28,7 @@ export const SERIES_RULE_IDS = [
   'series-door',
   'series-layers',
   'series-names',
+  ...ARCHITECTURE_RULE_IDS,
 ] as const
 
 export type SeriesRuleId = (typeof SERIES_RULE_IDS)[number]
