@@ -10,9 +10,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { APP_DIR, browserLaunchOptions, requirePlaywright } from '../../../../scripts/browser-check.mjs'
 import { collectReadingReport, READING_RULES } from '../../../../tools/ebook-pipeline/reading-rules.mjs'
 
+import { LAYOUT_BOOKS } from './books.mjs'
+
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '../../../..')
-const BOOKS = ['korean-general/book-1', 'korean-general/book-2', 'korean-general/book-3', 'korean-general/book-4', 'korean-general/book-5', 'korean-general/book-6', 'topik/topik-2-recipe', 'sejong/1']
+const BOOKS = LAYOUT_BOOKS
 const WIDTHS = [360, 1440]
 /** Cards per row are the last resort: only the tables that stay too wide after shrinking may use them, and only on a phone. */
 const STACKED = { 360: ['lay-column-groups', 'lay-chart'], 1440: [] }
