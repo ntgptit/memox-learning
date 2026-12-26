@@ -3,12 +3,17 @@ import { describe, expect, it, vi } from 'vitest'
 import { noCdnPurger } from './cdn.ts'
 import { createHandler, type UserVerifier } from './handler.ts'
 import { createMediaService, type Logger } from './service.ts'
+import { sha256Hex } from './sigv4.ts'
+import { StorageError } from './storage.ts'
+import { createStoryEditionService, editionKey } from './story-editions.ts'
 import { EDITOR, FakeDatabase, LEARNER } from './testing/fake-database.ts'
+import { FakeStoryEditionDatabase } from './testing/fake-story-edition-database.ts'
 import { MemoryStorage } from './testing/memory-storage.ts'
 
 const ORIGIN = 'https://app.example.com'
 const SECRET = 'a-very-long-cleanup-secret-value-0123456789'
-const TOKENS: Record<string, string> = { 'editor-token': EDITOR, 'learner-token': LEARNER }
+const STRANGER = '00000000-0000-4000-8000-0000000000a9'
+const TOKENS: Record<string, string> = { 'editor-token': EDITOR, 'learner-token': LEARNER, 'stranger-token': STRANGER }
 
 function setup(options: { cleanupSecret?: string | null; verifier?: UserVerifier } = {}) {
   const storage = new MemoryStorage()
@@ -26,12 +31,23 @@ function setup(options: { cleanupSecret?: string | null; verifier?: UserVerifier
     newId: () => `00000000-0000-4000-8000-${String(++counter).padStart(12, '0')}`,
   })
   const verifier: UserVerifier = options.verifier ?? { verify: (token) => Promise.resolve(TOKENS[token] === undefined ? null : { id: TOKENS[token] }) }
-  const handle = createHandler({ config: { allowedOrigins: [ORIGIN], cleanupSecret: options.cleanupSecret === undefined ? SECRET : options.cleanupSecret }, verifier, service, logger })
+  const editionsDb = new FakeStoryEditionDatabase()
+  editionsDb.readers.clear()
+  editionsDb.readers.add('learner-token').add('editor-token')
+  const editions = createStoryEditionService({ db: editionsDb, storage, isEditor: (actor) => db.isEditor(actor), config: { readTtlSeconds: 300 }, logger, now: () => new Date() })
+  const handle = createHandler({ config: { allowedOrigins: [ORIGIN], cleanupSecret: options.cleanupSecret === undefined ? SECRET : options.cleanupSecret }, verifier, service, editions, logger })
   const call = (body: unknown, headers: Record<string, string> = {}, method = 'POST') =>
     handle(new Request('https://project.supabase.co/functions/v1/media', { method, headers: { 'content-type': 'application/json', origin: ORIGIN, ...headers }, body: method === 'POST' ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined }))
   const asEditor = (body: unknown) => call(body, { authorization: 'Bearer editor-token' })
   const asLearner = (body: unknown) => call(body, { authorization: 'Bearer learner-token' })
-  return { call, asEditor, asLearner, storage, db, errors }
+  let chapters = 0
+  const addEdition = async (body: string, published = false) => {
+    const contentHash = await sha256Hex(body)
+    const row = { chapterId: `00000000-0000-4000-8000-${String(++chapters).padStart(12, 'c')}`, languageId: 3, body, contentHash, byteSize: body.length, publishedHash: published ? contentHash : null }
+    editionsDb.rows.push(row)
+    return row
+  }
+  return { call, asEditor, asLearner, storage, db, errors, editionsDb, addEdition }
 }
 
 const uploadBody = { action: 'upload-url', mimeType: 'audio/mpeg', size: 1000, name: 'a.mp3' }
@@ -245,5 +261,106 @@ describe('cleanup', () => {
     // A learner is authenticated but the sweep is not theirs: it is allowed only for editors.
     expect((await w.asLearner({ action: 'cleanup' })).status).toBe(403)
     expect(sweep).not.toHaveBeenCalled()
+  })
+})
+
+describe('story editions', () => {
+  const LONG_AGO = new Date('2026-01-01T00:00:00Z')
+
+  it('publishes for a scheduler holding the shared secret, with no user', async () => {
+    const w = setup()
+    const row = await w.addEdition('{"a": 1}')
+    const response = await w.call({ action: 'publish-story-editions' }, { 'x-cleanup-secret': SECRET })
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ published: 1, superseded: 0, failed: 0, drained: true })
+    expect(w.storage.has('editions', editionKey(row.contentHash))).toBe(true)
+  })
+
+  it('falls back to the signed-in person when the secret is wrong or the secret path is off', async () => {
+    const w = setup()
+    await w.addEdition('{"a": 1}')
+    expect((await w.call({ action: 'publish-story-editions' }, { 'x-cleanup-secret': 'wrong' })).status).toBe(401)
+    expect((await setup({ cleanupSecret: null }).call({ action: 'publish-story-editions' }, { 'x-cleanup-secret': SECRET })).status).toBe(401)
+    expect((await w.call({ action: 'publish-story-editions' }, { 'x-cleanup-secret': 'wrong', authorization: 'Bearer learner-token' })).status).toBe(403)
+    expect(w.storage.keys('editions')).toEqual([])
+    expect((await w.asEditor({ action: 'publish-story-editions' })).status).toBe(200)
+    expect(w.storage.keys('editions')).toHaveLength(1)
+  })
+
+  it('does not let the shared secret reach any other action', async () => {
+    const w = setup()
+    expect((await w.call({ action: 'story-edition-urls', chapterIds: ['00000000-0000-4000-8000-00000000000c'], languageId: 3 }, { 'x-cleanup-secret': SECRET })).status).toBe(401)
+    expect((await w.call(uploadBody, { 'x-cleanup-secret': SECRET })).status).toBe(401)
+  })
+
+  it('signs the editions a reader may read, asking the database with the reader\'s own token', async () => {
+    const w = setup()
+    const published = await w.addEdition('{"a": 1}', true)
+    const draft = await w.addEdition('{"a": 2}')
+    const response = await w.asLearner({ action: 'story-edition-urls', chapterIds: [published.chapterId.toUpperCase(), draft.chapterId], languageId: 3 })
+    expect(response.status).toBe(200)
+    const { editions } = (await response.json()) as { editions: Record<string, unknown>[] }
+    expect(editions).toHaveLength(1)
+    expect(editions[0]).toMatchObject({ chapterId: published.chapterId, languageId: 3, hash: published.contentHash, byteSize: 8, url: `https://r2.test/editions/v1/${published.contentHash}.json?download` })
+    expect(typeof editions[0]?.expiresAt).toBe('string')
+    // A person the auth server knows but the database refuses gets nothing: the token decides, not this function.
+    const refused = await w.call({ action: 'story-edition-urls', chapterIds: [published.chapterId], languageId: 3 }, { authorization: 'Bearer stranger-token' })
+    expect(refused.status).toBe(403)
+  })
+
+  it('asks nothing of the database without a valid token', async () => {
+    const w = setup()
+    const body = { action: 'story-edition-urls', chapterIds: ['00000000-0000-4000-8000-00000000000c'], languageId: 3 }
+    expect((await w.call(body)).status).toBe(401)
+    expect((await w.call(body, { authorization: 'Bearer nope' })).status).toBe(401)
+    expect(w.editionsDb.calls).toEqual([])
+  })
+
+  it('refuses a malformed request before asking the database', async () => {
+    const w = setup()
+    const id = '00000000-0000-4000-8000-00000000000c'
+    const bad: Record<string, unknown>[] = [
+      { languageId: 3 },
+      { chapterIds: [], languageId: 3 },
+      { chapterIds: Array.from({ length: 201 }, () => id), languageId: 3 },
+      { chapterIds: ['not-a-uuid'], languageId: 3 },
+      { chapterIds: id, languageId: 3 },
+      { chapterIds: [id] },
+      { chapterIds: [id], languageId: 0 },
+      { chapterIds: [id], languageId: -1 },
+      { chapterIds: [id], languageId: 1.5 },
+      { chapterIds: [id], languageId: '3' },
+      { chapterIds: [id], languageId: 32768 },
+    ]
+    for (const body of bad) {
+      const response = await w.asLearner({ action: 'story-edition-urls', ...body })
+      expect([JSON.stringify(body).slice(0, 60), response.status]).toEqual([JSON.stringify(body).slice(0, 60), 400])
+    }
+    expect(w.editionsDb.calls).toEqual([])
+    expect((await w.asLearner({ action: 'story-edition-urls', chapterIds: Array.from({ length: 200 }, () => id), languageId: 32767 })).status).toBe(200)
+  })
+
+  it('deletes unused editions in the cleanup and reports how many', async () => {
+    const w = setup()
+    w.storage.put('editions', editionKey('c'.repeat(64)), 'x', { contentType: 'application/json', lastModified: LONG_AGO })
+    const response = await w.call({ action: 'cleanup' }, { 'x-cleanup-secret': SECRET })
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ expiredUploads: 0, storyEditionOrphansDeleted: 1 })
+    expect(w.storage.keys('editions')).toEqual([])
+  })
+
+  it('still finishes the cleanup of media when the editions bucket cannot be listed', async () => {
+    const w = setup()
+    w.storage.failNext('list', new StorageError('NoSuchBucket', 404, false), { bucket: 'editions' })
+    const response = await w.asEditor({ action: 'cleanup' })
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ expiredUploads: 0, orphansDeleted: { public: 0, uploads: 0, private: 0 }, storyEditionOrphansDeleted: null })
+  })
+
+  it('leaves the editions bucket alone when a learner asks for the cleanup', async () => {
+    const w = setup()
+    w.storage.put('editions', editionKey('c'.repeat(64)), 'x', { contentType: 'application/json', lastModified: LONG_AGO })
+    expect((await w.asLearner({ action: 'cleanup' })).status).toBe(403)
+    expect(w.storage.keys('editions')).toHaveLength(1)
   })
 })

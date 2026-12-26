@@ -79,12 +79,12 @@ export function GuessGame({ card, deckName, position, options, onPick, onRight, 
       <GameCard size="game" deckName={deckName} onSpeak={onSpeak} onEdit={onEdit}>
         <GameCardWord face={card.front} />
       </GameCard>
-      <ul data-part="focusmain/answers" aria-label={t('study.guess.options')} className="grid w-full max-w-155 grid-cols-1 items-stretch gap-3 md:grid-cols-2">
+      <ul data-part="focusmain/answers" aria-label={t('study.guess.options')} className="grid w-full max-w-155 grid-cols-1 items-stretch gap-2 md:grid-cols-2 md:gap-3">
         {options.map((option, index) => {
           const state = feedback?.cardId === option.cardId ? (feedback.correct ? 'correct' : 'wrong') : undefined
           return (
-            <li key={option.cardId} className={cn('flex min-w-0 rounded-2xl', state === undefined && 'shadow-card-rest hover:shadow-card-hover motion-card-lift')}>
-              <Button variant="choice" size="tile" data-feedback={state} title={option.text} onClick={() => pick(option)} className={cn('h-full w-full min-w-0', state !== undefined && ANSWER_ANIMATION_CLASS[state])}>
+            <li key={option.cardId} className={cn('flex min-w-0 rounded-2xl md:last:odd:col-span-2', state === undefined && 'shadow-card-rest hover:shadow-card-hover motion-card-lift')}>
+              <Button variant="choice" size="tile" data-feedback={state} title={option.text} onClick={() => pick(option)} className={cn('h-full min-h-12 w-full min-w-0 py-2 tall:min-h-14 tall:py-3 md:min-h-14 md:py-3', state !== undefined && ANSWER_ANIMATION_CLASS[state])}>
                 <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-chip text-muted-foreground type-label">
                   {index + 1}
                 </span>
@@ -104,18 +104,20 @@ export function GuessGame({ card, deckName, position, options, onPick, onRight, 
             ...(onSpeak === undefined ? [] : [{ cap: 'R', label: t('study.keys.listen') }]),
           ]}
         />
-        {onForget === undefined ? null : (
-          <Button variant="ghost" size="sm" onClick={onForget}>
-            {t('study.forget.button')}
-          </Button>
-        )}
-        <p role="status" className={feedback === null ? 'sr-only' : 'type-label'}>
-          {feedback === null ? null : feedback.correct ? (
-            <span className="text-success">{t('study.guess.correct')}</span>
-          ) : (
-            <span className="text-destructive">{t('study.guess.tryAgain')}</span>
+        <div className="grid min-h-9 place-items-center *:col-start-1 *:row-start-1">
+          {onForget === undefined ? null : (
+            <Button variant="ghost" size="sm" onClick={onForget} className={cn(feedback !== null && 'invisible')}>
+              {t('study.forget.button')}
+            </Button>
           )}
-        </p>
+          <p role="status" className="type-label">
+            {feedback === null ? null : feedback.correct ? (
+              <span className="text-success">{t('study.guess.correct')}</span>
+            ) : (
+              <span className="text-destructive">{t('study.guess.tryAgain')}</span>
+            )}
+          </p>
+        </div>
       </div>
     </>
   )

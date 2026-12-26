@@ -1067,6 +1067,26 @@ Báo chủ dự án sau 24.0b, sau 24.1 (kèm ảnh) và sau mỗi feature: ản
 | P2 | 41.12 | **Declarative Web Push (RFC 8030 + WebKit):** Service Worker cập nhật trước backend, tương thích SW cũ, kiểm URL same-origin, xác minh schema và header theo tài liệu chính thức; thử iOS 18.4+, Chrome, Edge, Firefox; không regression `support.reply` | 41.6 | M | ⏸ hoãn (chủ dự án 2026-12-18) |
 | P2 | 41.13 | **Nhiều cài đặt (installation):** bật/tắt nhắc theo installation, tách cấu hình tài khoản và thiết bị, PWA và Capacitor cùng cài; không fingerprint phần cứng; logout không vô hiệu máy khác | 41.6 | M | ⏸ hoãn phần quản trị nâng cao (chủ dự án 2026-12-18) |
 
+### M42 — Truyện theo bản ngôn ngữ (chủ dự án chọn hướng C và duyệt thiết kế 2026-12-26)
+
+- **Mục đích:** một truyện đọc được trọn vẹn bằng bất kỳ ngôn ngữ nào đã dịch (nội dung, tên truyện, tên chương, kệ sách); máy chỉ tải ngôn ngữ đang đọc, mỗi chương một tài liệu thay cho mỗi đoạn một dòng.
+- **Thiết kế:** [`stories-editions.md`](../product/features/stories-editions.md) (ED1–ED17, STY-90..105, AC-ED01..AC-ED15). Phần soạn (bảng theo đoạn) là nguồn sự thật; phần đọc là dữ liệu dẫn xuất do server dựng lại: chữ của chương nằm ở R2, bảng `story_chapter_editions` chỉ giữ mục lục (chủ dự án duyệt hướng R2 2026-12-26, để ở lại gói free của Supabase và PowerSync).
+- **Ràng buộc:**
+  - mỗi WP một PR từ nhánh riêng tách từ `main`, qua `pnpm gate`, không tự merge
+  - áp migration lên production chỉ khi chủ dự án đồng ý từng lần; triển khai `powersync/sync-config.yaml` là việc của chủ dự án, sau khi migration của WP đó đã áp
+  - mở rộng trước, thu hẹp sau: luồng `story_content` và `fc_stories_get_chapter` giữ tới 42.5
+- **Truy vết:** ngoài Core Lexilize, không thêm WBS YAML. Sổ màn đăng ký ở đầu WP có màn (42.3, 42.4), trước khi viết code.
+
+| WP | Đầu ra | Phụ thuộc | Cỡ | Trạng thái |
+|---|---|---|---|---|
+| 42.0 | **Thiết kế:** `stories-editions.md`, đo production (165 MB bảng truyện, 37.494 dòng tải về máy cho một bộ) | — | S | ✅ 2026-12-26 (chủ dự án duyệt) |
+| 42.1 | **Server mở rộng:** cột theo ngôn ngữ (`story_translation_languages.title/description/status`, `story_chapters.title_translations`, `story_glossary_terms.language_id`); bảng mục lục `story_chapter_editions` (băm và số byte của tài liệu, cột `published_*`; chữ của chương không nằm trong bảng, ED14); hàm dựng tài liệu, hàm dựng, hàm kiểm; trigger theo `is_visible`; `fc_stories_save_chapter_content` và `fc_stories_save_story` dựng lại bản đọc; dòng truyện là khoá chung của các đường ghi (ca hai phiên trong `scripts/test-db.sh`); hàng chờ phát hành và ghi nhận theo băm (`fc_stories_list_unpublished_chapter_editions`, `fc_stories_mark_chapter_edition_published`), RPC khoá đọc `fc_stories_list_chapter_edition_keys`; dựng dữ liệu đang có; luồng `story_reading` và cột danh mục trong sync config; schema máy. Kế hoạch: [`2026-12-26-stories-editions-server.md`](2026-12-26-stories-editions-server.md) | 42.0 | L | 🔶 2026-12-26: code và test xong trên nhánh `feat/stories-editions-server` (`story-editions.test.sql`, ma trận quyền, test đối chiếu schema), cùng ngày sửa theo hướng R2 (chủ dự án duyệt sau khi đo hạn mức Supabase 500 MB và PowerSync 2 GB đồng bộ mỗi tháng). PR #63 vào `main` (`eee0652`) và 21 migration đã áp lên production cùng ngày ([`production.md`](../runbooks/production.md) §1): 1.388 dòng mục lục, hàm kiểm trả 0 dòng. **Chưa** triển khai sync config (việc của chủ dự án), AC-ED01 chưa kiểm trên production |
+| 42.6 | **Phát hành lên R2:** bucket riêng `memox-story-editions`; Edge Function `media` thêm `publish-story-editions` (tải lên rồi ghi nhận theo băm) và `story-edition-urls` (URL ký sẵn, hạn ngắn); cron gọi phát hành (`fc_stories_dispatch_edition_publish`, mẫu `fc_srs_dispatch_reminders`); dọn đối tượng không còn dòng nào trỏ tới (`fc_stories_list_unreferenced_edition_hashes`, `cleanup`); runbook; kiểm hạn mức free của R2 và Edge Function (AC-ED13, AC-ED15). Kế hoạch: [`2026-12-26-stories-editions-publisher.md`](2026-12-26-stories-editions-publisher.md) | 42.1 đã áp; chủ dự án tạo bucket, CORS, token và secret | L | 🔶 2026-12-26: chủ dự án chốt bucket riêng tư với URL ký (ED16); code và test xong trên nhánh `feat/stories-editions-publisher`, xếp chồng lên nhánh của PR #63 vì dùng RPC của 42.1 (test của function với R2 giả, `story-editions.test.sql`, ma trận quyền). PR #68 vào `main` (`7d2d23e`) cùng ngày; chủ dự án đã tạo bucket và CORS; migration đã áp; `media` bản 30 đã triển khai (16 file khớp `main`); chủ dự án đặt secret thứ ba của Vault và thêm bucket vào token R2; phát hành lần đầu xong 10:33 UTC: 1.388 bản, hàng chờ 0, hàm kiểm trả 0 dòng, bucket 1.388 object (33,2 MB). BLOCKED 11, 14, 15, 16 ở [`media-r2.md`](../runbooks/media-r2.md) đã có bằng chứng thật; **còn** BLOCKED 12, 13 (cần màn đọc của 42.2 và một tài khoản học viên) và 17 (dọn object mồ côi cũ hơn một ngày); AC-ED13 (hai lượt chồng nhau, ghi nhận với băm cũ) và AC-ED15 chưa kiểm trên hệ thống thật |
+| 42.2 | **Lớp dữ liệu của app:** tải tài liệu theo `published_hash` qua URL ký sẵn, kiểm băm, lưu vào bảng chỉ có trên máy `story_edition_documents`; đăng ký `story_reading` theo STY-102, màn đọc chạy trên bản đọc với hành vi như cũ (AC-ED04, AC-ED08, AC-ED09, AC-ED14) | 42.6 đã triển khai và sync config đã triển khai | L | ⬜ |
+| 42.3 | **Giao diện đọc:** menu ngôn ngữ chính và ngôn ngữ kèm ở màn đọc và trang truyện, tên theo ngôn ngữ ở kệ sách, bộ lọc, dòng báo STY-96, `dir`, tự nhận ngôn ngữ máy; chuyển sáu bộ Kim Dung thành truyện thường (ED12) | 42.2 | L | ⬜ |
+| 42.4 | **Quản trị:** tên, mô tả, trạng thái theo ngôn ngữ; tên chương theo ngôn ngữ; `tools/story-translate` đẩy được tên; dịch tên 6 truyện và 694 chương sang tiếng Hàn | 42.1 | M | ⬜ |
+| 42.5 | **Thu hẹp:** bỏ luồng `story_content`, đưa bảng theo đoạn ra khỏi publication, bỏ `fc_stories_get_chapter`; quyết định có nén phần soạn không theo số đo | 42.3, chủ dự án xác nhận không còn bản app cũ dùng luồng cũ | M | ⬜ |
+
 ---
 
 ## Đường găng (critical path) đến MVP
@@ -1078,6 +1098,8 @@ Báo chủ dự án sau 24.0b, sau 24.1 (kèm ảnh) và sau mỗi feature: ản
 ```
 
 Làm song song được ngay, không bị chặn: **0.7 CI, 0.8 Playwright, 1.2 Auth, 1.4 Shared UI, 1.5 Common code**, sau đó 2.1–2.3.
+
+M42: `42.0 → 42.1 → 42.6 → 42.2 → 42.3 → 42.5`; `42.4` sau 42.1, song song với 42.2–42.3; dừng sau mỗi WP chờ chủ dự án duyệt PR, áp migration và triển khai sync config.
 
 M41: `41.0 → 41.1 → 41.2 → (41.3, 41.4 song song) → 41.5 → 41.6 → 41.7 → (41.8, 41.9)`; dừng sau 41.6 chờ chủ dự án duyệt PR và từng bước bật; 41.10–41.13 là P2, sau Core.
 

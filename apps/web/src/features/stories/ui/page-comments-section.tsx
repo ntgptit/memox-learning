@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyHeader } from '@/components/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/components/ui/input-group'
+import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
@@ -136,9 +137,9 @@ export function PageCommentsSection(props: PageCommentsSectionProps) {
           <AvatarFallback>{props.viewerInitial}</AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <label htmlFor={composerId} className="sr-only type-label">
+          <Label htmlFor={composerId} className="sr-only">
             {t('story.comments.composer')}
-          </label>
+          </Label>
           <InputGroup className="items-end">
             <InputGroupTextarea
               id={composerId}

@@ -55,6 +55,12 @@ actions:
   expected: Same as Sign in
   priority: secondary
   kind: keyboard
+- id: ACT-S-LOGIN-RESEND-CONFIRMATION
+  screen: SCR-S-LOGIN
+  action: Resend confirmation email
+  expected: Resends signup confirmation email with 60s countdown and status text
+  priority: secondary
+  kind: form
 - id: ACT-S-REGISTER-SUBMIT
   screen: SCR-S-REGISTER
   action: Create account
@@ -73,6 +79,18 @@ actions:
   expected: Same as ACT-S-LOGIN-GOOGLE; no check-email step
   priority: secondary
   kind: navigation
+- id: ACT-S-REGISTER-VERIFY-OTP
+  screen: SCR-S-REGISTER
+  action: Verify 6-digit email code
+  expected: Verifies signup OTP via verifyOtp and signs in to next
+  priority: primary
+  kind: form
+- id: ACT-S-REGISTER-RESEND
+  screen: SCR-S-REGISTER
+  action: Resend confirmation email after countdown
+  expected: Confirmation mail requested again; shows auth.signUp.resent status
+  priority: secondary
+  kind: form
 - id: ACT-S-REGISTER-DIFFERENT-EMAIL
   screen: SCR-S-REGISTER
   action: Use a different email

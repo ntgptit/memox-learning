@@ -8,6 +8,7 @@ declare
   v_status text := 'draft';
   v_languages smallint[] := coalesce(p_translation_language_ids, '{}');
   v_before smallint[] := '{}';
+  v_text_before smallint;
   v_removed smallint[];
   v_language smallint;
   v_chapter uuid;
@@ -15,7 +16,7 @@ declare
 begin
   perform public.fc_accounts_assert_permission('stories.edit');
   if not v_new then
-    select s.status into v_status from public.stories s where s.id = p_id and s.deleted_at is null for update;
+    select s.status, s.text_language_id into v_status, v_text_before from public.stories s where s.id = p_id and s.deleted_at is null for update;
     if not found then
       raise exception 'unknown story' using errcode = '22023';
     end if;
@@ -78,14 +79,25 @@ begin
     -- Move the kept rows out of the way first, so a reorder does not hit story_translation_languages_story_id_position_key.
     update public.story_translation_languages set "position" = "position" + 1000 where story_id = v_id;
     delete from public.story_translation_languages where story_id = v_id and not (language_id = any (v_languages));
-    insert into public.story_translation_languages (story_id, language_id, "position")
-    select v_id, x.id, x.ordinality from unnest(v_languages) with ordinality as x(id, ordinality)
+    -- A new language is shown to readers at once, as before editions; the draft state of STY-91 comes with its editor control.
+    insert into public.story_translation_languages (story_id, language_id, "position", status)
+    select v_id, x.id, x.ordinality, 'published' from unnest(v_languages) with ordinality as x(id, ordinality)
     on conflict (story_id, language_id) do update set "position" = excluded."position";
   end if;
   if cardinality(v_removed) > 0 then
     for v_chapter in select c.id from public.story_chapters c where c.story_id = v_id and c.deleted_at is null loop
       perform private.fc_stories_match_chapter_terms(v_chapter);
     end loop;
+  end if;
+  if not v_new and v_text_before is distinct from p_text_language_id then
+    -- ED10: the marked words sit on the original text, so they follow its language.
+    update public.story_glossary_terms g set language_id = p_text_language_id
+    from public.story_chapters c
+    where c.id = g.chapter_id and c.story_id = v_id and g.language_id = v_text_before;
+  end if;
+  -- ED4: the editions exist per language, so a change of the languages or of the text language rebuilds the story's read model.
+  if not v_new and (v_before is distinct from v_languages or v_text_before is distinct from p_text_language_id) then
+    perform private.fc_stories_rebuild_story_editions(v_id);
   end if;
   perform public.fc_admin_write_audit(case when v_new then 'content.story_created' else 'content.story_updated' end, 'story', v_id::text,
     case when v_new then null else jsonb_build_object('translation_language_ids', to_jsonb(v_before)) end,
@@ -100,9 +112,9 @@ GRANT ALL ON FUNCTION public.fc_stories_save_story(p_id uuid, p_title text, p_de
 comment on function public.fc_stories_save_story(p_id uuid, p_title text, p_description text, p_cover_asset_id uuid, p_text_language_id smallint, p_translation_language_ids smallint[], p_level_tag_id uuid, p_is_learnable boolean, p_is_completed boolean, p_tag_ids uuid[]) is '
 domain: stories
 primary_entity: story
-purpose: Create (p_id null) or update a story, its tags and its ordered translation languages (ST1, STY-05, STY-70..STY-72)
+purpose: Create (p_id null) or update a story, its tags and its ordered translation languages, and rebuild its editions when the languages change (ST1, STY-05, STY-70..STY-72, ED4)
 reads: stories, content_tags, media_assets, languages, story_translation_languages, story_chapters
-writes: stories, story_tags, story_translation_languages, story_paragraph_translations, story_decks, story_glossary_terms, admin_audit_logs
+writes: stories, story_tags, story_translation_languages, story_paragraph_translations, story_decks, story_glossary_terms, story_chapter_editions, admin_audit_logs
 access: authenticated (content editor)
-sync_impact: global_story_catalogue
+sync_impact: global_story_catalogue, story_reading
 ';

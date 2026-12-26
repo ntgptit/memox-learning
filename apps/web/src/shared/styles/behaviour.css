@@ -44,6 +44,7 @@
 }
 
 @custom-variant short (@media (max-height: 32rem));
+@custom-variant tall (@media (min-height: 46rem));
 
 @utility h-safe-screen {
   height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -61,10 +62,10 @@
   max-height: calc(100dvh - 3rem);
 }
 @utility grid-cols-support-split {
-  grid-template-columns: 20rem minmax(0, 1fr);
+  grid-template-columns: 21rem minmax(0, 1fr);
 }
 @utility grid-cols-support-workbench {
-  grid-template-columns: 18.75rem minmax(0, 1fr) 18.75rem;
+  grid-template-columns: 20rem minmax(0, 1fr) 19rem;
 }
 @utility grid-cols-exam-workbench {
   grid-template-columns: 15rem minmax(0, 1fr) 26.25rem;

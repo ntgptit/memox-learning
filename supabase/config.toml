@@ -243,16 +243,44 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Uncomment to customize email template
-# [auth.email.template.invite]
-# subject = "You have been invited"
-# content_path = "./supabase/templates/invite.html"
+[auth.email.template.confirmation]
+subject = "{{ if .Data }}{{ if eq .Data.locale \"ko\" }}MemoX 회원가입 이메일 확인{{ else if eq .Data.locale \"en\" }}Confirm your MemoX email{{ else }}Xác nhận email đăng ký MemoX{{ end }}{{ else }}Xác nhận email đăng ký MemoX{{ end }}"
+content_path = "./supabase/templates/confirmation.html"
 
-# Uncomment to customize notification email template
-# [auth.email.notification.password_changed]
-# enabled = true
-# subject = "Your password has been changed"
-# content_path = "./supabase/templates/password_changed_notification.html"
+[auth.email.template.recovery]
+subject = "{{ if .Data }}{{ if eq .Data.locale \"ko\" }}MemoX 비밀번호 재설정{{ else if eq .Data.locale \"en\" }}Reset your MemoX password{{ else }}Đặt lại mật khẩu MemoX{{ end }}{{ else }}Đặt lại mật khẩu MemoX{{ end }}"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.invite]
+subject = "{{ if .Data }}{{ if eq .Data.locale \"ko\" }}MemoX에 초대되었습니다{{ else if eq .Data.locale \"en\" }}You are invited to MemoX{{ else }}Bạn được mời tham gia MemoX{{ end }}{{ else }}Bạn được mời tham gia MemoX{{ end }}"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.email_change]
+subject = "{{ if .Data }}{{ if eq .Data.locale \"ko\" }}MemoX 이메일 변경 확인{{ else if eq .Data.locale \"en\" }}Confirm your new MemoX email{{ else }}Xác nhận đổi địa chỉ email MemoX{{ end }}{{ else }}Xác nhận đổi địa chỉ email MemoX{{ end }}"
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.magic_link]
+subject = "{{ if .Data }}{{ if eq .Data.locale \"ko\" }}MemoX 로그인 링크{{ else if eq .Data.locale \"en\" }}Your MemoX sign-in link{{ else }}Liên kết đăng nhập MemoX{{ end }}{{ else }}Liên kết đăng nhập MemoX{{ end }}"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.reauthentication]
+subject = "{{ if .Data }}{{ if eq .Data.locale \"ko\" }}{{ .Token }} — MemoX 인증 코드{{ else if eq .Data.locale \"en\" }}{{ .Token }} is your MemoX verification code{{ else }}{{ .Token }} là mã xác thực MemoX của bạn{{ end }}{{ else }}{{ .Token }} là mã xác thực MemoX của bạn{{ end }}"
+content_path = "./supabase/templates/reauthentication.html"
+
+[auth.email.notification.password_changed]
+enabled = true
+subject = "{{ if .Data }}{{ if eq .Data.locale \"ko\" }}MemoX 비밀번호가 변경되었습니다{{ else if eq .Data.locale \"en\" }}Your MemoX password was changed{{ else }}Mật khẩu tài khoản MemoX đã thay đổi{{ end }}{{ else }}Mật khẩu tài khoản MemoX đã thay đổi{{ end }}"
+content_path = "./supabase/templates/password_changed.html"
+
+[auth.email.notification.email_changed]
+enabled = true
+subject = "{{ if .Data }}{{ if eq .Data.locale \"ko\" }}MemoX 이메일 주소가 변경되었습니다{{ else if eq .Data.locale \"en\" }}Your MemoX email address was changed{{ else }}Địa chỉ email MemoX đã thay đổi{{ end }}{{ else }}Địa chỉ email MemoX đã thay đổi{{ end }}"
+content_path = "./supabase/templates/email_changed.html"
+
+[auth.email.notification.identity_linked]
+enabled = true
+subject = "{{ if .Data }}{{ if eq .Data.locale \"ko\" }}MemoX에 새 로그인 방법이 연결되었습니다{{ else if eq .Data.locale \"en\" }}New sign-in method linked to MemoX{{ else }}Phương thức đăng nhập mới trên MemoX{{ end }}{{ else }}Phương thức đăng nhập mới trên MemoX{{ end }}"
+content_path = "./supabase/templates/identity_linked.html"
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.

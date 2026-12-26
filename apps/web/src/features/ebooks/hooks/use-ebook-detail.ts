@@ -5,6 +5,7 @@ import { EBOOK_CONTENT_STREAM } from '@/infrastructure/powersync/sync-stream-nam
 import { useSyncStreams } from '@/infrastructure/powersync/sync-streams'
 import { useLocalDatabase, type LocalDatabase } from '@/infrastructure/powersync/use-local-database'
 import { getSupabaseClient } from '@/infrastructure/supabase/client'
+import { cachedRemoteRead, rememberRemoteRead } from '@/shared/hooks/remote-read-cache'
 import { useChangeEpoch } from '@/shared/hooks/use-change-epoch'
 import { useLiveRead } from '@/shared/hooks/use-live-read'
 import { useT } from '@/shared/hooks/use-t'
@@ -28,6 +29,17 @@ import { useEbookOfflineDownload } from './use-ebook-offline-download'
 import { useExplanationLanguage } from './use-explanation-language'
 
 const EMPTY_REVISIONS: ReadonlySet<string> = new Set()
+
+type AnsweredDetails = Map<string, EbookDetailData | null>
+
+function answeredDetails(client: object | null): AnsweredDetails | undefined {
+  return cachedRemoteRead<AnsweredDetails>(client, fetchOnlineEbookDetail)?.value
+}
+
+function rememberAnsweredDetail(client: object, ebookId: string, data: EbookDetailData | null): void {
+  const details = answeredDetails(client) ?? rememberRemoteRead(client, fetchOnlineEbookDetail, new Map() as AnsweredDetails).value
+  details.set(ebookId, data)
+}
 
 type OnlineDetailState =
   | { key: string; epoch: number; status: 'ready'; data: EbookDetailData | null }
@@ -88,7 +100,9 @@ export function useEbookDetail(ebookId: string): UseEbookDetailResult {
     const controller = new AbortController()
     void fetchOnlineEbookDetail(client, ebookId)
       .then((data) => {
-        if (!controller.signal.aborted) setOnlineState({ key: requestKey, epoch: localEpoch, status: 'ready', data })
+        if (controller.signal.aborted) return
+        rememberAnsweredDetail(client, ebookId, data)
+        setOnlineState({ key: requestKey, epoch: localEpoch, status: 'ready', data })
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
@@ -108,8 +122,13 @@ export function useEbookDetail(ebookId: string): UseEbookDetailResult {
   const localInLibrary = localFresh ? read.data.localInLibrary : null
   const localDownloadedOnDevice = localFresh ? read.data.downloadedOnDevice : false
   const localRevisionIds = localFresh ? read.data.localRevisionIds : EMPTY_REVISIONS
-  const onlineFresh = onlineState !== null && onlineState.key === requestKey
-  const onlineIsFresh = onlineState !== null && onlineState.epoch === localEpoch
+  const answered = onlineState !== null && onlineState.key === requestKey ? onlineState : null
+  const shownOnline = answered?.status === 'ready' ? answered.data : answeredDetails(client)?.get(ebookId)
+  const onlineIsFresh = answered?.status === 'ready' && answered.epoch === localEpoch
+  const onlineError = answered?.status === 'error' ? answered.error : undefined
+  const onlinePending = answered === null
+  const localPending = database !== null && read.status === 'loading'
+  const localReadable = localDetail !== null && (localDetail.ebook.inLibrary || localInLibrary === true) && localDownloadedOnDevice
 
   const { status, detail } = useMemo((): {
     status: UseEbookDetailResult['status']
@@ -121,36 +140,21 @@ export function useEbookDetail(ebookId: string): UseEbookDetailResult {
       if (localDetail === null) return { status: 'notFound', detail: null }
       return { status: 'ready', detail: localDetail }
     }
-    if (!onlineFresh) {
-      return { status: 'loading', detail: null }
+    if (shownOnline !== undefined) {
+      if (shownOnline === null) return { status: 'notFound', detail: null }
+      return { status: 'ready', detail: mergeEbookDetail(shownOnline, localDetail, localInLibrary, localRevisionIds, { onlineIsFresh }) }
     }
-    if (onlineState.status === 'ready') {
-      if (onlineState.data === null) return { status: 'notFound', detail: null }
-      return { status: 'ready', detail: mergeEbookDetail(onlineState.data, localDetail, localInLibrary, localRevisionIds, { onlineIsFresh }) }
-    }
-    if (database !== null && read.status === 'loading') {
-      return { status: 'loading', detail: null }
-    }
-    if (localDetail !== null && (localDetail.ebook.inLibrary || localInLibrary === true) && localDownloadedOnDevice) {
+    if (localReadable) {
       return { status: 'ready', detail: localDetail }
     }
-    if (isNetworkUnavailableError(onlineState.error)) {
+    if (onlinePending || localPending) {
+      return { status: 'loading', detail: null }
+    }
+    if (isNetworkUnavailableError(onlineError)) {
       return { status: 'offline', detail: null }
     }
     return { status: 'error', detail: null }
-  }, [
-    client,
-    database,
-    localDetail,
-    localDownloadedOnDevice,
-    localFresh,
-    localInLibrary,
-    localRevisionIds,
-    onlineFresh,
-    onlineIsFresh,
-    onlineState,
-    read.status,
-  ])
+  }, [client, localDetail, localFresh, localInLibrary, localPending, localReadable, localRevisionIds, onlineError, onlineIsFresh, onlinePending, read.status, shownOnline])
 
   const downloadedOnDevice = detail?.ebook.downloadedOnDevice ?? false
 

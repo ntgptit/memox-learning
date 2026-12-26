@@ -82,4 +82,24 @@ describe('useAuthCallback (SCR-S-AUTH-CALLBACK)', () => {
     const { result } = renderHook(() => useAuthCallback({ code: undefined, next: undefined, invite: INVITE }), { wrapper: wrapperFor(service) })
     await waitFor(() => expect(result.current).toEqual({ status: 'failed' }))
   })
+
+  it('verifies a cross-device token_hash for signup and lands on next', async () => {
+    const { auth, service } = fakeSupabase()
+    const { result } = renderHook(() => useAuthCallback({ code: undefined, next: '/decks', tokenHash: 'h-signup', tokenType: 'signup' }), { wrapper: wrapperFor(service) })
+    await waitFor(() => expect(result.current).toEqual({ status: 'done', to: '/decks' }))
+    expect(auth.verifyOtp).toHaveBeenCalledTimes(1)
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: 'h-signup', type: 'signup' })
+  })
+
+  it('routes a recovery or invite token_hash to /reset-password and refuses invite token_hash when signed in', async () => {
+    const { auth, service } = fakeSupabase()
+    const recovery = renderHook(() => useAuthCallback({ code: undefined, next: undefined, tokenHash: 'h-rec', tokenType: 'recovery' }), { wrapper: wrapperFor(service) })
+    await waitFor(() => expect(recovery.result.current).toEqual({ status: 'done', to: '/reset-password' }))
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: 'h-rec', type: 'recovery' })
+
+    const signedIn = fakeSupabase(fakeSession())
+    const invite = renderHook(() => useAuthCallback({ code: undefined, next: '/study', tokenHash: 'h-inv', tokenType: 'invite' }), { wrapper: wrapperFor(signedIn.service) })
+    await waitFor(() => expect(invite.result.current).toEqual({ status: 'failed' }))
+    expect(signedIn.auth.verifyOtp).not.toHaveBeenCalled()
+  })
 })

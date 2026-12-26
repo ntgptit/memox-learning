@@ -7,6 +7,7 @@ import { translationKey, type EbookBlock } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { BilingualLine, bilingualText } from './content-blocks.tsx'
 import { EbookFlagSvg } from './flags.tsx'
+import { NumberedPrompt } from './numbered-prompt.tsx'
 import { resolveTranslation } from './translation-text.ts'
 
 type SpeakingDrillBlock = Extract<EbookBlock, { kind: 'speaking-drill' }>
@@ -26,13 +27,15 @@ export function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): Rea
     <div data-speaking-variant={variant} className="flex flex-col gap-4">
       {prompt.source || prompt.translated || block.payload.audioCue ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <BilingualLine
-            source={prompt.source}
-            explanationLang={prompt.explanationLang}
-            translated={prompt.translated}
-            translationLang={host.translationLang}
-            sourceClassName="max-w-prose text-pretty text-sm font-semibold"
-          />
+          <NumberedPrompt number={block.exerciseNumber}>
+            <BilingualLine
+              source={prompt.source}
+              explanationLang={prompt.explanationLang}
+              translated={prompt.translated}
+              translationLang={host.translationLang}
+              sourceClassName="max-w-prose text-pretty text-sm font-semibold"
+            />
+          </NumberedPrompt>
           {block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : null}
         </div>
       ) : null}

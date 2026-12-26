@@ -1,0 +1,54 @@
+id: 2026-12-26-study-games-layout-slips
+analysis_version: 2
+title: Năm game học lệch bố cục ở trạng thái phản hồi và màn nhỏ (từ dính vạch, bảng ghép nhảy, đáp án dưới mép màn)
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [study, review]
+class: ui-regression
+pattern: visual-hierarchy-gap
+symptom: |
+  Recall: từ vừa lộ dính sát vạch đầu thẻ, phía dưới trống. Match: ghép xong một cặp thì các hàng dưới xê 8 px. Guess ở 360×640: đáp án 4 và 5 nằm dưới mép màn, bấm vào thì từ đang hỏi bị cuộn khỏi màn; dòng báo đúng/sai làm trang cao thêm 24 px. Fill trả lời sai: nút "Thử lại" ở 698 px trên màn cao 640 px. Thanh trên cắt ngang chữ của tên bộ dài không có khoảng trắng.
+detection: |
+  Chủ dự án yêu cầu polish giao diện 5 mode. Script chơi thật từng game với bộ tiếng Hàn có nghĩa dài, chụp và đo ở 360×640 và 1440×900 cho cả trạng thái hỏi và trạng thái phản hồi.
+direct_cause: |
+  Recall bọc từ trong một div aria-live nên lề tự động first:mt-auto của từ không còn tác dụng. Ô đã ghép của Match có min-h-16 và cắt một dòng, ô chưa ghép có min-h-14 và cắt hai dòng. Thẻ của Guess và Fill cao cố định, thêm dòng báo làm trang dài ra. Tiêu đề phiên không cho ngắt trong một từ dài.
+why_chain:
+  - Trạng thái phản hồi (đã lộ, đã ghép, đúng, sai) được viết bằng khối riêng, không dùng chung kích thước với trạng thái hỏi.
+  - Ảnh duyệt dùng từ ngắn tiếng Anh và màn cao hơn 640 px, nên chỗ tràn và chỗ xê không lộ ra.
+  - Lượt đo của repo (verify:site) chỉ mở route, không trả lời câu nào, nên không trạng thái phản hồi nào được đo.
+root_cause: |
+  Trạng thái phản hồi của các game nằm ngoài lượt đo tự động và không có test giữ kích thước giữa hai trạng thái.
+fix: |
+  Từ của Recall là con trực tiếp của thân thẻ và mang aria-live. Ô Match dùng chung cỡ, chữ và hàng cao bằng nhau. Thẻ game có chiều cao tối thiểu theo màn (biến thể tall) và dài theo nội dung thay vì cuộn bên trong. Dòng báo của Guess hiện đúng chỗ nút "Tôi quên từ này". Nút của Fill xếp một hàng. Tiêu đề phiên ngắt trong từ và có dấu ba chấm.
+regression:
+  risk: low
+  affected: Năm game ở Học mới và mọi chế độ ôn; StudyCard cỡ session và game (chỉ các game và trang /dev dùng)
+  verified: Test cạnh file của study, review và study-card; đo thật 13 trạng thái ở 360 và 1440 px, sáng và tối, và 360 px cỡ chữ Lớn
+similar:
+  query: rg -n 'aria-live|role="status"' apps/web/src/features --glob '*.tsx' (bỏ file test), tìm vùng báo bọc một phần tử có lề tự động
+  results:
+    - where: apps/web/src/features/study/ui/guess-game.tsx
+      action: fixed
+      note: Dòng báo làm trang cao thêm; nay đứng chung ô với nút quên.
+  note: Các vùng báo còn lại là chữ ẩn cho trình đọc màn hình hoặc khối có chỗ riêng, không bọc phần tử có lề tự động.
+prevention:
+  - type: test
+    what: Từ của Recall là con trực tiếp của thân thẻ; phím gợi ý theo trạng thái.
+    ref: apps/web/src/features/study/ui/recall-game.test.tsx
+  - type: test
+    what: Ô đã ghép cùng cỡ và cùng kiểu chữ với ô chưa ghép.
+    ref: apps/web/src/features/study/ui/match-game.test.tsx
+  - type: test
+    what: Dòng báo của Guess đứng chỗ nút quên.
+    ref: apps/web/src/features/study/ui/guess-game.test.tsx
+files:
+  - apps/web/src/features/study/ui/recall-game.tsx
+  - apps/web/src/features/study/ui/match-game.tsx
+  - apps/web/src/features/study/ui/guess-game.tsx
+  - apps/web/src/features/study/ui/fill-game.tsx
+  - apps/web/src/features/study/ui/game-card.tsx
+  - apps/web/src/features/study/ui/session-frame.tsx
+  - apps/web/src/shared/ui/objects/study-card.tsx
+tags: [fold, small-phone, layout-shift, games]

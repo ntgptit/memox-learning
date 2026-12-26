@@ -1,6 +1,6 @@
 id: 2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly
 analysis_version: 2
-title: Chi tiết sách còn chờ server, lỗi mạng chờ 7 giây thử lại, và lúc mở app một câu quét cả hàng đợi tải lên
+title: Lỗi mạng chờ 7 giây thử lại khi máy chưa có sách, và lúc mở app một câu quét cả hàng đợi tải lên
 status: OPEN
 kind: technical
 found_by: agent
@@ -9,19 +9,18 @@ area: [ebooks, notifications, powersync]
 class: performance
 pattern: unmeasured-assumption
 symptom: |
-  Phần còn lại sau khi sửa 2026-12-25-read-page-waits-for-network-and-full-chapter-documents. Chi tiết sách giữ khung chờ tới khi server trả lời. Máy chưa có sách mà mất mạng thì 7 giây sau mới hiện lỗi. Lúc mở app, thời gian chờ tăng theo cỡ hàng đợi tải lên.
+  Phần còn lại sau khi sửa 2026-12-25-read-page-waits-for-network-and-full-chapter-documents. Phần chi tiết sách đã sửa ở 2026-12-25-ebook-detail-holds-skeleton-until-server-answers. Máy chưa có sách mà mất mạng thì 7 giây sau mới hiện lỗi. Lúc mở app, thời gian chờ tăng theo cỡ hàng đợi tải lên.
   Tên mục còn chữ "large-device-database-opens-slowly" vì id không đổi; kết luận đó sai, xem 2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue. Với hàng đợi rỗng, tải lạnh /read khi máy có 187 chương sách (12 MB) là 871–934 ms, bằng lúc máy có 1 chương (878–1044 ms).
 detection: |
-  Ghi thời gian từng câu của app trên bản build e2e (Chromium). Hàng đợi ps_crud chứa 12 MB (187 dòng 65 kB): select-pending-notification-marks.sql xong sau 1694 ms, connect() của PowerSync 2015 ms, mọi câu xếp sau chờ theo. Hàng đợi rỗng: câu đó 37 ms, connect() 409 ms. Chưa đo với hàng đợi cỡ thực tế (nhiều dòng nhỏ). Phần chi tiết sách và 7 giây thử lại mới đọc code, chưa đo.
+  Ghi thời gian từng câu của app trên bản build e2e (Chromium). Hàng đợi ps_crud chứa 12 MB (187 dòng 65 kB): select-pending-notification-marks.sql xong sau 1694 ms, connect() của PowerSync 2015 ms, mọi câu xếp sau chờ theo. Hàng đợi rỗng: câu đó 37 ms, connect() 409 ms. Chưa đo với hàng đợi cỡ thực tế (nhiều dòng nhỏ). 7 giây thử lại đo được ở trang chi tiết sách trước khi sửa: mất mạng thì 7141–7150 ms mới hiện sách đã tải.
 direct_cause: |
-  select-pending-notification-marks.sql lọc ps_crud bằng json_extract(data, '$.type'), nên đọc và phân tích JSON của mọi dòng đang chờ tải lên, kể cả dòng của bảng khác; inbox-repository.ts chạy câu này lúc mở app. use-ebook-detail.ts đi cùng mẫu chờ server như giá sách trước khi sửa. postgrest-js 2.118.0 thử lại 1 s, 2 s, 4 s khi lỗi mạng, client của app để mặc định.
+  select-pending-notification-marks.sql lọc ps_crud bằng json_extract(data, '$.type'), nên đọc và phân tích JSON của mọi dòng đang chờ tải lên, kể cả dòng của bảng khác; inbox-repository.ts chạy câu này lúc mở app. postgrest-js 2.118.0 thử lại 1 s, 2 s, 4 s khi lỗi mạng, client của app để mặc định.
 escape: |
   Hàng đợi tải lên trong test và trong lượt đo giao diện luôn nhỏ; không có phép đo thời gian mở app theo cỡ hàng đợi.
 prevention:
   - type: tooling
     what: Khi sửa, đưa script đo thời gian mở màn (mạng chậm, mất mạng, nhiều chương trên máy, hàng đợi tải lên lớn) vào scripts/ để đo lại được.
 files:
-  - apps/web/src/features/ebooks/hooks/use-ebook-detail.ts
   - apps/web/src/infrastructure/supabase/client.ts
   - apps/web/src/features/notifications/data/sql/select-pending-notification-marks.sql
   - apps/web/src/features/notifications/data/inbox-repository.ts

@@ -30,9 +30,18 @@ describe('useSupportInbox', () => {
     expect(result.current.hasMore).toBe(false)
   })
 
-  it('asks for every status on "all", and reads again when the tab changes', async () => {
+  it('asks for every status on "all", and clears stale rows into loading when switching to "closed"', async () => {
     const { result, rerender } = renderHook((props) => useSupportInbox(props), { initialProps: base as Parameters<typeof useSupportInbox>[0] })
     await waitFor(() => expect(result.current.status).toBe('ready'))
+    let resolveClosed: (rows: InboxRow[]) => void = () => undefined
+    mocks.list.mockReturnValueOnce(new Promise<InboxRow[]>((resolve) => (resolveClosed = resolve)))
+    rerender({ ...base, filter: 'closed' })
+    expect(result.current.status).toBe('loading')
+    expect(result.current.rows).toEqual([])
+    expect(mocks.list).toHaveBeenLastCalledWith({}, { status: 'closed', query: '', before: null, limit: INBOX_PAGE })
+    act(() => resolveClosed([{ ...row('c2'), status: 'closed' }]))
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    expect(result.current.rows.map((r) => r.id)).toEqual(['c2'])
     rerender({ ...base, filter: 'all' })
     await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({}, { status: null, query: '', before: null, limit: INBOX_PAGE }))
   })

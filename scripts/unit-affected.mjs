@@ -36,6 +36,7 @@ const WEB = 'apps/web'
 const RELATED_ROOTS = [`${WEB}/src/`, `${WEB}/tests/`]
 
 export const ALWAYS = [
+  'src/app/pwa/pwa-install-prompt.test.tsx',
   'src/app/shell/launch.contract.test.ts',
   'src/app/shell/first-paint.contract.test.ts',
   'src/app/pwa/push-sw.contract.test.ts',

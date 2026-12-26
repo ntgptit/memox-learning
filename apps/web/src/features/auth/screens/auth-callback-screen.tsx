@@ -9,7 +9,7 @@ export function AuthCallbackScreen({ search }: { search: CallbackSearch }) {
   const navigate = useNavigate()
   const { hash } = useLocation()
   const invite = useMemo(() => parseInviteTokens(hash), [hash])
-  const state = useAuthCallback({ code: search.code, next: search.next, invite })
+  const state = useAuthCallback({ code: search.code, next: search.next, tokenHash: search.token_hash, tokenType: search.type, invite })
 
   useEffect(() => {
     if (state.status === 'done') void navigate({ href: state.to, replace: true })

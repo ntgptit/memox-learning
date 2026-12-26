@@ -3,7 +3,6 @@ import { useIntl } from 'react-intl'
 
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
@@ -31,7 +30,7 @@ export interface SupportUserContextPaneProps {
 
 export function SupportUserContextPane({ userId, context }: SupportUserContextPaneProps) {
   const t = useT()
-  const { formatDate } = useIntl()
+  const { formatDate, formatNumber } = useIntl()
   const { profile, logs, reload } = context
 
   if (userId === null) {
@@ -43,8 +42,8 @@ export function SupportUserContextPane({ userId, context }: SupportUserContextPa
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-5 p-4">
-      <section aria-labelledby="support-context-profile" className="flex flex-col gap-3">
+    <div className="flex min-w-0 flex-col divide-y divide-border">
+      <section aria-labelledby="support-context-profile" className="flex flex-col gap-4 p-4">
         <div className="flex items-center justify-between gap-2">
           <h3 id="support-context-profile" className="inline-flex items-center gap-1.5 type-label text-foreground">
             <UserIcon aria-hidden="true" className="size-4 text-muted-foreground" />
@@ -62,14 +61,14 @@ export function SupportUserContextPane({ userId, context }: SupportUserContextPa
             <Skeleton className="h-6 w-24" />
           </div>
         ) : profile.status === 'denied' ? (
-          <p className="inline-flex items-start gap-2 rounded-2xl border border-border bg-secondary p-3 type-meta text-muted-foreground">
+          <p className="inline-flex items-start gap-2 type-meta text-muted-foreground">
             <ShieldAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             <span>{t('support.admin.context.denied')}</span>
           </p>
         ) : profile.status === 'error' ? (
           <p className="type-meta text-destructive">{t('support.admin.context.loadFailed')}</p>
         ) : profile.value === null ? null : (
-          <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card p-3.5">
+          <div className="flex flex-col gap-2.5">
             <div className="flex min-w-0 flex-col gap-0.5">
               {profile.value.displayName ? (
                 <p data-free-name="" className="truncate type-item text-foreground">
@@ -91,6 +90,20 @@ export function SupportUserContextPane({ userId, context }: SupportUserContextPa
                 )
               })}
             </div>
+            <dl className="grid grid-cols-3 gap-2 border-y border-border py-2.5">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <dt className="truncate type-meta text-muted-foreground">{t('support.admin.context.decks')}</dt>
+                <dd className="type-item text-foreground tabular-nums">{formatNumber(profile.value.deckCount)}</dd>
+              </div>
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <dt className="truncate type-meta text-muted-foreground">{t('support.admin.context.cards')}</dt>
+                <dd className="type-item text-foreground tabular-nums">{formatNumber(profile.value.cardCount)}</dd>
+              </div>
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <dt className="truncate type-meta text-muted-foreground">{t('support.admin.context.sessions')}</dt>
+                <dd className="type-item text-foreground tabular-nums">{formatNumber(profile.value.sessionCount)}</dd>
+              </div>
+            </dl>
             <p className="type-meta text-muted-foreground tabular-nums">
               {t('support.admin.context.lastSignIn')}:{' '}
               {profile.value.lastSignInAt === null
@@ -109,9 +122,7 @@ export function SupportUserContextPane({ userId, context }: SupportUserContextPa
         )}
       </section>
 
-      <Separator />
-
-      <section aria-labelledby="support-context-logs" className="flex flex-col gap-3">
+      <section aria-labelledby="support-context-logs" className="flex flex-col gap-4 p-4">
         <h3 id="support-context-logs" className="inline-flex items-center gap-1.5 type-label text-foreground">
           <SmartphoneIcon aria-hidden="true" className="size-4 text-muted-foreground" />
           {t('support.admin.context.logsTitle')}
@@ -119,26 +130,24 @@ export function SupportUserContextPane({ userId, context }: SupportUserContextPa
 
         {logs.status === 'loading' || logs.status === 'idle' ? (
           <div className="flex flex-col gap-2">
-            <Skeleton className="h-16 w-full" />
-            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-14 w-full" />
+            <Skeleton className="h-14 w-full" />
           </div>
         ) : logs.status === 'denied' ? (
-          <p className="inline-flex items-start gap-2 rounded-2xl border border-border bg-secondary p-3 type-meta text-muted-foreground">
+          <p className="inline-flex items-start gap-2 type-meta text-muted-foreground">
             <ShieldAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             <span>{t('support.admin.context.denied')}</span>
           </p>
         ) : logs.status === 'error' ? (
           <p className="type-meta text-destructive">{t('support.admin.context.loadFailed')}</p>
         ) : logs.value.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border p-3.5 type-meta text-muted-foreground">
-            {t('support.admin.context.logsEmpty')}
-          </p>
+          <p className="type-meta text-muted-foreground">{t('support.admin.context.logsEmpty')}</p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="divide-y divide-border">
             {logs.value.map((entry) => {
               const levelKey = LOG_LEVEL_LABEL[entry.level]
               return (
-                <li key={entry.id} className="flex min-w-0 flex-col gap-1 rounded-2xl border border-border bg-card p-3">
+                <li key={entry.id} className="flex min-w-0 flex-col gap-1 py-2.5 first:pt-0 last:pb-0">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant={entry.level === 'error' ? 'destructive' : 'secondary'}>
                       {entry.level === 'error' ? <AlertCircleIcon aria-hidden="true" /> : null}

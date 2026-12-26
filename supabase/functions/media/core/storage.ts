@@ -1,8 +1,11 @@
 // The only thing the media logic knows about object storage. R2 is one implementation (r2-storage.ts); business rules never
 // import it, so a test double or another provider can stand in.
 
-/** "draft" is private; "public" is served by a custom domain and CDN. */
-export type Bucket = 'draft' | 'public'
+/**
+ * "draft" is private; "public" is served by a custom domain and CDN; "editions" is private and holds the reading documents of
+ * stories, one object per document named by its SHA-256 (docs/product/features/stories-editions.md ED14, ED16).
+ */
+export type Bucket = 'draft' | 'public' | 'editions'
 
 export interface ObjectInfo {
   size: number
@@ -23,6 +26,12 @@ export interface CopyOptions {
   cacheControl: string
 }
 
+/** Headers stored with an object the function writes itself; each one given is signed and sent. */
+export interface PutOptions {
+  contentEncoding?: string
+  cacheControl?: string
+}
+
 /** A URL the browser may use once, with the headers it must send with it. */
 export interface PresignedRequest {
   url: string
@@ -38,8 +47,8 @@ export interface ObjectStorage {
   /** Bytes start..end (inclusive) of an object; fewer when it is shorter. */
   readRange(bucket: Bucket, key: string, start: number, end: number): Promise<Uint8Array>
   copy(fromBucket: Bucket, fromKey: string, toBucket: Bucket, toKey: string, options: CopyOptions): Promise<void>
-  /** Writes bytes the function itself fetched (an imported profile picture) with the given type. */
-  putObject(bucket: Bucket, key: string, bytes: Uint8Array<ArrayBuffer>, contentType: string): Promise<void>
+  /** Writes bytes the function itself holds (an imported profile picture, a story edition) with the given type. */
+  putObject(bucket: Bucket, key: string, bytes: Uint8Array<ArrayBuffer>, contentType: string, options?: PutOptions): Promise<void>
   /** Deleting an object that is not there succeeds, so a repeat is harmless. */
   delete(bucket: Bucket, key: string): Promise<void>
   /** Up to `limit` objects under a prefix. */

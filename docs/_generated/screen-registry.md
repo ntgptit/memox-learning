@@ -13,15 +13,15 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 238 màn hình · 1364 state (access 37, connectivity 75, data 491, domain 209, interaction 552) · 937 hành động.
+6 site · 35 đối tượng · 238 màn hình · 1369 state (access 37, connectivity 75, data 491, domain 213, interaction 553) · 940 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 127, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
-| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 128 | 806 | 544 |
+| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 128 | 810 | 544 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 520 | 373 |
-| [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
+| [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 39 | 23 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
 | [SITE-DEV](#site-dev) | Developers only (/dev, the shadcn showcase; a dev.* route left out of production builds) | EXISTING | 9 | 0 | 0 |
 | [SITE-ORG](#site-org) | Organization owner / principal | PLANNED | 1 | 0 | 0 |
@@ -3424,7 +3424,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
-| ST-C-GAME-RECALL-HIDDEN | interaction | Answer hidden | Card shown | Answer hidden: the meaning on the front of a flip card on the mist focus space; reveal by the button, a tap on the card, Space or Enter; optional timer (study.recall.timeLeft); keycap hints Space, 1, 2, R from md up (study.keys.*) |
+| ST-C-GAME-RECALL-HIDDEN | interaction | Answer hidden | Card shown | Answer hidden: the meaning on the front of a flip card on the mist focus space; reveal by the button, a tap on the card, Space or Enter; optional timer (study.recall.timeLeft); keycap hint Space from md up (study.keys.*); 1, 2 and R appear once the answer is shown |
 | ST-C-GAME-RECALL-REVEALED | interaction | Revealed | Reveal pressed / timer ends | The card turns in 3D with its edge and shadow (a plain swap under reduced motion) to the word, its reading and the meaning, with the speak button (it pulses while reading); Remembered / Forgot tiles, keys 1 and 2, or the card dragged right or left with a soft edge glow and a haptic tick (no drag under reduced motion; study.recall.swipeHint on a phone) |
 
 **State không áp dụng:** access — inherited:parent screen; connectivity — inherited:parent screen; data — Card supplied by session.; domain — Session states live on SCR-C-LEARN / SCR-C-REVIEW.
@@ -3491,6 +3491,8 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 |---|---|---|---|---|
 | ST-C-LEARN-COMPLETE-DEFAULT | domain | Completed | Window done | Learned count; the streak and the minutes on one line (study.complete.streak); the box ladder with the learned cards moving from Mới to box 1, study.complete.note as its caption; study.complete.attention lists the cards answered wrong in a game (study.complete.wrongTimes); continue with remaining count |
 | ST-C-LEARN-COMPLETE-ALL-LEARNED | domain | All learned | No new cards left | study.complete.allLearnedBody |
+| ST-C-LEARN-COMPLETE-FIRST-TODAY | domain | First study of the day | The window made today a study day | The week under the streak line, Monday first (today.week.label), today marked with a tick that pops once (still with reduced motion); later rounds of the day keep the streak line alone |
+| ST-C-LEARN-COMPLETE-CLEAN | domain | No mistake | Window played from its start with no wrong answer, retry or forgotten card; a resumed window never says so | study.complete.clean under the streak line, no attention list |
 
 **State không áp dụng:** access — inherited:parent screen; connectivity — inherited:parent screen; data — Shows the finished window.; interaction — Read-only view: its interactions are navigation/filter actions (actions.yaml) with no presentation state of their own.
 
@@ -3545,6 +3547,8 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
 | ST-C-REVIEW-COMPLETE-DEFAULT | domain | Completed | Queue empty | review.done.title; the streak and the minutes on one line (study.complete.streak, study.complete.minutes); the box ladder of the round, each card a chip that moves from its box at the start to its box now, captioned review.done.movedUp, review.done.nowLearned, review.done.toFirst (review.doneNote when nothing moved); study.complete.attention lists the forgotten cards with their box move; one filled review.newRound, Xong outlined |
+| ST-C-REVIEW-COMPLETE-FIRST-TODAY | domain | First study of the day | The round made today a study day | The week under the streak line, Monday first (today.week.label), today marked with a tick that pops once (still with reduced motion); later rounds of the day keep the streak line alone |
+| ST-C-REVIEW-COMPLETE-CLEAN | domain | No mistake | Round done with no wrong answer and no forgotten card | study.complete.clean under the streak line, no attention list |
 
 **State không áp dụng:** access — inherited:parent screen; connectivity — inherited:parent screen; data — Shows the finished session.; interaction — Read-only view: its interactions are navigation/filter actions (actions.yaml) with no presentation state of their own.
 
@@ -6166,7 +6170,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
-| ST-S-AUTH-CALLBACK-WORKING | data | Loading | Exchanging code for session | auth.callback.working status |
+| ST-S-AUTH-CALLBACK-WORKING | data | Loading | Exchanging PKCE code, verifying token_hash OTP, or accepting invite tokens | auth.callback.working status |
 | ST-S-AUTH-CALLBACK-FAILED | data | Error | Exchange fails | Redirect to /login?error → SCR-S-LOGIN CALLBACK-FAILED |
 
 **State không áp dụng:** interaction — No user input; transient.; access — Creates the session itself.; connectivity — Failure redirects to /login with callbackFailed.; domain — No domain lifecycle on this screen.
@@ -6230,6 +6234,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-S-LOGIN-VALIDATION | interaction | Validation error | Empty/invalid email or wrong credentials | Field-level error text linked by aria-describedby; focus moves to first invalid field |
 | ST-S-LOGIN-SUBMITTING | interaction | Submitting | Save/submit in flight | Submit control disabled with busy label; duplicate submit impossible |
 | ST-S-LOGIN-LOCKOUT | interaction | Locked out | Too many failed attempts | Countdown (auth.lockout.*), submit disabled until ready, offer reset instead |
+| ST-S-LOGIN-EMAIL-UNCONFIRMED | interaction | Error | Sign in fails with email_not_confirmed | auth.error.emailNotConfirmed notice with inline resend confirmation button, countdown, and sent status |
 | ST-S-LOGIN-SIGNED-IN | access | Already signed in | Session exists | Redirect to next or / |
 
 **State không áp dụng:** domain — No domain lifecycle on this screen.; connectivity — Auth requests need network; failure is the auth.error.unavailable state.
@@ -6243,6 +6248,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-S-LOGIN-TO-FORGOT | Forgot password | secondary | navigation | /forgot-password |
 | ACT-S-LOGIN-GOOGLE | Continue with Google | secondary | navigation | Redirect to Google; back through /auth/callback to ?next or /. An existing account with the same confirmed email is the same account; the Google name and picture fill only what the account lacks |
 | ACT-S-LOGIN-ENTER | Submit with Enter | secondary | keyboard | Same as Sign in |
+| ACT-S-LOGIN-RESEND-CONFIRMATION | Resend confirmation email | secondary | form | Resends signup confirmation email with 60s countdown and status text |
 
 ##### SCR-S-REGISTER — Sign up (route)
 
@@ -6256,7 +6262,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-S-REGISTER-DEFAULT | interaction | Default | Open /register | Email + password with password hint |
 | ST-S-REGISTER-VALIDATION | interaction | Validation error | Invalid email or weak password | Field-level error text linked by aria-describedby; focus moves to first invalid field |
 | ST-S-REGISTER-SUBMITTING | interaction | Submitting | Save/submit in flight | Submit control disabled with busy label; duplicate submit impossible |
-| ST-S-REGISTER-CHECK-EMAIL | interaction | Success | Account created, email confirmation required | Check-email panel with hint and "different email" |
+| ST-S-REGISTER-CHECK-EMAIL | interaction | Success | Account created, email confirmation required | Check-email panel with 6-digit OTP verification input, resend button with countdown, hint and "different email" |
 | ST-S-REGISTER-EMAIL-TAKEN | interaction | Error | Email already has an account (Supabase returns a user with no identities and sends no mail) | auth.error.emailTaken notice above the form; no check-email panel |
 | ST-S-REGISTER-LOCKOUT | interaction | Locked out | Rate limited | Countdown, submit disabled |
 | ST-S-REGISTER-SIGNED-IN | access | Already signed in | Session exists | Redirect to next or / |
@@ -6270,6 +6276,8 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-S-REGISTER-SUBMIT | Create account | primary | form | Account created; check-email state |
 | ACT-S-REGISTER-TO-LOGIN | Go to sign in | secondary | navigation | /login |
 | ACT-S-REGISTER-GOOGLE | Continue with Google | secondary | navigation | Same as ACT-S-LOGIN-GOOGLE; no check-email step |
+| ACT-S-REGISTER-VERIFY-OTP | Verify 6-digit email code | primary | form | Verifies signup OTP via verifyOtp and signs in to next |
+| ACT-S-REGISTER-RESEND | Resend confirmation email after countdown | secondary | form | Confirmation mail requested again; shows auth.signUp.resent status |
 | ACT-S-REGISTER-DIFFERENT-EMAIL | Use a different email | secondary | form | Back to the form, cleared |
 
 ##### SCR-S-RESET — Reset password (route)

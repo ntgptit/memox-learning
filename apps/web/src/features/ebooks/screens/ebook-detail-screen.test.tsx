@@ -160,6 +160,17 @@ function createOnlineDetailClient(error?: unknown): SupabaseClient {
   } as unknown as SupabaseClient
 }
 
+function createStalledDetailClient(): SupabaseClient {
+  const builder = {
+    select: () => builder,
+    eq: () => builder,
+    is: () => builder,
+    order: () => builder,
+    then: () => new Promise(() => undefined),
+  }
+  return { from: () => builder } as unknown as SupabaseClient
+}
+
 beforeAll(async () => {
   await loadVolumeDefinition('korean-general/book-1')
 })
@@ -241,6 +252,28 @@ describe('EbookDetailScreen (SCR-C-EBOOK-DETAIL)', () => {
     await renderWithRouter(<EbookDetailScreen ebookId="eb-1" />, '/ebooks/eb-1')
     expect(await screen.findByRole('heading', { level: 1, name: 'Sơ cấp 1' })).toBeInTheDocument()
     expect(screen.getByText('Đã tải ngoại tuyến')).toBeInTheDocument()
+  })
+
+  it('opens a book downloaded to the device while the server has not answered yet', async () => {
+    testDb = createDb({ withBook: true, inLibrary: true })
+    testSupabaseClient = createStalledDetailClient()
+
+    await renderWithRouter(<EbookDetailScreen ebookId="eb-1" />, '/ebooks/eb-1')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sơ cấp 1' })).toBeInTheDocument()
+    expect(screen.getByText('Đã tải ngoại tuyến')).toBeInTheDocument()
+  })
+
+  it('keeps the last server answer on screen when the book opens again before the server answers', async () => {
+    testDb = createDb({ withBook: false, inLibrary: false })
+    testSupabaseClient = createOnlineDetailClient()
+    const first = await renderWithRouter(<EbookDetailScreen ebookId="eb-1" />, '/ebooks/eb-1')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sơ cấp 1 (Online)' })).toBeInTheDocument()
+    first.unmount()
+
+    testSupabaseClient = Object.assign(testSupabaseClient, { from: createStalledDetailClient().from })
+    await renderWithRouter(<EbookDetailScreen ebookId="eb-1" />, '/ebooks/eb-1')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sơ cấp 1 (Online)' })).toBeInTheDocument()
   })
 
   it('renders Dark Stage Hero, inline language selector in TOC, and distinct chapter completion states', async () => {

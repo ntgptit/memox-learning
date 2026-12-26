@@ -224,6 +224,19 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+[data-ebook-root] .eb-exercise-number {
+  min-width: 1.25rem;
+  color: var(--eb-ink-muted);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+[data-ebook-root] .eb-exercise-number[data-exercise-number^="("] {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
 [data-ebook-root] .eb-f-lines {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

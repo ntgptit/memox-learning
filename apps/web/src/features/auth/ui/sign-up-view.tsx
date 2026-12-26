@@ -3,23 +3,33 @@ import type { Control } from 'react-hook-form'
 
 import { Button } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
+import { ActionGroup } from '@/shared/ui'
 
-import type { SignUpValues } from '../domain/auth-forms'
+import type { SignUpOtpValues, SignUpValues } from '../domain/auth-forms'
 import { AuthHeading } from './auth-frame'
 import { AuthTextLink } from './auth-link'
-import { AuthNotice, EmailField, LockoutNotice, PasswordField, SubmitButton } from './auth-fields'
+import { AuthNotice, EmailField, LockoutNotice, OtpCodeField, PasswordField, SubmitButton } from './auth-fields'
 import { GoogleSignIn, type GoogleSignInProps } from './google-sign-in'
 
 export interface SignUpViewProps {
   control: Control<SignUpValues>
+  otpControl?: Control<SignUpOtpValues>
   next: string
   unavailable: boolean
   pending: boolean
+  resendPending?: boolean
+  otpPending?: boolean
   lockout: { locked: boolean; secondsLeft: number; total: number | null }
   errorText: string | null
+  confirmationErrorText?: string | null
   emailError: string | undefined
   passwordError: string | undefined
+  otpError?: string | undefined
   confirmationSentTo: string | null
+  resent?: number
+  resendSecondsLeft?: number
+  onResend?: () => void
+  onSubmitOtp?: FormEventHandler<HTMLFormElement>
   onUseDifferentEmail: () => void
   onSubmit: FormEventHandler<HTMLFormElement>
   google: GoogleSignInProps
@@ -28,14 +38,44 @@ export interface SignUpViewProps {
 export function SignUpView(props: SignUpViewProps) {
   const t = useT()
   if (props.confirmationSentTo !== null) {
+    const {
+      confirmationSentTo,
+      otpControl,
+      otpError,
+      otpPending = false,
+      confirmationErrorText = null,
+      resent = 0,
+      resendSecondsLeft = 0,
+      resendPending = false,
+      onResend,
+      onSubmitOtp,
+      onUseDifferentEmail,
+    } = props
     return (
       <>
         <AuthHeading title={t('auth.signUp.checkEmailTitle')} description={t('auth.signUp.checkEmailBody')} />
-        <p className="type-item break-all">{props.confirmationSentTo}</p>
+        <p className="type-item break-all">{confirmationSentTo}</p>
+        {confirmationErrorText === null ? null : <AuthNotice>{confirmationErrorText}</AuthNotice>}
+        {otpControl !== undefined && onSubmitOtp !== undefined ? (
+          <form noValidate onSubmit={onSubmitOtp} className="flex flex-col gap-4">
+            <OtpCodeField control={otpControl} name="token" label={t('auth.signUp.otpLabel')} hint={t('auth.signUp.otpHint')} error={otpError} disabled={otpPending} />
+            <SubmitButton label={t('auth.signUp.verifyOtp')} busyLabel={t('auth.signUp.verifyingOtp')} pending={otpPending} />
+          </form>
+        ) : null}
+        <p role="status" className="text-success type-meta empty:hidden">
+          {resent > 0 ? t('auth.signUp.resent') : ''}
+        </p>
         <p className="text-muted-foreground type-meta">{t('auth.signUp.checkEmailHint')}</p>
-        <Button variant="outline" className="self-start" onClick={props.onUseDifferentEmail}>
-          {t('auth.signUp.differentEmail')}
-        </Button>
+        <ActionGroup>
+          {onResend !== undefined ? (
+            <Button type="button" variant="outline" disabled={resendSecondsLeft > 0 || resendPending} onClick={onResend}>
+              {resendSecondsLeft > 0 ? t('auth.signUp.resendIn', { seconds: resendSecondsLeft }) : t('auth.signUp.resend')}
+            </Button>
+          ) : null}
+          <Button type="button" variant={onResend === undefined ? 'outline' : 'ghost'} onClick={onUseDifferentEmail}>
+            {t('auth.signUp.differentEmail')}
+          </Button>
+        </ActionGroup>
       </>
     )
   }

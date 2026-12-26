@@ -138,6 +138,8 @@ describe('LearnScreen integration (live SQLite -> UI)', () => {
 
     expect(await screen.findByText('Đã học hết thẻ mới', {}, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.getByText(/Lần ôn đầu sau 2 ngày\./)).toBeInTheDocument()
+    expect(screen.getByText('Không sai thẻ nào')).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Các ngày của tuần này' })).toBeInTheDocument()
 
     await waitFor(async () => {
       const progress = await database.getAll<{ id: string; box_id: string; attempt_count: number; success_count: number }>('SELECT id, box_id, attempt_count, success_count FROM card_progress ORDER BY id')
@@ -189,6 +191,7 @@ describe('LearnScreen integration (live SQLite -> UI)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }))
 
     expect(await screen.findByText('Xong lượt học, 1 thẻ mới', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.queryByText('Không sai thẻ nào')).not.toBeInTheDocument()
     await waitFor(async () => {
       const progress = await database.getAll<{ id: string; box_id: string }>('SELECT id, box_id FROM card_progress ORDER BY id')
       expect(progress).toEqual([

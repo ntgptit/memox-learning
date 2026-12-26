@@ -145,7 +145,10 @@ export function planGate(areas, { unitArgs = [], webBuild = true } = {}) {
   if (has('db')) steps.push(step('db', 'db: PostgreSQL tests', 'pnpm', ['test:db'], { heavy: true }))
   // Every test file of scripts/, read from the folder: the hand list of `test:scripts` in package.json left new files out (24.2x).
   if (has('scripts')) steps.push(step('scripts', 'scripts: node tests', 'node', ['--test', ...scriptTests()]))
-  else if (has('verify-screen')) steps.push(step('verify-screen', 'verify-screen: node tests', 'node', ['--test', ...scriptTests().filter((file) => /^scripts\/verify-screen[^/]*\.test\.mjs$/.test(file))]))
+  else {
+    if (has('verify-screen')) steps.push(step('verify-screen', 'verify-screen: node tests', 'node', ['--test', ...scriptTests().filter((file) => /^scripts\/verify-screen[^/]*\.test\.mjs$/.test(file))]))
+    if (has('web')) steps.push(step('unit-affected-guard', 'scripts: fs-reading tests in ALWAYS', 'node', ['--test', 'scripts/unit-affected.test.mjs']))
+  }
   for (const tool of PYTHON_TOOLS) {
     if (has(`tools:${tool}`)) {
       steps.push(step(`tool-${tool}`, `tools/${tool}: unittest`, 'python3', ['-m', 'unittest', 'discover', '-s', `tools/${tool}/tests`], { env: { PYTHONPATH: `tools/${tool}` } }))

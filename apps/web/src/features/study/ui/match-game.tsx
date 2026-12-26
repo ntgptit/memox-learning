@@ -83,10 +83,12 @@ export function MatchGame({ block, matched, progress, onPair, onRight, onBusyCha
     if (card === undefined) return <div aria-hidden="true" />
     const face = side === 'word' ? card.front : card.back
     const id = card.cardId
+    const textStyle = side === 'word' ? wordStyle : meaningStyle
+    const textClassName = cn('line-clamp-2 min-w-0 break-keep', side === 'word' ? 'text-scaled-lg' : 'text-scaled-base')
     if (paired.has(id)) {
       return (
-        <div aria-hidden="true" className="flex h-full min-h-16 min-w-0 items-center justify-center rounded-2xl border border-dashed border-field-edge/40 bg-surface-raised/45 px-3 py-3 text-center text-muted-foreground">
-          <span lang={face.lang} className="truncate break-keep text-scaled-base">
+        <div aria-hidden="true" className="flex h-full min-h-14 min-w-0 items-center justify-center rounded-2xl border border-dashed border-field-edge/40 bg-surface-raised/45 px-4 py-3 text-center text-muted-foreground md:min-h-16">
+          <span lang={face.lang} dir={face.dir} style={textStyle} className={textClassName}>
             {face.text}
           </span>
         </div>
@@ -111,7 +113,7 @@ export function MatchGame({ block, matched, progress, onPair, onRight, onBusyCha
           className={cn('h-full w-full min-w-0', inFlash && ANSWER_ANIMATION_CLASS[flash.correct ? 'correct' : 'wrong'])}
           title={face.text}
         >
-          <span lang={face.lang} dir={face.dir} style={side === 'word' ? wordStyle : meaningStyle} className="line-clamp-2 min-w-0 break-keep text-scaled-base">
+          <span lang={face.lang} dir={face.dir} style={textStyle} className={textClassName}>
             {face.text}
           </span>
         </Toggle>
@@ -122,10 +124,10 @@ export function MatchGame({ block, matched, progress, onPair, onRight, onBusyCha
   return (
     <>
       <div className="flex flex-col items-center gap-1 text-center">
-        <h2 data-part="focusmain/h1" className="type-title">{t('study.match.title')}</h2>
+        <h2 data-part="focusmain/h1" className="type-heading">{t('study.match.title')}</h2>
         <p data-part="focusmain/meta" className="text-muted-foreground type-meta">{progress(paired.size)}</p>
       </div>
-      <div data-part="focusmain/match" className="grid w-full max-w-155 grid-cols-2 items-stretch gap-3" role="group" aria-label={t('study.match.board')}>
+      <div data-part="focusmain/match" className="grid w-full max-w-155 auto-rows-fr grid-cols-2 items-stretch gap-3" role="group" aria-label={t('study.match.board')}>
         {rows.map((index) => (
           <div key={index} className="contents">
             {tile('word', words[index])}

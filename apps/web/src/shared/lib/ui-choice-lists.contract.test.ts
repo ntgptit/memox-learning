@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 
 const DRAWING_ONLY: readonly { file: string; name: string; why: string }[] = [
   { file: 'features/home/ui/home-progress-tray.tsx', name: 'WEEKDAYS', why: 'the order the week is drawn in' },
-  { file: 'features/study/ui/today-progress-panel.tsx', name: 'WEEKDAYS', why: 'the order the week is drawn in' },
   { file: 'features/stats/ui/streak-calendar.tsx', name: 'WEEKDAYS', why: 'the order the calendar columns are drawn in' },
   { file: 'features/classes/screens/assign-exam-flow.tsx', name: 'ATTEMPT_CHOICES', why: 'shortcuts inside the range the form validates (1..MAX_ATTEMPTS_LIMIT, classes/domain/assignment-form.ts), which it imports' },
   { file: 'shared/ui/objects/exam-paper.tsx', name: 'BLANK_OPTIONS', why: 'the four blank option lines of the decorative exam sheet' },

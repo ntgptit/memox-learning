@@ -1,5 +1,7 @@
+import { useContext } from 'react'
 import { flushSync } from 'react-dom'
 
+import { AuthContext } from '@/features/auth'
 import { useDueTotal } from '@/features/study'
 import type { AppLocale } from '@/l10n/messages'
 import type { TextSize } from '@/shared/lib/text-size'
@@ -11,6 +13,8 @@ import { AppearanceView } from '../ui/appearance-view'
 import type { SettingsData } from './use-settings-data'
 
 export function AppearanceScreen({ data }: { data: SettingsData }) {
+  const auth = useContext(AuthContext)
+  const service = auth?.service ?? null
   const theme = useAppearanceStore((state) => state.theme)
   const textSize = useAppearanceStore((state) => state.textSize)
   const locale = useAppearanceStore((state) => state.locale)
@@ -41,6 +45,7 @@ export function AppearanceScreen({ data }: { data: SettingsData }) {
     const previous = useAppearanceStore.getState().locale
     useAppearanceStore.getState().setLocale(next)
     data.save('ui.locale', next, () => useAppearanceStore.getState().setLocale(previous))
+    void service?.setUserData({ locale: next }).catch(() => undefined)
   }
 
   return <AppearanceView theme={theme} textSize={textSize} locale={locale} dueToday={dueToday} onTheme={changeTheme} onTextSize={changeTextSize} onLocale={changeLocale} />

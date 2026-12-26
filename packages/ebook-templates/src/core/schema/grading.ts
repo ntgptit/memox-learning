@@ -423,7 +423,8 @@ export function gradeExerciseBlock(
     }
 
     case 'exercise-table': {
-      const missingMedia = hasMissingCueOrAsset([block.payload.audioCue], [], options)
+      const materials = materialMediaOf(block.payload.materialBlockIds, options)
+      const missingMedia = hasMissingCueOrAsset([block.payload.audioCue, ...materials.cues], materials.assets, options)
       for (const row of block.payload.rows) {
         for (const cell of row.cells) {
           if (cell.kind === 'static') continue
@@ -461,7 +462,8 @@ export function gradeExerciseBlock(
     }
 
     case 'exercise-set': {
-      const missingStem = hasMissingCueOrAsset([block.payload.audioCue], [block.payload.assetId], options)
+      const materials = materialMediaOf(block.payload.materialBlockIds, options)
+      const missingStem = hasMissingCueOrAsset([block.payload.audioCue, ...materials.cues], [block.payload.assetId, ...materials.assets], options)
       const partOptions: GradeOptions = missingStem ? { ...options, parentMissingMedia: true } : options
       for (const part of exerciseSetPartBlocks(block)) {
         for (const item of gradeExerciseBlock(part, answersByItemId, partOptions).items) {

@@ -4,6 +4,7 @@ import { useId } from 'react'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyHeader } from '@/components/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/components/ui/input-group'
+import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
@@ -107,9 +108,9 @@ function CommentComposer(props: CommentsPanelProps) {
           </Button>
         </div>
       )}
-      <label htmlFor={composerId} className="sr-only type-label">
+      <Label htmlFor={composerId} className="sr-only">
         {t('story.comments.composer')}
-      </label>
+      </Label>
       <InputGroup data-part="rlay/cpanel/field" className="items-end">
         <InputGroupTextarea
           id={composerId}

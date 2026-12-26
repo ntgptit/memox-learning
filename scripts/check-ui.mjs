@@ -66,7 +66,7 @@ export const RULES = {
   SC1: 'components/ui is CLI code: no import of @/features, @/l10n, the router, Supabase or PowerSync.',
   SC10: 'Tokens live in src/index.css; no other CSS file than index.css and shared/styles/behaviour.css.',
   SC16: 'Dark mode goes through tokens only: no `dark:` on a colour class.',
-  SC17: 'Controls come from components/ui: no <button>, <input>, <select>, <textarea>, <dialog>, <table>, <hr> by hand; a file picker is FileField of shared/ui (the browser\'s own "Choose File" is not in the app\'s language).',
+  SC17: 'Controls come from components/ui: no <button>, <input>, <select>, <textarea>, <dialog>, <table>/<thead>/<tbody>/<tfoot>/<tr>/<th>/<td>, <hr> by hand; a file picker is FileField of shared/ui (the browser\'s own "Choose File" is not in the app\'s language).',
   SC19: 'Base UI, not Radix: `render` instead of asChild, data-open: instead of data-[state=open]:, `multiple` instead of type="single|multiple".',
   SC20: 'An in-app link is a router Link (styled with buttonVariants when it looks like a button): no <a href="/…">, no nativeButton={false}.',
   SC21: 'Button has no isLoading or isPending: disable it and put <Spinner data-icon="inline-start" /> in it.',
@@ -411,7 +411,7 @@ export function checkTsx(source, path) {
   const classes = strings.flatMap(classesOf)
 
   add('SC16', classes.filter(([raw, base]) => /(?:^|:)dark:/.test(raw) && isColourClass(base)).length)
-  add('SC17', (code.match(/<(?:button|input|select|textarea|dialog|table|hr)(?=[\s/>])/g) ?? []).length)
+  add('SC17', (code.match(/<(?:button|input|select|textarea|dialog|table|thead|tbody|tfoot|tr|th|td|hr)(?=[\s/>])/g) ?? []).length)
   if (!FILE_FIELD.test(path)) add('SC17', (code.match(/\btype=(?:["']file["']|\{\s*["'`]file["'`]\s*\})/g) ?? []).length)
   // data-hit="inline" drops the 44 px touch layer (WCAG 2.5.8 inline exception): only the reader's glossary words inside a sentence (Lead 2026-12-10).
   if (!INLINE_HIT.test(path)) add('SC17', (code.match(/\bdata-hit=(?:["']inline["']|\{\s*["'`]inline["'`]\s*\})/g) ?? []).length)

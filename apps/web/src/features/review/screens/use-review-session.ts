@@ -48,6 +48,7 @@ export interface ReviewSession {
   match: ReviewMatch | null
   learned: number
   serial: number
+  forgotCard: boolean
   saveFailed: boolean
   newRoundFailed: boolean
   pick: (game: ReviewGameKind) => void
@@ -83,6 +84,7 @@ export function useReviewSession(database: SqlDatabase | null, ownerId: string, 
   const [match, setMatch] = useState<ReviewMatch | null>(null)
   const [learned, setLearned] = useState(0)
   const [serial, setSerial] = useState(0)
+  const [forgotCard, setForgotCard] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
   const [newRoundFailed, setNewRoundFailed] = useState(false)
   const [openCount, setOpenCount] = useState(0)
@@ -112,6 +114,7 @@ export function useReviewSession(database: SqlDatabase | null, ownerId: string, 
   const begin = useCallback((chosen: ReviewGameKind, queue: readonly string[]) => {
     runId.current += 1
     setGame(chosen)
+    setForgotCard(false)
     startedAt.current = Date.now()
     if (chosen === 'match') {
       roundRef.current = null
@@ -221,6 +224,7 @@ export function useReviewSession(database: SqlDatabase | null, ownerId: string, 
   const forget = (game: ForgetGame, { cardId, serial: askedSerial }: AskedQuestion) => {
     const state = roundRef.current
     if (database === null || state === null) return
+    setForgotCard(true)
     const stillAsked = askedSerial === serial && state.current === cardId
     const result = stillAsked ? forgetInRound(state, cardId, game) : null
     if (result !== null) {
@@ -247,6 +251,7 @@ export function useReviewSession(database: SqlDatabase | null, ownerId: string, 
     match,
     learned,
     serial,
+    forgotCard,
     saveFailed,
     newRoundFailed,
     pick: (chosen) => {
