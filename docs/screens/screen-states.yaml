@@ -1847,7 +1847,7 @@ states:
   category: interaction
   state: Answer hidden
   trigger: Card shown
-  expected: 'Answer hidden: the meaning on the front of a flip card on the mist focus space; reveal by the button, a tap on the card, Space or Enter; optional timer (study.recall.timeLeft); keycap hints Space, 1, 2, R from md up (study.keys.*)'
+  expected: 'Answer hidden: the meaning on the front of a flip card on the mist focus space; reveal by the button, a tap on the card, Space or Enter; optional timer (study.recall.timeLeft); keycap hint Space from md up (study.keys.*); 1, 2 and R appear once the answer is shown'
   verify: e2e
 - id: ST-C-GAME-RECALL-REVEALED
   screen: SCR-C-GAME-RECALL

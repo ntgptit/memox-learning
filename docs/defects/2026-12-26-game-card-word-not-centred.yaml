@@ -1,0 +1,60 @@
+id: 2026-12-26-game-card-word-not-centred
+analysis_version: 2
+title: Từ và nghĩa trên thẻ của năm mode học lệch trái, sau khi đã polish vẫn không nằm giữa thẻ
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [study, review, shared-ui]
+class: ui-regression
+pattern: partial-rollout
+reported: |
+  "Cái việc căn giữa rất quan trọng, và thẩm mỹ, dù đã polish nhưng sao từ trong thẻ vẫn không chịu căn giữa nhỉ?"
+symptom: |
+  Ở 1440 px, chữ cách mép trái thẻ 36 px và mép phải 336 đến 395 px; ở 360 px là 23 và 98 đến 169 px. Theo chiều dọc, chữ cao hơn tâm 8 đến 16 px. Cả tấm thẻ lệch phải 4 đến 6 px so với trục của các nút bên dưới.
+detection: Chủ dự án xem ảnh trước và sau của đợt polish cùng ngày.
+escape: |
+  Đợt polish chỉ đo chiều dọc và vị trí nút, không đo khoảng trái và phải. business-rules.md (§3, thẻ của Xem thẻ) đã ghi "nội dung căn giữa" nhưng không được đối chiếu. verify:site không so tâm chữ với tâm thẻ.
+direct_cause: |
+  Chỉ cỡ laptop và compact của StudyCard có text-center; các cỡ hero, stage, session, game, small theo mặc định là canh trái. Lề chừa cho hai thẻ phía sau không đều (pl-11, pr-8), và phần dưới vạch không trừ đệm đáy của mặt thẻ.
+why_chain:
+  - Lần chủ dự án báo từ lệch trái ngày 2026-12-25 chỉ sửa cỡ laptop.
+  - Mục lỗi đó ghi các cỡ còn lại là không áp dụng vì "giữ cách xếp đã duyệt", không hỏi lại và không đối chiếu business-rules.md.
+  - DESIGN.md chỉ ghi luật căn giữa cho khối tối của Học và Bộ thẻ, nên các cỡ khác không trái luật nào và đợt polish không thấy là lỗi.
+root_cause: |
+  Một góp ý chung về vật thể thẻ học được hiểu thành lỗi của một cỡ thẻ, và luật ghi lại cũng hẹp như vậy.
+fix: |
+  Căn giữa nằm ở lớp chung của StudyCardWord và StudyCardReading, không còn theo từng cỡ. Vạch của cỡ session và game có đệm dưới bù cho đệm đáy. Lề chừa hai bên bằng nhau, kể cả thẻ lật. Ô gõ và khung trả lời sai của Điền cũng căn giữa. Dòng chân thẻ chỉ có một mục thì căn giữa.
+regression:
+  risk: low
+  affected: Năm mode học, thẻ xem trước khi soạn thẻ, thẻ trang trí ở trang đăng nhập, xem trước bộ tuyển chọn của admin
+  verified: Đo mực chữ trên ảnh thật 360 và 1440 px, trái và phải lệch tối đa 3 px, trên và dưới lệch tối đa 3 px; test của study-card và game-card; đo toàn site. Lượt đo toàn site đầu tiên bắt được dòng chân thẻ lệch lưới ở /study vì lề tự động, đã đổi sang rộng hết hàng và căn giữa chữ
+similar:
+  query: "rg -n 'StudyCardWord|StudyCardReading|<StudyCard ' apps/web/src --glob '*.tsx' --glob '!*.test.tsx'"
+  results:
+    - where: apps/web/src/features/cards/ui/card-form-preview.tsx
+      action: fixed
+      note: Cỡ stage, sửa ở lớp chung.
+    - where: apps/web/src/features/auth/ui/auth-desk.tsx
+      action: fixed
+      note: Cỡ small, sửa ở lớp chung; chữ tối đa giảm còn 2.5rem để không sát vạch.
+    - where: apps/web/src/features/content/ui/curated-deck-view.tsx
+      action: fixed
+      note: Cỡ small, sửa ở lớp chung.
+prevention:
+  - type: test
+    what: Mọi cỡ StudyCard giữ từ và phiên âm ở giữa.
+    ref: apps/web/src/shared/ui/objects/study-card.test.tsx
+  - type: test
+    what: Thẻ của game giữ chữ giữa thẻ và lề hai bên bằng nhau.
+    ref: apps/web/src/features/study/ui/game-card.test.tsx
+  - type: convention
+    what: DESIGN.md, mục Vật thể, ghi chữ trên mặt thẻ căn giữa ở mọi cỡ và mọi bề rộng.
+    ref: DESIGN.md
+files:
+  - apps/web/src/shared/ui/objects/study-card.tsx
+  - apps/web/src/features/study/ui/game-card.tsx
+  - apps/web/src/features/study/ui/flip-card.tsx
+  - apps/web/src/features/study/ui/fill-game.tsx
+refs: [2026-12-25-study-card-word-left-on-desktop]
+tags: [study-card, alignment, games]

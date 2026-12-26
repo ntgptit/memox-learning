@@ -105,17 +105,19 @@ export function RecallGame({ card, deckName, position, timerSeconds, onAnswer, o
 
   return (
     <>
-      <div data-part="focusmain/cl" className="flex w-full max-w-155 items-center justify-between gap-3">
+      <div data-part="focusmain/cl" className="flex min-h-7 w-full max-w-155 items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <p data-part="focusmain/cl/meta" className="text-muted-foreground type-label">{position}</p>
           {maturity === undefined ? null : <SrsMaturityBadge index={maturity.index} label={maturity.label} size="sm" />}
         </div>
-        <span className="inline-flex shrink-0 rounded-full bg-surface-raised shadow-xs">
-          <Badge data-part="focusmain/cl/chip" variant="outline" aria-live="off">
-            <TimerIcon aria-hidden="true" />
-            {shown === 'hidden' ? t('study.recall.timeLeft', { seconds: left }) : t('study.recall.shown')}
-          </Badge>
-        </span>
+        {shown === 'hidden' ? (
+          <span className="inline-flex shrink-0 rounded-full bg-surface-raised shadow-xs">
+            <Badge data-part="focusmain/cl/chip" variant="outline" aria-live="off" className="tabular-nums">
+              <TimerIcon aria-hidden="true" />
+              {t('study.recall.timeLeft', { seconds: left })}
+            </Badge>
+          </span>
+        ) : null}
       </div>
       <FlipCard
         flipped={shown !== 'hidden'}
@@ -125,7 +127,7 @@ export function RecallGame({ card, deckName, position, timerSeconds, onAnswer, o
         front={
           <GameCard deckName={deckName} onEdit={onEdit} stacked={false}>
             <GameCardMeaning face={card.back} divided={false} />
-            <p className="mt-5 flex min-h-24 shrink-0 items-center justify-center rounded-2xl border border-dashed border-object-line px-4 py-3 text-center text-object-muted-foreground type-label md:mt-6">
+            <p className="mt-5 mb-auto flex min-h-24 shrink-0 items-center justify-center rounded-2xl border border-dashed border-object-line px-4 py-3 text-center text-object-muted-foreground type-label md:mt-6">
               {t('study.recall.hiddenShort')}
             </p>
           </GameCard>
@@ -133,9 +135,7 @@ export function RecallGame({ card, deckName, position, timerSeconds, onAnswer, o
         back={
           shown === 'hidden' ? null : (
             <GameCard deckName={deckName} onSpeak={speak} onEdit={onEdit} stacked={false}>
-              <div aria-live="polite">
-                <GameCardWord face={card.front} />
-              </div>
+              <GameCardWord face={card.front} live />
               <GameCardMeaning face={card.back} />
             </GameCard>
           )
@@ -173,13 +173,14 @@ export function RecallGame({ card, deckName, position, timerSeconds, onAnswer, o
         <KeyHints
           hints={[
             ...(shown === 'hidden' ? [{ cap: 'Space', label: t('study.keys.flip') }] : []),
-            ...(shown === 'timeUp'
-              ? [{ cap: 'Space', label: t('study.recall.next') }]
-              : [
+            ...(shown === 'timeUp' ? [{ cap: 'Space', label: t('study.recall.next') }] : []),
+            ...(shown === 'revealed'
+              ? [
                   { cap: '1', label: t('study.keys.forgot') },
                   { cap: '2', label: t('study.keys.remembered') },
-                ]),
-            ...(onSpeak === undefined ? [] : [{ cap: 'R', label: t('study.keys.listen') }]),
+                ]
+              : []),
+            ...(speak === undefined ? [] : [{ cap: 'R', label: t('study.keys.listen') }]),
           ]}
         />
         {shown === 'hidden' || onForget === undefined ? null : (

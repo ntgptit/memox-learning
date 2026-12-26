@@ -220,7 +220,7 @@ describe('ReviewScreen game edges (live SQLite -> UI)', () => {
     expect(screen.queryByRole('button', { name: 'Tiếp' })).not.toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Tăng' }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }))
-    expect(await screen.findByText('Còn 3 giây')).toBeInTheDocument()
+    expect(await screen.findByText('3 giây', { selector: '[data-slot="badge"]' })).toBeInTheDocument()
     await waitFor(async () => expect(await database.getOptional("SELECT value FROM user_preferences WHERE key = 'game.recall.timer_seconds'")).toEqual({ value: '3' }))
   })
 })

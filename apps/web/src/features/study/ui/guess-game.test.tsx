@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
@@ -6,7 +6,7 @@ import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { GuessOption } from '../domain/guess-options'
 import type { SessionCard } from '../domain/session-card'
 
-import { GuessGame } from './guess-game'
+import { GUESS_LOCK_MS, GuessGame } from './guess-game'
 import { SessionFrame } from './session-frame'
 
 const card = (id: string, front: string, back: string) => ({ cardId: id, front: { text: front, lang: 'ko' }, back: { text: back, lang: 'vi' } }) as unknown as SessionCard
@@ -22,6 +22,7 @@ beforeEach(() => {
   vibrate.mockClear()
 })
 afterEach(() => {
+  vi.useRealTimers()
   Reflect.deleteProperty(navigator, 'vibrate')
 })
 
@@ -51,5 +52,18 @@ describe('GuessGame, the feel of an answer (answer-feedback)', () => {
       </SessionFrame>,
     )
     assertScreenContracts(container)
+  })
+
+  it('answers in the place of the forget button, so the page keeps its height, then gives the button back', () => {
+    vi.useFakeTimers()
+    renderWithIntl(<GuessGame card={APPLE} deckName={null} position="1/2" options={OPTIONS} onPick={vi.fn()} onRight={vi.fn()} onBusyChange={vi.fn()} onForget={vi.fn()} />)
+    const forget = screen.getByRole('button', { name: 'Tôi quên từ này' })
+    fireEvent.click(screen.getByRole('button', { name: /quả lê/ }))
+    expect(forget).toHaveClass('invisible')
+    expect(screen.getByRole('status')).toHaveTextContent('Chưa đúng, chọn lại')
+    expect(screen.getByRole('status').parentElement).toBe(forget.parentElement)
+    act(() => vi.advanceTimersByTime(GUESS_LOCK_MS))
+    expect(forget).not.toHaveClass('invisible')
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 })

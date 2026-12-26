@@ -6,6 +6,7 @@ import { CardFontContext, useCardFontStyle } from '@/shared/hooks/use-card-font'
 import { useT } from '@/shared/hooks/use-t'
 import type { FlashcardFace } from '@/shared/lib/card-typography'
 import { cardFontOffsetPx } from '@/shared/lib/card-font'
+import { cn } from '@/shared/lib/utils'
 import { StudyCard, StudyCardDeck, StudyCardHeader, StudyCardReading, StudyCardWord } from '@/shared/ui'
 
 import { useSpeaking } from './use-speaking'
@@ -39,16 +40,16 @@ export function GameCard({ deckName, onSpeak, onEdit, size = 'session', stacked 
           )}
         </span>
       </StudyCardHeader>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+      <div data-slot="game-card-body" className="flex flex-1 flex-col text-center">{children}</div>
     </StudyCard>
   )
 }
 
-export function GameCardWord({ face, compact = false }: { face: FlashcardFace; compact?: boolean }) {
+export function GameCardWord({ face, compact = false, live = false }: { face: FlashcardFace; compact?: boolean; live?: boolean }) {
   const offsetPx = cardFontOffsetPx(use(CardFontContext)(face.lang))
   return (
     <>
-      <StudyCardWord lang={face.lang} dir={face.dir} offsetPx={offsetPx} className={compact ? 'mt-1 md:mt-2' : undefined}>
+      <StudyCardWord aria-live={live ? 'polite' : undefined} lang={face.lang} dir={face.dir} offsetPx={offsetPx} className={compact ? 'mt-1 md:mt-2' : undefined}>
         {face.text}
       </StudyCardWord>
       {face.transcription === undefined ? null : <StudyCardReading lang={face.lang}>{face.transcription}</StudyCardReading>}
@@ -59,7 +60,7 @@ export function GameCardWord({ face, compact = false }: { face: FlashcardFace; c
 export function GameCardMeaning({ face, divided = true }: { face: FlashcardFace; divided?: boolean }) {
   const style = useCardFontStyle(face.lang)
   return (
-    <div lang={face.lang} dir={face.dir} style={style} className={divided ? 'mt-5 border-t border-dashed border-object-line pt-4 md:mt-6 md:pt-5' : 'mt-11 md:mt-13'}>
+    <div lang={face.lang} dir={face.dir} style={style} className={cn('last:mb-auto', divided ? 'mt-5 border-t border-dashed border-object-line pt-4 md:mt-6 md:pt-5' : 'mt-4 first:mt-auto')}>
       <p className="break-keep text-object-foreground type-card-meaning">{face.text}</p>
       {face.example === undefined ? null : <p className="mt-2 break-keep text-object-muted-foreground text-scaled-base">{face.example}</p>}
     </div>

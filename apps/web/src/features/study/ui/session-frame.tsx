@@ -31,7 +31,7 @@ export function SessionFrame({ title, exitLabel, onExit, counter, progress, prog
             <Button data-part="fbar/fwrap/icb" variant="quiet" size="icon" aria-label={exitLabel} onClick={onExit}>
               <XIcon aria-hidden="true" />
             </Button>
-            <h1 data-part="fbar/fwrap/fmid/ft2" className="line-clamp-2 min-w-0 flex-1 text-muted-foreground type-item md:truncate">{title}</h1>
+            <h1 data-part="fbar/fwrap/fmid/ft2" className="line-clamp-2 min-w-0 flex-1 wrap-anywhere text-muted-foreground type-item md:truncate">{title}</h1>
             {counter === undefined ? null : <span data-part="fbar/fwrap/fr/meta" className="hidden text-muted-foreground type-meta tabular-nums md:inline">{counter}</span>}
             {end}
           </div>

@@ -255,7 +255,7 @@ describe('LearnScreen edge cases (live SQLite -> UI)', () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 1200))
     })
-    expect(screen.getByText('Còn 1 giây')).toBeInTheDocument()
+    expect(screen.getByText('1 giây')).toBeInTheDocument()
     expect(screen.getByText('Hiện đáp án', { selector: 'button' })).toBeInTheDocument()
     expect(screen.queryByText('Tiếp', { selector: 'button' })).not.toBeInTheDocument()
 
@@ -286,7 +286,7 @@ describe('LearnScreen edge cases (live SQLite -> UI)', () => {
     local.current = database
     await renderWithRouter(<LearnScreen scope={DECK_A} />)
 
-    expect(await screen.findByText('Còn 5 giây')).toBeInTheDocument()
+    expect(await screen.findByText('5 giây', { selector: '[data-slot="badge"]' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Tuỳ chọn' }))
     const sheet = await screen.findByRole('dialog', { name: 'Tuỳ chọn' })
     fireEvent.click(within(sheet).getByRole('button', { name: 'Cài đặt game' }))
@@ -295,7 +295,7 @@ describe('LearnScreen edge cases (live SQLite -> UI)', () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 1100))
     })
-    expect(screen.getByText('Còn 5 giây')).toBeInTheDocument()
+    expect(screen.getByText('5 giây', { selector: '[data-slot="badge"]' })).toBeInTheDocument()
 
     const inc = within(settings).getByRole('button', { name: 'Tăng' })
     for (let i = 0; i < 7; i += 1) fireEvent.click(inc)
@@ -303,7 +303,7 @@ describe('LearnScreen edge cases (live SQLite -> UI)', () => {
     fireEvent.click(within(settings).getByRole('button', { name: 'Lưu' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Cài đặt game' })).not.toBeInTheDocument())
-    expect(await screen.findByText('Còn 12 giây')).toBeInTheDocument()
+    expect(await screen.findByText('12 giây', { selector: '[data-slot="badge"]' })).toBeInTheDocument()
     const pref = await database.getOptional<{ value: string }>("SELECT value FROM user_preferences WHERE key = 'game.recall.timer_seconds'")
     expect(pref?.value).toBe('12')
   })
