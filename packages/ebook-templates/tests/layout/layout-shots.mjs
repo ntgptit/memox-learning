@@ -84,20 +84,28 @@ const origin = `http://127.0.0.1:${String(server.httpServer.address().port)}`
 const { chromium } = requirePlaywright()
 const browser = await chromium.launch(browserLaunchOptions())
 
-/** Every page mounted (the renderer adds them in batches), fonts and pictures in, two frames drawn. */
+/**
+ * Fonts and pictures in, then the HTML of the book unchanged over three looks in a row: the renderer mounts its pages in batches, and a
+ * chart or a table that measures its box draws itself again some frames after the window changes width.
+ */
 async function settle(page) {
-  await page.waitForFunction(
-    () => {
-      const count = document.querySelectorAll('[data-page-id]').length
-      const stable = window.__shotCount === count
-      window.__shotCount = count
-      return stable && count > 0
-    },
-    undefined,
-    { polling: 400, timeout: 60_000 },
-  )
   await page.evaluate(async () => {
     for (const img of document.images) img.loading = 'eager'
+    await Promise.all([document.fonts.ready, ...[...document.images].map((img) => img.decode().catch(() => undefined))])
+    window.__shotStill = { html: '', looks: 0 }
+  })
+  await page.waitForFunction(
+    () => {
+      const html = [...document.querySelectorAll('[data-ebook-root]')].map((root) => root.outerHTML).join('')
+      const still = window.__shotStill
+      still.looks = html !== '' && html === still.html ? still.looks + 1 : 0
+      still.html = html
+      return still.looks >= 3
+    },
+    undefined,
+    { polling: 250, timeout: 60_000 },
+  )
+  await page.evaluate(async () => {
     await Promise.all([document.fonts.ready, ...[...document.images].map((img) => img.decode().catch(() => undefined))])
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
   })
@@ -158,7 +166,8 @@ async function takePictures() {
 }
 
 /** Pseudo-elements and the states a still page is never in say nothing about which elements a selector picks. */
-const STATELESS = /::(?:before|after|marker|placeholder|selection)|:(?:hover|focus-visible|focus-within|focus|active|disabled|checked)(?![\w-])/g
+const STATE = '(?:hover|focus-visible|focus-within|focus|active|disabled|checked)'
+const STATELESS = new RegExp(`:not\\(\\s*:${STATE}\\s*\\)|::(?:before|after|marker|placeholder|selection)|:${STATE}(?![\\w-])`, 'g')
 
 async function checkEquivalent() {
   const pairs = JSON.parse(readFileSync(resolve(CWD, pairsFile), 'utf8'))
