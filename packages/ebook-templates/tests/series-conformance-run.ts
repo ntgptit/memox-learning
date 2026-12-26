@@ -166,6 +166,26 @@ export function runSeriesConformance(pkgRoot: string): GuardRun {
   return { failures, skipped, summary }
 }
 
+export interface FindingFilter {
+  readonly rule?: string
+  /** The folder of a series under src/series and src/volumes, or `core`. */
+  readonly series?: string
+}
+
+/** What `--list` prints: every finding the tree holds after the exceptions, one per line as `<rule>\t<finding>`, in the order of the rules. */
+export function listFindings(pkgRoot: string, filter: FindingFilter = {}): string[] {
+  const { rule, series } = filter
+  if (rule !== undefined && !(SERIES_RULE_IDS as readonly string[]).includes(rule)) throw new Error(`unknown rule "${rule}"; the rules are ${SERIES_RULE_IDS.join(', ')}`)
+  const owner = series === undefined ? null : series === 'core' ? /^src\/core\// : new RegExp(`^src/(?:series|volumes)/${series.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[/:]`)
+  const { afterExceptions } = load(pkgRoot)
+  return SERIES_RULE_IDS.filter((id) => rule === undefined || id === rule).flatMap((id) =>
+    afterExceptions[id]
+      .filter((message) => owner === null || owner.test(message))
+      .map((message) => `${id}\t${message.replace(/\s*\n\s*/g, ' ')}`)
+      .sort((a, b) => a.localeCompare(b)),
+  )
+}
+
 /** Rewrites the baseline of series-conformance.json from the tree, unless that would let a series hold more than it did. */
 export function updateSeriesBaseline(pkgRoot: string): GuardRun & { readonly written: boolean } {
   const { configFile, config, actual, branchPoint, summary } = load(pkgRoot)

@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { type GuardRun, runSeriesConformance, updateSeriesBaseline } from './series-conformance-run.ts'
+import { type GuardRun, listFindings, runSeriesConformance, updateSeriesBaseline } from './series-conformance-run.ts'
 import { SERIES_RULE_IDS, type SeriesConformanceConfig } from './series-conformance-types.ts'
 
 const PKG = 'packages/ebook-templates'
@@ -194,6 +194,38 @@ describe('rewriting the baseline (ADR-0016)', () => {
 
     const grown = treeOnMain({ [CONFIG_FILE]: unlisted }, { [LOOSE_FILE]: 'export const extra = 1\n' })
     expect(failed(updateSeriesBaseline(join(grown, PKG)))).toEqual(['update'])
+  })
+})
+
+describe('listing the findings (guard --list)', () => {
+  const LOOSE = { [LOOSE_FILE]: 'export const extra = 1\n', [`${PKG}/src/series/demo/loose.ts`]: 'export const loose = 1\n' }
+
+  it('prints every finding as its rule, a tab and the finding, in the order of the rules and then of the findings', () => {
+    const lines = listFindings(join(tree(LOOSE), PKG))
+    expect(lines).toEqual([...lines].sort((a, b) => SERIES_RULE_IDS.indexOf(a.split('\t')[0] as never) - SERIES_RULE_IDS.indexOf(b.split('\t')[0] as never) || a.localeCompare(b)))
+    expect(lines.filter((line) => line.startsWith('volume-files\t'))).toEqual([expect.stringContaining(`volume-files\t${LOOSE_KEY}: `)])
+    expect(lines.some((line) => line.startsWith('series-layout\tsrc/series/demo/loose.ts: '))).toBe(true)
+  })
+
+  it('lists nothing on a tree that keeps every rule', () => {
+    expect(listFindings(join(tree(), PKG))).toEqual([])
+  })
+
+  it('keeps the findings of one rule, or of one series (its series folder and its volumes), or of Core', () => {
+    const pkgRoot = join(tree({ ...LOOSE, [GLOB_FILE]: "export const all = import.meta.glob('./*.tsx')\n" }), PKG)
+    const all = listFindings(pkgRoot)
+    expect(listFindings(pkgRoot, { rule: 'volume-files' })).toEqual(all.filter((line) => line.startsWith('volume-files\t')))
+    const demo = listFindings(pkgRoot, { series: 'demo' })
+    expect(demo.length).toBeGreaterThan(1)
+    expect(demo.every((line) => /\tsrc\/(?:series|volumes)\/demo[/:]/.test(line))).toBe(true)
+    const core = listFindings(pkgRoot, { series: 'core' })
+    expect(core.length).toBeGreaterThan(0)
+    expect(core.every((line) => line.includes(`\t${GLOB_KEY}`))).toBe(true)
+    expect([...demo, ...core].sort()).toEqual([...all].sort())
+  })
+
+  it('refuses a rule that does not exist', () => {
+    expect(() => listFindings(join(tree(), PKG), { rule: 'no-such-rule' })).toThrow(/unknown rule "no-such-rule"/)
   })
 })
 
