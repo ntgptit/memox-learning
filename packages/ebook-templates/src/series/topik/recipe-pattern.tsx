@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 
-import type { EbookCustomBlockRenderProps } from '../../../../core/kit/contract.ts'
-import { renderInlineEmphasis } from '../../../../core/primitives/book-inline-text.tsx'
-import { translationKey } from '../../../../core/schema/index.ts'
-import { recipePatternDataSchema } from '../model/custom-blocks.schema.ts'
+import type { EbookCustomBlockRenderProps } from '../../core/kit/contract.ts'
+import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import { translationKey } from '../../core/schema/index.ts'
+import { recipePatternDataSchema } from './custom-blocks.schema.ts'
 import { PotIcon } from './ornaments.tsx'
 
 function SpeakerBust({ speaker, label }: { speaker: 'male' | 'female'; label?: string }): ReactNode {

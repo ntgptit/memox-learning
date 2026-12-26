@@ -1,14 +1,14 @@
 import { useRef, type ReactNode } from 'react'
 
-import { renderInlineEmphasis } from '../../../../core/primitives/book-inline-text.tsx'
-import { stripInlineEmphasis } from '../../../../core/schema/inline-text.ts'
+import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import { stripInlineEmphasis } from '../../core/schema/inline-text.ts'
 import {
   WONGOJI_COLS,
   buildWongojiModelRows,
   splitWongojiGraphemes,
   type WongojiCell,
-} from '../../../../core/schema/wongoji.ts'
-import type { WriteSurfaceRenderProps, WriteSurfaceStrategy } from '../../../../core/strategies/contracts.ts'
+} from '../../core/schema/wongoji.ts'
+import type { WriteSurfaceRenderProps, WriteSurfaceStrategy } from '../../core/strategies/contracts.ts'
 
 export function countWongojiChars(text: string): number {
   const clean = stripInlineEmphasis(text)

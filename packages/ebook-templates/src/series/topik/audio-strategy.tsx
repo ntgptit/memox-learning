@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { renderInlineEmphasis } from '../../../../core/primitives/book-inline-text.tsx'
-import type { AudioTriggerRenderProps, AudioTriggerStrategy } from '../../../../core/strategies/contracts.ts'
+import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import type { AudioTriggerRenderProps, AudioTriggerStrategy } from '../../core/strategies/contracts.ts'
 
 const TRACK_NUMBER_RE = /(\d+)\s*$/
 

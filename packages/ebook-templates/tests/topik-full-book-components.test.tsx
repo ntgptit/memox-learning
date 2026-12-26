@@ -31,7 +31,7 @@ import {
   TOPIK_LISTENING_TRANSCRIPT_TYPE_ID,
   TOPIK_Q53_INFOGRAPHIC_TYPE_ID,
   TOPIK_RECIPE_PATTERN_TYPE_ID,
-} from '../src/volumes/topik/topik-2-recipe/model/custom-blocks.schema.ts'
+} from '../src/series/topik/custom-blocks.schema.ts'
 
 afterEach(cleanup)
 

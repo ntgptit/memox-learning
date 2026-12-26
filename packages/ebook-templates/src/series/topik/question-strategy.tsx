@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 
-import { renderInlineEmphasis, stripInlineEmphasis } from '../../../../core/primitives/book-inline-text.tsx'
-import type { ChoiceOptionRenderProps, QuestionPresentationStrategy } from '../../../../core/strategies/contracts.ts'
-import { EvidenceMobileChips, useStudyGuide } from '../../../../core/study-guide/index.ts'
+import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import type { ChoiceOptionRenderProps, QuestionPresentationStrategy } from '../../core/strategies/contracts.ts'
+import { EvidenceMobileChips, useStudyGuide } from '../../core/study-guide/index.ts'
 
 const SCORE_SUFFIX = /^([\s\S]*?)(\s*[(\uFF08][^)\uFF09]*\d+\s*점[^)\uFF09]*[)\uFF09])$/
 

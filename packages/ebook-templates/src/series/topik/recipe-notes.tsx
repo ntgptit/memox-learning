@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 
-import { useHost } from '../../../../core/kit/context.tsx'
-import { renderInlineEmphasis, stripInlineEmphasis } from '../../../../core/primitives/book-inline-text.tsx'
-import { useAsideContinuation } from '../../../../core/strategies/aside-context.tsx'
-import { useStudyGuide } from '../../../../core/study-guide/index.ts'
-import { explanationLines, recipeSteps } from '../model/recipe-lines.ts'
+import { useHost } from '../../core/kit/context.tsx'
+import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import { useAsideContinuation } from '../../core/strategies/aside-context.tsx'
+import { useStudyGuide } from '../../core/study-guide/index.ts'
+import { explanationLines, recipeSteps } from './recipe-lines.ts'
 import { PotIcon } from './ornaments.tsx'
 
 type NoteTone = 'info' | 'tip' | 'culture' | 'pronunciation' | 'warning'

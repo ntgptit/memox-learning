@@ -5,7 +5,7 @@ import {
   highlightedTermSchema,
   registerCustomBlockValidator,
   scopedIdSchema,
-} from '../../../../core/schema/index.ts'
+} from '../../core/schema/index.ts'
 
 export const TOPIK_Q53_INFOGRAPHIC_TYPE_ID = 'topik/topik-2-recipe:q53-infographic'
 export const TOPIK_LEVEL_OPENER_TYPE_ID = 'topik/topik-2-recipe:level-opener'

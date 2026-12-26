@@ -5,7 +5,7 @@ import { wrapCategoryLabel } from '../src/core/blocks/chart-vertical-layout.ts'
 import { EbookChapterRenderer, type EbookRuntimeHost } from '../src/core/renderer/index.ts'
 import type { EbookChapterDocument } from '../src/core/schema/index.ts'
 import { loadVolumeDefinition } from '../src/volumes/registry.ts'
-import { explanationLines, recipeSteps } from '../src/volumes/topik/topik-2-recipe/model/recipe-lines.ts'
+import { explanationLines, recipeSteps } from '../src/series/topik/recipe-lines.ts'
 
 afterEach(cleanup)
 
