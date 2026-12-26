@@ -34,7 +34,7 @@ const scanned = files
 
 describe('the routine names the app sends', () => {
   it('reads the live routine list and the mapping', () => {
-    expect(known.size).toBe(461)
+    expect(known.size).toBe(462)
     expect(oldNames.size).toBe(364)
     expect(scanned.length).toBeGreaterThan(200)
   })

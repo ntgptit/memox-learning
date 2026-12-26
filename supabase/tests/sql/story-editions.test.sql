@@ -324,6 +324,78 @@ select t.expect('the service role records a publication',
 reset role;
 select t.expect('everything is published', t.pending() = '{}');
 
+-- Section 6.1, the scheduler: while an edition waits, one call a minute to the publisher (the media Edge Function) with what the
+-- Vault holds. The Vault and pg_net are stand-ins inside this transaction.
+create schema vault;
+create table vault.decrypted_secrets (name text primary key, decrypted_secret text);
+create schema net;
+create table net.http_request_queue (id bigserial primary key, url text, headers jsonb, body jsonb, timeout_milliseconds integer);
+create function net.http_post(url text, headers jsonb, body jsonb, timeout_milliseconds integer) returns bigint language sql as $$
+  insert into net.http_request_queue (url, headers, body, timeout_milliseconds) values (url, headers, body, timeout_milliseconds) returning id
+$$;
+create function t.secrets(p_without text default null) returns void language sql as $$
+  delete from vault.decrypted_secrets;
+  insert into vault.decrypted_secrets
+  select s.name, s.value from (values ('story_editions_publish_url', 'https://example.test/functions/v1/media'),
+    ('story_editions_publish_secret', 'publish-secret'), ('story_editions_publish_jwt', 'gateway.jwt')) s (name, value)
+  where s.name is distinct from p_without
+$$;
+select t.secrets();
+select t.expect('nothing waits, so nothing is called', public.fc_stories_dispatch_edition_publish() is false
+  and (select count(*) = 0 from net.http_request_queue));
+insert into t.notes values ('published before the sweep', (t.edition('ch1', 900)).published_hash);
+select t.as_user('00000000-0000-4000-8000-0000000000e1');
+select public.fc_stories_save_chapter_content(t.id('ch1'), t.blocks('The sun sat.', 'S900 swept', 'Still none.', '', false));
+select t.expect('the saved editions wait for the scheduler', t.pending() = '{ch1:5,ch1:900,ch1:901}');
+-- A copy of the database that lacks a secret never calls another project's function.
+select t.secrets('story_editions_publish_url');
+select t.expect('no URL, no call', public.fc_stories_dispatch_edition_publish() is false);
+select t.secrets('story_editions_publish_secret');
+select t.expect('no shared secret, no call', public.fc_stories_dispatch_edition_publish() is false);
+select t.secrets('story_editions_publish_jwt');
+select t.expect('no gateway token, no call', public.fc_stories_dispatch_edition_publish() is false);
+select t.expect('nothing was queued', (select count(*) = 0 from net.http_request_queue));
+select t.secrets();
+select t.expect('an edition waits and the Vault is complete', public.fc_stories_dispatch_edition_publish() is true);
+select t.expect('exactly one call, to the publisher, with the gateway token and the shared secret', (select count(*) = 1
+    and bool_and(q.url = 'https://example.test/functions/v1/media'
+      and q.headers = jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer gateway.jwt', 'x-cleanup-secret', 'publish-secret')
+      and q.body = '{"action": "publish-story-editions"}'::jsonb and q.timeout_milliseconds = 60000)
+  from net.http_request_queue q));
+-- pg_net refusing the call is a warning in the log, never an error of the cron job.
+create or replace function net.http_post(url text, headers jsonb, body jsonb, timeout_milliseconds integer) returns bigint language plpgsql as $$
+begin
+  raise exception 'pg_net is not available';
+end;
+$$;
+select t.expect('a failing call is reported as not sent', public.fc_stories_dispatch_edition_publish() is false);
+set local role authenticated;
+select t.expect_error($$select public.fc_stories_dispatch_edition_publish()$$, '42501');
+reset role;
+
+-- Section 6.1, the sweep of object storage: only a hash that no edition has as its content hash or its published hash may be
+-- deleted. Here every edition of ch1 waits, so each has two hashes in use: the document readers have and the one to upload.
+select set_config('t.hash_content', (t.edition('ch1', 900)).content_hash, true), set_config('t.hash_published', (t.edition('ch1', 900)).published_hash, true);
+select t.expect('the edition has two different hashes', current_setting('t.hash_content') <> current_setting('t.hash_published')
+  and current_setting('t.hash_published') = (select value from t.notes where name = 'published before the sweep'));
+set local role service_role;
+select t.expect('a hash in use is kept, an unknown one is listed once', (select array_agg(h) = array[repeat('a', 64)]
+  from public.fc_stories_list_unreferenced_edition_hashes(
+    array[current_setting('t.hash_content'), repeat('a', 64), current_setting('t.hash_published'), null, repeat('a', 64)]) h));
+select t.expect('no hash asked, none listed', not exists (select 1 from public.fc_stories_list_unreferenced_edition_hashes('{}'))
+  and not exists (select 1 from public.fc_stories_list_unreferenced_edition_hashes(null)));
+select t.expect('a thousand hashes are answered', (select count(*) = 1000
+  from public.fc_stories_list_unreferenced_edition_hashes(array(select md5(n::text) || md5(n::text) from generate_series(1, 1000) n))));
+select t.expect_error($$select * from public.fc_stories_list_unreferenced_edition_hashes(array(select md5(n::text) || md5(n::text) from generate_series(1, 1001) n))$$, '22023');
+reset role;
+set local role authenticated;
+select t.expect_error($$select * from public.fc_stories_list_unreferenced_edition_hashes(array[repeat('a', 64)])$$, '42501');
+reset role;
+select t.expect('the waiting editions are published', t.publish() = 3);
+select t.expect('nothing waits after the scheduler tests', t.pending() = '{}');
+select t.expect('the hash readers no longer have may go', (select array_agg(h) = array[current_setting('t.hash_published')]
+  from public.fc_stories_list_unreferenced_edition_hashes(array[current_setting('t.hash_content'), current_setting('t.hash_published')]) h));
+
 -- The second lock: were a row left behind for a hidden chapter, the policy still keeps it from readers.
 alter table public.story_chapters disable trigger trg_story_chapters__after_update_editions;
 select t.as_user('00000000-0000-4000-8000-0000000000e1');
