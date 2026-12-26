@@ -87,3 +87,34 @@ export function ChapterTriangle({ label, className = '' }: { label: string; clas
     </span>
   )
 }
+
+export function SpiralRings(): ReactNode {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 420 26" className="tr-spiral-rings mx-auto h-6 w-full max-w-lg" preserveAspectRatio="xMidYMid meet">
+      {Array.from({ length: 12 }, (_, idx) => {
+        const x = 18 + idx * 34
+        return (
+          <g key={idx}>
+            <circle cx={x + 5} cy="22" r="3" fill="currentColor" opacity="0.35" />
+            <path
+              d={`M${String(x)} 6 C${String(x)} 1, ${String(x + 9)} 1, ${String(x + 9)} 7 L${String(x + 6)} 22`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              opacity="0.72"
+            />
+            <path
+              d={`M${String(x + 3.5)} 6 C${String(x + 3.5)} 2, ${String(x + 12)} 2, ${String(x + 12)} 8 L${String(x + 9)} 22`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              opacity="0.45"
+            />
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
