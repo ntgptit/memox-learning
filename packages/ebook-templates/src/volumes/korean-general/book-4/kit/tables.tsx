@@ -5,6 +5,7 @@ import { useHost } from '../../../../core/kit/context.tsx'
 import { lookOf } from './look.ts'
 import { BookTableColumnWidths } from '../../../../core/primitives/book-table-groups.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../../../core/primitives/book-inline-text.tsx'
+import { isCalendarTable, stackedCellProps, useTableFit } from '../../../../core/primitives/book-table-stack.ts'
 
 type CueTableProps = Parameters<NonNullable<EbookOptionalCapabilities['CueTable']>>[0]
 type CellMeta = { rowSpan?: number; colSpan?: number; tone?: string }
@@ -59,8 +60,9 @@ function points(cell: ReactNode, text: string | undefined): ReactNode {
 }
 
 export const CueTable: NonNullable<EbookOptionalCapabilities['CueTable']> = (props) => {
-  const { caption, badge, footnote, audioCue, appearance, headers, headerCells, rows, columnGroups, firstCellSpans, secondCellSpans, cellMeta, cellText, rowNotes, headerHidden, rowHeader, headerColumns, columnWeights, cellEmpty, translationLang } = props
+  const { caption, badge, footnote, audioCue, appearance, headers, headerCells, rows, columnGroups, firstCellSpans, secondCellSpans, cellMeta, cellText, rowNotes, headerHidden, rowHeader, headerColumns, columnWeights, cellEmpty, columns, translationLang } = props
   const host = useHost()
+  const { frameRef, frameProps } = useTableFit()
   if (appearance === 'goals' || appearance === 'goals-tight') return <GoalList tight={appearance === 'goals-tight'} caption={caption} rows={rows} cellMeta={cellMeta} />
   const starts = startColumns(rows, cellMeta, firstCellSpans)
   const headColumns = headerColumns ?? (rowHeader ? 1 : 0)
@@ -79,7 +81,7 @@ export const CueTable: NonNullable<EbookOptionalCapabilities['CueTable']> = (pro
           {audioCue}
         </div>
       ) : null}
-      <div tabIndex={0} role="region" aria-label={label} className="b4-table-scroll">
+      <div ref={frameRef} {...frameProps} data-table-calendar={isCalendarTable(headers) ? '' : undefined} tabIndex={0} role="region" aria-label={label} className="b4-table-scroll">
         <table data-columns={headers.length} data-weighed={columnWeights ? '' : undefined}>
           <BookTableColumnWidths weights={columnWeights} />
           <thead className={headerHidden && !columnGroups?.length ? 'sr-only' : undefined}>
@@ -119,6 +121,7 @@ export const CueTable: NonNullable<EbookOptionalCapabilities['CueTable']> = (pro
                     return (
                       <Cell
                         key={cellIdx}
+                        {...stackedCellProps(columns?.[start], start)}
                         scope={isHead ? 'row' : undefined}
                         rowSpan={rowSpan}
                         colSpan={meta?.colSpan}
@@ -133,7 +136,7 @@ export const CueTable: NonNullable<EbookOptionalCapabilities['CueTable']> = (pro
                   })}
                 </tr>
                 {notesUnder && noteOf(rowIdx) ? (
-                  <tr className="b4-row-note">
+                  <tr data-table-row-note="" className="b4-row-note">
                     <td colSpan={headers.length}><span lang={translationLang} className="b4-tr">{renderInlineEmphasis(noteOf(rowIdx))}</span></td>
                   </tr>
                 ) : null}

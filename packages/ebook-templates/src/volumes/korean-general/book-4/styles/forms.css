@@ -146,11 +146,11 @@
   transform: translateY(-50%);
 }
 
-[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] :is(.b4-place[data-b4-look="posters"], [data-part-look="posters"]) [data-numbered-row] {
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] :is(.b4-place[data-b4-look="posters"], [data-part-look="posters"]) :is([data-numbered-row], .b4-item) {
   margin: 0;
 }
 
-[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] :is(.b4-place[data-b4-look="posters"], [data-part-look="posters"]) :has(> [data-numbered-row]) {
+[data-ebook-root][data-book="korean-general/book-4"] [data-b4-page] :is(.b4-place[data-b4-look="posters"], [data-part-look="posters"]) :has(> :is([data-numbered-row], .b4-item)) {
   gap: 0;
 }
 

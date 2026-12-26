@@ -45,7 +45,7 @@ export const printedQuestions: QuestionPresentationStrategy = {
       </div>
     </div>
   ) : (
-    <div data-item-label={sourceLabel} data-item-continued={continuedFrom} data-unnumbered={number === null || !(prompt || media || sourceLabel) ? '' : undefined} data-numbered-row="" className="b4-item">
+    <div data-item-label={sourceLabel} data-item-continued={continuedFrom} {...(number === null || !(prompt || media || sourceLabel) ? { 'data-unnumbered': '' } : { 'data-numbered-row': '' })} className="b4-item">
       {number === null || !(prompt || media || sourceLabel) ? null : <span className="b4-item-lead">{number}</span>}
       <div className="b4-item-body">
         {prompt || audioCue || gradeBadge || cueChips ? (
