@@ -4,10 +4,12 @@ import {
   authCallbackUrl,
   authErrorMessageId,
   forgotPasswordSchema,
+  isEmailNotConfirmedError,
   resetPasswordSchema,
   retryAfterSeconds,
   safeRedirectPath,
   signInSchema,
+  signUpOtpSchema,
   signUpSchema,
 } from './auth-forms'
 
@@ -40,6 +42,14 @@ describe('signUpSchema', () => {
 
   it('counts the limit in bytes, not characters', () => {
     expect(messages(signUpSchema.safeParse({ email: 'a@b.co', password: 'ế'.repeat(25) }))).toEqual(['auth.error.passwordTooLong'])
+  })
+})
+
+describe('signUpOtpSchema', () => {
+  it('accepts a 6-digit numeric code and rejects anything else', () => {
+    expect(signUpOtpSchema.safeParse({ token: ' 482916 ' })).toMatchObject({ success: true, data: { token: '482916' } })
+    expect(messages(signUpOtpSchema.safeParse({ token: '12345' }))).toEqual(['auth.error.otpInvalid'])
+    expect(messages(signUpOtpSchema.safeParse({ token: '12ab56' }))).toEqual(['auth.error.otpInvalid'])
   })
 })
 
@@ -87,10 +97,13 @@ describe('authErrorMessageId', () => {
     expect(authErrorMessageId({ code: 'email_not_confirmed' })).toBe('auth.error.emailNotConfirmed')
     expect(authErrorMessageId({ code: 'email_exists' })).toBe('auth.error.emailTaken')
     expect(authErrorMessageId({ code: 'same_password' })).toBe('auth.error.samePassword')
+    expect(authErrorMessageId({ code: 'otp_expired' })).toBe('auth.error.otpExpired')
     expect(authErrorMessageId({ code: 'over_email_send_rate_limit' })).toBe('auth.error.rateLimited')
     expect(authErrorMessageId(new FakeAuthError('Too many', undefined, 429))).toBe('auth.error.rateLimited')
     expect(authErrorMessageId(new TypeError('Failed to fetch'))).toBe('auth.error.network')
     expect(authErrorMessageId(new Error('boom'))).toBe('auth.error.generic')
+    expect(isEmailNotConfirmedError({ code: 'email_not_confirmed' })).toBe(true)
+    expect(isEmailNotConfirmedError({ code: 'invalid_credentials' })).toBe(false)
   })
 })
 

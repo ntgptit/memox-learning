@@ -27,6 +27,13 @@ export const signInSchema = z.object({
 
 export const signUpSchema = z.object({ email: emailSchema, password: newPasswordSchema })
 
+export const signUpOtpSchema = z.object({
+  token: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'auth.error.otpInvalid'),
+})
+
 export const forgotPasswordSchema = z.object({ email: emailSchema })
 
 export const resetPasswordSchema = z
@@ -46,6 +53,7 @@ export const changePasswordSchema = z
 export type ChangePasswordValues = z.output<typeof changePasswordSchema>
 export type SignInValues = z.output<typeof signInSchema>
 export type SignUpValues = z.output<typeof signUpSchema>
+export type SignUpOtpValues = z.output<typeof signUpOtpSchema>
 export type ForgotPasswordValues = z.output<typeof forgotPasswordSchema>
 export type ResetPasswordValues = z.output<typeof resetPasswordSchema>
 
@@ -80,6 +88,7 @@ const MESSAGE_BY_CODE: Record<string, string> = {
   weak_password: 'auth.error.weakPassword',
   same_password: 'auth.error.samePassword',
   session_not_found: 'auth.error.sessionExpired',
+  otp_expired: 'auth.error.otpExpired',
   over_request_rate_limit: 'auth.error.rateLimited',
   over_email_send_rate_limit: 'auth.error.rateLimited',
   over_sms_send_rate_limit: 'auth.error.rateLimited',
@@ -89,6 +98,10 @@ function errorCode(error: unknown): string | undefined {
   if (typeof error !== 'object' || error === null || !('code' in error)) return undefined
   const { code } = error as { code: unknown }
   return typeof code === 'string' ? code : undefined
+}
+
+export function isEmailNotConfirmedError(error: unknown): boolean {
+  return errorCode(error) === 'email_not_confirmed'
 }
 
 function errorStatus(error: unknown): number | undefined {
