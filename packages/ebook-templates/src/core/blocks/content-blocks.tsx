@@ -25,7 +25,7 @@ import { AudioTrigger, triggerAudioCue } from './audio-trigger.tsx'
 import { ChartBlockView } from './chart-block.tsx'
 import { renderCueTableCell } from './cue-table-cell.tsx'
 import { EbookFlagSvg } from './flags.tsx'
-import { GrammarBoxBlock, PageTable, ReadingPassageBlock, VocabGridBlock } from './kit-drawn-blocks.tsx'
+import { usePageMaterials } from './page-materials-context.tsx'
 import { SpeakingDrillView } from './speaking-drill-view.tsx'
 import { bilingualText, explanationAttrs, resolveTranslation, titleTranslation, translationLangOf } from './translation-text.ts'
 
@@ -156,6 +156,16 @@ function captionText(host: EbookRuntimeHost, blockId: string, caption?: string):
   return joinBilingualCaption(source, translated)
 }
 
+function GrammarTable({ id }: { id: string }): ReactNode {
+  const table = usePageMaterials().get(id)
+  if (table === undefined) return null
+  return (
+    <div data-block={table.blockId} data-block-kind={table.kind} data-appearance={table.appearance} data-material="" className="sm:ml-5">
+      <ContentBlockView block={table} />
+    </div>
+  )
+}
+
 export function ContentBlockView({ block }: { block: EbookContentBlock }): ReactNode {
   const { coreKit, capabilities, strategies } = useKit()
   const host = useHost()
@@ -253,7 +263,6 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           appearance={block.appearance}
           marker={block.payload.marker}
           level={block.payload.level}
-          label={block.payload.label}
         >
           {block.payload.body ? (
             <p
@@ -286,7 +295,6 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
     case 'vocab-strip':
     case 'glossary-box': {
       const columns = block.kind === 'vocab-grid' ? block.payload.columns : undefined
-      if (capabilities.VocabGrid) return <VocabGridBlock block={block} columns={columns} Draw={capabilities.VocabGrid} />
       const gridClass = vocabGridClass(block.kind, columns)
       const wrapperClass =
         block.kind === 'glossary-box' && mode === 'crafted'
@@ -459,7 +467,6 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
     }
 
     case 'reading-passage': {
-      if (capabilities.ReadingPassage) return <ReadingPassageBlock block={block} Draw={capabilities.ReadingPassage} />
       const hasAnySpeaker = block.payload.paragraphs.some((para) => Boolean(para.speaker))
       const titleTr = titleTranslation(host, translationKey.block(block.blockId), block.payload.title)
       return (
@@ -528,7 +535,6 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
     }
 
     case 'grammar-box': {
-      if (capabilities.GrammarBox) return <GrammarBoxBlock block={block} Draw={capabilities.GrammarBox} />
       const explainSource = block.payload.explanation
       const explainTranslated = resolveTranslation(host, translationKey.explain(block.blockId), explainSource)
       const rawTitle = block.payload.title.replace(/^[•·●]\s*/, '').trim()
@@ -556,7 +562,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               {renderInlineEmphasis(explainTranslated)}
             </p>
           ) : null}
-          {block.payload.tableBlockId ? <PageTable id={block.payload.tableBlockId} className="sm:ml-5" /> : null}
+          {block.payload.tableBlockId ? <GrammarTable id={block.payload.tableBlockId} /> : null}
           {block.payload.examples.length > 0 && !block.payload.examplesOnNextPage ? (
             <div className="eb-soft-panel flex flex-col gap-2 rounded-xl px-4 py-3.5 sm:ml-5 sm:px-5 sm:py-4">
               {block.payload.examples.map((ex) => {
@@ -806,10 +812,6 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               text: line.text,
               speaker: line.speaker,
               role: line.role,
-              groupStart: line.groupStart,
-              column: line.column,
-              explanationLang: host.explanationLanguages?.get(translationKey.line(line.lineId)),
-              translation: tr(translationKey.line(line.lineId), line.text),
             }))}
             hasCaptions={captions.length > 0}
             renderFramedBody={renderFramedBody}
@@ -925,7 +927,6 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           secondCellSpans={secondSpans}
           cellMeta={cellMeta}
           headerHidden={block.payload.headerHidden}
-          columnWeights={block.payload.columnWeights}
           rowHeader={block.payload.rowHeader}
           translationLang={host.translationLang}
         />

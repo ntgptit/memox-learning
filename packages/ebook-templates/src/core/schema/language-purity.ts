@@ -37,16 +37,6 @@ function otherLanguageAnswerPaths(doc: EbookChapterDocument): Set<string> {
   return paths
 }
 
-/** A book that explains in Vietnamese also prints the name of its note boxes in Vietnamese. */
-function printedNoteLabelPaths(doc: EbookChapterDocument): string[] {
-  if (doc.explanation?.language !== 'vi') return []
-  return doc.pages.flatMap((page, pageIdx) =>
-    page.blocks.flatMap((block, blockIdx) =>
-      block.kind === 'page-note' && block.payload.label !== undefined ? [`pages[${String(pageIdx)}].blocks[${String(blockIdx)}].payload.label`] : [],
-    ),
-  )
-}
-
 function inspectValue(value: unknown, path: string, issues: SourceLanguageIssue[], skipped: ReadonlySet<string>): void {
   if (skipped.has(path)) return
   if (typeof value === 'string') {
@@ -76,6 +66,6 @@ function inspectValue(value: unknown, path: string, issues: SourceLanguageIssue[
 
 export function findUnexpectedLocalizedText(doc: EbookChapterDocument): SourceLanguageIssue[] {
   const issues: SourceLanguageIssue[] = []
-  inspectValue(doc.pages, 'pages', issues, new Set([...otherLanguageAnswerPaths(doc), ...printedNoteLabelPaths(doc)]))
+  inspectValue(doc.pages, 'pages', issues, otherLanguageAnswerPaths(doc))
   return issues
 }

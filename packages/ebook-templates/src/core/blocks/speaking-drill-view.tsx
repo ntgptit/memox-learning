@@ -7,7 +7,6 @@ import { translationKey, type EbookBlock } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { BilingualLine, bilingualText } from './content-blocks.tsx'
 import { EbookFlagSvg } from './flags.tsx'
-import { PageTable } from './kit-drawn-blocks.tsx'
 import { NumberedPrompt } from './numbered-prompt.tsx'
 import { resolveTranslation } from './translation-text.ts'
 
@@ -45,7 +44,6 @@ export function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): Rea
         {modelImgSrc ? (
           <img src={modelImgSrc} alt={stripInlineEmphasis(block.payload.modelAlt ?? modelLabel)} className="max-h-56 w-auto self-start rounded-xl object-contain" />
         ) : null}
-        {block.payload.modelTableBlockId ? <PageTable id={block.payload.modelTableBlockId} /> : null}
         {block.payload.modelLines.map((line) => {
           const translated = tr(translationKey.line(line.lineId), line.text)
           return (
@@ -66,8 +64,6 @@ export function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): Rea
           )
         })}
       </coreKit.ExampleFrame>
-
-      {block.payload.cueTableBlockId ? <PageTable id={block.payload.cueTableBlockId} /> : null}
 
       {block.payload.cuePairs && block.payload.cuePairs.length > 0 ? (
         <div

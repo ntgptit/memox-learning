@@ -129,9 +129,7 @@ const checkButtons = (root: Element) => [...root.querySelectorAll('button')].fil
 const isKgiu = (key: string) => key.startsWith('korean-grammar-in-use/')
 const keys = listRegisteredVolumes().map((manifest) => manifest.templateKey)
 const publishedKeys = keys.filter((key) => !isKgiu(key))
-/** Book 4 is drawn by a kit of its own (book4-print-kit.test.tsx). */
-const seriesKeys = publishedKeys.filter((key) => key !== 'korean-general/book-4')
-const defaultDrawings = [...seriesKeys.map((key) => [key, 'crafted'] as const), ...keys.map((key) => [key, 'reading'] as const)]
+const defaultDrawings = [...publishedKeys.map((key) => [key, 'crafted'] as const), ...keys.map((key) => [key, 'reading'] as const)]
 
 describe('drawing of published books', () => {
   it('covers the six Korean General books and TOPIK', () => {

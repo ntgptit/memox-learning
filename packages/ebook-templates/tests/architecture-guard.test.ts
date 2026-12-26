@@ -82,8 +82,6 @@ export function checkVolumeCssScoping(relPath: string, css: string): string[] {
   const blockRe = /([^{}@][^{}]*)\{/g
   for (const match of stripped.matchAll(blockRe)) {
     const selectorGroup = (match[1] ?? '').trim()
-    // The rules inside a condition are matched on their own and must be scoped themselves.
-    if (/^@(?:media|supports|container)\b/.test(selectorGroup)) continue
     if (selectorGroup.length === 0 || selectorGroup.startsWith('from') || selectorGroup.startsWith('to') || /^\d+%$/.test(selectorGroup)) continue
     for (const selector of splitTopLevelSelectors(selectorGroup)) {
       const trimmed = selector.trim()
@@ -166,8 +164,6 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     expect(violations).toEqual([])
     expect(checkVolumeCssScoping('src/volumes/korean-general/book-1/styles/palette.css', '.header { color: red; }')).toHaveLength(1)
     expect(checkVolumeCssScoping('src/volumes/korean-general/book-1/styles/palette.css', '[data-book="korean-general/book-1"] .header { color: red; }')).toEqual([])
-    expect(checkVolumeCssScoping('src/volumes/korean-general/book-1/styles/palette.css', '\n@media (min-width: 640px) { .header { color: red; } }')).toHaveLength(1)
-    expect(checkVolumeCssScoping('src/volumes/korean-general/book-1/styles/palette.css', '\n@media (min-width: 640px) { [data-book="korean-general/book-1"] .header { color: red; } }')).toEqual([])
   })
 
   it('prevents fixtures from ever being imported in non-dev apps/web/src production code', () => {

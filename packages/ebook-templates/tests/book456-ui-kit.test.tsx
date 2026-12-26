@@ -83,7 +83,7 @@ describe('Books 4–6 UI kit (WBS-EBK-V456-03)', () => {
     for (const { book } of PRINT) {
       const manifest = getVolumeManifest(book)
       expect(manifest?.templateKey).toBe(book)
-      expect(manifest?.templateVersion).toBe(book === 'korean-general/book-4' ? 2 : 1)
+      expect(manifest?.templateVersion).toBe(1)
       expect(manifest?.supportedBlockKinds).toEqual(CORE_BLOCK_KINDS)
       expect(manifest?.modes).toEqual(['crafted', 'reading'])
     }
@@ -120,7 +120,7 @@ describe('Books 4–6 UI kit (WBS-EBK-V456-03)', () => {
     }
   })
 
-  it.each(PRINT.map(({ book }) => book))('renders %s in crafted mode with its kit, scoped to the book and its colour cluster', async (book) => {
+  it.each(PRINT.map(({ book }) => book))('renders %s in crafted mode with the series kit, scoped to the book and its colour cluster', async (book) => {
     const volume = await loadVolumeDefinition(book)
     expect(volume?.templateKey).toBe(book)
     const { container } = render(
@@ -128,8 +128,7 @@ describe('Books 4–6 UI kit (WBS-EBK-V456-03)', () => {
     )
     const root = container.querySelector(`[data-book="${book}"]`)
     expect(root?.getAttribute('data-chapter-accent')).toBe('tertiary')
-    const opener = book === 'korean-general/book-4' ? '[data-b4-page="opener"]' : '.kg-opener-shell'
-    expect(container.querySelectorAll(`[data-page-kind="chapter-opener"] ${opener}`)).toHaveLength(1)
+    expect(container.querySelectorAll('[data-page-kind="chapter-opener"] .kg-opener-shell')).toHaveLength(1)
     expect(container.textContent).toContain('알아봅시다')
   })
 })

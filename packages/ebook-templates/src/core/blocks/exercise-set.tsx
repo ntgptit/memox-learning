@@ -139,7 +139,7 @@ export function ExerciseSetView({ block }: { block: EbookExerciseSetBlock }): Re
         const partPromptParts =
           part.prompt === undefined ? undefined : bilingualText(host, part.prompt, translationKey.partPrompt(block.blockId, part.partId))
         return (
-          <div key={part.partId} data-exercise-part={part.partId} data-part-look={part.appearance} role="group" aria-labelledby={partPromptParts?.source || partPromptParts?.translated ? `${labelId} ${promptId}` : labelId} className="flex flex-col gap-3">
+          <div key={part.partId} data-exercise-part={part.partId} role="group" aria-labelledby={partPromptParts?.source || partPromptParts?.translated ? `${labelId} ${promptId}` : labelId} className="flex flex-col gap-3">
             <div className="flex items-baseline gap-2">
               <span id={labelId} className="shrink-0">
                 <coreKit.ItemNumber value={number} />

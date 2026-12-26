@@ -97,7 +97,6 @@ export function ExerciseWriteView({
               itemId={item.itemId}
               value={val}
               surface={surface}
-              lines={item.lines ?? block.payload.lines}
               mode={mode}
               status={st}
               ariaLabel={embedLabel ? `${embedLabel} ${promptText || `#${String(idx + 1)}`}` : promptText || blockPrompt || `#${idx + 1}`}
