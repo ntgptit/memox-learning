@@ -11,7 +11,7 @@ PR đó qua 17/17 bước của `pnpm gate`. Guard cũ giữ Core khỏi sách v
 
 ## Quyết định
 
-Luật 1–4 áp cho mọi bộ có **từ hai tập** dưới `src/volumes/<bộ>/`. Luật 5–9 áp cho mọi bộ, kể cả bộ một tập (hiện là `topik`); luật 5–7 áp cả cho Core.
+Luật 1–4 áp cho mọi bộ có **từ hai tập** dưới `src/volumes/<bộ>/`. Luật 5–9 áp cho mọi bộ, kể cả bộ một tập (hiện là `topik` và `sejong`); luật 5–7 áp cả cho Core.
 
 | # | Luật | Mã trong guard |
 |---|---|---|
@@ -20,7 +20,7 @@ Luật 1–4 áp cho mọi bộ có **từ hai tập** dưới `src/volumes/<b�
 | 3 | Code của tập chỉ **khai báo**: import series của chính nó và file của chính nó; từ Core chỉ lấy kiểu (`import type`) và hằng của `src/core/schema/`; không import package (phông, React, zod); không gọi `defineEbookKit` hay `extendEbookKit`; không định nghĩa hàm, component hay class (`=>`, `function`, `class`). Kit dựng ở series. | `volume-imports` |
 | 4 | Tập chỉ đặt token mà Core hoặc series khai hay đọc, và phải đặt mọi token mà Core hoặc series đọc không kèm giá trị dự phòng. | `volume-token-table` |
 | 5 | Class và token trong CSS của một bộ mang tiền tố của bộ (khai ở `classPrefix`) hoặc `eb-` của Core. Mỗi bộ một tiền tố, không trùng. Class trong CSS của Core mang `eb-`. | `naming-prefix` |
-| 6 | Series vẽ cho cả bộ và **không hỏi mình đang vẽ tập nào**: CSS chỉ chọn `[data-book^="<bộ>/"]` và không chọn thuộc tính nào có giá trị là tên một tập; code không nêu khoá `<bộ>/<tập>` hay tên thư mục của một tập trong dấu nháy (trừ `customTypeId` dạng `<bộ>/<tập>:<tên>` đã nằm trong dữ liệu phát hành), không đọc `templateKey`, `data-book`, `dataset.book`. CSS của Core không có `[data-book=…]` kèm giá trị. | `series-targets-one-volume` |
+| 6 | Series vẽ cho cả bộ và **không hỏi mình đang vẽ tập nào**: CSS chỉ chọn `[data-book^="<bộ>/"]` và không chọn thuộc tính nào có giá trị là tên một tập (thư mục tập đặt tên bằng số, như `sejong/1`, chỉ được nhận ra qua khoá đầy đủ `<bộ>/<tập>`, vì `="1"` là giá trị thường); code không nêu khoá `<bộ>/<tập>` hay tên thư mục của một tập trong dấu nháy (trừ `customTypeId` dạng `<bộ>/<tập>:<tên>` đã nằm trong dữ liệu phát hành), không đọc `templateKey`, `data-book`, `dataset.book`. CSS của Core không có `[data-book=…]` kèm giá trị. | `series-targets-one-volume` |
 | 7 | Chỗ đặt file: `src/` chỉ có `core/`, `series/`, `volumes/`, `css.d.ts`; `src/series/<bộ>/` chỉ tồn tại khi có `src/volumes/<bộ>/`; `src/series/` và `src/volumes/` không chứa file lẻ (trừ `volumes/registry.ts`). | `layout`: không baseline, không ngoại lệ |
 | 8 | **Bộ mới có trên `main` trước khi có tập đầu tiên** (chủ dự án 2026-12-26): tên bộ phải đã là thư mục `src/volumes/<bộ>/` trên `main`, hoặc đã có dòng `classPrefix` trên `main`. Mở bộ mới là một PR riêng chỉ thêm dòng `classPrefix`, nêu vì sao đây là bộ mới chứ không phải một tập của bộ đã có; chủ dự án duyệt. | so với `main`: không baseline, không ngoại lệ |
 | 9 | File code và CSS dưới `src/series/` và `src/volumes/` **không quá 300 dòng**; file đã dài hơn trên `main` không được dài thêm. File ở đường dẫn mới không thừa kế mức của file cũ. Luật này do PR 76 thêm sau câu hỏi của chủ dự án về file phình (2026-12-26); có hiệu lực khi chủ dự án duyệt PR đó. | so với `main`: không bảng số, không ngoại lệ |
@@ -56,7 +56,7 @@ Hook chỉ chạy trong phiên Claude Code nạp `.claude/settings.json` của r
 
 ### Hai guard đi kèm
 
-- G-a của ADR-0011 (Core không biết sách nào) trước đây viết cứng tên ba bộ và tiền tố `kgiu-`. Nay đọc tên bộ từ `src/volumes/` và tiền tố từ `classPrefix`, nên bộ thêm sau cũng được giữ khỏi Core.
+- G-a của ADR-0011 (Core không biết sách nào) trước đây viết cứng tên ba bộ và tiền tố `kgiu-`. Nay đọc tên bộ từ `src/volumes/` và tiền tố từ `classPrefix`, nên bộ thêm sau cũng được giữ khỏi Core: khoá `<bộ>/<tập>`, class `<tiền tố>…`, thuộc tính `data-<tiền tố>…`, token `--<tiền tố>…`, và thuộc tính `[data-<tiền tố hoặc tên bộ>-…]` mà CSS của bộ chọn. PR 77 (bộ `sejong`) từng phải nối tay `sj` vào bốn danh sách; bốn kiểm tra PR đó thêm vẫn giữ. Áp cho mọi tiền tố thì lộ 12 chỗ Core đang đọc token `--tr-…` của TOPIK (`chart-marks.tsx`, `chart-pie.tsx`, `chart-svg.tsx`, `evidence-overlay.tsx`, `primitives.css`): ghi thành nợ có đếm trong bảng cho phép của G-a, số không được tăng.
 - `scripts/check-structure.mjs`, luật **BK1** (trong `pnpm lint` của web): `apps/web/src` không có `[data-book=…]` kèm giá trị trong CSS hay code. Guard của package không nhìn thấy `apps/web`, nên hình riêng của một sách không được đặt ở đó. BK1 sạch từ lúc thêm nên **không nhận baseline**: một dòng `BK1` trong `scripts/structure-baseline.json` không miễn được gì.
 
 ### Một tập cần khác đi thì làm ở đâu
@@ -85,6 +85,7 @@ Sách thuộc một bộ chưa có: mở bộ trước bằng PR riêng (luật 
 - Một tập mới của bộ đã có là ba file; hình mới của một tập tự động có cho cả bộ.
 - Chạy guard trên cây mã của #74 (commit `51369ed`), riêng Quyển 4 vượt baseline: 56 file ngoài ba file được phép, 2.616 khai báo CSS ngoài token, 30 import, 6 token, 474 tên không mang tiền tố của bộ. PR đó không qua được gate.
 - Bộ Tiếng Hàn tổng hợp ở mức 0 cho cả sáu luật (đã xoá `book-1/model/tokens.ts`, file không ai import). Guard có một test giữ riêng mức 0 này.
+- Bộ Sejong (`sejong/1`, vào `main` bằng PR 77 trước khi guard có mặt) là bộ một tập, kit nằm trong tập. Baseline ghi 10 chỗ `naming-prefix`: CSS của series chọn class tiện ích `.flex`, `.grid` không mang tiền tố. Khi có tập thứ hai, kit phải lên `src/series/sejong/` như mọi bộ.
 - Bộ Korean Grammar in Use dựng trước luật nên nằm trong baseline: 4 file kit trong tập, 262 khai báo CSS ngoài token, 19 import, 30 token lệch, 221 chỗ series nhắm riêng một tập (gồm 2 chỗ `audio-disc.tsx` đọc `templateKey`). Core có 3 class `tr-*` của TOPIK trong `primitives.css`. Số chỉ được giảm; chưa có kế hoạch dọn.
 - Mức giống bản in của một tập không còn là việc agent tự quyết trong lúc dựng: cần hình riêng thì đi đường 2 (cả bộ hưởng) hoặc đường 3 (chủ dự án duyệt).
 - `sheet/` (Mức 1) và `custom-blocks/` của EB3 không còn đặt trong tập của bộ nhiều tập; đặt ở series hoặc xin ngoại lệ.
@@ -95,6 +96,7 @@ Sách thuộc một bộ chưa có: mở bộ trước bằng PR riêng (luật 
   - Khai một tập thành **bộ mới một tập** (ví dụ `korean-general-print/book-7`) trên nhánh của sách nay đỏ (luật 8). Máy vẫn không phân biệt được bộ mới thật với bộ mới để né luật: việc đó chuyển sang chủ dự án, lúc duyệt PR mở bộ.
   - Luật 9 chỉ đo cỡ file ở `src/series/` và `src/volumes/`. Core chỉ có G-c của ADR-0011 phủ `core/blocks/`, `core/strategies/` và một primitive; 10 file Core khác trên 300 dòng (lớn nhất `core/schema/blocks.ts`, 2.126 dòng) chưa có mức nào. Tách một file dài thành nhiều file ngắn là qua luật 9, và đó là kết quả luật muốn; nó không nói mã có đáng viết hay không.
   - Hook giữ file luật chỉ chạy trong phiên Claude Code nạp `.claude/settings.json` của repo, và chỉ nhận ra lệnh merge viết theo các dạng nêu ở mục "Ai được đổi luật". Một lệnh merge viết dạng khác (script tự gọi API GitHub, công cụ khác) không bị hỏi; phần đó còn là lời dặn ở `AGENTS.md`.
+  - Bộ đặt tên tập bằng số (`sejong/1`) không có lưới phụ của luật 6: series nhận một lựa chọn từ tập rồi chọn `[data-x="2"]` thì máy không phân biệt được với một giá trị thường. Các lưới chính vẫn áp dụng (chỉ `[data-book^="<bộ>/"]`, không đọc `templateKey`, `data-book`, `dataset.book`, không nêu khoá `<bộ>/<tập>`). Bộ mới nên đặt tên tập có chữ.
   - Core vẽ bằng class Tailwind, không cần file CSS, nên một component đặt trong Core không bị luật nào về CSS bắt. Nó chỉ vẽ riêng cho một tập khi được nối vào, và ba đường nối đều bị chặn: tập không lấy giá trị từ Core (luật 3), series không hỏi tập nào (luật 6), Core không nêu tên sách (G-a). Còn lại: Core tự suy ra sách mà không nêu tên.
   - Sửa chính guard (`tests/series-conformance*.ts`, `scripts/check-structure.mjs`) thì không luật nào trong guard bắt được; các test "vi phạm cố ý" đỏ khi một luật bị gỡ, và thay đổi đó chỉ vào `main` khi chủ dự án đồng ý (mục "Ai được đổi luật"). Xoá ref `origin/main` làm ba test so với `main` chuyển sang bỏ qua, có ghi trong tên test; `pnpm gate` tự fetch lại.
   - Baseline đếm theo file và tổng theo bộ: đổi một vi phạm lấy một vi phạm khác cùng luật trong cùng bộ không làm số tăng.

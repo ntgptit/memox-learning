@@ -1,0 +1,65 @@
+id: 2026-12-26-ebook-series-guard-numeric-volume-false-positive
+analysis_version: 2
+title: "Guard bộ sách (luật 6) báo nhầm 32 chỗ khi thư mục tập đặt tên bằng số (sejong/1): mọi giá trị \"1\" bị coi là nhắm riêng một tập"
+status: FIXED
+kind: technical
+found_by: test
+severity: minor
+area: [ebooks]
+class: verification-gap
+pattern: unmeasured-assumption
+symptom: |
+  Gộp `main` (PR 77, bộ `sejong` với một tập ở `src/volumes/sejong/1/`) vào nhánh của PR 76: luật `series-targets-one-volume`
+  báo 32 vi phạm trong 15 file của `src/series/sejong/`, ví dụ selector `[data-frame-column="1"]`, `[data-sj-syllables="1"]` và
+  chuỗi `'1'` trong code. Không chỗ nào trong đó nhắm riêng một tập.
+detection: |
+  `tests/series-conformance.test.ts` đỏ ở "has no violation beyond the baseline" sau khi gộp; in vi phạm của riêng sejong theo
+  từng luật thì thấy cả 32 dòng đều do giá trị `1`.
+direct_cause: |
+  `checkSeriesTargetsOneVolume` coi mọi giá trị thuộc tính bằng tên thư mục tập, và mọi chuỗi trong dấu nháy bằng tên thư mục
+  tập, là "nêu tên một tập". Với thư mục tên `1`, mọi `="1"` và `'1'` đều khớp.
+why_chain:
+  - "Lưới phụ của luật 6 (bắt tên tập đứng một mình) được viết khi mọi tập có tên như `book-4`, `beginner`, `topik-2-recipe`: chuỗi đủ riêng để không trùng giá trị thường."
+  - "Các ca thử của luật dùng tên `vol-1`, `vol-2`; không ca nào hỏi 'tên tập ngắn hoặc là số thì sao'."
+  - "Guard được viết và thử trên cây mã của ba bộ đang có; bộ thứ tư vào main bằng một PR khác trong lúc guard còn nằm trên nhánh, nên giả định về cách đặt tên chỉ gặp dữ liệu thật khi gộp main."
+  - "Quy trình: luật dựa trên so chuỗi không có bước nêu rõ giả định về dữ liệu (ở đây: tên thư mục tập là chuỗi riêng) và thử một giá trị phá giả định đó."
+root_cause: |
+  Luật so chuỗi mang một giả định về cách đặt tên chưa từng được viết ra hay thử; dữ liệu đầu tiên phá giả định đến từ một nhánh
+  khác.
+fix: |
+  Trong `tests/series-conformance-rules.ts`: thư mục tập chỉ gồm chữ số được nhận ra qua khoá đầy đủ `<bộ>/<tập>`, không qua con
+  số đứng một mình; tên có chữ vẫn bắt như cũ. Sau khi sửa, sejong còn 0 vi phạm luật 6. Các lưới chính của luật 6 không đổi:
+  CSS của series chỉ chọn `[data-book^="<bộ>/"]`, code không đọc `templateKey`, `data-book`, `dataset.book`.
+regression:
+  risk: medium
+  affected: "Luật series-targets-one-volume của mọi bộ. Bộ đặt tên tập bằng số mất lưới phụ (giá trị thuộc tính trùng tên tập): series nhận một lựa chọn từ tập rồi chọn `[data-x=\"2\"]` thì không bị bắt. Bộ có tên tập bằng chữ không đổi: tổng của KGIU và Korean General giữ nguyên."
+  verified: "Ca mới trong series-conformance-rules.test.ts (tập `1` và `vol-2` cùng bộ); baseline của các bộ cũ không đổi số nào; toàn bộ test của package."
+  ref: packages/ebook-templates/tests/series-conformance-rules.test.ts
+similar:
+  query: "rg -n \"volumes\\.|series\\.map|prefixes\\.map|escapeRegExp|escapeForRegExp\" packages/ebook-templates/tests/series-conformance-rules.ts packages/ebook-templates/tests/architecture-guard-checks.ts (luật nào dựng biểu thức từ tên bộ, tên tập hay tiền tố); chạy bộ quét trên cây mã đã có sejong và đọc vi phạm của bộ mới theo từng luật."
+  results:
+    - where: packages/ebook-templates/tests/series-conformance-rules.ts (checkSeriesTargetsOneVolume)
+      action: fixed
+      note: "Chỗ duy nhất so tên tập đứng một mình. 32 báo nhầm về 0."
+      ref: packages/ebook-templates/tests/series-conformance-rules.test.ts
+    - where: packages/ebook-templates/tests/architecture-guard-checks.ts (volumeLiteralRe, privatePrefixRe, privateDataAttrRe)
+      action: not_applicable
+      note: "Đã chạy trên cây mã có sejong: khoá `sejong/1` khớp đúng nhờ có tên bộ đứng trước; tiền tố `sj-`, `tr-` có chặn ký tự đứng trước nên `rounded-tr-lg` không khớp (có ca thử). Kết quả G-a trên Core: chỉ lộ 12 chỗ `--tr-…` có thật, không có báo nhầm."
+    - where: packages/ebook-templates/tests/series-conformance-rules.ts (checkNamingPrefix, checkVolumeFile, checkSourceLayout)
+      action: not_applicable
+      note: "Đã đọc kết quả quét của sejong: 10 dòng naming-prefix đều là class tiện ích `.flex`, `.grid` có thật trong selector; volume-files và layout bằng 0."
+prevention:
+  - type: test
+    what: "Ca `a volume folder named by a number is known by its whole key, never by the bare number`: giá trị `1` thường không bị bắt, khoá `demo/1` và tên tập bằng chữ vẫn bị bắt."
+    ref: packages/ebook-templates/tests/series-conformance-rules.test.ts
+  - type: process
+    what: "Luật so chuỗi theo tên (bộ, tập, tiền tố) phải có một ca thử với tên ngắn nhất và ít riêng nhất có thể có (một chữ số, một từ thường), và ghi giả định về cách đặt tên vào ADR."
+files:
+  - packages/ebook-templates/tests/series-conformance-rules.ts
+  - packages/ebook-templates/tests/series-conformance-rules.test.ts
+  - packages/ebook-templates/series-conformance.json
+refs:
+  - "PR #76"
+  - "PR #77"
+  - "ADR-0014"
+tags: [ebooks, series-conformance, false-positive, sejong, volume-name]
