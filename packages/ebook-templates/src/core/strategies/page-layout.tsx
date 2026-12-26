@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 
+import { AsideContinuationProvider } from '../primitives/aside-context.tsx'
 import { renderInlineEmphasis } from '../primitives/book-inline-text.tsx'
 import type { EbookBlock } from '../schema/index.ts'
 import { useStudyGuide } from '../study-guide/index.ts'
-import { AsideContinuationProvider } from './aside-context.tsx'
 import {
   asideNoteInfo,
   blockHasPrompt,

@@ -76,16 +76,18 @@ Một lỗ hổng đo được khi khảo sát: bộ đo bố cục `tests/layou
 Công cụ của gói G0, chạy trên **bản production build** của harness `tests/layout/`:
 
 ```bash
-node packages/ebook-templates/tests/layout/layout-shots.mjs --out .verify-screen/ebook-shots/before
+pnpm --filter @memox/ebook-templates run shots --out .verify-screen/ebook-shots/before
 ```
 
 ```bash
-node packages/ebook-templates/tests/layout/layout-shots.mjs --out .verify-screen/ebook-shots/after
+pnpm --filter @memox/ebook-templates run shots --out .verify-screen/ebook-shots/after
 ```
 
 ```bash
-node packages/ebook-templates/tests/layout/layout-shots.mjs --compare .verify-screen/ebook-shots/before .verify-screen/ebook-shots/after
+pnpm --filter @memox/ebook-templates run shots --compare .verify-screen/ebook-shots/before .verify-screen/ebook-shots/after
 ```
+
+Một lần chụp cả 8 tập, hai thứ tự, mất khoảng 4 phút. Hai lần chụp trên cùng cây mã trùng nhau cả 944 ảnh và 64 cây DOM (đo ở G0.4). Trên cây trước G1, không ảnh nào phụ thuộc thứ tự stylesheet: các chỗ ngang độ ưu tiên của korean-general và TOPIK chưa lộ trên fixture.
 
 | Phép đo | Đo gì | Đạt khi |
 |---|---|---|
@@ -118,25 +120,25 @@ G1 tới G4 không phụ thuộc nhau; làm tuần tự để các lần thêm h
 
 ## 6. Work packages
 
-### G0 — Công cụ đo ⬜
+### G0 — Công cụ đo ✅
 
 **File:** sửa `tests/series-conformance-cli.ts`, `tests/series-conformance-run.ts`, `tests/series-conformance-run.test.ts` (file luật); tạo `tests/layout/layout-shots.mjs`, `tests/layout/shot-index.mjs`, `tests/layout-shot-index.test.ts`.
 
-- [ ] **G0.1 `guard --list`.** Test trước trong `series-conformance-run.test.ts` cho `listFindings(violations, { rule?, series? }): string[]` (mỗi dòng `<luật>\t<thông báo>`, xếp theo luật rồi thông báo): không lọc trả mọi dòng; lọc `rule`; lọc `series` nhận thông báo bắt đầu bằng `src/series/<id>/` hoặc `src/volumes/<id>/`; luật không có thật thì ném `unknown rule`. Chạy thấy đỏ, viết hàm, nối vào CLI. Kỳ vọng: `pnpm --filter @memox/ebook-templates run guard --list --rule core-strategy-from-kit` in 2 dòng; lệnh không tham số vẫn in `846 findings in all`.
-- [ ] **G0.2 Chỉ mục ảnh.** Test trước cho `compareShotIndexes(before, after): { changed: string[]; missing: string[]; added: string[] }` và `compareOrders(index, books): string[]`; khoá có dạng `<tập>|<sáng/tối>|<normal/reversed>|<bề rộng>|<pageId hoặc dom>`.
-- [ ] **G0.3 `layout-shots.mjs`.** Đưa script đo đã dùng ở PR 78 vào repo: `vite build` + `preview` harness, chụp như bảng mục 4, ghi `index.json`. Tham số: `--out`, `--books`, `--widths` (mặc định `360,1440`), `--order normal|reversed|both` (mặc định `both`), `--compare A B`, `--compare-orders DIR`, `--equivalent FILE`. Trước khi so selector ở `--equivalent`, bỏ `::before`, `::after`, `::marker`, `::placeholder` và `:hover`, `:focus`, `:focus-visible`, `:active`, `:disabled`, `:checked`.
-- [ ] **G0.4 Kiểm tính lặp lại.** Chụp hai lần trên cây mã không đổi, `--compare` phải báo trùng hết. Không trùng thì sửa nguồn dao động (phông chưa nạp xong, chuyển động) trước khi dùng công cụ cho gói sau.
-- [ ] **G0.5** `pnpm gate`, commit `test(ebook-templates): production pictures of the layout harness and guard --list`.
+- [x] **G0.1 `guard --list`.** Test trước trong `series-conformance-run.test.ts` cho `listFindings(violations, { rule?, series? }): string[]` (mỗi dòng `<luật>\t<thông báo>`, xếp theo luật rồi thông báo): không lọc trả mọi dòng; lọc `rule`; lọc `series` nhận thông báo bắt đầu bằng `src/series/<id>/` hoặc `src/volumes/<id>/`; luật không có thật thì ném `unknown rule`. Chạy thấy đỏ, viết hàm, nối vào CLI. Kỳ vọng: `pnpm --filter @memox/ebook-templates run guard --list --rule core-strategy-from-kit` in 2 dòng; lệnh không tham số vẫn in `846 findings in all`.
+- [x] **G0.2 Chỉ mục ảnh.** Test trước cho `compareShotIndexes(before, after): { changed: string[]; missing: string[]; added: string[] }` và `compareOrders(index, books): string[]`; khoá có dạng `<tập>|<sáng/tối>|<normal/reversed>|<bề rộng>|<pageId hoặc dom>`.
+- [x] **G0.3 `layout-shots.mjs`.** Đưa script đo đã dùng ở PR 78 vào repo: `vite build` + `preview` harness, chụp như bảng mục 4, ghi `index.json`. Tham số: `--out`, `--books`, `--widths` (mặc định `360,1440`), `--order normal|reversed|both` (mặc định `both`), `--compare A B`, `--compare-orders DIR`, `--equivalent FILE`. Trước khi so selector ở `--equivalent`, bỏ `::before`, `::after`, `::marker`, `::placeholder` và `:hover`, `:focus`, `:focus-visible`, `:active`, `:disabled`, `:checked`.
+- [x] **G0.4 Kiểm tính lặp lại.** Chụp hai lần trên cây mã không đổi, `--compare` phải báo trùng hết. Không trùng thì sửa nguồn dao động (phông chưa nạp xong, chuyển động) trước khi dùng công cụ cho gói sau.
+- [x] **G0.5** `pnpm gate`, commit `test(ebook-templates): production pictures of the layout harness and guard --list`.
 
-### G1 — Core: 2 → 0 ⬜
+### G1 — Core: 2 → 0 ✅
 
 Hai file không phải strategy đang nằm trong `core/strategies/`, nên `core/blocks/content-blocks.tsx:6` và `core/primitives/book-audio-capsule.tsx:5` phải import giá trị từ thư mục đó.
 
-- [ ] **G1.1** `guard --list --rule core-strategy-from-kit` in đúng hai dòng trên. Chụp `before`.
-- [ ] **G1.2** `git mv src/core/strategies/aside-context.tsx src/core/kit/aside-context.tsx`; sửa import ở `core/strategies/page-layout.tsx:6`, `core/blocks/content-blocks.tsx:6`, `core/blocks/content/shared.tsx:7`, `core/renderer/index.ts:42`, `series/topik/ui/recipe-notes.tsx:5`. Nếu `layer-imports` tăng thì đích là `src/core/primitives/aside-context.tsx`.
-- [ ] **G1.3** Tạo `src/core/primitives/book-audio-capsule-view.tsx` chứa nguyên văn `AudioGlyph` và `BookAudioCapsuleView` của `core/strategies/audio-capsule.tsx`; file strategy chỉ còn `capsuleAudioStrategy` (import view từ primitives); `book-audio-capsule.tsx` import view từ file cạnh nó.
-- [ ] **G1.4** Kiểm: guard `844 findings in all`; `run typecheck`; `run test`; P1 trùng trên cả 8 tập.
-- [ ] **G1.5** Q6: thêm `core-strategy-from-kit` vào `ABSOLUTE_RULE_IDS`, sửa ca "absolute list" trong `tests/series-conformance-rules.test.ts`, `--update-baseline`. Cập nhật ADR-0016. `pnpm gate`. Commit `refactor(ebook-core): the aside context and the capsule view leave core/strategies`.
+- [x] **G1.1** `guard --list --rule core-strategy-from-kit` in đúng hai dòng trên. Chụp `before`.
+- [x] **G1.2** `git mv src/core/strategies/aside-context.tsx src/core/kit/aside-context.tsx`; sửa import ở `core/strategies/page-layout.tsx:6`, `core/blocks/content-blocks.tsx:6`, `core/blocks/content/shared.tsx:7`, `core/renderer/index.ts:42`, `series/topik/ui/recipe-notes.tsx:5`. Nếu `layer-imports` tăng thì đích là `src/core/primitives/aside-context.tsx`. **Kết quả:** `layer-imports` chặn `core/strategies` import `core/kit`, nên file nằm ở `core/primitives/`.
+- [x] **G1.3** Tạo `src/core/primitives/book-audio-capsule-view.tsx` chứa nguyên văn `AudioGlyph` và `BookAudioCapsuleView` của `core/strategies/audio-capsule.tsx`; file strategy chỉ còn `capsuleAudioStrategy` (import view từ primitives); `book-audio-capsule.tsx` import view từ file cạnh nó.
+- [x] **G1.4** Kiểm: guard `844 findings in all`; `run typecheck`; `run test`; P1 trùng trên cả 8 tập.
+- [x] **G1.5** Q6: thêm `core-strategy-from-kit` vào `ABSOLUTE_RULE_IDS`, sửa ca "absolute list" trong `tests/series-conformance-rules.test.ts`, `--update-baseline`. Cập nhật ADR-0016. `pnpm gate`. Commit `refactor(ebook-core): the aside context and the capsule view leave core/strategies`.
 
 ### G2 — korean-general: 19 → 0 ⬜
 

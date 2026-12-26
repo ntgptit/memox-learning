@@ -4,7 +4,7 @@ import { type useEbookRenderContext, useHost, type useKit } from '../../kit/cont
 import { renderInlineEmphasis } from '../../primitives/index.ts'
 import { translationKey, type EbookContentBlock } from '../../schema/index.ts'
 import type { EbookRuntimeHost } from '../../host/runtime-host.ts'
-import type { useAsideContinuation } from '../../strategies/aside-context.tsx'
+import type { useAsideContinuation } from '../../primitives/aside-context.tsx'
 import type { useStudyGuide } from '../../study-guide/index.ts'
 import { bilingualText, explanationAttrs, resolveTranslation, titleTranslation } from '../translation-text.ts'
 

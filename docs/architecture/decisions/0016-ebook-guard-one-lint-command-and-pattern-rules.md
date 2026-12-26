@@ -134,3 +134,14 @@ Các con số ở trên là số lúc ghi ADR. Sau đợt sửa nợ của Core 
 - **Cửa `./schema` là `src/schema.ts`.** Chính sách khoá trước đây nằm trong Core dưới dạng một chuỗi tên loại khối, nên luôn có hiệu lực. Nay nó đến từ việc đăng ký, nên việc đăng ký phải xảy ra trước khi ai đó đọc document: cửa nạp `volumes/registry.ts` (manifest của mọi tập, manifest nạp `series/<bộ>/schema.ts`) rồi xuất lại `core/schema/index.ts`. Guard giữ cửa bằng `layer-imports` (tuyệt đối): cửa chỉ nạp hai file đó, không `import()`, không gói ngoài; không file nào trong `src/` import cửa (Core mà import cửa là Core nạp registry). Luật chỗ đặt file của ADR-0014 nhận thêm đúng một mục ở gốc `src/`: `schema.ts`.
 - **Điều cửa này không giữ:** nơi chỉ nạp `./renderer` mà không nạp `./schema` hay `./registry` thì chưa có loại khối nào được đăng ký, và một khối `after-check` được coi là `'always'`: nhánh dự phòng của Core in `payload.fallbackText` thay vì gợi ý ẩn. Lời thoại (`data.lines`) vẫn không được in, vì chỉ renderer của bộ in nó và renderer đó đến cùng registry; luật biên soạn buộc `fallbackText` là câu giữ chỗ. Trong `apps/web`, ba nơi dựng `EbookChapterRenderer` (màn đọc, màn admin, lab) đều nạp registry trong cùng đồ thị module. Có cho `./renderer` một cửa riêng cũng nạp registry hay không là quyết định của chủ dự án (đổi `PACKAGE_DOOR` trong file luật).
 - **Test giữ các điều trên:** `tests/custom-block-descriptor.test.ts` (hợp đồng của descriptor trên một loại khối mẫu), `tests/schema-door.test.ts` (cửa đăng ký mọi custom block của mọi bộ, là TypeScript thuần), `tests/topik-transcript-fail-closed.test.tsx` (chưa nạp kit và `fallbackReadingKit`, hai chế độ, trước và sau khi kiểm tra), cùng các ca của `layer-imports` trong `tests/architecture-guard-scan.test.ts`.
+
+## Cập nhật 2026-12-26: trả nợ theo kế hoạch, luật về 0 thành tuyệt đối
+
+Chủ dự án duyệt 2026-12-26 ([`docs/plans/ebook-guard-debt-wbs.md`](../../plans/ebook-guard-debt-wbs.md), Q6 và Q7):
+
+- Luật nào hết vi phạm trên mọi bộ thì vào `ABSOLUTE_RULE_IDS` ngay trong thay đổi lấy vi phạm cuối cùng của nó khỏi baseline. Bảng dưới ghi từng luật.
+- Lệnh guard có thêm `--list [--rule <id>] [--series <thư mục của bộ|core>]`: in các vi phạm còn trong cây, mỗi dòng `<luật>\t<vi phạm>`. Lệnh chỉ đọc, không chạy phép kiểm nào và không ghi gì.
+
+| Luật | Về 0 nhờ |
+|---|---|
+| `core-strategy-from-kit` | `core/strategies/` chỉ còn strategy. Context của cột phụ (`AsideContinuationProvider`, `useAsideContinuation`) dời sang `core/primitives/aside-context.tsx`; view của nút audio (`BookAudioCapsuleView`) dời sang `core/primitives/book-audio-capsule-view.tsx`. Đích `core/kit/` không dùng được: `layer-imports` cấm `core/strategies` import `core/kit` |
