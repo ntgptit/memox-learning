@@ -1,0 +1,239 @@
+[data-book^="topik/"] .tr-wongoji {
+  border-color: var(--eb-field-edge);
+  font-family: var(--tr-serif);
+}
+
+[data-book^="topik/"] .tr-wongoji-ink {
+  color: var(--eb-ink-accent);
+}
+
+[data-book^="topik/"] .tr-wongoji-sheet {
+  border-color: var(--tr-wongoji-border);
+  background-color: var(--tr-wongoji-bg);
+}
+
+[data-book^="topik/"] .tr-wongoji-row {
+  border-color: var(--tr-wongoji-border);
+}
+
+[data-book^="topik/"] .tr-wongoji-cell {
+  border-color: var(--tr-wongoji-border);
+  background-color: var(--eb-paper);
+  color: var(--eb-ink);
+}
+
+[data-book^="topik/"] .tr-write-plain {
+  border-color: var(--eb-field-edge);
+  background-color: var(--eb-paper);
+  color: var(--eb-ink);
+}
+
+[data-book^="topik/"] .tr-ranking-pill {
+  background-color: var(--tr-ranking);
+  color: var(--eb-badge-ink);
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+}
+
+[data-book^="topik/"] .tr-ranking th,
+[data-book^="topik/"] .tr-ranking td {
+  border-color: var(--eb-paper-edge);
+}
+
+[data-book^="topik/"] .tr-ranking .tr-ranking-head {
+  background-color: var(--eb-surface-soft);
+}
+
+[data-book^="topik/"] .tr-ranking[data-tr-ranking="true"] .tr-rank-first {
+  background-color: var(--tr-ranking-tint);
+  color: var(--tr-ranking);
+}
+
+[data-book^="topik/"] .tr-rank-num {
+  background-color: var(--eb-paper);
+  color: var(--tr-ranking);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tr-ranking) 30%, transparent);
+}
+
+[data-book^="topik/"] .tr-rank-first {
+  color: var(--eb-ink-accent);
+}
+
+[data-book^="topik/"] .tr-folio {
+  color: var(--eb-ink);
+}
+
+[data-book^="topik/"] .tr-folio[data-page-side="left"] .tr-folio-text::before {
+  content: "· ";
+  margin-right: 0.25rem;
+}
+
+[data-book^="topik/"] .tr-table-pill {
+  background-color: var(--tr-cover);
+  color: var(--eb-badge-ink);
+}
+
+[data-book^="topik/"] .tr-headphone-btn {
+  color: var(--tr-headphone-arch);
+}
+
+[data-book^="topik/"] .tr-headphone-btn:hover {
+  background-color: var(--tr-yesang-soft);
+}
+
+[data-book^="topik/"] .eb-audio-capsule {
+  border-color: var(--tr-track);
+}
+
+[data-book^="topik/"] .eb-audio-badge {
+  color: var(--tr-track);
+}
+
+[data-book^="topik/"] .tr-exam-cover-kicker {
+  color: var(--eb-ink-muted);
+}
+
+[data-book^="topik/"] .tr-exam-cover-pill {
+  background-color: var(--tr-cover);
+  color: var(--tr-cover-ink);
+}
+
+[data-book^="topik/"] .tr-exam-cover-level {
+  border-color: var(--eb-field-edge);
+  color: var(--eb-ink);
+}
+
+[data-book^="topik/"] .tr-exam-cover-skills {
+  background-color: var(--tr-cover-bar);
+  color: var(--tr-cover-bar-ink);
+}
+
+[data-book^="topik/"] .tr-chart-caption-badge {
+  background-color: var(--tr-chart-tag-bg);
+  color: var(--tr-chart-tag-ink);
+}
+
+[data-book^="topik/"] [data-tr-exam-item] + [data-tr-exam-item] {
+  border-top: 1px solid color-mix(in srgb, var(--eb-paper-edge) 75%, transparent);
+  padding-top: calc(var(--spacing) * 5);
+}
+
+[data-book^="topik/"] .eb-choice-btn.tr-exam-choice {
+  font-family: var(--tr-serif);
+  font-size: var(--tr-exam-size);
+  line-height: var(--tr-exam-leading);
+  color: var(--eb-ink);
+  border-width: 1.5px;
+  border-color: transparent;
+  background-color: transparent;
+}
+
+[data-book^="topik/"] .eb-choice-btn.tr-exam-choice:hover:not(:disabled) {
+  background-color: var(--eb-surface-soft);
+}
+
+[data-book^="topik/"] .eb-choice-btn.tr-exam-choice.eb-choice-selected {
+  border-color: var(--eb-accent);
+  background-color: color-mix(in srgb, var(--eb-accent) 13%, var(--eb-paper));
+  color: var(--eb-ink-accent);
+  font-weight: 600;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--eb-accent) 14%, transparent);
+}
+
+[data-book^="topik/"] .tr-visual-option {
+  border-width: 1.5px;
+  border-color: var(--eb-paper-edge);
+  background-color: var(--eb-paper);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--eb-ink) 5%, transparent);
+}
+
+[data-book^="topik/"] .tr-visual-option:hover {
+  border-color: color-mix(in srgb, var(--eb-accent) 55%, var(--eb-field-edge));
+}
+
+[data-book^="topik/"] .tr-visual-option .tr-visual-badge-bar {
+  border-color: color-mix(in srgb, var(--eb-paper-edge) 80%, transparent);
+  background-color: color-mix(in srgb, var(--eb-surface-soft) 72%, var(--eb-paper));
+  color: var(--eb-ink);
+}
+
+[data-book^="topik/"] .tr-visual-option .eb-option-badge,
+[data-book^="topik/"] .tr-visual-option.eb-choice-selected .eb-option-badge {
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+
+[data-book^="topik/"] .tr-visual-option.eb-choice-selected {
+  border-color: var(--eb-accent);
+  background-color: var(--eb-paper);
+  box-shadow:
+    0 0 0 1px var(--eb-accent),
+    0 4px 12px -2px color-mix(in srgb, var(--eb-accent) 18%, transparent);
+}
+
+[data-book^="topik/"] .tr-visual-option.eb-choice-selected .tr-visual-badge-bar {
+  border-color: color-mix(in srgb, var(--eb-accent) 28%, var(--eb-paper-edge));
+  background-color: color-mix(in srgb, var(--eb-accent) 13%, var(--eb-paper));
+  color: var(--eb-ink-accent);
+}
+
+[data-book^="topik/"] .tr-visual-check {
+  background-color: var(--eb-accent);
+  color: #ffffff;
+}
+
+[data-book^="topik/"] .tr-visual-frame {
+  border: 0;
+  background-color: var(--eb-paper);
+}
+
+[data-book^="topik/"] .tr-paper figure[data-chart] {
+  --eb-chart-max-scale: 1.25;
+  gap: calc(var(--spacing) * 4);
+  border: 1px solid var(--eb-field-edge);
+  padding: calc(var(--spacing) * 4);
+}
+
+[data-book^="topik/"] .tr-paper [data-region-row] figure[data-chart-type="bar"] {
+  --eb-chart-max-scale: 1;
+}
+
+[data-book^="topik/"] .tr-paper .eb-chart-option figure[data-chart] {
+  --eb-chart-max-scale: 1;
+  border: 0;
+  padding: 0;
+}
+
+[data-book^="topik/"] figure[data-chart] [data-chart-head] {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+
+[data-book^="topik/"] figure[data-chart] [data-chart-frame] {
+  display: flex;
+  justify-content: safe center;
+}
+
+[data-book^="topik/"] .tr-paper figure[data-chart] [data-chart-caption-badge] {
+  margin-right: calc(var(--spacing) * -4);
+  margin-bottom: calc(var(--spacing) * -4);
+}
+
+[data-book^="topik/"] [data-block-kind="reading-passage"] p:not(.eb-muted-ink) {
+  text-indent: 1em;
+}
+
+[data-book^="topik/"] [data-block-kind="reading-passage"] .eb-paragraph-marker {
+  height: auto;
+  min-width: calc(var(--spacing) * 8);
+  justify-content: flex-start;
+  margin-top: 0;
+  border: 0;
+  padding: 0;
+  color: var(--eb-ink-accent);
+  font-family: var(--tr-sans);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+}

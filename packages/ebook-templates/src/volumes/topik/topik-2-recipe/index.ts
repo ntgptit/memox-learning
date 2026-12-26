@@ -1,5 +1,5 @@
 import '../../../series/topik/fonts.ts'
-import './kit/recipe.css'
+import '../../../series/topik/styles/series.css'
 import './styles/palette.css'
 
 import type { EbookVolumeDefinition } from '../../../core/kit/contract.ts'

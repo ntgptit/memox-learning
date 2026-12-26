@@ -231,7 +231,8 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
       return rel.startsWith('src/series/') || rel.startsWith('src/volumes/')
     })
     const PREEXISTING_CSS_DOM_ALLOWLIST: Readonly<Record<string, number>> = {
-      'src/volumes/topik/topik-2-recipe/kit/recipe.css': 5,
+      'src/series/topik/styles/page.css': 3,
+      'src/series/topik/styles/recipe.css': 2,
     }
     const unexpected: string[] = []
     for (const file of bookCss) {
@@ -478,7 +479,10 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     const coreCss = readFileSync(join(srcRoot, 'core/styles/primitives.css'), 'utf8')
     const LEGACY_TIE_CAPS: Readonly<Record<string, number>> = {
       'src/series/korean-general/series.css': 20,
-      'src/volumes/topik/topik-2-recipe/kit/recipe.css': 106,
+      'src/series/topik/styles/blocks.css': 38,
+      'src/series/topik/styles/exam.css': 26,
+      'src/series/topik/styles/page.css': 25,
+      'src/series/topik/styles/recipe.css': 17,
     }
     const bookCssFiles = cssFiles.filter((file) => {
       const rel = formatRel(pkgRoot, file)

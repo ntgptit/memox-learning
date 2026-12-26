@@ -11,14 +11,12 @@
       "src/volumes/korean-grammar-in-use/advanced/kit/kit.tsx": 1,
       "src/volumes/korean-grammar-in-use/beginner/kit/appendix-headings.tsx": 1,
       "src/volumes/korean-grammar-in-use/beginner/kit/kit.tsx": 1,
-      "src/volumes/korean-grammar-in-use/intermediate/kit/kit.tsx": 1,
-      "src/volumes/topik/topik-2-recipe/kit/recipe.css": 1
+      "src/volumes/korean-grammar-in-use/intermediate/kit/kit.tsx": 1
     },
     "volume-css-tokens-only": {
       "src/volumes/korean-grammar-in-use/advanced/styles/palette.css": 59,
       "src/volumes/korean-grammar-in-use/beginner/styles/palette.css": 151,
-      "src/volumes/korean-grammar-in-use/intermediate/styles/palette.css": 52,
-      "src/volumes/topik/topik-2-recipe/kit/recipe.css": 245
+      "src/volumes/korean-grammar-in-use/intermediate/styles/palette.css": 52
     },
     "volume-imports": {
       "src/volumes/korean-grammar-in-use/advanced/index.ts": 4,
