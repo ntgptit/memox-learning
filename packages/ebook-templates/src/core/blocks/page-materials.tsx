@@ -1,42 +1,13 @@
-import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import type { EbookContentBlock } from '../schema/index.ts'
 import { ContentBlockView } from './content-blocks.tsx'
+import { usePageMaterials } from './page-materials-context.tsx'
 
-interface PageMaterialsState {
-  blocks: ReadonlyMap<string, EbookContentBlock>
-  implicitByExerciseId: ReadonlyMap<string, readonly string[]>
-}
-
-const EMPTY_MATERIALS: PageMaterialsState = {
-  blocks: new Map(),
-  implicitByExerciseId: new Map(),
-}
-
-const PageMaterialsContext = createContext<PageMaterialsState>(EMPTY_MATERIALS)
-
-export function PageMaterialsProvider({
-  blocks,
-  implicitByExerciseId = EMPTY_MATERIALS.implicitByExerciseId,
-  children,
-}: {
-  blocks: ReadonlyMap<string, EbookContentBlock>
-  implicitByExerciseId?: ReadonlyMap<string, readonly string[]>
-  children: ReactNode
-}): ReactNode {
-  return <PageMaterialsContext.Provider value={{ blocks, implicitByExerciseId }}>{children}</PageMaterialsContext.Provider>
-}
-
-export function usePageMaterials(): ReadonlyMap<string, EbookContentBlock> {
-  return useContext(PageMaterialsContext).blocks
-}
-
-export function useImplicitExerciseMaterials(exerciseBlockId: string): readonly string[] | undefined {
-  return useContext(PageMaterialsContext).implicitByExerciseId.get(exerciseBlockId)
-}
+export { PageMaterialsProvider, useImplicitExerciseMaterials, usePageMaterials } from './page-materials-context.tsx'
 
 export function ItemMaterials({ ids }: { ids: readonly string[] | undefined }): ReactNode {
-  const { blocks } = useContext(PageMaterialsContext)
+  const blocks = usePageMaterials()
   const found = (ids ?? []).map((id) => blocks.get(id)).filter((block): block is EbookContentBlock => block !== undefined)
   if (found.length === 0) return null
   return (

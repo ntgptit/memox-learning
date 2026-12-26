@@ -45,8 +45,12 @@ function printedText(segments: readonly ExerciseFillSegment[]): string | undefin
   return segments.map((segment) => (segment.kind === 'text' ? segment.text : '')).join('') || undefined
 }
 
+/** A line that is one blank has only a gap for its translation, which says nothing. */
+const WORD_RE = /[\p{L}\p{N}]/u
+
 export function fillLineTranslation(host: EbookRuntimeHost, line: ExerciseFillLine): string | undefined {
-  return resolveTranslation(host, translationKey.line(line.lineId), printedText(line.segments))
+  const translation = resolveTranslation(host, translationKey.line(line.lineId), printedText(line.segments))
+  return translation !== undefined && WORD_RE.test(translation) ? translation : undefined
 }
 
 /** Translation of a sentence the learner completes. Only a kit that asks for it shows one. */

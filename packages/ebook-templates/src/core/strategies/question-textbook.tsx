@@ -7,11 +7,11 @@ import type { QuestionPresentationStrategy } from './contracts.ts'
 
 export const textbookQuestionStrategy: QuestionPresentationStrategy = {
   id: 'textbook',
-  BlockPrompt: ({ source, explanationLang, translated, audioCue, replayControl, outdatedLabel }) => (
-    <div className="flex flex-wrap items-center justify-between gap-2">
+  BlockPrompt: ({ source, explanationLang, translated, audioCue, replayControl, outdatedLabel, continued }) => (
+    <div className={continued && !audioCue && !replayControl && !outdatedLabel ? 'sr-only' : 'flex flex-wrap items-center justify-between gap-2'}>
       <div className="flex flex-wrap items-center gap-3">
         {source || translated ? (
-          <div className="flex max-w-prose flex-col gap-0.5">
+          <div data-continued-prompt={continued ? 'hidden' : undefined} className={continued ? 'sr-only' : 'flex max-w-prose flex-col gap-0.5'}>
             {source ? <p {...explanationLangAttrs(explanationLang)} className="text-pretty text-sm font-semibold">{renderInlineEmphasis(source)}</p> : null}
             {translated ? (
               <p className={source ? 'eb-muted-ink text-pretty text-sm' : 'text-pretty text-sm font-semibold'}>

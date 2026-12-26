@@ -262,14 +262,22 @@ function collectBlockIds(
 function collectBlockMaterialRefs(
   block: EbookBlock,
   basePath: (string | number)[],
-): Array<{ id: string; path: (string | number)[]; level: 'block' | 'item' }> {
-  const refs: Array<{ id: string; path: (string | number)[]; level: 'block' | 'item' }> = []
+): Array<{ id: string; path: (string | number)[]; level: 'block' | 'item' | 'grammar-table' }> {
+  const refs: Array<{ id: string; path: (string | number)[]; level: 'block' | 'item' | 'grammar-table' }> = []
+  if (block.kind === 'grammar-box') {
+    if (block.payload.tableBlockId !== undefined) {
+      refs.push({ id: block.payload.tableBlockId, path: [...basePath, 'payload', 'tableBlockId'], level: 'grammar-table' })
+    }
+    return refs
+  }
   if (
     block.kind === 'exercise-fill' ||
     block.kind === 'exercise-choice' ||
     block.kind === 'exercise-match' ||
     block.kind === 'exercise-order' ||
-    block.kind === 'exercise-write'
+    block.kind === 'exercise-write' ||
+    block.kind === 'exercise-table' ||
+    block.kind === 'exercise-set'
   ) {
     block.payload.materialBlockIds?.forEach((id, idx) => {
       refs.push({ id, path: [...basePath, 'payload', 'materialBlockIds', idx], level: 'block' })
@@ -385,6 +393,10 @@ function refineMaterialBlocks(page: { blocks: ReadonlyArray<EbookBlock> }, pageI
       const target = blockById.get(id)
       if (target === undefined) {
         ctx.addIssue({ code: 'custom', path, message: `material block "${id}" is not on the same page` })
+      } else if (level === 'grammar-table') {
+        if (target.kind !== 'cue-table' || indexById.get(id) !== blockIdx + 1) {
+          ctx.addIssue({ code: 'custom', path, message: `grammar table "${id}" must be the cue-table right after its grammar-box` })
+        }
       } else if (level === 'block') {
         if (!BLOCK_MATERIAL_KINDS.has(target.kind)) {
           ctx.addIssue({

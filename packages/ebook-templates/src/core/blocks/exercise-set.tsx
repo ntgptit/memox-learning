@@ -20,7 +20,8 @@ import { AudioTrigger } from './audio-trigger.tsx'
 import { bilingualText } from './content-blocks.tsx'
 import { ExerciseBlockView } from './exercise-blocks.tsx'
 import { answerSignature, ExerciseFooter, isAnswered, isCheckableStatus, useResetConfirm } from './exercise-footer.tsx'
-import { usePageMaterials } from './page-materials.tsx'
+import { NumberedPrompt } from './numbered-prompt.tsx'
+import { ItemMaterials, usePageMaterials } from './page-materials.tsx'
 
 function answerableItemCount(part: ExerciseSetPart): number {
   switch (part.kind) {
@@ -102,14 +103,16 @@ export function ExerciseSetView({ block }: { block: EbookExerciseSetBlock }): Re
   return (
     <section data-exercise-set={block.blockId} className="flex flex-col gap-4">
       {promptParts.source || promptParts.translated || block.payload.audioCue || anyOutdated ? (
-        <strategies.question.BlockPrompt
-          source={promptParts.source}
-          explanationLang={promptParts.explanationLang}
-          translated={promptParts.translated}
-          continued={block.payload.continuedPrompt === true}
-          audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : undefined}
-          outdatedLabel={anyOutdated ? host.t('ebook.exercise.outdated') : undefined}
-        />
+        <NumberedPrompt number={block.exerciseNumber}>
+          <strategies.question.BlockPrompt
+            source={promptParts.source}
+            explanationLang={promptParts.explanationLang}
+            translated={promptParts.translated}
+            continued={block.payload.continuedPrompt === true}
+            audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : undefined}
+            outdatedLabel={anyOutdated ? host.t('ebook.exercise.outdated') : undefined}
+          />
+        </NumberedPrompt>
       ) : null}
 
       {block.payload.assetId ? (
@@ -124,6 +127,8 @@ export function ExerciseSetView({ block }: { block: EbookExerciseSetBlock }): Re
           <div className="eb-image-placeholder h-24 w-full rounded-lg" aria-hidden="true" />
         )
       ) : null}
+
+      <ItemMaterials ids={block.payload.materialBlockIds} />
 
       {block.payload.parts.map((part, partIdx) => {
         const partBlock = partBlocks[partIdx]

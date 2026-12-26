@@ -21,7 +21,7 @@ import {
 } from '../schema/index.ts'
 import type { EbookStrategies } from '../strategies/contracts.ts'
 import { answerSignature, isAnswered, isCheckableStatus, useResetConfirm } from './exercise-footer.tsx'
-import { circledNumber } from './exercise-groups.tsx'
+import { useItemNumberKit } from './exercise-item-number.tsx'
 import { blockPromptPartsOf, itemPromptParts } from './exercise-translations.ts'
 import {
   BilingualPrompt, buildQuestionGroups, classifyExamStem, extractLeadingPunctuation,
@@ -83,15 +83,7 @@ export function useExerciseSession(
   embed?: ExerciseEmbed,
 ): ExerciseSession {
   const { coreKit: baseKit, capabilities, strategies } = useKit()
-  const embedNumbered = embed?.numbered
-  const coreKit = useMemo(() => {
-    if (embedNumbered === undefined) return baseKit
-    const BaseItemNumber = baseKit.ItemNumber
-    const ItemNumber = embedNumbered
-      ? ({ value }: { value: number | string }) => <BaseItemNumber value={typeof value === 'number' ? circledNumber(value) : value} />
-      : () => null
-    return { ...baseKit, ItemNumber }
-  }, [baseKit, embedNumbered])
+  const coreKit = useItemNumberKit(baseKit, block, embed)
   const host = useHost()
   const { mode, availableMediaAssetIds, availableTrackKeys, replayCues } = useEbookRenderContext()
   const materialBlocksById = usePageMaterials()
