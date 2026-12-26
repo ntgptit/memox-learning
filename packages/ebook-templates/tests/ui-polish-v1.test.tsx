@@ -178,7 +178,7 @@ describe('Book 1 Ebook UI Polish v1', () => {
   })
 
   it('includes archaic-jamo-capable Hangul fallbacks in korean-general series.css', () => {
-    const css = readFileSync(join(pkgRoot, 'src/series/korean-general/series.css'), 'utf8')
+    const css = readFileSync(join(pkgRoot, 'src/series/korean-general/styles/series.css'), 'utf8')
     expect(css).toContain('"Noto Sans KR"')
     expect(css).toContain('"Apple SD Gothic Neo"')
     expect(css).toContain('"Malgun Gothic"')

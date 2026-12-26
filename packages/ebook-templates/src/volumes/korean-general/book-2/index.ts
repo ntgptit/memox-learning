@@ -1,4 +1,4 @@
-import '../../../series/korean-general/series.css'
+import '../../../series/korean-general/styles/series.css'
 import './styles/palette.css'
 
 import type { EbookVolumeDefinition } from '../../../core/kit/contract.ts'

@@ -478,7 +478,7 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
   it('forbids series/volume CSS from tying or losing specificity against Core primitives.css', () => {
     const coreCss = readFileSync(join(srcRoot, 'core/styles/primitives.css'), 'utf8')
     const LEGACY_TIE_CAPS: Readonly<Record<string, number>> = {
-      'src/series/korean-general/series.css': 20,
+      'src/series/korean-general/styles/series.css': 20,
       'src/series/topik/styles/blocks.css': 38,
       'src/series/topik/styles/exam.css': 26,
       'src/series/topik/styles/page.css': 25,

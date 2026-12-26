@@ -29,7 +29,7 @@ import {
   KOREAN_GENERAL_PRONUNCIATION_RULE_BOX_TYPE_ID,
   koreanGeneralBook2Manifest,
 } from '../src/volumes/korean-general/book-2/manifest.ts'
-import { getVolumeManifest } from '../src/volumes/registry.ts'
+import { getVolumeManifest, loadVolumeDefinition } from '../src/volumes/registry.ts'
 
 type FillBlock = Extract<EbookBlock, { kind: 'exercise-fill' }>
 
@@ -270,6 +270,16 @@ describe('Book 2 pronunciation-rule-box shared with Book 1 through the custom bl
     const targetKeyedRenderers = { [KOREAN_GENERAL_PRONUNCIATION_RULE_BOX_TYPE_ID]: 'shared-renderer' }
     expect(resolveCustomBlockRenderer(targetKeyedRenderers, BOOK2_PRONUNCIATION_RULE_BOX_TYPE_ID, 'korean-general/book-2')).toBe('shared-renderer')
     expect(resolveCustomBlockRenderer(undefined, BOOK2_PRONUNCIATION_RULE_BOX_TYPE_ID)).toBeUndefined()
+  })
+
+  it('gives volumes 1 and 2 the same renderer for the rule box, each under its own type id only', async () => {
+    const book1 = await loadVolumeDefinition('korean-general/book-1')
+    const book2 = await loadVolumeDefinition('korean-general/book-2')
+    const ofBook1 = resolveCustomBlockRenderer(book1?.customBlockRenderers, KOREAN_GENERAL_PRONUNCIATION_RULE_BOX_TYPE_ID, 'korean-general/book-1')
+    expect(ofBook1).toBeTypeOf('function')
+    expect(resolveCustomBlockRenderer(book2?.customBlockRenderers, BOOK2_PRONUNCIATION_RULE_BOX_TYPE_ID, 'korean-general/book-2')).toBe(ofBook1)
+    expect(resolveCustomBlockRenderer(book1?.customBlockRenderers, BOOK2_PRONUNCIATION_RULE_BOX_TYPE_ID, 'korean-general/book-1')).toBeUndefined()
+    expect(resolveCustomBlockRenderer(book2?.customBlockRenderers, KOREAN_GENERAL_PRONUNCIATION_RULE_BOX_TYPE_ID, 'korean-general/book-2')).toBeUndefined()
   })
 })
 
