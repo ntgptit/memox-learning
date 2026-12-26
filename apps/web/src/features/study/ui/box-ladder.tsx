@@ -9,6 +9,9 @@ import { ladderColumns, type BoxMove } from '../domain/box-moves'
 import { useBoxName } from './use-box-name'
 
 const STEP = ['h-1', 'h-3', 'h-5', 'h-7', 'h-9', 'h-11', 'h-13', 'h-15', 'h-17'] as const
+const STEP_UNITS = { first: 1, rise: 2 } as const
+const CHIP_UNITS = 3
+const TRACKS = { 20: 'h-20', 24: 'h-24', 28: 'h-28', 32: 'h-32', 36: 'h-36' } as const
 const BOX_BAR_TONE: Readonly<Record<SrsBoxIndex, string>> = {
   0: 'bg-srs-box-0',
   1: 'bg-srs-box-1',
@@ -41,6 +44,20 @@ function chipTone(move: BoxMove, settled: boolean): string {
   return move.to > move.from ? 'bg-primary' : 'bg-object ring-1 ring-destructive/70'
 }
 
+function tallestOf(columns: readonly number[], moves: readonly BoxMove[]) {
+  const stacks = columns.flatMap((box, index) =>
+    (['from', 'to'] as const).map((end) => {
+      const cards = moves.filter((move) => move[end] === box).length
+      return { cards, units: STEP_UNITS.first + STEP_UNITS.rise * index + CHIP_UNITS * Math.min(cards, CHIPS_SHOWN) }
+    }),
+  )
+  return { cards: Math.max(...stacks.map((stack) => stack.cards)), units: Math.max(...stacks.map((stack) => stack.units)) }
+}
+
+function trackHeight(units: number): string {
+  return Object.entries(TRACKS).find(([height]) => Number(height) >= units)?.[1] ?? TRACKS[36]
+}
+
 export function BoxLadder({ moves, caption }: { moves: readonly BoxMove[]; caption?: string | undefined }) {
   const id = useId()
   const boxName = useBoxName()
@@ -53,6 +70,9 @@ export function BoxLadder({ moves, caption }: { moves: readonly BoxMove[]; capti
     return () => window.clearTimeout(timer)
   }, [atEnd])
   const columns = ladderColumns(moves)
+  const tallest = tallestOf(columns, moves)
+  const track = trackHeight(tallest.units)
+  const counted = tallest.cards > CHIPS_SHOWN
   return (
     <figure data-part="focusmain/ladder" className="flex w-full max-w-150 flex-col gap-3">
       <div aria-hidden="true" className="flex items-end gap-1.5 md:gap-3">
@@ -61,8 +81,12 @@ export function BoxLadder({ moves, caption }: { moves: readonly BoxMove[]; capti
           const boxIndex: SrsBoxIndex = srsBoxMaturityOf(box)?.index ?? 0
           return (
             <div key={box} data-box={box} data-srs-box={boxIndex} className="flex min-w-0 flex-1 flex-col gap-2">
-              <span className="h-5 text-center text-muted-foreground type-meta tabular-nums">{here.length > CHIPS_SHOWN ? here.length : null}</span>
-              <div className="flex h-36 flex-col justify-end gap-1">
+              {counted ? (
+                <span data-count className="h-5 text-center text-muted-foreground type-meta tabular-nums">
+                  {here.length > CHIPS_SHOWN ? here.length : null}
+                </span>
+              ) : null}
+              <div className={cn('flex flex-col justify-end gap-1', track)}>
                 {here.slice(0, CHIPS_SHOWN).map((move) =>
                   reduce ? (
                     <span key={move.id} className={cn('mx-1 h-2 shrink-0 rounded-sm shadow-object-back md:mx-2', chipTone(move, atEnd))} />

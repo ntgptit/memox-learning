@@ -1,0 +1,43 @@
+id: 2026-12-26-box-ladder-reserved-space-pushes-button-below-fold
+analysis_version: 2
+title: Màn kết thúc phiên ở 360×640, nút chính rơi khỏi màn đầu vì bậc thang hộp ôn chừa chỗ trống
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [study, review]
+class: other
+pattern: visual-hierarchy-gap
+symptom: |
+  Vòng đầu trong ngày, đáy nút chính ở 659 px (Học mới) và 688 px (Ôn tập, cỡ chữ Lớn) trên màn cao 640 px; phía trên bậc thang có khoảng trống lớn.
+detection: |
+  Script chơi hết vòng thật rồi đo vị trí nút trước và sau khi thêm dải tuần (PR #59). Ghi trong PR #59 là chờ chủ dự án quyết; chủ dự án đồng ý giảm khoảng trống cùng ngày.
+direct_cause: |
+  Mỗi cột của BoxLadder cao cố định h-36, đủ cho 6 thẻ trên bậc cao nhất, cộng một hàng h-5 cho con số dù không cột nào có số. Dải tuần thêm khoảng 88 px nên nút vượt màn đầu.
+why_chain:
+  - Chiều cao cố định lấy theo trường hợp xấu nhất, trong khi đa số vòng chỉ có vài thẻ ở bậc thấp.
+  - Khi dựng bậc thang, màn kết thúc còn ít nội dung nên khoảng trống chưa đẩy nút ra ngoài và không ai đo.
+  - Không lượt đo nào của repo tới được màn kết thúc, vì verify:site chỉ mở route chứ không chơi hết vòng; vị trí nút ở 360×640 chỉ được đo bằng script riêng.
+root_cause: |
+  Bậc thang chừa chỗ theo trường hợp xấu nhất thay vì dữ liệu thật, và màn kết thúc nằm ngoài các lượt đo tự động.
+fix: |
+  Chiều cao cột theo chồng thẻ cao nhất ở vị trí đầu hoặc cuối; hàng con số chỉ có khi có chồng quá 6 thẻ.
+regression:
+  risk: low
+  affected: Mọi màn kết thúc của Học mới và Ôn tập (BoxLadder chỉ dùng trong SessionComplete)
+  verified: box-ladder.test.tsx (chồng thấp, chồng đầy ở bậc thấp và bậc cao nhất, chồng cao lúc đầu, hàng con số); đo thật 360 và 1440 px, sáng và tối, nút ở 526 đến 640 px
+similar:
+  query: rg -n '\b(min-)?h-(2[4-9]|3\d|4\d|5\d|6\d)\b' trên study/ui, review, exams/ui, home/ui (bỏ file test)
+  results:
+    - where: apps/web/src/features/exams/ui/exam-result-parts.tsx:164
+      action: not_applicable
+      note: Biểu đồ cột h-48 dùng hết chiều cao theo tỉ lệ điểm, không chừa chỗ cho chồng thẻ.
+  note: Các kết quả còn lại là khung chờ, ảnh, ô nhập và vật thể trang trí, không chừa chỗ theo số phần tử.
+prevention:
+  - type: test
+    what: Test chiều cao bậc thang theo chồng thẻ thật và hàng con số chỉ hiện khi cần.
+    ref: apps/web/src/features/study/ui/box-ladder.test.tsx
+files:
+  - apps/web/src/features/study/ui/box-ladder.tsx
+refs: ["PR #59", "PR #60"]
+tags: [fold, small-phone, session-complete]
