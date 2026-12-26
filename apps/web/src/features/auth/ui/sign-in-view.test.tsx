@@ -75,6 +75,23 @@ describe('SignInView (SCR-S-LOGIN)', () => {
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }))
     expect(onSubmit).toHaveBeenCalledOnce()
   })
+
+  it('ST-S-LOGIN-EMAIL-UNCONFIRMED: offers an inline resend button with status when email is not confirmed', async () => {
+    const onResendConfirmation = vi.fn()
+    const user = userEvent.setup()
+    await renderWithRouter(
+      <Harness
+        errorText="Email chưa được xác nhận. Hãy mở liên kết trong email đăng ký."
+        unconfirmedEmail="ban@example.com"
+        resent={1}
+        resendSecondsLeft={0}
+        onResendConfirmation={onResendConfirmation}
+      />,
+    )
+    expect(screen.getByRole('status')).toHaveTextContent('Đã gửi lại email xác nhận.')
+    await user.click(screen.getByRole('button', { name: 'Gửi lại email xác nhận' }))
+    expect(onResendConfirmation).toHaveBeenCalledOnce()
+  })
 })
 
 describe('SignInView Google sign-in', () => {

@@ -55,11 +55,20 @@ function build(): (request: Request) => Promise<Response> {
     },
     createInvite: async (actor, classId, email, invitee) =>
       ((await rpc('fc_classes_create_email_invite', { p_actor: actor, p_class: classId, p_email: email, p_invitee: invitee })) as string | null) ?? null,
+    getInviteContext: async (actor, classId) => {
+      const [classRow, profileRow] = await Promise.all([
+        supabase.from('classes').select('name').eq('id', classId).maybeSingle(),
+        supabase.from('user_profiles').select('display_name').eq('user_id', actor).maybeSingle(),
+      ])
+      const className = typeof classRow.data?.name === 'string' ? classRow.data.name : undefined
+      const teacherName = typeof profileRow.data?.display_name === 'string' ? profileRow.data.display_name : undefined
+      return { className, teacherName }
+    },
   }
   const mailer: Mailer = {
-    async invite(email, redirectTo): Promise<MailOutcome> {
-      const { data, error } = await supabase.auth.admin.inviteUserByEmail(email, { redirectTo })
-      if (error === null && data.user !== null) return { status: 'sent' }
+    async invite(email, redirectTo, data): Promise<MailOutcome> {
+      const { data: result, error } = await supabase.auth.admin.inviteUserByEmail(email, { redirectTo, ...(data === undefined ? {} : { data }) })
+      if (error === null && result.user !== null) return { status: 'sent' }
       if (error !== null && (error.status === 422 || /already.*(registered|exists)/i.test(error.message))) return { status: 'exists' }
       if (error !== null && error.status === 400) return { status: 'rejected' }
       throw error ?? new Error('the invitation returned no user')
