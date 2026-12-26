@@ -134,9 +134,10 @@ function volumeLiteralRe(series: readonly string[]): RegExp {
   return new RegExp(`(?<![\\w/.-])(?:${series.map(escapeForRegExp).join('|')})/[a-z0-9][a-z0-9-]*(?::[a-z0-9-]+)?(?![\\w-])`, 'g')
 }
 
+/** A name a series owns: its class `sj-x`, its attribute `data-sj-x`, its token `--sj-x`. `rounded-tr-lg` is not one. */
 function privatePrefixRe(prefixes: readonly string[]): RegExp {
   if (prefixes.length === 0) return NEVER_MATCHES
-  return new RegExp(`(?<![a-zA-Z0-9_-])(?:${prefixes.map(escapeForRegExp).join('|')})[a-z0-9_-]+(?![a-zA-Z0-9_-])`, 'g')
+  return new RegExp(`(?<![a-zA-Z0-9_-])(?:--|data-)?(?:${prefixes.map(escapeForRegExp).join('|')})[a-z0-9_-]+(?![a-zA-Z0-9_-])`, 'g')
 }
 
 export function checkCorePrivateTokens(

@@ -1,0 +1,53 @@
+id: 2026-12-26-ebook-kit-looks-unlike-printed-page
+analysis_version: 2
+title: Bộ mẫu ebook Sejong lệch bản in (băng tiêu đề, bố cục, phông, cỡ chữ) dù báo cáo đã ghi đạt
+status: FIXED
+kind: business
+found_by: user
+severity: major
+area: [ebooks]
+class: rule-violation
+pattern: evidence-misleading
+rules:
+  - Chủ dự án 2026-12, ebook phải giống hệt bản in về bố cục, màu, layout, font family, font size
+reported: |
+  "Phần giao diện thì cần làm cho giống về cách trình bày. ảnh vừa rồi chỉ là ví dụ đang lệch. Bố cục, màu sắc, layout, font family, font size,.... Nên làm đúng bản in."
+symptom: |
+  Băng tiêu đề trang 23 của quyển 1 khác bản in; cùng kiểu lệch có ở nhiều khối khác của Bài 1 (khoảng cách, cỡ chữ, phông chữ tiếng Việt, đường kẻ bảng).
+detection: |
+  Chủ dự án so ảnh chụp với trang sách. Sau đó đo từng nét mực của trang PDF so với ảnh chụp bộ mẫu ở bề rộng 860 px.
+escape: |
+  Báo cáo của agent làm giao diện so bằng mắt trên ảnh thu nhỏ và tự ghi "giống bản in". Test của bộ mẫu kiểm cấu trúc và tràn chữ, không có phép đo nào so với trang in.
+direct_cause: |
+  Cỡ chữ, khoảng cách và phông được chọn theo cảm nhận từ ảnh quét, không lấy số đo từ PDF.
+why_chain:
+  - Vì sao lệch? Mỗi kích thước được đoán từ ảnh quét thay vì đọc từ PDF.
+  - Vì sao không ai thấy trước khi giao? Bằng chứng là ảnh nhỏ do chính agent làm giao diện chọn, chỗ lệch vài điểm không nhìn ra.
+  - Vì sao báo cáo đó được chấp nhận? Tiêu chí "giống bản in" chưa có con số, nên không có gì để đối chiếu.
+  - Vì sao chưa có con số? Quy trình ebook nói về nội dung và bố cục tràn, chưa có bước đo độ giống bản in.
+root_cause: |
+  Yêu cầu "giống bản in" không có thước đo và người làm tự chấm phần của mình.
+fix: |
+  Đo khung, đường kẻ, chữ và màu từ PDF, viết CSS theo đơn vị điểm của trang in; dựng thước đo so từng nét mực với dung sai 1 px và người điều phối tự chạy. Sửa toàn bộ chỗ lệch của Bài 1.
+regression:
+  risk: medium
+  affected: Mọi trang của bộ mẫu Sejong; bộ mẫu của sách khác không đổi vì Core không sửa
+  verified: Đo lại 12 trang Bài 1 so với bản in, 12 chế độ hiển thị không tràn chữ, test và lint của gói đạt.
+  ref: packages/ebook-templates/tests/layout/layout-check.mjs
+similar:
+  query: "rg -n \"font-size|letter-spacing|line-height\" packages/ebook-templates/src/series/sejong/styles"
+  results:
+    - where: packages/ebook-templates/src/series/sejong/styles
+      action: fixed
+      note: Số đo của Bài 1 lấy từ PDF; chủ dự án chốt ngày 2026-12-26 bỏ cơ chế sinh CSS tọa độ riêng từng trang (styles/layout/pNNN.css) để toàn cuốn dùng bộ mẫu đáp ứng Kit v1.3.
+prevention:
+  - type: process
+    what: Người điều phối tự chụp, tự đo và tự xem ảnh ghép cạnh bản in trước khi nhận phần giao diện; không nhận theo báo cáo của người làm.
+  - type: convention
+    what: Kế hoạch ghi tiêu chí SJ-C6, gồm dung sai 1 px ở bề rộng 860 và giữ màu bản in ở nền sáng.
+    ref: docs/plans/ebook-sejong-wbs.md
+files:
+  - packages/ebook-templates/src/series/sejong/styles/page.css
+  - packages/ebook-templates/src/series/sejong/styles/headings.css
+  - packages/ebook-templates/src/series/sejong/styles/grammar.css
+tags: [ebook, sejong, print-fidelity, measurement]

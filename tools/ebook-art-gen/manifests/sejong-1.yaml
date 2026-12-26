@@ -1,0 +1,517 @@
+book_id: sejong-1
+style_bible: ../style-bible-sejong.md
+cast:
+  cast-truong:
+    name: Truong
+    role: Vietnamese male university student (age 21)
+    visual_dna: >-
+      Age 21 Vietnamese young adult man with clearly adult proportions and a natural, friendly Vietnamese
+      look: oval face with gently full cheeks, clear rounded chin separate from a normal-width neck, light
+      warm-tan skin (about #F0C49A), dark-brown eyes with a fine double-eyelid crease and visible eye
+      whites, medium straight black eyebrows, low soft nose with a small rounded tip, straight jet-black
+      hair in a short student cut brushed lightly up and to the side, no glasses, wearing a plum purple
+      (#774E86) hooded sweatshirt, dark navy trousers, and grey sneakers; outdoors he carries a grey
+      backpack with yellow straps. Never dot eyes, blocky eyebrows, spiky hair, a chinless face, orange
+      skin, or a pale Korean-idol look.
+  cast-natasha:
+    name: Natasha
+    role: Russian female university student (age 21)
+    visual_dna: >-
+      Age 21 Russian young adult woman with clearly adult proportions, fair rosy skin, bright blue eyes,
+      long straight golden-blonde hair with blunt bangs, no glasses, wearing a coral-pink long-sleeve top
+      with white collar trim, blue flared jeans, black flats, and a blue backpack.
+  cast-lisa:
+    name: Lisa
+    role: American female English teacher (age 27)
+    visual_dna: >-
+      Age 27 American adult woman with deep warm dark-brown skin, radiant friendly smile, dark eyes,
+      natural black hair styled in a neat high top bun, small gold hoop earrings, no glasses, wearing a
+      magenta-pink short-sleeve polo shirt and black trousers.
+  cast-jihoon:
+    name: Jihoon
+    role: Korean male university student and teacher (age 24)
+    visual_dna: >-
+      Age 24 Korean young adult man with clearly adult proportions, fair warm-beige skin, calm narrow
+      monolid eyes, short dark-brown hair swept neatly upward, no glasses, wearing a taupe-brown polo
+      shirt with rolled sleeves, turquoise trousers, and white sneakers.
+  cast-gayoung:
+    name: Gayoung
+    role: Korean female student (age 23)
+    visual_dna: >-
+      Age 23 Korean young adult woman with soft oval face, fair warm skin, long chestnut-brown hair in a
+      low ponytail, round thin dark-rimmed glasses, wearing a warm yellow blouse with subtle orange polka
+      dots, navy skirt, and black low heels.
+  cast-jiyeon:
+    name: Jiyeon
+    role: Korean female student (age 23)
+    visual_dna: >-
+      Age 23 Korean young adult woman with heart-shaped face, warm fair skin, shoulder-length orange-red
+      bob hair with light bangs, no glasses, wearing a soft pink short-sleeve t-shirt, long blue skirt,
+      and black flats.
+  cast-xiaoyu:
+    name: Xiaoyu
+    role: Chinese female student (age 23)
+    visual_dna: >-
+      Age 23 Chinese young adult woman with oval face, gentle smile, light warm skin, shoulder-length
+      straight black hair parted to the side, no glasses, wearing an open slate-blue jacket over a teal
+      shirt and dark trousers.
+
+batches:
+  batch_sj1_anchor:
+    - slot_key: sj1-cast-master-sheet
+      width: 1536
+      height: 1024
+      max_kb: 240
+      transparent: false
+      status: ready
+      cast_refs:
+        - cast-truong
+        - cast-natasha
+        - cast-lisa
+        - cast-jihoon
+        - cast-gayoung
+        - cast-jiyeon
+        - cast-xiaoyu
+      pages_reused: []
+      prompt: >-
+        Clean character reference sheet showing seven small chest-up bust portraits arranged neatly in two
+        centered rows (four on the top row, three centered on the bottom row), occupying the middle 80
+        percent of the canvas with a wide empty warm ivory border (#FFFDF9) all around so no head or
+        shoulder touches any edge. Top row left to right: Truong (age 21 Vietnamese man, short brushed-up
+        black hair, light warm-tan skin, purple hoodie), Natasha (age 21 Russian woman, long straight golden-blonde hair with blunt bangs,
+        coral-pink top), Lisa (age 27 American woman, deep dark-brown skin, black hair in a high top bun,
+        gold hoop earrings, magenta polo), Jihoon (age 24 Korean man, swept-up dark-brown hair, taupe-brown
+        polo). Bottom row left to right: Gayoung (age 23 Korean woman, low brown ponytail, round glasses,
+        yellow polka-dot blouse), Jiyeon (age 23 Korean woman, orange-red bob hair, pink tee), Xiaoyu (age
+        23 Chinese woman, side-parted shoulder-length black hair, slate-blue jacket over teal shirt). Zero
+        dividers, zero borders, zero nameplates, seamless warm ivory background (#FFFDF9).
+
+  batch_sj1_cover:
+    - slot_key: sj1-cover-front
+      width: 600
+      height: 840
+      max_kb: 180
+      transparent: false
+      status: ready
+      cast_refs:
+        - cast-truong
+        - cast-natasha
+        - cast-lisa
+        - cast-jihoon
+        - cast-gayoung
+      pages_reused: []
+      prompt: >-
+        Portrait 5:7 editorial textbook cover illustration. Plain warm cream background (#FFEFDB) with the
+        entire upper 42 percent completely empty and open. In the lower 58 percent, a lush soft green lawn
+        (#AAC582) where five diverse adult friends sit in a relaxed picnic circle studying together: Truong
+        sketching in a blank notebook, Natasha lying comfortably with an open teal book, Lisa smiling warmly
+        beside a curled calico cat, Jihoon pointing to an open blank page, and Gayoung seated with a blank
+        silver laptop. Small stacked blank books, pencils, and tiny potted greenery around the lawn edge.
+        Completely uncluttered top space, zero floating elements in the sky.
+
+  batch_sj1_cast:
+    - slot_key: sj1-cast-truong
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-truong]
+      pages_reused: [29]
+      prompt: >-
+        Centered head-and-shoulders three-quarter portrait of Truong smiling warmly against a soft sunny
+        university campus lawn backdrop, clean composition with wide margin around head and shoulders.
+    - slot_key: sj1-cast-natasha
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-natasha]
+      pages_reused: [29]
+      prompt: >-
+        Centered head-and-shoulders three-quarter portrait of Natasha smiling warmly against a soft sunny
+        university campus lawn backdrop, clean composition with wide margin around head and shoulders, no
+        national props or landmarks.
+    - slot_key: sj1-cast-lisa
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-lisa]
+      pages_reused: []
+      prompt: >-
+        Centered head-and-shoulders three-quarter portrait of Lisa smiling warmly against a clean soft warm
+        ivory backdrop (#FFFDF9), wide margin around head and shoulders.
+    - slot_key: sj1-cast-jihoon
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-jihoon]
+      pages_reused: []
+      prompt: >-
+        Centered head-and-shoulders three-quarter portrait of Jihoon smiling calmly against a clean soft
+        warm ivory backdrop (#FFFDF9), wide margin around head and shoulders.
+
+  batch_sj1_series:
+    - slot_key: sj1-series-mascot-part01
+      width: 480
+      height: 592
+      max_kb: 60
+      transparent: true
+      status: ready
+      cast_refs: []
+      pages_reused: []
+      prompt: >-
+        Generated cutout on a transparent ground, bold black outline and flat colors, waist-up, shoulders and arms fully inside the canvas: young adult woman with long dark hair and bangs, yellow top, waving, small red heart. Stands on the page band behind the card.
+    - slot_key: sj1-series-mascot-part02
+      width: 480
+      height: 592
+      max_kb: 60
+      transparent: true
+      status: ready
+      cast_refs: []
+      pages_reused: []
+      prompt: >-
+        Generated cutout on a transparent ground, bold black outline and flat colors, waist-up, shoulders and arms fully inside the canvas: young adult man with curly reddish hair, plum sweater, reading an open book. Stands on the page band behind the card.
+    - slot_key: sj1-series-think
+      width: 480
+      height: 592
+      max_kb: 60
+      transparent: true
+      status: ready
+      cast_refs: []
+      pages_reused: []
+      prompt: >-
+        Generated cutout on a transparent ground, bold black outline and flat colors, waist-up, shoulders and arms fully inside the canvas: winking young adult man with dark hair and light blue shirt holding a magnifying glass.
+    - slot_key: sj1-series-icon-speak
+      width: 256
+      height: 256
+      max_kb: 40
+      transparent: true
+      status: ready
+      cast_refs: []
+      pages_reused: []
+      prompt: >-
+        Generated cutout, bold black outline and flat colors, head and shoulders: young adult person speaking, mouth open. Small instruction icon.
+    - slot_key: sj1-series-icon-listen
+      width: 256
+      height: 256
+      max_kb: 40
+      transparent: true
+      status: ready
+      cast_refs: []
+      pages_reused: []
+      prompt: >-
+        Generated cutout, bold black outline and flat colors, head and shoulders: young adult person wearing headphones and listening, hands down. Small instruction icon.
+    - slot_key: sj1-series-icon-read
+      width: 256
+      height: 256
+      max_kb: 40
+      transparent: true
+      status: ready
+      cast_refs: []
+      pages_reused: []
+      prompt: >-
+        Generated cutout, bold black outline and flat colors, head and shoulders: young adult person reading an open book. Small instruction icon.
+    - slot_key: sj1-series-phone-avatars
+      width: 512
+      height: 256
+      max_kb: 60
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: []
+      prompt: >-
+        Two square portraits side by side, flat colors: a young adult woman in the left half and a young adult man in the right half, each centered for a circular crop on a plain ground.
+
+  batch_sj1_unit01:
+    - slot_key: sj1-u01-opener
+      width: 960
+      height: 571
+      max_kb: 120
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [21]
+      prompt: >-
+        Minimalist line-art on a flat orange background (#F9A13F): three cheerful Korean adults from the waist up,
+        drawn only as white shapes with thin orange-brown outlines (hanbok jacket, blouse with bow, suit and tie);
+        the two outer people hold up small blank white flags. The Korean flag is composited afterwards from SVG.
+    - slot_key: sj1-u01-vocab-teacher
+      width: 600
+      height: 386
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [22]
+      prompt: >-
+        Friendly female teacher standing beside a completely blank green classroom chalkboard holding a
+        wooden pointer, small bookshelf in background, clean bright classroom scene.
+    - slot_key: sj1-u01-vocab-student
+      width: 600
+      height: 386
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-truong, cast-jiyeon, cast-gayoung]
+      pages_reused: [22]
+      prompt: >-
+        Three cheerful university students studying in a bright sunny classroom, one seated at a wooden desk
+        with a blank open notebook and two friends standing beside the desk, no teacher present.
+    - slot_key: sj1-u01-vocab-which
+      width: 600
+      height: 386
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [22]
+      prompt: >-
+        Curious young man positioned on the left half of the frame resting his chin thoughtfully on his hand
+        as if choosing between options; the entire right half is clean open pastel ivory space (#FFFDF9).
+    - slot_key: sj1-u01-vocab-country
+      width: 600
+      height: 518
+      max_kb: 80
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [22]
+      prompt: >-
+        One simple blue world globe with soft green continents and dark outline in the lower part of the frame, plain
+        light blue background, empty area above, no people. Four small flags are composited afterwards from SVG.
+    - slot_key: sj1-u01-vocab-person
+      width: 600
+      height: 382
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [22]
+      prompt: >-
+        Warm group portrait of five diverse people of different ages and ethnicities standing side by side
+        smiling warmly (an older woman, a middle-aged man, two young adults, and a child) on a clean warm
+        ivory backdrop (#FFFDF9).
+    - slot_key: sj1-u01-expr-casual
+      width: 640
+      height: 400
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [23]
+      prompt: >-
+        Two close female friends in casual everyday hoodies and jeans waving enthusiastically at each other
+        with raised hands and big smiles, clean light pastel background.
+    - slot_key: sj1-u01-expr-polite
+      width: 640
+      height: 400
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-truong, cast-jiyeon]
+      pages_reused: [23]
+      prompt: >-
+        A young man and a red-haired woman in smart-casual everyday clothes standing upright and shaking
+        hands politely with friendly smiles, clean light pastel background.
+    - slot_key: sj1-u01-expr-formal
+      width: 640
+      height: 434
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [23]
+      prompt: >-
+        Two business professionals in neat grey suits holding leather briefcases, bowing slightly and
+        extending hands for a formal respectful handshake, clean light pastel background.
+    - slot_key: sj1-u01-gram-truong-home
+      width: 800
+      height: 456
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-truong]
+      pages_reused: [24]
+      prompt: >-
+        Truong, without a backpack, standing on the left half of a cozy sunlit living room, placing one hand
+        gently on his chest introducing himself with a warm smile; the same room continues naturally across
+        the whole canvas, with an uncluttered light cream wall and floor on the right half, no vertical split.
+    - slot_key: sj1-u01-gram-truong-school
+      width: 800
+      height: 456
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-truong]
+      pages_reused: [25]
+      prompt: >-
+        Truong wearing his backpack with yellow straps walking cheerfully in front of a red-brick university
+        building with green trees and a simple round tower clock with blank face (tick marks only) in the
+        sunny background.
+    - slot_key: sj1-u01-ex2-girl
+      width: 640
+      height: 356
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [25]
+      prompt: >-
+        Young schoolgirl wearing casual student clothes sitting neatly at a wooden classroom desk beside a
+        bright sunny window with a blank open notebook and pencil.
+    - slot_key: sj1-u01-ex2-jihoon
+      width: 640
+      height: 356
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-jihoon]
+      pages_reused: [25]
+      prompt: >-
+        Jihoon standing on the right half of a warm cozy room waving cheerfully with a friendly smile; the
+        left half shows an uncluttered cream wall.
+    - slot_key: sj1-u01-pr2-students
+      width: 640
+      height: 360
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-truong, cast-natasha]
+      pages_reused: [27]
+      prompt: >-
+        A teenage boy and a teenage girl wearing neat student cardigans sitting together at a shared wooden
+        classroom desk with blank open notebooks, clearly students only, no teacher in the room.
+    - slot_key: sj1-u01-pr2-teacher
+      width: 640
+      height: 360
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [27]
+      prompt: >-
+        A friendly female teacher with an orange ponytail standing alone beside a completely blank green
+        chalkboard holding a wooden pointer, clearly teaching alone with no students in the frame.
+    - slot_key: sj1-u01-pr2-ask-country
+      width: 640
+      height: 360
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-truong]
+      pages_reused: [27]
+      prompt: >-
+        Truong on the left conversing warmly with a blonde young woman in a cozy brown knit sweater on the
+        right, with generous clear empty pastel space between their heads.
+    - slot_key: sj1-u01-pr2-greeting
+      width: 640
+      height: 360
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-truong, cast-gayoung, cast-lisa]
+      pages_reused: [27]
+      prompt: >-
+        Two young students wearing backpacks bowing politely and waving hello to their smiling female
+        teacher outside the entrance of a sunny pastel-yellow school building, clearly a greeting scene.
+    - slot_key: sj1-u01-listen-photo
+      width: 640
+      height: 400
+      max_kb: 100
+      transparent: false
+      status: ready
+      cast_refs: [cast-truong, cast-natasha, cast-lisa, cast-jihoon, cast-gayoung]
+      pages_reused: [28]
+      prompt: >-
+        Five international young adult friends (Truong, Natasha, Lisa, Jihoon, and Gayoung) huddled closely
+        together smiling brightly for a fun outdoor group selfie on a sunny tree-lined Seoul street.
+    - slot_key: sj1-u01-listen-scene
+      width: 960
+      height: 549
+      max_kb: 140
+      transparent: false
+      status: ready
+      cast_refs: [cast-truong, cast-natasha]
+      pages_reused: [28]
+      prompt: >-
+        Wide campus scene: Truong on the left waving hello to Natasha on the right, who carries a blank
+        yellow hardcover book against her chest, standing on a sunny green university lawn in front of a
+        grand columned university hall; generous open blue-cream sky above both characters.
+    - slot_key: sj1-u01-read-scene
+      width: 750
+      height: 450
+      max_kb: 120
+      transparent: false
+      status: ready
+      cast_refs: [cast-lisa, cast-jihoon]
+      pages_reused: [30]
+      prompt: >-
+        Cozy modern living room with sofa, fireplace, framed mountain painting, and a round wall clock with
+        tick marks only. Jihoon stands on the right gesturing politely with an open palm to introduce Lisa
+        on the left, who holds a blank teal folder and smiles warmly. Neutral home setting with no classroom
+        props.
+    - slot_key: sj1-u01-read-opt-1
+      width: 640
+      height: 312
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-lisa, cast-jihoon]
+      pages_reused: [31]
+      prompt: >-
+        Bright simple classroom with a completely blank green chalkboard, one wooden student desk, and
+        closed blank blue books. Both Lisa and Jihoon are standing upright in front of the blank green
+        chalkboard, each holding a wooden pointer as instructors.
+    - slot_key: sj1-u01-read-opt-2
+      width: 640
+      height: 312
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-lisa, cast-jihoon]
+      pages_reused: [31]
+      prompt: >-
+        Bright simple classroom with a completely blank green chalkboard, one wooden student desk, and
+        closed blank blue books. Lisa stands upright in front of the blank green chalkboard holding a wooden
+        pointer, while Jihoon sits at the wooden desk reading an open blank book.
+    - slot_key: sj1-u01-read-opt-3
+      width: 640
+      height: 312
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-lisa, cast-jihoon]
+      pages_reused: [31]
+      prompt: >-
+        Bright simple classroom with a completely blank green chalkboard, one wooden student desk, and
+        closed blank blue books. Jihoon stands upright in front of the blank green chalkboard holding a
+        wooden pointer, while Lisa sits at the wooden desk reading an open blank book.
+    - slot_key: sj1-u01-read-opt-4
+      width: 640
+      height: 312
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-lisa, cast-jihoon]
+      pages_reused: [31]
+      prompt: >-
+        Bright simple classroom with a completely blank green chalkboard, one wooden student desk, and
+        closed blank blue books. Both Lisa and Jihoon are sitting side by side at the wooden classroom desk
+        reading open blank books, nobody standing at the board.
+    - slot_key: sj1-u01-write-teacher
+      width: 600
+      height: 400
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-jihoon]
+      pages_reused: [32]
+      prompt: >-
+        Jihoon standing cheerfully in front of a completely blank green classroom chalkboard holding an open
+        blank textbook with one hand, warm bright classroom background.

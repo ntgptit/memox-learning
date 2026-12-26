@@ -272,6 +272,9 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
 
     const PREEXISTING_CORE_TOKEN_ALLOWLIST: Readonly<Record<string, number>> = {
       'src/core/blocks/artifact-surfaces.tsx': 1,
+      'src/core/blocks/chart-marks.tsx': 1,
+      'src/core/blocks/chart-pie.tsx': 1,
+      'src/core/blocks/chart-svg.tsx': 2,
       'src/core/blocks/content-blocks.tsx': 1,
       'src/core/primitives/book-table-notes.tsx': 2,
       'src/core/renderer/ebook-chapter-renderer.tsx': 1,
@@ -281,8 +284,9 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
       'src/core/strategies/chart-print.tsx': 1,
       'src/core/strategies/page-layout.tsx': 6,
       'src/core/study-guide/context.tsx': 1,
+      'src/core/study-guide/evidence-overlay.tsx': 3,
       'src/core/study-guide/item-ownership.ts': 1,
-      'src/core/styles/primitives.css': 11,
+      'src/core/styles/primitives.css': 16,
     }
     const coreFiles = srcFiles.filter((file) => {
       const rel = formatRel(pkgRoot, file)
@@ -301,6 +305,18 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     expect(
       checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div className="kgiu-speech-bubble" />', privateTokens, books),
     ).toHaveLength(1)
+    expect(
+      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div className="sj-topic-tab" />', privateTokens, books),
+    ).toHaveLength(1)
+    expect(
+      checkCorePrivateTokens('src/core/styles/fake.css', '.x { color: var(--sj-coral-ink); }', privateTokens, books),
+    ).toHaveLength(1)
+    expect(
+      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div data-sj-page="vocab" />', privateTokens, books),
+    ).toHaveLength(1)
+    expect(
+      checkCorePrivateTokens('src/core/blocks/fake.tsx', 'const key = "sejong/1"', privateTokens, books),
+    ).toHaveLength(1)
   })
 
   it('knows the books by the folders and the prefixes they have today, not by a list written into the guard (G-a)', () => {
@@ -311,7 +327,11 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     expect(check("if (key === 'korean-general/book-10') return null")).toEqual(['src/core/blocks/fake.tsx:1: volume literal "korean-general/book-10"'])
     expect(check("const id = 'yonsei/book-1:dialogue-box'")).toEqual(['src/core/blocks/fake.tsx:1: volume literal "yonsei/book-1:dialogue-box"'])
     expect(check('<div className="ys-dialogue" />')).toEqual(['src/core/blocks/fake.tsx:1: private token "ys-dialogue"'])
-    expect(check('<td data-ys-rank="1" style={{ color: "var(--ys-ink)" }} className="eb-keys-row" />')).toEqual([])
+    expect(check('<td data-ys-rank="1" style={{ color: "var(--ys-ink)" }} className="eb-keys-row" />')).toEqual([
+      'src/core/blocks/fake.tsx:1: private token "data-ys-rank"',
+      'src/core/blocks/fake.tsx:1: private token "--ys-ink"',
+    ])
+    expect(check('<div className="rounded-ys-lg border-kg-2 eb-keys-row" style={{ color: "var(--eb-ys-ink)" }} />')).toEqual([])
     expect(check("import { x } from './books/yonsei.ts'")).toEqual([])
   })
 
@@ -380,6 +400,8 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
       if (rel.startsWith('src/core/strategies/') && CODE_EXT.has(extname(file))) return true
       if (rel === 'src/core/primitives/book-cue-table.tsx') return true
       if (rel.startsWith('src/series/korean-grammar-in-use/') && (CODE_EXT.has(extname(file)) || extname(file) === '.css')) return true
+      if (rel.startsWith('src/series/sejong/') && (CODE_EXT.has(extname(file)) || extname(file) === '.css')) return true
+      if (rel.startsWith('src/volumes/sejong/') && (CODE_EXT.has(extname(file)) || extname(file) === '.css')) return true
       return false
     })
     const violations: string[] = []

@@ -126,6 +126,20 @@ describe('series conformance (ADR-0014): the rules, each on a sample', () => {
     expect(checkSeriesTargetsOneVolume(code, '<li data-bookmark-id={id} data-book-title={title} />', 'demo', volumes)).toEqual([])
   })
 
+  it('series-targets-one-volume: a volume folder named by a number is known by its whole key, never by the bare number', () => {
+    const css = (selector: string) => checkSeriesTargetsOneVolume('src/series/demo/a.css', `${selector} { color: red; }`, 'demo', ['1', 'vol-2'])
+    expect(css('[data-ebook-root][data-book^="demo/"] [data-frame-column="1"] [data-demo-syllables="1"]')).toEqual([])
+    expect(css('[data-ebook-root][data-book^="demo/"] [data-demo-grid="2/1"]')).toEqual([])
+    expect(css('[data-ebook-root][data-book="demo/1"] .demo-card')).toHaveLength(1)
+    expect(css('[data-ebook-root][data-book^="demo/"] [data-demo-of="demo/1"]')).toHaveLength(1)
+    expect(css('[data-ebook-root][data-book^="demo/"] [data-demo-of="vol-2"]')).toHaveLength(1)
+
+    const code = (source: string) => checkSeriesTargetsOneVolume('src/series/demo/kit.tsx', source, 'demo', ['1', 'vol-2'])
+    expect(code("const span = { colSpan: '1', rows: \"1\" }")).toEqual([])
+    expect(code("if (key === 'demo/1') return null")).toHaveLength(1)
+    expect(code("if (volume === 'vol-2') return null")).toHaveLength(1)
+  })
+
   it('would have stopped the per-volume kit of PR #74, and the same kit moved into the series', () => {
     const volumeCss = '[data-ebook-root][data-book="korean-general/book-4"] .b4-tips { display: grid; padding: 12px; --b4-tips-edge: #e2dc8a; }'
     expect(checkVolumeFile('src/volumes/korean-general/book-4/kit/boxes.tsx')).toHaveLength(1)

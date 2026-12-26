@@ -1,0 +1,50 @@
+id: 2026-12-26-ebook-kit-states-unmeasured-before-review
+analysis_version: 2
+title: Bộ mẫu ebook Sejong che chữ ở chế độ ít gặp (nền tối, cỡ chữ to, hiện hết lời dịch, sau khi kiểm bài)
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: verification-gap
+pattern: verification-scope-gap
+symptom: |
+  Ở nền sáng cỡ thường, Bài 1 đạt. Khi hiện hết lời dịch, phóng chữ 130%, mở ở 360 px hoặc sau khi kiểm bài sai, một số nhãn đè lên chữ, chữ tràn khỏi khung và chữ tiếng Việt sai phông.
+detection: |
+  Review đối kháng (Codex, hai vòng) đọc mã và chụp các chế độ. Sau đó dựng phép đo chạy 12 chế độ, tìm chữ tràn, chữ bị che và chữ sai phông.
+escape: |
+  Mọi lượt kiểm trước review chỉ mở trang ở nền sáng, cỡ chữ thường, chưa trả lời câu nào và chưa hiện lời dịch.
+direct_cause: |
+  Kích thước khung lấy đúng bản in nên không còn chỗ khi có thêm lời dịch hoặc dấu chấm bài; luật phông chỉ viết cho lớp chữ đã thấy ở chế độ mặc định.
+why_chain:
+  - Vì sao chữ bị che? Khung có chiều cao và vị trí cố định theo bản in, phần chữ thêm vào không đẩy khung ra.
+  - Vì sao không thấy sớm? Chỉ chụp chế độ mặc định.
+  - Vì sao chỉ chụp chế độ mặc định? Mục tiêu lúc đó là so với bản in, mà bản in không có lời dịch bật tắt hay chấm bài.
+  - Vì sao không có gì nhắc? Danh sách chế độ phải kiểm chưa được ghi thành tiêu chí của bộ mẫu.
+root_cause: |
+  Tiêu chí xong việc chỉ có "giống bản in", thiếu danh sách chế độ mà chỉ app mới có.
+fix: |
+  Khung dùng chiều cao tối thiểu và khoảng cách trong dòng chảy; thêm luật phông cho mọi chữ tiếng Việt và chữ giao diện. Phép đo 12 chế độ chạy cho mọi bài.
+regression:
+  risk: medium
+  affected: Khung chữ, thẻ ngữ pháp, bài đọc và bài điền của bộ mẫu Sejong ở mọi chế độ
+  verified: 12 chế độ của Bài 1 không còn chữ tràn hay bị che (một báo động giả do đường nối đi ngang nhãn), phép đo so với bản in không đổi.
+  ref: packages/ebook-templates/tests/layout/layout-check.mjs
+similar:
+  query: "rg -n \"position: absolute|[^-]height: calc\" packages/ebook-templates/src/series/sejong/styles"
+  results:
+    - where: packages/ebook-templates/src/series/sejong/styles
+      action: fixed
+      note: Các khung chứa chữ của Bài 1 đổi sang chiều cao tối thiểu; phần định vị tuyệt đối còn lại là hình trang trí.
+prevention:
+  - type: test
+    what: Tài liệu tổng hợp của bộ mẫu Sejong được đo bố cục ở nhiều bề rộng cùng các bộ mẫu khác.
+    ref: packages/ebook-templates/tests/layout/sejong-layout-document.ts
+  - type: convention
+    what: Kế hoạch ghi SJ-C9, mười hai chế độ phải đạt trước khi nhận một bài.
+    ref: docs/plans/ebook-sejong-wbs.md
+files:
+  - packages/ebook-templates/src/series/sejong/styles/page.css
+  - packages/ebook-templates/src/series/sejong/styles/reading.css
+  - packages/ebook-templates/src/series/sejong/styles/practice.css
+tags: [ebook, sejong, stress, dark-mode, translation]

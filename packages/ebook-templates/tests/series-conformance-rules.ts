@@ -148,11 +148,16 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-/** `volumes`: the volume folders of the series; a quoted volume id is then caught as well as a whole template key. */
+/**
+ * `volumes`: the volume folders of the series; a quoted volume id is then caught as well as a whole template key.
+ * A folder named by a number ("1") is known by its whole key only: the bare number is an ordinary value everywhere.
+ */
 export function checkSeriesTargetsOneVolume(rel: string, text: string, series: string, volumes: readonly string[] = []): string[] {
+  const bareIds = volumes.filter((volume) => !/^\d+$/.test(volume))
   if (rel.endsWith('.css')) {
     const wholeSeries = `[data-book^="${series}/"]`
-    const namesVolume = (value: string) => volumes.some((volume) => value === volume || value.endsWith(`/${volume}`))
+    const namesVolume = (value: string) =>
+      bareIds.some((volume) => value === volume || value.endsWith(`/${volume}`)) || volumes.some((volume) => value === `${series}/${volume}` || value.endsWith(`/${series}/${volume}`))
     const targetsOneVolume = (attr: string) => {
       if (/^\[data-book(?![\w-])/.test(attr)) return attr.replaceAll("'", '"') !== wholeSeries
       const value = /["']([^"']*)["']/.exec(attr)?.[1]
@@ -164,8 +169,8 @@ export function checkSeriesTargetsOneVolume(rel: string, text: string, series: s
   }
   const templateKey = new RegExp(`(?<![\\w/-])${escapeRegExp(series)}/[a-z0-9][a-z0-9-]*(?![\\w-]|:)`, 'g')
   const named = [...text.matchAll(templateKey)].map((match) => match[0])
-  if (volumes.length > 0) {
-    const volumeId = new RegExp(`(['"\`])(${volumes.map(escapeRegExp).join('|')})\\1`, 'g')
+  if (bareIds.length > 0) {
+    const volumeId = new RegExp(`(['"\`])(${bareIds.map(escapeRegExp).join('|')})\\1`, 'g')
     named.push(...[...text.matchAll(volumeId)].map((match) => match[2]!))
   }
   const wholeSeriesSelector = new RegExp(`\\[data-book\\^=\\\\?["']${escapeRegExp(series)}/\\\\?["']\\]`, 'g')

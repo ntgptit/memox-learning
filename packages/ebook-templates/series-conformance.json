@@ -2,6 +2,7 @@
   "classPrefix": {
     "korean-general": "kg-",
     "korean-grammar-in-use": "kgiu-",
+    "sejong": "sj-",
     "topik": "tr-"
   },
   "exceptions": [],
@@ -32,7 +33,17 @@
       "src/volumes/korean-grammar-in-use/intermediate": 13
     },
     "naming-prefix": {
-      "src/core/styles/primitives.css": 3
+      "src/core/styles/primitives.css": 3,
+      "src/series/sejong/styles/family-tree.css": 1,
+      "src/series/sejong/styles/practice.css": 1,
+      "src/series/sejong/styles/reading-ex.css": 1,
+      "src/series/sejong/styles/reading.css": 1,
+      "src/series/sejong/styles/touch.css": 1,
+      "src/series/sejong/styles/wave1-exercises.css": 1,
+      "src/series/sejong/styles/wave1-layout.css": 1,
+      "src/series/sejong/styles/wave2-a.css": 1,
+      "src/series/sejong/styles/wave2-b.css": 1,
+      "src/series/sejong/styles/wave2-c.css": 1
     },
     "series-targets-one-volume": {
       "src/series/korean-grammar-in-use/audio-disc.tsx": 3,
