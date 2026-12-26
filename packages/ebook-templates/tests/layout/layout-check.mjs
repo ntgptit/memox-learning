@@ -162,6 +162,9 @@ try {
       const cPage = await cCtx.newPage()
       await cPage.goto(`${origin}/?book=${encodeURIComponent(book)}`)
       await cPage.waitForSelector('[data-page-id="layout-guard"]', { timeout: 60_000 })
+      // The pages after the first are drawn a moment later: wait for the choices this check measures, and report them missing only once they had their time.
+      await cPage.waitForSelector('[data-page-id^="sj-lay-"] [data-fill-choice] .eb-choice-btn', { state: 'attached', timeout: 15_000 }).catch(() => undefined)
+      await cPage.evaluate(async () => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))) })
       const cIssues = await cPage.evaluate(() => {
         const parse = (s) => (s.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
         const lum = ([r, g, b]) => [r, g, b].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0)
