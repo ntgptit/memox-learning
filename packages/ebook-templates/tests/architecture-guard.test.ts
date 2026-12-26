@@ -264,6 +264,11 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
       })
       .map((file) => readFileSync(file, 'utf8'))
     const privateTokens = collectPrivateStyleTokens(coreCss, bookCss)
+    const conformance = JSON.parse(readFileSync(resolve(pkgRoot, 'series-conformance.json'), 'utf8')) as { classPrefix: Record<string, string> }
+    const books = {
+      series: readdirSync(resolve(pkgRoot, 'src/volumes'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name),
+      prefixes: Object.values(conformance.classPrefix),
+    }
 
     const PREEXISTING_CORE_TOKEN_ALLOWLIST: Readonly<Record<string, number>> = {
       'src/core/blocks/artifact-surfaces.tsx': 1,
@@ -286,7 +291,7 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     const unexpected: string[] = []
     for (const file of coreFiles) {
       const rel = formatRel(pkgRoot, file)
-      const hits = checkCorePrivateTokens(rel, readFileSync(file, 'utf8'), privateTokens)
+      const hits = checkCorePrivateTokens(rel, readFileSync(file, 'utf8'), privateTokens, books)
       const allowed = PREEXISTING_CORE_TOKEN_ALLOWLIST[rel] ?? 0
       if (hits.length > allowed) {
         unexpected.push(...hits)
@@ -294,8 +299,20 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     }
     expect(unexpected).toEqual([])
     expect(
-      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div className="kgiu-speech-bubble" />', privateTokens),
+      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div className="kgiu-speech-bubble" />', privateTokens, books),
     ).toHaveLength(1)
+  })
+
+  it('knows the books by the folders and the prefixes they have today, not by a list written into the guard (G-a)', () => {
+    const none = { classes: new Set<string>(), dataAttrs: new Set<string>() }
+    const books = { series: ['yonsei', 'korean-general'], prefixes: ['ys-', 'kg-'] }
+    const check = (line: string) => checkCorePrivateTokens('src/core/blocks/fake.tsx', line, none, books)
+    expect(check("if (key === 'yonsei/book-1') return null")).toEqual(['src/core/blocks/fake.tsx:1: volume literal "yonsei/book-1"'])
+    expect(check("if (key === 'korean-general/book-10') return null")).toEqual(['src/core/blocks/fake.tsx:1: volume literal "korean-general/book-10"'])
+    expect(check("const id = 'yonsei/book-1:dialogue-box'")).toEqual(['src/core/blocks/fake.tsx:1: volume literal "yonsei/book-1:dialogue-box"'])
+    expect(check('<div className="ys-dialogue" />')).toEqual(['src/core/blocks/fake.tsx:1: private token "ys-dialogue"'])
+    expect(check('<td data-ys-rank="1" style={{ color: "var(--ys-ink)" }} className="eb-keys-row" />')).toEqual([])
+    expect(check("import { x } from './books/yonsei.ts'")).toEqual([])
   })
 
   it('forbids reading appearance semantics anywhere in src/core via strict allowlist (G-b / UO2-48)', () => {

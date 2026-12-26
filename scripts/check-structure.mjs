@@ -25,6 +25,7 @@ export const RULES = {
   H1: 'shared/, infrastructure/, l10n/, app/ and components/ hold only the known folders and files; a new one is a decision that edits this rule.',
   N1: 'File and folder names are kebab-case (routes/, *.d.ts, *.gen.ts, __fixtures__ excepted).',
   D1: 'domain/ is plain TypeScript: no .tsx file, no import of react or react-dom.',
+  BK1: 'The web app never selects one ebook: no [data-book="…"] with a value in CSS or code ([data-book] alone is fine). The look of a book lives in packages/ebook-templates, where the series guard can see it (ADR-0014).',
   I1: 'Imports go routes -> app -> features -> shared/infrastructure/l10n; never the other way (infrastructure -> shared and shared -> l10n are fine).',
   I2: 'Within a feature, imports follow the layer matrix: domain -> domain only (and never infrastructure/ or framework packages, an `import type` included); data -> domain/data; stores -> domain/stores; hooks -> domain/data/stores/hooks; ui -> domain/stores/ui (value imports from data/ or screens/ forbidden); screens -> all layers.',
   I3: 'Business modules (features/<x>, x !== admin) must not import features/admin: shared helpers belong in shared/ or infrastructure/, auth roles in features/auth/, and site composition in app/.',
@@ -307,6 +308,9 @@ export function checkStructure(paths, read) {
     const segments = path.split('/')
     const [top] = segments
     const file = segments.at(-1)
+
+    // BK1: no per-book selector outside packages/ebook-templates
+    if (/\.(css|tsx?)$/.test(file) && !TEST.test(file) && /\[data-book\s*[~|^$*]?=/.test(read(path))) add(path, 'BK1')
 
     // S1: the root of src/
     if (segments.length === 1) {

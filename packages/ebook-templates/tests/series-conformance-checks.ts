@@ -170,6 +170,10 @@ export function checkVolumeCssTokensOnly(rel: string, css: string): string[] {
   return violations
 }
 
+const CORE_SCHEMA_DIR = 'src/core/schema/'
+/** An arrow, `function name(`, `function (`, `class Name {`, `class Name extends`. */
+const DEFINITION_RE = /=>|\bfunction\s*\*?\s*[\w$]*\s*\(|\bclass\s+[\w$]+\s*(?:extends\b|\{)|\bclass\s*\{/g
+
 export function checkVolumeImports(rel: string, source: string): string[] {
   const ref = volumeRef(rel)
   if (ref === null) return []
@@ -184,8 +188,18 @@ export function checkVolumeImports(rel: string, source: string): string[] {
     if (allowed.some((prefix) => target.startsWith(prefix))) continue
     violations.push(`${rel}: imports "${specifier}" (${target}); a volume imports only Core, its own series and its own files`)
   }
+  for (const match of source.matchAll(/(?:import|export)\s+(type\s+)?(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+)['"]/g)) {
+    const target = posix.normalize(posix.join(posix.dirname(rel), match[2]!))
+    if (!VOLUME_FILES.includes(ref.inner) || match[1] !== undefined || !target.startsWith('src/core/') || target.startsWith(CORE_SCHEMA_DIR)) continue
+    violations.push(`${rel}: takes a value from Core ("${match[2]!}"); a volume takes its kit from src/series/${ref.series}/, and from Core only types and the constants of ${CORE_SCHEMA_DIR}`)
+  }
   for (const match of source.matchAll(/\b(defineEbookKit|extendEbookKit)\s*\(/g)) {
     violations.push(`${rel}: calls ${match[1]}; the kit of a multi-volume series is built in src/series/${ref.series}/`)
+  }
+  const withoutComments = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
+  const defined = [...new Set((withoutComments.match(DEFINITION_RE) ?? []).map((found) => found.replace(/[\s({].*$/s, '')))]
+  if (VOLUME_FILES.includes(ref.inner) && defined.length > 0) {
+    violations.push(`${rel}: defines a function or a component (${defined.join(', ')}); volume code only declares the volume, drawing and behaviour live in src/series/${ref.series}/`)
   }
   return violations
 }
@@ -230,26 +244,31 @@ function selectorsOf(css: string): string[] {
   return parseCss(css).blocks.flatMap((block) => splitTopLevelSelectors(block.selector))
 }
 
-export function checkNamingPrefix(rel: string, css: string, prefix: string): string[] {
-  const parsed = parseCss(css)
+/** The classes a stylesheet selects that neither `prefix` nor Core names. */
+function foreignClasses(css: string, prefix: string): string[] {
   const classes = new Set<string>()
-  for (const block of parsed.blocks) {
+  for (const block of parseCss(css).blocks) {
     const selector = block.selector.replace(/"[^"]*"|'[^']*'/g, '')
     for (const match of selector.matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)) classes.add(match[1]!)
   }
-  const tokens = new Set(parsed.blocks.flatMap((block) => block.declarations.map((d) => d.prop).filter((prop) => prop.startsWith('--'))))
-  const named = (name: string) => name.startsWith(prefix) || name.startsWith(CORE_PREFIX)
   const sharedClass = (name: string) => SHARED_CLASSES.has(name) || SHARED_CLASS_PREFIXES.some((shared) => name.startsWith(shared))
+  return [...classes].filter((name) => !name.startsWith(prefix) && !name.startsWith(CORE_PREFIX) && !sharedClass(name)).sort()
+}
+
+export function checkNamingPrefix(rel: string, css: string, prefix: string): string[] {
+  const tokens = new Set(parseCss(css).blocks.flatMap((block) => block.declarations.map((d) => d.prop).filter((prop) => prop.startsWith('--'))))
   return [
-    ...[...classes]
-      .filter((name) => !named(name) && !sharedClass(name))
-      .sort()
-      .map((name) => `${rel}: class .${name} lacks the prefix "${prefix}" (or "${CORE_PREFIX}" for a Core hook)`),
+    ...foreignClasses(css, prefix).map((name) => `${rel}: class .${name} lacks the prefix "${prefix}" (or "${CORE_PREFIX}" for a Core hook)`),
     ...[...tokens]
-      .filter((token) => !named(token.slice(2)))
+      .filter((token) => !token.slice(2).startsWith(prefix) && !token.slice(2).startsWith(CORE_PREFIX))
       .sort()
       .map((token) => `${rel}: token ${token} lacks the prefix "${prefix}" (or "${CORE_PREFIX}" for a Core token)`),
   ]
+}
+
+/** Core restates tokens of the host (--text-base), so only its classes are held to the prefix. */
+export function checkCoreClassNames(rel: string, css: string): string[] {
+  return foreignClasses(css, CORE_PREFIX).map((name) => `${rel}: class .${name} lacks the prefix "${CORE_PREFIX}"`)
 }
 
 function escapeRegExp(text: string): string {
@@ -276,7 +295,33 @@ export function checkSeriesTargetsOneVolume(rel: string, text: string, series: s
     const volumeId = new RegExp(`(['"\`])(${volumes.map(escapeRegExp).join('|')})\\1`, 'g')
     named.push(...[...text.matchAll(volumeId)].map((match) => match[2]!))
   }
-  return named.map((name) => `${rel}: names the volume "${name}"; series code serves every volume, a difference is an option the volume passes in or a value in the data`)
+  const wholeSeriesSelector = new RegExp(`\\[data-book\\^=\\\\?["']${escapeRegExp(series)}/\\\\?["']\\]`, 'g')
+  const asks = [...text.replace(wholeSeriesSelector, '').matchAll(/\btemplateKey\b|data-book(?![\w-])|\bdataset\.book\b/g)].map((match) => match[0])
+  return [
+    ...named.map((name) => `${rel}: names the volume "${name}"; series code serves every volume, a difference is an option the volume passes in or a value in the data`),
+    ...asks.map((word) => `${rel}: reads ${word}; series code never asks which volume it draws: a difference is a token, an option the volume passes in, or a value in the data`),
+  ]
+}
+
+export function checkCoreTargetsABook(rel: string, css: string): string[] {
+  return selectorsOf(css)
+    .filter((selector) => /\[data-book\s*[~|^$*]?=/.test(selector))
+    .map((selector) => `${rel}: "${selector}" targets one volume; Core draws every book alike, the look of a book lives in its series`)
+}
+
+const SOURCE_ROOT_ENTRIES = new Set(['core', 'series', 'volumes', 'css.d.ts'])
+
+/** Where a file may sit at all. These have no baseline and take no exception. */
+export function checkSourceLayout(rels: readonly string[], volumesBySeries: ReadonlyMap<string, readonly string[]>): string[] {
+  const faults = new Set<string>()
+  for (const rel of rels) {
+    const [, top = '', second = '', third] = rel.split('/')
+    if (!SOURCE_ROOT_ENTRIES.has(top)) faults.add(`src/${top}: src/ holds core/, series/, volumes/ and css.d.ts; what a series draws lives in src/series/<series>/`)
+    else if (top === 'series' && third === undefined) faults.add(`${rel}: src/series/ holds one folder per series`)
+    else if (top === 'series' && !volumesBySeries.has(second)) faults.add(`src/series/${second}: no volume under src/volumes/${second}/; a series folder exists only for a series that has volumes`)
+    else if (top === 'volumes' && third === undefined && second !== 'registry.ts') faults.add(`${rel}: src/volumes/ holds registry.ts and one folder per series`)
+  }
+  return [...faults].sort()
 }
 
 export function checkPrefixRegistry(seriesKeys: readonly string[], classPrefix: Readonly<Record<string, string>>): string[] {
@@ -351,6 +396,40 @@ export function compareWithBaseline(
   return { worse, stale }
 }
 
+type Counts = Record<SeriesRuleId, Record<string, number>>
+
+/** Counts by rule and by owner: the series of the path, or "core". Files of one series may trade violations, its total may not grow. */
+export function totalsBySeries(counts: Counts): Counts {
+  const totals = Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, {} as Record<string, number>])) as Counts
+  for (const rule of SERIES_RULE_IDS) {
+    for (const [path, count] of Object.entries(counts[rule] ?? {})) {
+      const owner = /^src\/(?:series|volumes)\/([^/]+)/.exec(path)?.[1] ?? 'core'
+      totals[rule][owner] = (totals[rule][owner] ?? 0) + count
+    }
+  }
+  return totals
+}
+
+/** What `now` has more of than `before`, by rule and by series, under the exceptions `before` was allowed. */
+export function addedSince(now: SeriesViolations, before: SeriesViolations, exceptions: readonly SeriesException[]): string[] {
+  const totals = (violations: SeriesViolations) => {
+    const allowed = applyExceptions(violations, exceptions)
+    return totalsBySeries(Object.fromEntries(SERIES_RULE_IDS.map((rule) => [rule, countByPath(allowed[rule])])) as Counts)
+  }
+  return compareTotals(totals(now), totals(before))
+}
+
+export function compareTotals(now: Counts, before: Counts): string[] {
+  const grew: string[] = []
+  for (const rule of SERIES_RULE_IDS) {
+    for (const [owner, count] of Object.entries(now[rule] ?? {})) {
+      const was = before[rule]?.[owner] ?? 0
+      if (count > was) grew.push(`${rule}: ${owner}: was ${was}, now ${count}`)
+    }
+  }
+  return grew.sort()
+}
+
 interface SourceFile {
   readonly rel: string
   readonly text: string
@@ -371,6 +450,8 @@ export interface SeriesConformanceScan {
   readonly series: ReadonlyMap<string, readonly string[]>
   readonly multiVolumeSeries: readonly string[]
   readonly violations: SeriesViolations
+  /** Files in a place no book may use: no baseline, no exception. */
+  readonly layout: readonly string[]
   /** Faults of series-conformance.json itself. */
   readonly problems: readonly string[]
 }
@@ -396,6 +477,10 @@ export function collectSeriesConformance(pkgRoot: string, classPrefix: Readonly<
 
   for (const file of files) {
     if (file.rel.startsWith('src/volumes/') && volumeRef(file.rel) === null) violations['volume-files'].push(...checkVolumeFile(file.rel))
+  }
+  for (const file of coreSources.filter(isCss)) {
+    violations['naming-prefix'].push(...checkCoreClassNames(file.rel, file.text))
+    violations['series-targets-one-volume'].push(...checkCoreTargetsABook(file.rel, file.text))
   }
 
   for (const name of seriesKeys) {
@@ -425,5 +510,11 @@ export function collectSeriesConformance(pkgRoot: string, classPrefix: Readonly<
     }
   }
 
-  return { series, multiVolumeSeries, violations, problems: checkPrefixRegistry(seriesKeys, classPrefix) }
+  return {
+    series,
+    multiVolumeSeries,
+    violations,
+    layout: checkSourceLayout(files.map((file) => file.rel), series),
+    problems: checkPrefixRegistry(seriesKeys, classPrefix),
+  }
 }

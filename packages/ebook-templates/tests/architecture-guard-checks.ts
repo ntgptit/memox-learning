@@ -110,15 +110,34 @@ export function collectPrivateStyleTokens(
   return { classes, dataAttrs }
 }
 
-const VOLUME_TEMPLATE_LITERAL_RE = /\b(?:topik\/topik-2-recipe(?::[a-z0-9-]+)?|korean-grammar-in-use\/[a-z-]+|korean-general\/book-\d)\b/g
-const PRIVATE_SERIES_PREFIX_RE = /(?<![a-zA-Z0-9_-])(?:kgiu-[a-z0-9_-]+)(?![a-zA-Z0-9_-])/g
+/** The books Core must not know: the folders of src/volumes/ and the class prefixes of series-conformance.json. */
+export interface KnownBooks {
+  readonly series: readonly string[]
+  readonly prefixes: readonly string[]
+}
+
+const escapeForRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const NEVER_MATCHES = /(?!)/g
+
+function volumeLiteralRe(series: readonly string[]): RegExp {
+  if (series.length === 0) return NEVER_MATCHES
+  return new RegExp(`(?<![\\w/.-])(?:${series.map(escapeForRegExp).join('|')})/[a-z0-9][a-z0-9-]*(?::[a-z0-9-]+)?(?![\\w-])`, 'g')
+}
+
+function privatePrefixRe(prefixes: readonly string[]): RegExp {
+  if (prefixes.length === 0) return NEVER_MATCHES
+  return new RegExp(`(?<![a-zA-Z0-9_-])(?:${prefixes.map(escapeForRegExp).join('|')})[a-z0-9_-]+(?![a-zA-Z0-9_-])`, 'g')
+}
 
 export function checkCorePrivateTokens(
   relPath: string,
   content: string,
   tokens: { classes: ReadonlySet<string>; dataAttrs: ReadonlySet<string> },
+  books: KnownBooks,
 ): string[] {
   const violations: string[] = []
+  const volumeLiteral = volumeLiteralRe(books.series)
+  const privatePrefix = privatePrefixRe(books.prefixes)
   const lines = content.split(/\r?\n/)
   const tokenPattern = [...tokens.classes, ...tokens.dataAttrs]
     .sort((a, b) => b.length - a.length)
@@ -137,12 +156,12 @@ export function checkCorePrivateTokens(
         }
       }
     }
-    for (const m of line.matchAll(PRIVATE_SERIES_PREFIX_RE)) {
+    for (const m of line.matchAll(privatePrefix)) {
       if (m[0] && !matchedOnLine.has(m[0])) {
         violations.push(`${relPath}:${String(idx + 1)}: private token "${m[0]}"`)
       }
     }
-    for (const m of line.matchAll(VOLUME_TEMPLATE_LITERAL_RE)) {
+    for (const m of line.matchAll(volumeLiteral)) {
       violations.push(`${relPath}:${String(idx + 1)}: volume literal "${m[0]}"`)
     }
   })

@@ -31,9 +31,11 @@
       "src/volumes/korean-grammar-in-use/beginner": 5,
       "src/volumes/korean-grammar-in-use/intermediate": 13
     },
-    "naming-prefix": {},
+    "naming-prefix": {
+      "src/core/styles/primitives.css": 3
+    },
     "series-targets-one-volume": {
-      "src/series/korean-grammar-in-use/audio-disc.tsx": 1,
+      "src/series/korean-grammar-in-use/audio-disc.tsx": 3,
       "src/series/korean-grammar-in-use/styles/examples-and-emphasis.css": 13,
       "src/series/korean-grammar-in-use/styles/frames-and-compare.css": 3,
       "src/series/korean-grammar-in-use/styles/opener-and-bands.css": 34,

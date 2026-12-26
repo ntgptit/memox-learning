@@ -18,6 +18,7 @@ Máy kiểm: `node scripts/check-structure.mjs` (chạy trong `pnpm lint` của 
 
 - Tên file và thư mục `kebab-case` (ngoại lệ: `routes/` theo TanStack Router, `*.d.ts`, `*.gen.ts`, `*.stylex.ts` (StyleX bắt buộc đuôi này cho `defineVars`), thư mục `__fixtures__`). **N1**
 - `domain/` là TypeScript thuần: không file `.tsx`, không import `react`/`react-dom`. **D1**
+- `apps/web/src` không chọn riêng một ebook: không `[data-book=…]` kèm giá trị trong CSS hay code (`[data-book]` trơn thì được); hình của một sách nằm ở `packages/ebook-templates`, nơi guard của bộ sách nhìn thấy ([ADR-0014](../../../docs/architecture/decisions/0014-ebook-series-conformance.md)). **BK1**
 
 ## Hướng import (không đi ngược)
 
