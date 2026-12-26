@@ -17,7 +17,7 @@ function setup(responder: (url: string, init: RequestInit) => Response | Promise
   const storage = new R2Storage({
     accountId: 'acct',
     credentials: { accessKeyId: 'AKID', secretAccessKey: SECRET },
-    buckets: { draft: 'sb-draft', public: 'sb-public' },
+    buckets: { draft: 'sb-draft', public: 'sb-public', editions: 'sb-editions' },
     publicBaseUrl: 'https://media.example.com/',
     fetch: fetchMock as unknown as typeof fetch,
     now: () => NOW,
@@ -52,6 +52,35 @@ describe('R2Storage presigned URLs', () => {
 
   it('names the public URL on the custom domain without a double slash', () => {
     expect(setup().storage.publicUrl('abc.mp3')).toBe('https://media.example.com/abc.mp3')
+  })
+})
+
+describe('R2Storage putObject', () => {
+  const bytes = new Uint8Array([1, 2, 3])
+
+  it('writes to the editions bucket with the encoding and cache headers signed and sent', async () => {
+    const { storage, calls } = setup()
+    await storage.putObject('editions', 'v1/abc.json', bytes, 'application/json; charset=utf-8', { contentEncoding: 'gzip', cacheControl: 'private, max-age=31536000, immutable' })
+    expect(calls).toHaveLength(1)
+    const url = new URL(calls[0]!.url)
+    expect(calls[0]!.init.method).toBe('PUT')
+    expect(url.pathname).toBe('/sb-editions/v1/abc.json')
+    expect(url.searchParams.get('X-Amz-SignedHeaders')).toBe('cache-control;content-encoding;content-type;host')
+    expect(calls[0]!.init.headers).toEqual({ 'Content-Type': 'application/json; charset=utf-8', 'Content-Encoding': 'gzip', 'Cache-Control': 'private, max-age=31536000, immutable' })
+    expect(calls[0]!.init.body).toBe(bytes)
+  })
+
+  it('signs and sends only the content type when no option is given', async () => {
+    const { storage, calls } = setup()
+    await storage.putObject('draft', 'a.png', bytes, 'image/png')
+    expect(new URL(calls[0]!.url).searchParams.get('X-Amz-SignedHeaders')).toBe('content-type;host')
+    expect(calls[0]!.init.headers).toEqual({ 'Content-Type': 'image/png' })
+  })
+
+  it('reports a refusal (a bucket that does not exist) as a storage error that is not retried', async () => {
+    const { storage, calls } = setup(() => new Response('<Error><Code>NoSuchBucket</Code></Error>', { status: 404 }))
+    await expect(storage.putObject('editions', 'v1/abc.json', bytes, 'application/json')).rejects.toMatchObject({ name: 'StorageError', status: 404, retryable: false })
+    expect(calls).toHaveLength(1)
   })
 })
 

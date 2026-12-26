@@ -17,6 +17,7 @@ Trình duyệt ──JWT──► Edge Function "media" ──service_media_* (s
 |---|---|---|
 | `studybloom-media-draft` (private) | `uploads/<id>` (kiểm duyệt tạm), `<id>.<đuôi>` của mọi tệp (bản gốc, kể cả sau khi xuất bản) | chỉ editor, qua URL ký ngắn hạn do function cấp |
 | `studybloom-media-public` | bản sao `<id>.<đuôi>` của mọi tệp đã xuất bản | domain riêng qua CDN Cloudflare, tên tệp là UUID |
+| `memox-story-editions` (private) | `v1/<sha256>.json`: chữ của một chương truyện ở một ngôn ngữ (mục "Bản đọc của truyện") | người đọc đã đăng nhập, qua URL ký ngắn hạn do function cấp |
 
 Giao diện chỉ ẩn/hiện; quyền thật do DB quyết định. Hàm `service_media_*` chỉ cấp cho `service_role`, nhận `p_actor` là người đã được function xác thực từ JWT (qua auth server) và kiểm lại vai trò (`admin`, `super_admin`, `editor`) trong `user_roles`. Không giá trị nào trình duyệt gửi (vai trò, kích thước, loại, trạng thái, kiểu phân phối) được tin.
 
@@ -119,12 +120,76 @@ Kiểm tra thực tế trên dự án Supabase ngày 2026-11-10 (chỉ đọc): 
 - Migration không xoá bucket `content-media` của Supabase, chỉ bỏ policy của nó (bucket trở nên không ai đọc được). Xoá bucket là việc thủ công khi chắc chắn không cần.
 - **Rollback:** `supabase/rollbacks/20261111000000_media_r2.down.sql` (đã xoá khỏi repo cùng thư mục `rollbacks/`, xem lịch sử git), chạy tay, chỉ khi thư viện trống và không có vé tải lên đang mở; rồi triển khai lại bản web trước. `pnpm test:db` áp rollback rồi chạy lại test của thiết kế cũ (`supabase/rollbacks/media-library.supabase-storage.test.sql`).
 
+## Bản đọc của truyện (M42, WP 42.6)
+
+Thiết kế: [`stories-editions.md`](../product/features/stories-editions.md), ED14–ED16 và §6.1. Chữ của mỗi chương theo từng ngôn ngữ là một object trong một bucket **riêng tư** thứ ba; database chỉ giữ mục lục (`story_chapter_editions`). Code: `supabase/functions/media/core/story-editions.ts`.
+
+| | |
+|---|---|
+| Bucket | `memox-story-editions` (tên khác thì đặt `R2_BUCKET_STORY_EDITIONS`). Riêng tư: không custom domain, không `r2.dev`, **không đặt quy tắc vòng đời xoá object** (bucket nháp đang có một quy tắc như vậy; ở đây nó sẽ xoá bản đang phát hành) |
+| Object | `v1/<sha256 của tài liệu>.json`, nén gzip, `Content-Type: application/json; charset=utf-8`, `Content-Encoding: gzip`, `Cache-Control: private, max-age=31536000, immutable` |
+| `publish-story-editions` | cron (header `x-cleanup-secret`) hoặc editor đã đăng nhập. Một lượt lấy lô 10 dòng, dừng ở 4 MiB tài liệu hoặc 40 giây. Trả `{ published, superseded, failed, drained }` |
+| `story-edition-urls` | người đọc đã đăng nhập; body `{ chapterIds: [1..200 UUID], languageId }`; trả `{ editions: [{ chapterId, languageId, hash, byteSize, url, expiresAt }] }`, URL `GET` ký hạn 300 giây |
+| `cleanup` | thêm `storyEditionOrphansDeleted`: số object không còn dòng nào trỏ tới và cũ hơn một ngày đã xoá; `null` khi bucket này không hỏi được (phần còn lại của `cleanup` vẫn trả 200) |
+
+### Thiết lập (chủ dự án, một lần, đúng thứ tự này)
+
+Thứ tự có lý do: ba secret của Vault là công tắc. Có secret mà chưa có bucket hay chưa triển khai function thì mỗi phút tốn một lượt gọi thất bại.
+
+1. **Bucket:** tạo `memox-story-editions`, để riêng tư.
+2. **Token R2:** thêm bucket này vào quyền Object Read & Write của token mà `media` đang dùng.
+3. **CORS** của bucket, cho các origin trong `MEDIA_ALLOWED_ORIGINS` (trình duyệt tải thẳng bằng URL ký):
+   ```json
+   [{ "AllowedOrigins": ["https://app.example.com"], "AllowedMethods": ["GET"], "MaxAgeSeconds": 600 }]
+   ```
+4. **Migration:** áp các migration của M42 (`20261226100000` tới `20261226101520`), rồi `select * from private.fc_stories_validate_chapter_editions()` phải trả 0 dòng. Lúc này mọi dòng mục lục đang chờ phát hành và cron chưa gọi gì (chưa có secret).
+5. **Function:** `supabase functions deploy media` (giữ `verify_jwt` bật). `MEDIA_CLEANUP_SECRET` phải đã đặt (từ 32 ký tự): chưa đặt thì đường của cron bị tắt.
+6. **Thử tay một lượt** trước khi bật cron:
+   ```bash
+   curl -X POST "$SUPABASE_URL/functions/v1/media" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+     -H "x-cleanup-secret: $MEDIA_CLEANUP_SECRET" -H 'content-type: application/json' -d '{"action":"publish-story-editions"}'
+   ```
+   Mong đợi 200 với `published` lớn hơn 0 và `failed` bằng 0, và object `v1/….json` xuất hiện trong bucket.
+7. **Ba secret của Vault** (SQL Editor), làm sau cùng. Từ lúc này cron tự gọi mỗi phút khi còn dòng chờ:
+   ```sql
+   select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/media', 'story_editions_publish_url');
+   select vault.create_secret('<giá trị của MEDIA_CLEANUP_SECRET>', 'story_editions_publish_secret');
+   select vault.create_secret('<một JWT của project mà cổng verify_jwt nhận, như khoá anon ở bước 6>', 'story_editions_publish_jwt');
+   ```
+
+Lần đầu có 1.388 tài liệu, khoảng 93 MB trước nén: mỗi lượt 4 MiB, mỗi phút một lượt, nên hàng chờ về 0 sau khoảng nửa giờ.
+
+### Trạng thái trên Cloudflare (đọc qua API 2026-12-26, agent không sửa gì)
+
+- Chủ dự án đã tạo bucket `memox-story-editions`: vị trí APAC, Standard, `r2.dev` tắt, không custom domain, không bucket lock; vòng đời chỉ có quy tắc mặc định huỷ multipart dở sau 7 ngày (không xoá object).
+- CORS do chủ dự án đặt: `GET` từ `https://memoxlearning.com`, `https://www.memoxlearning.com`, `https://localhost`, `capacitor://localhost`, `http://localhost:5173`. R2 nhận cả origin `capacitor://`.
+- Chưa biết: token R2 của `media` đã có quyền trên bucket này chưa (API không cho đọc phạm vi token; bước 6 của phần Thiết lập sẽ cho thấy). Bước 4 tới 7 chưa làm.
+
+### Theo dõi và xử lý
+
+- **Hàng chờ:** `select count(*) from public.story_chapter_editions where published_hash is distinct from content_hash;` phải về 0 vài phút sau mỗi lần sửa chương.
+- **Cron có gọi không:** `select jobname, schedule, active from cron.job where jobname = 'dispatch-story-edition-publish';` và `select status_code, created from net._http_response order by created desc limit 5;`.
+- **Hàng chờ không về 0:** xem log của function, sự kiện `story_editions.publish_failed` (có `chapterId`, `languageId`, `contentHash`, `message`; không có chữ của chương). Hàng chờ xếp cũ trước và mỗi lô 10 dòng, nên 10 dòng lỗi mãi ở đầu hàng sẽ chặn các dòng sau: phải sửa nguyên nhân, không để đó (hàng chờ kẹt tốn 1.440 lượt gọi mỗi ngày).
+- **Dừng phát hành:** `select cron.unschedule('dispatch-story-edition-publish');`, hoặc xoá một trong ba secret của Vault. Người đọc vẫn đọc bản đã phát hành.
+- **Một chương trả 404 từ R2** (object bị xoá ngoài ý muốn): đưa dòng đó về hàng chờ để phát hành lại, chỉ chạy khi chủ dự án đồng ý vì là lệnh ghi lên production:
+  ```sql
+  update public.story_chapter_editions set published_hash = null, published_byte_size = null, published_at = null where published_hash = '<băm>';
+  ```
+  Trong khoảng một phút tới lượt phát hành kế, chương đó ở ngôn ngữ đó vắng khỏi mục lục của máy đọc.
+
+### Hạn mức (tra 2026-12-26)
+
+| Dịch vụ, gói free | Hạn mức | Việc này dùng |
+|---|---|---|
+| Supabase Edge Function | 500.000 lượt gọi mỗi tháng; mỗi lượt 2 giây CPU, 150 giây, 256 MB | cron: nhiều nhất một lượt mỗi phút và chỉ khi có dòng chờ; người đọc: một lượt cho mỗi lô tối đa 200 chương chưa có trên máy |
+| R2 | 10 GB lưu trữ; 1 triệu thao tác loại A và 10 triệu loại B mỗi tháng; tải xuống không tính phí | phát hành: một loại A mỗi tài liệu; đọc: một loại B mỗi chương một máy tải; dọn: một loại A cho mỗi 1.000 khoá liệt kê, một loại B cho mỗi object sắp xoá |
+
 ## Kiểm thử và bằng chứng
 
 | Lớp | Lệnh | Phạm vi |
 |---|---|---|
 | PostgreSQL thật | `pnpm test:db` | quyền, giới hạn từng loại, vé, đối chiếu sau tải, xuất bản/gỡ/xoá, outbox, khoá ngoại, audit, từ chối migration khi có dữ liệu, rollback |
-| Function (Node, vitest) | `pnpm --filter @memox/edge-functions test` | chữ ký SigV4 đúng vector của AWS, `R2Storage` (retry, lỗi trong body 200, phân trang), nhận diện nội dung, luồng tải lên/xuất bản/gỡ/xoá với lỗi từng bước và thử lại, quét mồ côi, handler (xác thực, CORS, kiểm đầu vào, không rò lỗi), URL hết hạn (mô phỏng R2 xác minh chữ ký) |
+| Function (Node, vitest) | `pnpm --filter @memox/edge-functions test` | chữ ký SigV4 đúng vector của AWS, `R2Storage` (retry, lỗi trong body 200, phân trang), nhận diện nội dung, luồng tải lên/xuất bản/gỡ/xoá với lỗi từng bước và thử lại, quét mồ côi, handler (xác thực, CORS, kiểm đầu vào, không rò lỗi), URL hết hạn (mô phỏng R2 xác minh chữ ký), phát hành bản đọc của truyện (kiểm băm, gzip, ngân sách một lượt, dòng lỗi, chương bị sửa giữa chừng), URL ký của bản đọc, dọn bản đọc mồ côi |
 | Function (Deno) | `deno check supabase/functions/media/index.ts` (cấu hình ở `deno.json`) | kiểm kiểu bản chạy thật |
 | Web | `pnpm check`, `pnpm e2e` (spec `admin`, `a11y`) | luồng tải lên qua function với R2 giả |
 
@@ -146,6 +211,13 @@ Chưa có thông tin đăng nhập Cloudflare trong môi trường phát triển
 | 8 | `cleanup` xoá object mồ côi cũ và không đụng object đang dùng; quy tắc vòng đời `uploads/` hoạt động | BLOCKED |
 | 9 | Hành vi `list-type=2` của R2 (phân trang, `LastModified`) khớp bộ phân tích | BLOCKED |
 | 10 | `import-provider-avatar` (đăng nhập Google, [thiết kế](../product/features/2026-12-17-google-sign-in-design.md)): function tải ảnh Google thật (`lh3.googleusercontent.com`, `=s256-c`) rồi `putObject` bằng URL ký PUT lên bucket nháp; ảnh được gắn khi tài khoản chưa có ảnh. Test giả ở `core/provider-avatar.test.ts` | BLOCKED |
+| 11 | Bản đọc của truyện: `putObject` với `Content-Encoding` và `Cache-Control` nằm trong chữ ký được R2 nhận; object lưu đúng ba header. Test giả ở `core/r2-storage.test.ts`, `core/story-editions.test.ts` | BLOCKED |
+| 12 | `GET` bằng URL ký của bucket bản đọc từ trình duyệt qua CORS: R2 trả `Content-Encoding: gzip`, trình duyệt giải nén, SHA-256 của chữ nhận được bằng `hash` | BLOCKED |
+| 13 | `story-edition-urls` với JWT thật của một học viên: `fc_stories_list_chapter_edition_keys` chạy dưới danh nghĩa người đó (client của `index.ts` mang `Authorization` của người gọi); chương nháp không có URL; không token thì 401 | BLOCKED |
+| 14 | Cron tới được function: `fc_stories_dispatch_edition_publish` qua `pg_net` và cổng `verify_jwt` bằng JWT trong Vault, `net._http_response` ghi 200 | BLOCKED |
+| 15 | Một lượt phát hành đầy (4 MiB tài liệu) nằm trong 2 giây CPU của worker (không lỗi 546), và `pg_net` chờ đủ 60 giây | BLOCKED |
+| 16 | Lần đầu: hàng chờ 1.388 dòng về 0, `private.fc_stories_validate_chapter_editions()` trả 0 dòng | BLOCKED |
+| 17 | `cleanup` liệt kê bucket bản đọc, xoá object mồ côi cũ hơn một ngày và không đụng object đang dùng | BLOCKED |
 
 ## Mở rộng sau MVP
 

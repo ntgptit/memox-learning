@@ -19,6 +19,7 @@ describe('readConfig', () => {
       secretAccessKey: 'sekret-value-that-must-not-leak',
       draftBucket: 'studybloom-media-draft',
       publicBucket: 'studybloom-media-public',
+      editionsBucket: 'memox-story-editions',
       publicBaseUrl: 'https://media.example.com',
       allowedOrigins: ['https://app.example.com', 'http://localhost:5173'],
       uploadTtlSeconds: 300,
@@ -29,8 +30,8 @@ describe('readConfig', () => {
   })
 
   it('takes bucket names, the cleanup secret and the CDN purge credential when given', () => {
-    const config = readConfig(env({ ...GOOD, R2_BUCKET_DRAFT: 'd', R2_BUCKET_PUBLIC: 'p', MEDIA_CLEANUP_SECRET: 'x'.repeat(32), CF_ZONE_ID: 'zone', CF_API_TOKEN: 'token' }))
-    expect(config).toMatchObject({ draftBucket: 'd', publicBucket: 'p', cleanupSecret: 'x'.repeat(32), cdnPurge: { zoneId: 'zone', apiToken: 'token' } })
+    const config = readConfig(env({ ...GOOD, R2_BUCKET_DRAFT: 'd', R2_BUCKET_PUBLIC: 'p', R2_BUCKET_STORY_EDITIONS: 'e', MEDIA_CLEANUP_SECRET: 'x'.repeat(32), CF_ZONE_ID: 'zone', CF_API_TOKEN: 'token' }))
+    expect(config).toMatchObject({ draftBucket: 'd', publicBucket: 'p', editionsBucket: 'e', cleanupSecret: 'x'.repeat(32), cdnPurge: { zoneId: 'zone', apiToken: 'token' } })
   })
 
   it('reports every problem at once, and never prints a value', () => {

@@ -4,6 +4,8 @@ export interface MediaConfig {
   secretAccessKey: string
   draftBucket: string
   publicBucket: string
+  /** Private bucket of the stories' reading documents (stories-editions.md ED16). */
+  editionsBucket: string
   /** The custom domain of the public bucket, https, no trailing slash. */
   publicBaseUrl: string
   /** Origins that may call the function from a browser. */
@@ -66,6 +68,7 @@ export function readConfig(env: Env): MediaConfig {
     secretAccessKey,
     draftBucket: env('R2_BUCKET_DRAFT')?.trim() || 'studybloom-media-draft',
     publicBucket: env('R2_BUCKET_PUBLIC')?.trim() || 'studybloom-media-public',
+    editionsBucket: env('R2_BUCKET_STORY_EDITIONS')?.trim() || 'memox-story-editions',
     publicBaseUrl,
     allowedOrigins,
     uploadTtlSeconds: 300,

@@ -1,6 +1,6 @@
 {
   "source": "/home/user/study-bloom-v1/src/shared/db/supabase/database.type.ts",
-  "count": 461,
+  "count": 462,
   "routines": {
     "fc_accounts_assert_admin_role": {
       "overloads": [
@@ -5732,6 +5732,16 @@
         [
           {
             "name": "p_limit",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_list_unreferenced_edition_hashes": {
+      "overloads": [
+        [
+          {
+            "name": "p_hashes",
             "optional": false
           }
         ]
