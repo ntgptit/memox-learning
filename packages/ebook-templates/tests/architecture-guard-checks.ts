@@ -421,6 +421,21 @@ export function checkSeriesNoChildPropsAccessAst(repoRoot: string, relPath: stri
   return violations
 }
 
+export function extractSpecifiers(source: string): Array<{ specifier: string; dynamic: boolean }> {
+  const results: Array<{ specifier: string; dynamic: boolean }> = []
+  const staticRe = /(?:import|export)\s+(?:type\s+)?(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/g
+  for (const match of source.matchAll(staticRe)) {
+    const spec = match[1]
+    if (spec !== undefined) results.push({ specifier: spec, dynamic: false })
+  }
+  const dynamicRe = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
+  for (const match of source.matchAll(dynamicRe)) {
+    const spec = match[1]
+    if (spec !== undefined) results.push({ specifier: spec, dynamic: true })
+  }
+  return results
+}
+
 export function countFileLines(filePath: string): number {
   return readFileSync(filePath, 'utf8').split(/\r?\n/).length
 }

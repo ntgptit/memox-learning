@@ -1,0 +1,51 @@
+{
+  "classPrefix": {
+    "korean-general": "kg-",
+    "korean-grammar-in-use": "kgiu-",
+    "topik": "tr-"
+  },
+  "exceptions": [],
+  "baseline": {
+    "volume-files": {
+      "src/volumes/korean-grammar-in-use/advanced/kit/kit.tsx": 1,
+      "src/volumes/korean-grammar-in-use/beginner/kit/appendix-headings.tsx": 1,
+      "src/volumes/korean-grammar-in-use/beginner/kit/kit.tsx": 1,
+      "src/volumes/korean-grammar-in-use/intermediate/kit/kit.tsx": 1
+    },
+    "volume-css-tokens-only": {
+      "src/volumes/korean-grammar-in-use/advanced/styles/palette.css": 59,
+      "src/volumes/korean-grammar-in-use/beginner/styles/palette.css": 151,
+      "src/volumes/korean-grammar-in-use/intermediate/styles/palette.css": 52
+    },
+    "volume-imports": {
+      "src/volumes/korean-grammar-in-use/advanced/index.ts": 4,
+      "src/volumes/korean-grammar-in-use/advanced/kit/kit.tsx": 2,
+      "src/volumes/korean-grammar-in-use/beginner/index.ts": 4,
+      "src/volumes/korean-grammar-in-use/beginner/kit/appendix-headings.tsx": 1,
+      "src/volumes/korean-grammar-in-use/beginner/kit/kit.tsx": 2,
+      "src/volumes/korean-grammar-in-use/intermediate/index.ts": 4,
+      "src/volumes/korean-grammar-in-use/intermediate/kit/kit.tsx": 2
+    },
+    "volume-token-table": {
+      "src/volumes/korean-grammar-in-use/advanced": 12,
+      "src/volumes/korean-grammar-in-use/beginner": 5,
+      "src/volumes/korean-grammar-in-use/intermediate": 13
+    },
+    "naming-prefix": {},
+    "series-targets-one-volume": {
+      "src/series/korean-grammar-in-use/audio-disc.tsx": 1,
+      "src/series/korean-grammar-in-use/styles/examples-and-emphasis.css": 13,
+      "src/series/korean-grammar-in-use/styles/frames-and-compare.css": 3,
+      "src/series/korean-grammar-in-use/styles/opener-and-bands.css": 34,
+      "src/series/korean-grammar-in-use/styles/print-details-advanced.css": 10,
+      "src/series/korean-grammar-in-use/styles/print-details-beginner.css": 53,
+      "src/series/korean-grammar-in-use/styles/print-details-intermediate.css": 6,
+      "src/series/korean-grammar-in-use/styles/print-pages.css": 10,
+      "src/series/korean-grammar-in-use/styles/print-tables.css": 29,
+      "src/series/korean-grammar-in-use/styles/reference-pages.css": 33,
+      "src/series/korean-grammar-in-use/styles/responsive.css": 22,
+      "src/series/korean-grammar-in-use/styles/tables-variants.css": 4,
+      "src/series/korean-grammar-in-use/styles/tokens-and-typography.css": 1
+    }
+  }
+}

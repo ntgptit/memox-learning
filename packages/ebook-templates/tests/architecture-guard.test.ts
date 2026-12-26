@@ -15,6 +15,7 @@ import {
   checkStrategyBooleanMembersAst,
   collectPrivateStyleTokens,
   countFileLines,
+  extractSpecifiers,
   formatRel,
 } from './architecture-guard-checks.ts'
 import { checkBookCssCoreSpecificityTies, checkDarkSelectorsSpareLightPaper, LIGHT_PAPER_EXCLUSION, splitTopLevelSelectors } from './architecture-guard-css.ts'
@@ -39,21 +40,6 @@ function walk(dir: string, out: string[] = []): string[] {
 
 function toPosix(p: string): string {
   return p.split(sep).join('/')
-}
-
-export function extractSpecifiers(source: string): Array<{ specifier: string; dynamic: boolean }> {
-  const results: Array<{ specifier: string; dynamic: boolean }> = []
-  const staticRe = /(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/g
-  for (const match of source.matchAll(staticRe)) {
-    const spec = match[1]
-    if (spec !== undefined) results.push({ specifier: spec, dynamic: false })
-  }
-  const dynamicRe = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
-  for (const match of source.matchAll(dynamicRe)) {
-    const spec = match[1]
-    if (spec !== undefined) results.push({ specifier: spec, dynamic: true })
-  }
-  return results
 }
 
 function resolveRelativeTarget(fromFile: string, specifier: string): string | null {
@@ -189,6 +175,16 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
       { specifier: 'react', dynamic: false },
       { specifier: '../../volumes/korean-general/book-1/index.ts', dynamic: false },
       { specifier: '../volumes/korean-general/book-1/index.ts', dynamic: true },
+    ])
+    const sideEffectsFirst = `
+      import '@fontsource/noto-serif-kr/400.css'
+      import '../../../series/korean-general/series.css'
+      import type { EbookVolumeDefinition } from '../../../core/kit/contract.ts'
+    `
+    expect(extractSpecifiers(sideEffectsFirst).map((entry) => entry.specifier)).toEqual([
+      '@fontsource/noto-serif-kr/400.css',
+      '../../../series/korean-general/series.css',
+      '../../../core/kit/contract.ts',
     ])
   })
 

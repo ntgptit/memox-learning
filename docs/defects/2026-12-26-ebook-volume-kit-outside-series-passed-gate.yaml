@@ -1,0 +1,84 @@
+id: 2026-12-26-ebook-volume-kit-outside-series-passed-gate
+analysis_version: 2
+title: "Một tập của bộ nhiều tập dựng kit riêng 8.853 dòng (PR #74) mà gate xanh: không luật nào giữ tập theo bộ sách"
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [ebooks]
+class: verification-gap
+pattern: spec-rule-gap
+symptom: |
+  PR #74 dựng cho riêng Quyển 4 bộ Tiếng Hàn tổng hợp một kit vẽ theo bản in: 96 file, +8.853 dòng, mọi selector khoá vào
+  [data-book="korean-general/book-4"], class b4-*, thêm phông riêng. Năm tập còn lại của bộ mỗi tập chỉ có một bảng màu khoảng 100 dòng
+  và không dùng lại được dòng nào của kit mới. `pnpm gate` xanh 17/17 bước. Chủ dự án thấy mỗi cuốn sách dựng rất lâu dù đã có nhiều lớp
+  trừu tượng, và cho revert (#75).
+detection: |
+  Chủ dự án hỏi vì sao dựng sách lâu rồi chỉ vào #61 và #74. Đối chiếu bằng `gh api` (số file, số dòng của từng PR) và đo cây mã tại
+  commit 51369ed. Chạy guard mới trên cây đó (`git archive 51369ed packages/ebook-templates/src`), riêng Quyển 4 vượt baseline: 56 file
+  ngoài ba file được phép, 2.616 khai báo CSS ngoài token, 30 import, 6 token, 474 tên không mang tiền tố của bộ.
+reported: |
+  "Mặc dù đã build nhiều lớp abstract và strategy, builder pattern, rồi chain of responsibility nhưng mỗi lầm build một cuốn sách mới rất là lâu là sao?"
+  "vì #61 rồi #74, đúng không? tao đang bảo revert rồi"
+  "cái quan trọng là làm sao để trong một bộ sách, mà bắt buộc phải tuân thủ quy luật, quy tắc không? đặt kiến trúc folder, rồi đặt prefix, suffix rồi dùng tool check chẳng hạn,.... cần tìm biện pháp tránh tái phạm, không phải một giải pháp tức thời"
+direct_cause: |
+  Phiên làm #74 cần hình giống bản in mà kit của series chưa có, và viết toàn bộ component, CSS, phông mới trong
+  `src/volumes/korean-general/book-4/` thay vì trong `src/series/korean-general/`. Mục EB3 của `architecture.md` khi đó liệt kê `kit/`,
+  `custom-blocks/`, `sheet/` là nội dung hợp lệ của một tập, kể cả tập của bộ đã có series.
+why_chain:
+  - "Hình mới của Quyển 4 nằm trong thư mục của tập và khoá vào templateKey của tập, nên không tập nào khác dùng được và công dựng không chia cho cả bộ."
+  - "EB3 chỉ khuyên 'rút phần thật sự dùng chung lên series'. Đó là lời khuyên theo phán đoán; nó không nói tập của bộ đã có series thì được chứa gì, nên 'tập này cần hình riêng' do agent tự quyết trong lúc dựng."
+  - "Guard kiến trúc của ADR-0011 chỉ có hai chiều: Core không biết sách, các tập không import nhau. Không có chiều 'tập theo bộ', nên 96 file đi qua 17/17 bước gate và chi phí chỉ lộ ra khi chủ dự án hỏi."
+root_cause: |
+  Quy tắc "một bộ sách dùng chung hình vẽ" chỉ tồn tại như lời khuyên trong tài liệu: không có định nghĩa kiểm được (một tập được chứa
+  gì, series được nhắm tới ai) và không có máy kiểm trong gate.
+fix: |
+  ADR-0014 sửa EB3: trong bộ có từ hai tập, mỗi tập chỉ là bảng màu (`index.ts`, `manifest.ts`, `styles/palette.css`), mọi hình vẽ nằm ở
+  series và phục vụ cả bộ. `tests/series-conformance.test.ts` kiểm sáu luật trong gate (volume-files, volume-css-tokens-only,
+  volume-imports, volume-token-table, naming-prefix, series-targets-one-volume); vi phạm cũ ghi ở `series-conformance.json` với baseline
+  chỉ được giảm, ngoại lệ phải dẫn một ADR có thật. Xoá `korean-general/book-1/model/tokens.ts` (không ai import) để bộ Tiếng Hàn tổng
+  hợp ở mức 0. Cập nhật `architecture.md`, `book-design-guide.md`, skill `ebook-production`, `AGENTS.md`.
+escape: |
+  `pnpm gate` chỉ chạy các luật có sẵn và không luật nào so một tập với bộ của nó. Review của PR nhìn độ giống bản in của từng trang,
+  không nhìn việc năm tập kia có dùng lại được không. Không có số đo chi phí mỗi tập (số file, số dòng ngoài bảng màu) nên kit 8.853
+  dòng trông giống một PR tính năng bình thường.
+regression:
+  risk: low
+  affected: "Bước ebook-templates-test của gate cho mọi PR đụng packages/ebook-templates/. Không đổi code chạy trong app; file đã xoá không có nơi import."
+  verified: "series-conformance.test.ts và architecture-guard.test.ts xanh; typecheck, lint và toàn bộ test của @memox/ebook-templates xanh; chạy guard trên cây mã của #74 thì đỏ ở 146 đường dẫn."
+  ref: packages/ebook-templates/tests/series-conformance.test.ts
+similar:
+  query: "pnpm --filter @memox/ebook-templates exec vitest run tests/series-conformance.test.ts (quét mọi bộ dưới src/volumes và src/series; số theo từng file ở packages/ebook-templates/series-conformance.json)"
+  results:
+    - where: packages/ebook-templates/src/volumes/korean-grammar-in-use
+      action: follow_up
+      note: "Ba tập dựng trước luật: 4 file kit nằm trong tập, 262 khai báo CSS ngoài token, 19 import package hoặc lời gọi defineEbookKit, 30 token lệch bảng. Ghi vào baseline, chỉ được giảm; chưa có kế hoạch dọn."
+      ref: packages/ebook-templates/series-conformance.json
+    - where: packages/ebook-templates/src/series/korean-grammar-in-use
+      action: follow_up
+      note: "219 chỗ series nhắm riêng một tập (218 selector [data-book=\"…\"] trong 12 file CSS, 1 phép so templateKey trong audio-disc.tsx). Ghi vào baseline, chỉ được giảm."
+      ref: packages/ebook-templates/series-conformance.json
+    - where: packages/ebook-templates/src/volumes/korean-general/book-1/model/tokens.ts
+      action: fixed
+      note: "File hằng token không nơi nào import; đã xoá. Sáu tập và series của bộ này ở mức 0 cho cả sáu luật."
+    - where: packages/ebook-templates/src/volumes/topik/topik-2-recipe
+      action: not_applicable
+      note: "Bộ một tập, kit viết trong tập là đúng luật; guard đã quét và chỉ áp luật tên (0 vi phạm). Luật 1–4 bật khi bộ có tập thứ hai."
+prevention:
+  - type: guard
+    what: "series-conformance.test.ts chạy trong pnpm gate: sáu luật, mỗi luật có ca vi phạm cố ý, một ca tái hiện kit của #74 (cả khi dời kit đó vào series), baseline chỉ được giảm, ngoại lệ phải có ADR tồn tại, và một test giữ bộ Tiếng Hàn tổng hợp ở mức 0."
+    ref: packages/ebook-templates/tests/series-conformance.test.ts
+  - type: convention
+    what: "ADR-0014 định nghĩa tập được chứa gì và ba đường cho một tập cần khác đi (token, biến thể ở series, ngoại lệ có ADR do chủ dự án duyệt); EB3, sổ tay thiết kế, skill ebook-production và AGENTS.md dẫn tới nó."
+    ref: docs/architecture/decisions/0014-ebook-series-conformance.md
+files:
+  - packages/ebook-templates/tests/series-conformance.test.ts
+  - packages/ebook-templates/tests/series-conformance-checks.ts
+  - packages/ebook-templates/series-conformance.json
+  - packages/ebook-templates/src/volumes/korean-general
+  - packages/ebook-templates/src/volumes/korean-grammar-in-use
+  - packages/ebook-templates/src/series/korean-grammar-in-use
+  - docs/architecture/decisions/0014-ebook-series-conformance.md
+  - docs/product/features/ebooks/architecture.md
+refs: ["PR #74", "PR #75", "PR #61", "ADR-0014"]
+tags: [ebooks, series-conformance, architecture-guard, korean-general, volume-kit]
