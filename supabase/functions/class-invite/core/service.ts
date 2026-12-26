@@ -6,6 +6,19 @@ export interface Logger {
   error(event: string, fields?: Record<string, unknown>): void
 }
 
+/** Context attached to the invitation email template's `.Data` metadata. */
+export interface InviteMailData {
+  invite_kind: 'class'
+  class_name?: string
+  teacher_name?: string
+}
+
+/** Class and teacher labels read on a best-effort basis to personalise the invitation email. */
+export interface ClassInviteContext {
+  className?: string
+  teacherName?: string
+}
+
 /** The fc_classes_* functions of migration 20261125020000, which act for a verified teacher. Each throws the database error (its `code` is the SQLSTATE). */
 export interface ClassInviteDatabase {
   /** The account that owns the address, or null. */
@@ -16,13 +29,15 @@ export interface ClassInviteDatabase {
   releaseQuota(actor: string): Promise<void>
   /** Records the pending invite; null when the person is already in the class. */
   createInvite(actor: string, classId: string, email: string, invitee: string | null): Promise<string | null>
+  /** Optional best-effort lookup for the class name and teacher display name. */
+  getInviteContext?(actor: string, classId: string): Promise<ClassInviteContext | null>
 }
 
 /** What the Auth admin API says about a mail invitation. `exists` means the address got an account in the meantime. */
 export type MailOutcome = { status: 'sent' } | { status: 'exists' } | { status: 'rejected' }
 
 export interface Mailer {
-  invite(email: string, redirectTo: string): Promise<MailOutcome>
+  invite(email: string, redirectTo: string, data?: InviteMailData): Promise<MailOutcome>
 }
 
 export interface ClassInviteServiceDeps {
@@ -50,6 +65,11 @@ export function normaliseClassId(value: unknown): string {
   return value.toLowerCase()
 }
 
+function cleanLabel(value: string | undefined): string | undefined {
+  const trimmed = value?.trim()
+  return trimmed === undefined || trimmed === '' ? undefined : trimmed
+}
+
 export function createClassInviteService(deps: ClassInviteServiceDeps) {
   const { db, mailer, logger, config } = deps
 
@@ -68,6 +88,17 @@ export function createClassInviteService(deps: ClassInviteServiceDeps) {
     await db.releaseQuota(actor).catch((error: unknown) => logger.error('class_invite.release_failed', { reason: error instanceof Error ? error.message : 'unknown' }))
   }
 
+  async function readMailData(actor: string, classId: string): Promise<InviteMailData> {
+    const context = await db.getInviteContext?.(actor, classId).catch(() => null)
+    const className = cleanLabel(context?.className)
+    const teacherName = cleanLabel(context?.teacherName)
+    return {
+      invite_kind: 'class',
+      ...(className === undefined ? {} : { class_name: className }),
+      ...(teacherName === undefined ? {} : { teacher_name: teacherName }),
+    }
+  }
+
   /**
    * Invites a person to a class by e-mail (E14, E20). The teacher always gets the same answer, whether the address has an account
    * (an invite waits in the app, no mail) or not (Auth mails an invitation, the invite waits for the account). The database checks first
@@ -82,7 +113,8 @@ export function createClassInviteService(deps: ClassInviteServiceDeps) {
 
     try {
       if (invitee === null) {
-        const outcome = await mailer.invite(email, config.inviteRedirectUrl).catch((error: unknown) => {
+        const mailData = await readMailData(actor, classId)
+        const outcome = await mailer.invite(email, config.inviteRedirectUrl, mailData).catch((error: unknown) => {
           throw new ClassInviteError('unavailable', 'The invitation could not be sent. Try again.', error)
         })
         if (outcome.status === 'rejected') throw new ClassInviteError('invalid_request', 'This e-mail cannot be invited.')

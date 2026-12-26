@@ -15,6 +15,7 @@ interface Setup {
   later?: string | null
   take?: ClassInviteDatabase['takeQuota']
   create?: ClassInviteDatabase['createInvite']
+  context?: ClassInviteDatabase['getInviteContext']
   mail?: MailOutcome | Error
 }
 
@@ -35,6 +36,7 @@ function setup(options: Setup = {}) {
       calls.push('create')
       return (options.create ?? (() => Promise.resolve('invite-1')))(actor, classId, email, invitee)
     }),
+    getInviteContext: vi.fn((actor: string, classId: string) => (options.context ?? (() => Promise.resolve({ className: 'Sơ cấp 2A', teacherName: 'Cô Lan' })))(actor, classId)),
   }
   const invite = vi.fn(() => {
     calls.push('mail')
@@ -81,13 +83,24 @@ describe('AC-14: an address with an account and one without get the same answer'
     expect(w.db.createInvite).toHaveBeenCalledWith('teacher-1', CLASS_ID, 'student@example.com', 'account-1')
   })
 
-  it('mails an address without an account through Auth and keeps the invite for the account to come', async () => {
+  it('mails an address without an account through Auth with class metadata and keeps the invite for the account to come', async () => {
     const w = setup({ account: null })
     const response = await w.post(ask())
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ status: 'sent' })
-    expect(w.invite).toHaveBeenCalledWith('student@example.com', REDIRECT)
+    expect(w.invite).toHaveBeenCalledWith('student@example.com', REDIRECT, {
+      invite_kind: 'class',
+      class_name: 'Sơ cấp 2A',
+      teacher_name: 'Cô Lan',
+    })
     expect(w.db.createInvite).toHaveBeenCalledWith('teacher-1', CLASS_ID, 'student@example.com', null)
+  })
+
+  it('still sends the invitation when reading the class context fails', async () => {
+    const w = setup({ account: null, context: () => Promise.reject(new Error('lookup failed')) })
+    const response = await w.post(ask())
+    expect(response.status).toBe(200)
+    expect(w.invite).toHaveBeenCalledWith('student@example.com', REDIRECT, { invite_kind: 'class' })
   })
 })
 

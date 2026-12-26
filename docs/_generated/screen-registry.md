@@ -13,7 +13,7 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 238 màn hình · 1364 state (access 37, connectivity 75, data 491, domain 209, interaction 552) · 937 hành động.
+6 site · 35 đối tượng · 238 màn hình · 1365 state (access 37, connectivity 75, data 491, domain 209, interaction 553) · 940 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 127, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
@@ -21,7 +21,7 @@ Loại màn hình: dialog 76, layout 3, popover 3, route 127, sheet 14, tab 4, t
 |---|---|---|---|---|---|
 | [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 128 | 806 | 544 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 520 | 373 |
-| [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
+| [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 39 | 23 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
 | [SITE-DEV](#site-dev) | Developers only (/dev, the shadcn showcase; a dev.* route left out of production builds) | EXISTING | 9 | 0 | 0 |
 | [SITE-ORG](#site-org) | Organization owner / principal | PLANNED | 1 | 0 | 0 |
@@ -6166,7 +6166,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
-| ST-S-AUTH-CALLBACK-WORKING | data | Loading | Exchanging code for session | auth.callback.working status |
+| ST-S-AUTH-CALLBACK-WORKING | data | Loading | Exchanging PKCE code, verifying token_hash OTP, or accepting invite tokens | auth.callback.working status |
 | ST-S-AUTH-CALLBACK-FAILED | data | Error | Exchange fails | Redirect to /login?error → SCR-S-LOGIN CALLBACK-FAILED |
 
 **State không áp dụng:** interaction — No user input; transient.; access — Creates the session itself.; connectivity — Failure redirects to /login with callbackFailed.; domain — No domain lifecycle on this screen.
@@ -6230,6 +6230,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-S-LOGIN-VALIDATION | interaction | Validation error | Empty/invalid email or wrong credentials | Field-level error text linked by aria-describedby; focus moves to first invalid field |
 | ST-S-LOGIN-SUBMITTING | interaction | Submitting | Save/submit in flight | Submit control disabled with busy label; duplicate submit impossible |
 | ST-S-LOGIN-LOCKOUT | interaction | Locked out | Too many failed attempts | Countdown (auth.lockout.*), submit disabled until ready, offer reset instead |
+| ST-S-LOGIN-EMAIL-UNCONFIRMED | interaction | Error | Sign in fails with email_not_confirmed | auth.error.emailNotConfirmed notice with inline resend confirmation button, countdown, and sent status |
 | ST-S-LOGIN-SIGNED-IN | access | Already signed in | Session exists | Redirect to next or / |
 
 **State không áp dụng:** domain — No domain lifecycle on this screen.; connectivity — Auth requests need network; failure is the auth.error.unavailable state.
@@ -6243,6 +6244,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-S-LOGIN-TO-FORGOT | Forgot password | secondary | navigation | /forgot-password |
 | ACT-S-LOGIN-GOOGLE | Continue with Google | secondary | navigation | Redirect to Google; back through /auth/callback to ?next or /. An existing account with the same confirmed email is the same account; the Google name and picture fill only what the account lacks |
 | ACT-S-LOGIN-ENTER | Submit with Enter | secondary | keyboard | Same as Sign in |
+| ACT-S-LOGIN-RESEND-CONFIRMATION | Resend confirmation email | secondary | form | Resends signup confirmation email with 60s countdown and status text |
 
 ##### SCR-S-REGISTER — Sign up (route)
 
@@ -6256,7 +6258,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-S-REGISTER-DEFAULT | interaction | Default | Open /register | Email + password with password hint |
 | ST-S-REGISTER-VALIDATION | interaction | Validation error | Invalid email or weak password | Field-level error text linked by aria-describedby; focus moves to first invalid field |
 | ST-S-REGISTER-SUBMITTING | interaction | Submitting | Save/submit in flight | Submit control disabled with busy label; duplicate submit impossible |
-| ST-S-REGISTER-CHECK-EMAIL | interaction | Success | Account created, email confirmation required | Check-email panel with hint and "different email" |
+| ST-S-REGISTER-CHECK-EMAIL | interaction | Success | Account created, email confirmation required | Check-email panel with 6-digit OTP verification input, resend button with countdown, hint and "different email" |
 | ST-S-REGISTER-EMAIL-TAKEN | interaction | Error | Email already has an account (Supabase returns a user with no identities and sends no mail) | auth.error.emailTaken notice above the form; no check-email panel |
 | ST-S-REGISTER-LOCKOUT | interaction | Locked out | Rate limited | Countdown, submit disabled |
 | ST-S-REGISTER-SIGNED-IN | access | Already signed in | Session exists | Redirect to next or / |
@@ -6270,6 +6272,8 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-S-REGISTER-SUBMIT | Create account | primary | form | Account created; check-email state |
 | ACT-S-REGISTER-TO-LOGIN | Go to sign in | secondary | navigation | /login |
 | ACT-S-REGISTER-GOOGLE | Continue with Google | secondary | navigation | Same as ACT-S-LOGIN-GOOGLE; no check-email step |
+| ACT-S-REGISTER-VERIFY-OTP | Verify 6-digit email code | primary | form | Verifies signup OTP via verifyOtp and signs in to next |
+| ACT-S-REGISTER-RESEND | Resend confirmation email after countdown | secondary | form | Confirmation mail requested again; shows auth.signUp.resent status |
 | ACT-S-REGISTER-DIFFERENT-EMAIL | Use a different email | secondary | form | Back to the form, cleared |
 
 ##### SCR-S-RESET — Reset password (route)

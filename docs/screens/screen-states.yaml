@@ -99,6 +99,13 @@ states:
   trigger: ?error from OAuth/email callback
   expected: auth.notice.callbackFailed notice above form
   verify: unit
+- id: ST-S-LOGIN-EMAIL-UNCONFIRMED
+  screen: SCR-S-LOGIN
+  category: interaction
+  state: Error
+  trigger: Sign in fails with email_not_confirmed
+  expected: auth.error.emailNotConfirmed notice with inline resend confirmation button, countdown, and sent status
+  verify: unit
 - id: ST-S-LOGIN-SIGNED-IN
   screen: SCR-S-LOGIN
   category: access
@@ -132,8 +139,8 @@ states:
   category: interaction
   state: Success
   trigger: Account created, email confirmation required
-  expected: Check-email panel with hint and "different email"
-  verify: e2e
+  expected: Check-email panel with 6-digit OTP verification input, resend button with countdown, hint and "different email"
+  verify: unit
 - id: ST-S-REGISTER-EMAIL-TAKEN
   screen: SCR-S-REGISTER
   category: interaction
@@ -250,7 +257,7 @@ states:
   screen: SCR-S-AUTH-CALLBACK
   category: data
   state: Loading
-  trigger: Exchanging code for session
+  trigger: Exchanging PKCE code, verifying token_hash OTP, or accepting invite tokens
   expected: auth.callback.working status
   verify: unit
 - id: ST-S-AUTH-CALLBACK-FAILED

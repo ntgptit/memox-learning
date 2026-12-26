@@ -32,6 +32,12 @@ export function SignInScreen({ search }: { search: SignInSearch }) {
         errorText={form.errorText}
         emailError={form.emailError}
         passwordError={form.passwordError}
+        unconfirmedEmail={form.unconfirmedEmail}
+        resendPending={form.resendPending}
+        resendErrorText={form.resendErrorText}
+        resent={form.resent}
+        resendSecondsLeft={form.resendSecondsLeft}
+        onResendConfirmation={form.resend}
         onSubmit={form.submit}
         google={{ pending: google.pending, onStart: google.start }}
       />
