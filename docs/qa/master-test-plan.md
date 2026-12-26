@@ -69,7 +69,7 @@ quảng cáo "chưa cài đặt" theo business-rules §6g/§6h; thiết kế tes
 | Môi trường | Mục đích | Trạng thái |
 |---|---|---|
 | Test backend riêng (Supabase + PowerSync không phải production) | Phase 9 | **Chưa có** (QISS-021) |
-| Bản build web chạy được (preview/Vercel) | Phase 9 | Có Vercel cho nhánh (runbooks/vercel-setup.md, chưa đọc chi tiết) |
+| Bản build web chạy được (Cloudflare Workers) | Phase 9 | Production trên Cloudflare Workers (`https://memoxlearning.com`, [`runbooks/cloudflare-setup.md`](../runbooks/cloudflare-setup.md)); Vercel đã tạm dừng từ 2026-12-26 |
 | Tài khoản kiểm thử theo vai trò: learner ×3 (QA-A, QA-B, QA-J), teacher, principal, editor, admin, super_admin | Phase 9 | Chưa tạo |
 | Thiết bị: Chromium desktop 1920×1080; điện thoại 360×800 (giả lập + 1 máy thật Android) | Phase 9 | Có Chromium + Playwright trong container |
 

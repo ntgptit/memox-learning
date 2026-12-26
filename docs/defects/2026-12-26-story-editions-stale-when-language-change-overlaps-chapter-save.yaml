@@ -1,0 +1,95 @@
+id: 2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save
+analysis_version: 2
+title: Bản đọc của chương (story_chapter_editions) lệch khi lưu chương cùng lúc với đổi ngôn ngữ của truyện
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [stories, database]
+class: data-integrity
+pattern: partial-rollout
+symptom: |
+  Một người lưu nội dung chương trong khi người khác thêm ngôn ngữ dịch cho truyện đó. Sau khi cả hai xong, chương vừa lưu
+  có bản đọc mang chữ cũ và thiếu bản của ngôn ngữ mới; fc_stories_validate_chapter_editions báo stale và missing.
+  Người đọc tải về chữ cũ cho tới lần lưu chương kế tiếp. Bắt được trước khi merge, chưa lên production.
+detection: |
+  Tự soát thứ tự khoá của các đường ghi trước khi mở PR, rồi dựng lại bằng hai phiên psql trong scripts/test-db.sh:
+  phiên 1 lưu chương và giữ giao dịch 2 giây, phiên 2 thêm ngôn ngữ 901. Lần chạy đỏ in
+  "got '0 exact, 3 wrong' after 1.52909s". Thứ tự ngược lại (đổi ngôn ngữ trước) không lộ lỗi vì khoá khoá ngoại
+  của story_translation_languages tình cờ xếp hàng hai giao dịch.
+direct_cause: |
+  fc_stories_save_chapter_content và fc_stories_set_chapter_status chỉ khoá dòng chương (FOR UPDATE OF c), còn
+  fc_stories_save_story chỉ khoá dòng truyện. Hai giao dịch không chờ nhau, nên lần dựng của mỗi bên đọc snapshot
+  chưa có thay đổi của bên kia: bên đổi ngôn ngữ dựng mọi chương bằng chữ cũ, bên lưu chương dựng theo danh sách ngôn ngữ cũ.
+why_chain:
+  - Vì sao bản đọc lệch? Hai lần dựng chạy song song, mỗi lần đọc dữ liệu chưa có phần ghi chưa commit của bên kia, và lần commit sau không dựng lại phần của lần trước.
+  - Vì sao hai giao dịch chạy song song được? Chúng khoá hai dòng khác nhau (chương và truyện), không có khoá chung cho "mọi thứ quyết định bản đọc của truyện".
+  - Vì sao không có khoá chung? Quy ước "dòng truyện là khoá" đã dùng ở fc_stories_delete_chapter, fc_stories_move_chapter, fc_stories_save_chapter để giữ thứ tự chương, nhưng khi thêm bảng đọc tôi chỉ gắn lời gọi dựng vào từng đường ghi mà không rà xem đường nào đã giữ khoá đó.
+  - Vì sao test không bắt? Mỗi file trong supabase/tests/sql chạy trong một phiên, nên không ca nào có hai người ghi chồng nhau; phần rủi ro của bản thiết kế chỉ nêu "một đường ghi quên gọi dựng", không nêu hai đường ghi chạy cùng lúc.
+root_cause: |
+  Thiết kế bảng đọc không nêu luật khoá cho các đường ghi, và bộ test SQL một phiên không thể lộ tranh chấp giữa hai giao dịch,
+  nên một quy ước khoá sẵn có chỉ được áp cho một phần các hàm.
+fix: |
+  Hai hàm ghi chương lấy khoá FOR SHARE trên dòng truyện trước khi khoá dòng chương (thứ tự truyện rồi chương, giống các hàm khác),
+  nên chờ fc_stories_save_story (FOR UPDATE trên truyện) và ngược lại; hai chương của cùng truyện vẫn lưu song song được.
+  Migration 20261226101000 và 20261226101050. Luật khoá ghi vào docs/product/features/stories-editions.md (ED4).
+regression:
+  risk: medium
+  affected: Lưu nội dung chương, đổi trạng thái chương, lưu truyện (ngôn ngữ, ngôn ngữ văn bản), đổi trạng thái và xoá truyện, xoá và đổi chỗ chương.
+  verified: |
+    scripts/test-db.sh trong WSL qua hết (579 routine khớp, 2418 ô quyền khớp). Ca hai phiên mới in
+    "the language change waited 1.55283s for the chapter save: 3 exact, 0 wrong". Rà khoá: không hàm nào giữ FOR SHARE trên truyện
+    rồi ghi dòng truyện (không trigger nào của story_chapters ghi public.stories), nên không có nâng khoá gây deadlock.
+  ref: scripts/test-db.sh
+similar:
+  query: "rg -n -i \"for (update|share)|update public\\.(stories|story_chapters|story_translation_languages)|insert into public\\.(story_chapters|story_translation_languages)|delete from public\\.(story_chapters|story_translation_languages|stories)|fc_stories_rebuild\" supabase/schemas/public/functions/stories supabase/schemas/private/functions/stories"
+  results:
+    - where: supabase/schemas/public/functions/stories/fc_stories_save_chapter_content.sql
+      action: fixed
+      note: Thêm FOR SHARE OF s trên truyện trước FOR UPDATE OF c.
+      ref: supabase/migrations/20261226101000_alter_fc_stories_save_chapter_content_editions.sql
+    - where: supabase/schemas/public/functions/stories/fc_stories_set_chapter_status.sql
+      action: fixed
+      note: Thêm FOR SHARE OF s trên truyện; trigger theo is_visible dựng bản đọc bên trong khoá này.
+      ref: supabase/migrations/20261226101050_alter_fc_stories_set_chapter_status_story_lock.sql
+    - where: supabase/schemas/public/functions/stories/fc_stories_save_story.sql
+      action: not_applicable
+      note: Đã giữ FOR UPDATE trên dòng truyện trước khi đổi ngôn ngữ và dựng lại cả truyện.
+    - where: supabase/schemas/public/functions/stories/fc_stories_set_story_status.sql
+      action: not_applicable
+      note: FOR UPDATE trên truyện; trigger đồng bộ is_visible của các chương chạy trong giao dịch đó.
+    - where: supabase/schemas/public/functions/stories/fc_stories_delete_story.sql
+      action: not_applicable
+      note: FOR UPDATE trên truyện.
+    - where: supabase/schemas/public/functions/stories/fc_stories_delete_chapter.sql
+      action: not_applicable
+      note: FOR UPDATE OF s trên truyện trước khi xoá hoặc ẩn chương.
+    - where: supabase/schemas/public/functions/stories/fc_stories_save_chapter.sql
+      action: not_applicable
+      note: Thêm chương giữ FOR UPDATE trên truyện; đổi tên chương không ghi gì vào bản đọc (tên nằm ở danh mục).
+    - where: supabase/schemas/public/functions/stories/fc_stories_move_chapter.sql
+      action: not_applicable
+      note: FOR UPDATE trên truyện; vị trí chương không nằm trong bản đọc.
+    - where: supabase/schemas/public/functions/stories/fc_stories_set_story_decks.sql
+      action: not_applicable
+      note: FOR UPDATE trên truyện; chỉ đổi từ đánh dấu, không thuộc tài liệu của bản đọc.
+    - where: supabase/schemas/public/functions/stories/fc_stories_set_term_disabled.sql
+      action: not_applicable
+      note: Chỉ đổi cờ của một từ đánh dấu, không thuộc tài liệu của bản đọc.
+prevention:
+  - type: test
+    what: Ca hai phiên trong scripts/test-db.sh (database edition_race) lưu chương trong lúc thêm ngôn ngữ, đòi bản đọc đúng cả ba ngôn ngữ và bên sau phải chờ ít nhất 1 giây; gỡ khoá là đỏ.
+    ref: scripts/test-db.sh
+  - type: test
+    what: Mọi kịch bản của story-editions.test.sql kết thúc bằng t.expect_editions (hàm kiểm trả 0 dòng, đúng tập bản đọc, đúng hash).
+    ref: supabase/tests/sql/story-editions.test.sql
+  - type: convention
+    what: Luật ED4 của stories-editions.md ghi rõ dòng truyện là khoá của mọi thứ quyết định bản đọc; hàm ghi mới của truyện phải lấy FOR SHARE (ghi một chương) hoặc FOR UPDATE (ghi cả truyện) trên dòng truyện trước tiên.
+    ref: docs/product/features/stories-editions.md
+files:
+  - supabase/schemas/public/functions/stories/fc_stories_save_chapter_content.sql
+  - supabase/schemas/public/functions/stories/fc_stories_set_chapter_status.sql
+  - supabase/schemas/public/functions/stories/fc_stories_save_story.sql
+  - supabase/schemas/private/functions/stories/fc_stories_rebuild_chapter_editions.sql
+  - scripts/test-db.sh
+tags: [concurrency, lock, race, read-model, editions, powersync]

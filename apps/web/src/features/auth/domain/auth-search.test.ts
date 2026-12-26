@@ -18,6 +18,14 @@ describe('auth search params', () => {
     expect(parseCallbackSearch({ code: 'abc', next: '/reset-password' })).toEqual({ code: 'abc', next: '/reset-password' })
     expect(parseCallbackSearch({ error: 'access_denied' })).toEqual({})
   })
+
+  it('reads token_hash and email confirmation type only when both are valid', () => {
+    expect(parseCallbackSearch({ token_hash: 'h123', type: 'signup', next: '/decks' })).toEqual({ token_hash: 'h123', type: 'signup', next: '/decks' })
+    expect(parseCallbackSearch({ token_hash: 'h123', type: 'recovery' })).toEqual({ token_hash: 'h123', type: 'recovery' })
+    expect(parseCallbackSearch({ token_hash: 'h123', type: 'unknown' })).toEqual({})
+    expect(parseCallbackSearch({ token_hash: 'h123' })).toEqual({})
+    expect(parseCallbackSearch({ type: 'signup' })).toEqual({})
+  })
 })
 
 describe('parseInviteTokens', () => {

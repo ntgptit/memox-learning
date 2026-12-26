@@ -1,7 +1,9 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
+import type { AppLocale } from '@/l10n/locales'
+
 import { authCallbackUrl, RESET_PASSWORD_PATH, safeRedirectPath, type SignInValues, type SignUpValues } from '../domain/auth-forms'
-import type { InviteTokens } from '../domain/auth-search'
+import type { EmailConfirmationType, InviteTokens } from '../domain/auth-search'
 
 export class CurrentPasswordInvalidError extends Error {
   readonly code = 'current_password_invalid'
@@ -45,15 +47,40 @@ export class AuthService {
     if (error) throw error
   }
 
-  async signUp(values: SignUpValues, next: string): Promise<{ needsEmailConfirmation: boolean }> {
+  async signUp(values: SignUpValues, next: string, locale?: AppLocale): Promise<{ needsEmailConfirmation: boolean }> {
     const { data, error } = await this.client.auth.signUp({
       email: values.email,
       password: values.password,
-      options: { emailRedirectTo: authCallbackUrl(this.origin, next) },
+      options: {
+        emailRedirectTo: authCallbackUrl(this.origin, next),
+        ...(locale === undefined ? {} : { data: { locale } }),
+      },
     })
     if (error) throw error
     if (isExistingAccount(data.user)) throw new EmailAlreadyRegisteredError()
     return { needsEmailConfirmation: data.session === null }
+  }
+
+  async resendSignUpConfirmation(email: string, next: string): Promise<void> {
+    const { error } = await this.client.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: authCallbackUrl(this.origin, next) },
+    })
+    if (error) throw error
+  }
+
+  async verifySignUpCode(email: string, token: string): Promise<void> {
+    const { error } = await this.client.auth.verifyOtp({ email, token, type: 'signup' })
+    if (error) throw error
+  }
+
+  async verifyEmailTokenHash(tokenHash: string, type: EmailConfirmationType): Promise<void> {
+    if (type === 'invite' && (await this.currentSession()) !== null) {
+      throw new Error('An invitation cannot replace the signed-in account')
+    }
+    const { error } = await this.client.auth.verifyOtp({ token_hash: tokenHash, type })
+    if (error) throw error
   }
 
   async signInWithGoogle(next: string | undefined): Promise<void> {

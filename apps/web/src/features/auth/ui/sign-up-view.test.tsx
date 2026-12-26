@@ -7,10 +7,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderWithRouter } from '../../../../tests/router'
 import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
-import { signUpSchema } from '../domain/auth-forms'
+import { signUpOtpSchema, signUpSchema } from '../domain/auth-forms'
 import { SignUpView, type SignUpViewProps } from './sign-up-view'
 
-type Props = Omit<SignUpViewProps, 'control'>
+type Props = Omit<SignUpViewProps, 'control' | 'otpControl'>
 const BASE: Props = {
   next: '/study',
   unavailable: false,
@@ -27,7 +27,8 @@ const BASE: Props = {
 
 function Harness(props: Partial<Props>) {
   const form = useForm({ resolver: zodResolver(signUpSchema), defaultValues: { email: '', password: '' } })
-  return <SignUpView control={form.control} {...BASE} {...props} />
+  const otpForm = useForm({ resolver: zodResolver(signUpOtpSchema), defaultValues: { token: '' } })
+  return <SignUpView control={form.control} otpControl={otpForm.control} {...BASE} {...props} />
 }
 
 describe('SignUpView (SCR-S-REGISTER)', () => {
@@ -55,15 +56,37 @@ describe('SignUpView (SCR-S-REGISTER)', () => {
     expect(screen.getByRole('button', { name: 'Đăng ký' })).toBeDisabled()
   })
 
-  it('ST-S-REGISTER-CHECK-EMAIL: the check-your-mail step with the address, the hint and "different e-mail"', async () => {
+  it('ST-S-REGISTER-CHECK-EMAIL: OTP code input, resend countdown, resent status and "different e-mail"', async () => {
     const onUseDifferentEmail = vi.fn()
+    const onResend = vi.fn()
+    const onSubmitOtp = vi.fn((event?: { preventDefault?: () => void }) => event?.preventDefault?.())
     const user = userEvent.setup()
-    await renderWithRouter(<Harness confirmationSentTo="ban@example.com" onUseDifferentEmail={onUseDifferentEmail} />)
+    await renderWithRouter(
+      <Harness
+        confirmationSentTo="ban@example.com"
+        resendSecondsLeft={35}
+        onResend={onResend}
+        onSubmitOtp={onSubmitOtp}
+        onUseDifferentEmail={onUseDifferentEmail}
+      />,
+    )
     expect(screen.getByRole('heading', { level: 1, name: 'Kiểm tra email của bạn' })).toBeInTheDocument()
     expect(screen.getByText('ban@example.com')).toBeInTheDocument()
-    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(screen.getByLabelText('Mã xác nhận 6 chữ số')).toHaveAttribute('autocomplete', 'one-time-code')
+    expect(screen.getByRole('button', { name: 'Gửi lại sau 35 giây' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Xác nhận mã' }))
+    expect(onSubmitOtp).toHaveBeenCalledOnce()
     await user.click(screen.getByRole('button', { name: 'Dùng email khác' }))
     expect(onUseDifferentEmail).toHaveBeenCalledOnce()
+  })
+
+  it('resends the signup confirmation email once the countdown reaches zero', async () => {
+    const onResend = vi.fn()
+    const user = userEvent.setup()
+    await renderWithRouter(<Harness confirmationSentTo="ban@example.com" resendSecondsLeft={0} resent={1} onResend={onResend} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Đã gửi lại email xác nhận.')
+    await user.click(screen.getByRole('button', { name: 'Gửi lại email xác nhận' }))
+    expect(onResend).toHaveBeenCalledOnce()
   })
 })
 

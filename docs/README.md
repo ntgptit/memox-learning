@@ -13,7 +13,7 @@ Bản đồ thư mục `docs/` và quy ước đặt tên. Máy kiểm `scripts/
 | `plans/` | Khi nào: WBS và kế hoạch triển khai theo ngày | `wbs.md`, `admin-wbs.md` |
 | `implementation/wbs/` | WBS YAML gắn với bản phân tích Lexilize (công cụ `tools/arp-web`) | `manifest.yaml`, `coverage-report.md` |
 | `tasks/` | Task hàng loạt theo danh sách màn | `_template.yaml` |
-| `runbooks/` | Vận hành: cài đặt, triển khai, hạ tầng | `vercel-setup.md`, `media-r2.md`, `powersync-setup.md` |
+| `runbooks/` | Vận hành: cài đặt, triển khai, hạ tầng | `cloudflare-setup.md`, `media-r2.md`, `powersync-setup.md` |
 | `qa/` | Kiểm thử theo đặc tả (black-box): test plan, scenario, test case; công cụ `tools/qa-artifacts` | `master-test-plan.md`, `test-cases/deck/` |
 | `defects/` | Sổ lỗi: mỗi lỗi một file YAML (nguồn); skill `defect-log` | `2026-11-25-deck-button-flash-on-tab-switch.yaml` |
 | `_generated/` | **Bản sinh bằng script, không sửa tay** (sửa nguồn rồi sinh lại) | `screen-registry.md`, `defect-catalogue.md`, `qa/` |
@@ -39,7 +39,7 @@ Bản đồ thư mục `docs/` và quy ước đặt tên. Máy kiểm `scripts/
 
 1. **`lower-kebab-case.md`**, chỉ gồm `a–z 0–9 -`; tên tiếng Anh, nội dung tiếng Việt.
 2. **Tên theo chủ đề, không theo trạng thái.** Không `round2`, `final`, `new`, `old`, `tmp`, `notes`, `draft`. Phiên bản do git và ADR lo; hết hiệu lực thì chuyển vào `archive/`.
-3. **Thư mục đã nói loại tài liệu thì tên file không lặp lại** (`runbooks/vercel-setup.md`, không phải `...-runbook.md`).
+3. **Thư mục đã nói loại tài liệu thì tên file không lặp lại** (`runbooks/cloudflare-setup.md`, không phải `...-runbook.md`).
 4. **Gốc `docs/` chỉ có `README.md`.**
 5. **Tiền tố có chủ đích:** ADR là `NNNN-chu-de.md` (không dùng lại số); kế hoạch và nhật ký theo ngày là `YYYY-MM-DD-chu-de.md`; bản sinh nằm trong `_generated/` và có banner "Do not edit by hand".
 6. **Ngoại lệ:** `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`.

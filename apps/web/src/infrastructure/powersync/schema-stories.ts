@@ -16,7 +16,13 @@ export const stories = new Table({
 export const story_tags = new Table({ story_id: column.text, tag_id: column.text }, { indexes: { story: ['story_id'] } })
 
 export const story_translation_languages = new Table(
-  { story_id: column.text, language_id: column.integer, position: column.integer },
+  {
+    story_id: column.text,
+    language_id: column.integer,
+    position: column.integer,
+    title: column.text,
+    description: column.text,
+  },
   { indexes: { story: ['story_id'] } },
 )
 
@@ -25,6 +31,7 @@ export const story_chapters = new Table(
     story_id: column.text,
     position: column.integer,
     title: column.text,
+    title_translations: column.text,
     word_count: column.integer,
     first_published_at: column.text,
     updated_at: column.text,
@@ -54,6 +61,7 @@ export const story_glossary_terms = new Table(
   {
     paragraph_id: column.text,
     chapter_id: column.text,
+    language_id: column.integer,
     start_offset: column.integer,
     char_count: column.integer,
     source: column.text,
@@ -65,6 +73,18 @@ export const story_glossary_terms = new Table(
     updated_at: column.text,
   },
   { indexes: { chapter: ['chapter_id'] } },
+)
+
+export const story_chapter_editions = new Table(
+  {
+    chapter_id: column.text,
+    story_id: column.text,
+    language_id: column.integer,
+    published_hash: column.text,
+    published_byte_size: column.integer,
+    published_at: column.text,
+  },
+  { indexes: { story_language: ['story_id', 'language_id'] } },
 )
 
 export const story_stats = new Table({ like_count: column.integer, reader_count: column.integer, updated_at: column.text })

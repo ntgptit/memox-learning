@@ -1,12 +1,14 @@
-# Vercel: bản demo và preview của apps/web
+# Vercel: bản demo và preview của apps/web (TẠM DỪNG từ 2026-12-26)
 
-Quyết định: hosting trên Vercel (chủ dự án chốt 2026-11-06). WBS 6.8 (môi trường demo) và 6.3 (CD). Team: `giapnt1994-2858`. Cấu hình build nằm trong [`vercel.json`](../../vercel.json) ở gốc repo, nên project không cần chỉnh Build Settings trên dashboard.
+> **Trạng thái:** Chủ dự án đã **tạm dừng** project Vercel và chuyển toàn bộ hosting production sang **Cloudflare Workers Static Assets** (`https://memoxlearning.com`) từ ngày 2026-12-26. Tài liệu vận hành hiện hành: [`cloudflare-setup.md`](cloudflare-setup.md). Phần bên dưới giữ lại để tra lịch sử.
 
-## Trạng thái (2026-12-21)
+Quyết định cũ: hosting trên Vercel (2026-11-06 → 2026-12-26). WBS 6.8 (môi trường demo) và 6.3 (CD). Team: `giapnt1994-2858`. Cấu hình build nằm trong [`vercel.json`](../../vercel.json) ở gốc repo, nên project không cần chỉnh Build Settings trên dashboard.
 
-Repo đã chuyển sang `ntgptit/memox-learning`. Project hiện dùng là `memox-learning` (id `prj_kJ2B9L1vw5q21oCi8UkshtrnOAtF`), tạo ngày 2026-12-21 trong team `giapnt1994-2858`, liên kết với `ntgptit/memox-learning`, Production Branch `main`. Cấu hình build lấy từ `vercel.json`; bốn biến `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_POWERSYNC_URL`, `VITE_VAPID_PUBLIC_KEY` (mọi giá trị public, giống `apps/web/.env.local`) đã nhập cho Production và Preview. Mức bảo vệ để mặc định của team (`all_except_custom_domains`), xem mục 3. Project cũ `study-bloom` (`prj_sMAK5HBNeKnY6WmEy4GsJvSDpA4p`, nối với `ntgptit/study-bloom`) không còn là nguồn deploy của repo này.
+## Trạng thái (lịch sử 2026-12-21)
 
-Bản production đầu của `memox-learning` build khi commit này vào `main`. Hook `.claude/hooks/vercel-preview-deploy.py` cho deploy preview của project và repo này từ 2026-12-22; production vẫn chỉ qua push lên `main`.
+Repo đã chuyển sang `ntgptit/memox-learning`. Project cũ trên Vercel là `memox-learning` (id `prj_kJ2B9L1vw5q21oCi8UkshtrnOAtF`), tạo ngày 2026-12-21 trong team `giapnt1994-2858`, liên kết với `ntgptit/memox-learning`, Production Branch `main`. Cấu hình build lấy từ `vercel.json`; bốn biến `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_POWERSYNC_URL`, `VITE_VAPID_PUBLIC_KEY` (mọi giá trị public, giống `apps/web/.env.local`) đã nhập cho Production và Preview. Mức bảo vệ để mặc định của team (`all_except_custom_domains`), xem mục 3. Project cũ `study-bloom` (`prj_sMAK5HBNeKnY6WmEy4GsJvSDpA4p`, nối với `ntgptit/study-bloom`) không còn là nguồn deploy của repo này.
+
+Bản production đầu của `memox-learning` build khi commit này vào `main`. Hook `.claude/hooks/vercel-preview-deploy.py` cho deploy preview của project và repo này từ 2026-12-22; production vẫn chỉ qua push lên `main`. Từ 2026-12-26, project Vercel này đã được tạm dừng để chuyển sang Cloudflare.
 
 ## 1. Import project (làm một lần)
 

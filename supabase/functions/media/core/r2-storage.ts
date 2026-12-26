@@ -1,5 +1,5 @@
 import { encodeRfc3986, presignUrl, signHeaders, type Credentials } from './sigv4.ts'
-import { StorageError, type Bucket, type CopyOptions, type ListedObject, type ObjectInfo, type ObjectStorage, type PresignedRequest } from './storage.ts'
+import { StorageError, type Bucket, type CopyOptions, type ListedObject, type ObjectInfo, type ObjectStorage, type PresignedRequest, type PutOptions } from './storage.ts'
 
 export interface R2Options {
   accountId: string
@@ -73,11 +73,15 @@ export class R2Storage implements ObjectStorage {
     return { url, headers: { 'Content-Type': contentType }, expiresAt: new Date(now.getTime() + expiresSeconds * 1000) }
   }
 
-  async putObject(bucket: Bucket, key: string, bytes: Uint8Array<ArrayBuffer>, contentType: string): Promise<void> {
-    const upload = await this.presignUpload(bucket, key, contentType, 60)
+  async putObject(bucket: Bucket, key: string, bytes: Uint8Array<ArrayBuffer>, contentType: string, options: PutOptions = {}): Promise<void> {
+    // Every header that is stored with the object is part of the signature, so R2 refuses a request that changes one.
+    const headers: Record<string, string> = { 'Content-Type': contentType }
+    if (options.contentEncoding !== undefined) headers['Content-Encoding'] = options.contentEncoding
+    if (options.cacheControl !== undefined) headers['Cache-Control'] = options.cacheControl
+    const url = await presignUrl({ method: 'PUT', url: this.objectUrl(bucket, key), credentials: this.options.credentials, scope: SCOPE, expiresSeconds: 60, signedHeaders: headers, now: this.options.now() })
     let response: Response
     try {
-      response = await this.options.fetch(upload.url, { method: 'PUT', headers: upload.headers, body: bytes })
+      response = await this.options.fetch(url, { method: 'PUT', headers, body: bytes })
     } catch (error) {
       throw new StorageError(`PUT could not reach R2: ${error instanceof Error ? error.message : 'network error'}`, 0, true)
     }

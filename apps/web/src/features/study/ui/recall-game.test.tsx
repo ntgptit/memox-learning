@@ -70,4 +70,22 @@ describe('RecallGame (SCR-C-GAME-RECALL)', () => {
     fireEvent.click(nextButton)
     expect(onAnswer).toHaveBeenCalledWith(false)
   })
+
+  it('keeps the revealed word a direct child of the card body, so it centres with the meaning instead of sticking to the rule', () => {
+    const { container } = renderRecall()
+    fireEvent.click(screen.getByRole('button', { name: 'Hiện đáp án' }))
+    const word = screen.getByText('사과')
+    expect(word).toHaveAttribute('aria-live', 'polite')
+    expect(word.matches(':first-child')).toBe(true)
+    expect(word.parentElement).toBe(container.querySelector('[data-face="back"] [data-slot="game-card-body"]'))
+    expect(word.parentElement).toHaveClass('text-center')
+  })
+
+  it('shows only the keys that work before and after the reveal', () => {
+    const { container } = renderRecall({ onSpeak: vi.fn() })
+    const caps = () => [...container.querySelectorAll('kbd')].map((cap) => cap.textContent)
+    expect(caps()).toEqual(['Space'])
+    fireEvent.click(screen.getByRole('button', { name: 'Hiện đáp án' }))
+    expect(caps()).toEqual(['1', '2', 'R'])
+  })
 })

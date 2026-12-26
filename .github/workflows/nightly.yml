@@ -59,15 +59,15 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      # The Python tools (tools/defect-log, qa-artifacts, ui-inventory) need PyYAML besides the standard library.
+      # The Python tools need PyYAML (defect-log, qa-artifacts, ui-inventory) and Pillow (ebook-art-gen).
       - uses: actions/setup-python@v5
         if: steps.recent.outputs.run == 'true'
         with:
           python-version: "3.13"
 
-      - name: Install PyYAML
+      - name: Install Python dependencies (PyYAML, Pillow)
         if: steps.recent.outputs.run == 'true'
-        run: python3 -m pip install pyyaml==6.0.3
+        run: python3 -m pip install pyyaml==6.0.3 pillow==11.2.1
 
       - name: Install dependencies
         id: install

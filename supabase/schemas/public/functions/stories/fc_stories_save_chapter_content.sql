@@ -4,6 +4,7 @@ CREATE OR REPLACE FUNCTION public.fc_stories_save_chapter_content(p_chapter_id u
     AS $$
 declare
   v_chapter public.story_chapters;
+  v_text_language smallint;
   v_block jsonb;
   v_position bigint;
   v_id uuid;
@@ -36,12 +37,17 @@ declare
   v_max_images integer := public.fc_stories_get_limit('stories.max_images', 30);
 begin
   perform public.fc_accounts_assert_permission('stories.edit');
+  -- The story row is the lock of everything that decides its editions (ED4): fc_stories_save_story holds it while it changes the
+  -- languages, a write to a chapter shares it. Without it each side rebuilds the editions without seeing the other. Story first,
+  -- then chapter, as fc_stories_delete_chapter and fc_stories_move_chapter do.
+  perform 1 from public.stories s join public.story_chapters c on c.story_id = s.id where c.id = p_chapter_id for share of s;
   select c.* into v_chapter from public.story_chapters c join public.stories s on s.id = c.story_id
   where c.id = p_chapter_id and c.deleted_at is null and s.deleted_at is null for update of c;
   if not found then
     raise exception 'unknown chapter' using errcode = '22023';
   end if;
   v_languages := array(select l.language_id::text from public.story_translation_languages l where l.story_id = v_chapter.story_id);
+  select s.text_language_id into v_text_language from public.stories s where s.id = v_chapter.story_id;
   if jsonb_typeof(p_blocks) is distinct from 'array' then
     raise exception 'blocks must be a JSON array' using errcode = '22023';
   end if;
@@ -158,9 +164,9 @@ begin
           raise exception 'block % has a term without a meaning', v_position using errcode = '22023';
         end if;
         v_term_ids := v_term_ids || v_term_id;
-        insert into public.story_glossary_terms (id, paragraph_id, chapter_id, start_offset, char_count, source, meanings, transcription,
+        insert into public.story_glossary_terms (id, paragraph_id, chapter_id, language_id, start_offset, char_count, source, meanings, transcription,
           part_of_speech_id, lemma, note, needs_review, deleted_at)
-        values (v_term_id, v_id, p_chapter_id, v_start, v_length, 'manual', v_meanings, nullif(btrim(coalesce(v_term ->> 'transcription', '')), ''),
+        values (v_term_id, v_id, p_chapter_id, v_text_language, v_start, v_length, 'manual', v_meanings, nullif(btrim(coalesce(v_term ->> 'transcription', '')), ''),
           nullif(v_term ->> 'part_of_speech_id', '')::smallint, nullif(btrim(coalesce(v_term ->> 'lemma', '')), ''),
           nullif(btrim(coalesce(v_term ->> 'note', '')), ''), coalesce((v_term ->> 'needs_review')::boolean, false), null)
         on conflict (id) do update set start_offset = excluded.start_offset, char_count = excluded.char_count, meanings = excluded.meanings,
@@ -215,6 +221,8 @@ begin
   update public.story_chapters set word_count = v_words, updated_at = now() where id = p_chapter_id;
   -- STY-56: the new text is matched against the linked decks at once, so the editor previews the result before publishing (AC-ST09).
   v_deck_terms := private.fc_stories_match_chapter_terms(p_chapter_id);
+  -- ED4, ED5: the read model follows in the same transaction; an edition whose document did not change is not written.
+  perform private.fc_stories_rebuild_chapter_editions(p_chapter_id);
   perform public.fc_admin_write_audit('content.story_chapter_content_saved', 'story_chapter', p_chapter_id::text,
     null, jsonb_build_object('blocks', cardinality(v_ids), 'words', v_words, 'translated', cardinality(v_translated), 'terms', cardinality(v_term_ids),
       'deck_terms', v_deck_terms));
@@ -229,9 +237,9 @@ GRANT ALL ON FUNCTION public.fc_stories_save_chapter_content(p_chapter_id uuid, 
 comment on function public.fc_stories_save_chapter_content(p_chapter_id uuid, p_blocks jsonb) is '
 domain: stories
 primary_entity: story_paragraph
-purpose: Replace the blocks of a chapter with their translations and manual marked words, keeping ids stable, writing only the rows that changed and soft-deleting the blocks left out, then match the linked decks again (ST9, ST10, STY-06, STY-50, STY-56, STY-60, STY-61, STY-73, STY-76)
+purpose: Replace the blocks of a chapter with their translations and manual marked words, keeping ids stable, writing only the rows that changed and soft-deleting the blocks left out, then match the linked decks again and rebuild the chapter''s editions (ST9, ST10, STY-06, STY-50, STY-56, STY-60, STY-61, STY-73, STY-76, ED4)
 reads: story_translation_languages, stories, story_chapters, story_paragraphs, story_paragraph_translations, story_glossary_terms, story_decks, curated_decks, curated_cards, languages, media_assets, app_settings
-writes: story_paragraphs, story_paragraph_translations, story_glossary_terms, story_chapters, admin_audit_logs
+writes: story_paragraphs, story_paragraph_translations, story_glossary_terms, story_chapters, story_chapter_editions, admin_audit_logs
 access: authenticated (content editor)
-sync_impact: story_content
+sync_impact: story_content, story_reading
 ';
