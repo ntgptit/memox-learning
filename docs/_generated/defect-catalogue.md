@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 59 | 6 | 13 | 34 | 23 | 135 |
+| Lỗi kỹ thuật | 60 | 6 | 14 | 34 | 23 | 137 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **61** | **6** | **13** | **34** | **26** | **140** |
+| **Tổng** | **62** | **6** | **14** | **34** | **26** | **142** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **140/140** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **142/142** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -170,7 +170,9 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue) | Báo cáo "mở cơ sở dữ liệu cục bộ chậm 2 giây khi máy có nhiều chương sách" là do phép đo seed qua view làm đầy hàng đợi tải lên | verification-gap | minor | FIXED | agent |
 | [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly) | Lỗi mạng chờ 7 giây thử lại khi máy chưa có sách, và lúc mở app một câu quét cả hàng đợi tải lên | performance | minor | OPEN | agent |
 | [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user |
+| [2026-12-26-box-ladder-reserved-space-pushes-button-below-fold](#2026-12-26-box-ladder-reserved-space-pushes-button-below-fold) | Màn kết thúc phiên ở 360×640, nút chính rơi khỏi màn đầu vì bậc thang hộp ôn chừa chỗ trống | other | minor | FIXED | agent |
 | [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) | Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề" | ui-regression | minor | FIXED | user |
+| [2026-12-26-week-strip-numbers-fail-contract](#2026-12-26-week-strip-numbers-fail-contract) | Tách dải tuần sang file mới làm test ui-choice-lists đỏ vì hằng số WEEKDAYS | other | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -232,9 +234,9 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `evidence-misleading` | 11 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables), [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese), [2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue) |
 | `unmeasured-assumption` | 14 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table), [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly), [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 11 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice), [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop), [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) |
+| `visual-hierarchy-gap` | 12 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice), [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop), [2026-12-26-box-ladder-reserved-space-pushes-button-below-fold](#2026-12-26-box-ladder-reserved-space-pushes-button-below-fold), [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) |
 | `implicit-state-clobbered` | 2 · **lặp lại** | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card), [2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header) |
-| `verification-scope-gap` | 25 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit), [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations), [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated), [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles), [2026-12-24-large-text-squeezes-tray-labels-and-preview](#2026-12-24-large-text-squeezes-tray-labels-and-preview), [2026-12-24-read-covers-fill-phone-at-large-text](#2026-12-24-read-covers-fill-phone-at-large-text) |
+| `verification-scope-gap` | 26 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit), [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations), [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated), [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles), [2026-12-24-large-text-squeezes-tray-labels-and-preview](#2026-12-24-large-text-squeezes-tray-labels-and-preview), [2026-12-24-read-covers-fill-phone-at-large-text](#2026-12-24-read-covers-fill-phone-at-large-text), [2026-12-26-week-strip-numbers-fail-contract](#2026-12-26-week-strip-numbers-fail-contract) |
 | `spec-rule-gap` | 9 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
@@ -573,6 +575,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Trang cuốn sách có nút xuất bản với hộp kiểm tra; form sửa chỉ có "Đã xuất bản" khi sách đã xuất bản. ([2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish))
 - [ ] `convention`: Test quét toàn repo đọc tệp một lần lúc nạp, không đọc trong từng ca. ([2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file))
 - [ ] `process`: Test hết giờ trong gate mà chạy riêng thì xanh thì chạy lại cả nhóm khi máy rảnh và đo từng phần trước khi kết luận là do máy bận. ([2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file))
+- [ ] `test`: Test chiều cao bậc thang theo chồng thẻ thật và hàng con số chỉ hiện khi cần. ([2026-12-26-box-ladder-reserved-space-pushes-button-below-fold](#2026-12-26-box-ladder-reserved-space-pushes-button-below-fold))
+- [ ] `test`: Guard sẵn có đã bắt đúng; khi chuyển code giữa các file thì chạy ui-choice-lists.contract.test.ts cùng test của khu đó. ([2026-12-26-week-strip-numbers-fail-contract](#2026-12-26-week-strip-numbers-fail-contract))
 
 ### Lỗi nghiệp vụ
 
@@ -5764,6 +5768,40 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/routes/_admin/admin/support.tsx`, `apps/web/src/features/support/hooks/use-support-inbox.ts`, `apps/web/src/features/support/screens/support-admin-screen.tsx`, `apps/web/src/features/support/ui/support-admin-inbox.tsx`, `apps/web/src/features/support/ui/support-admin-view.tsx`
 - **Thẻ:** `admin`, `support`, `closed-tab`, `master-detail`, `remount`
 
+<a id="2026-12-26-box-ladder-reserved-space-pushes-button-below-fold"></a>
+### 2026-12-26-box-ladder-reserved-space-pushes-button-below-fold — Màn kết thúc phiên ở 360×640, nút chính rơi khỏi màn đầu vì bậc thang hộp ôn chừa chỗ trống
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** study, review
+- **Triệu chứng:**
+  Vòng đầu trong ngày, đáy nút chính ở 659 px (Học mới) và 688 px (Ôn tập, cỡ chữ Lớn) trên màn cao 640 px; phía trên bậc thang có khoảng trống lớn.
+- **Nguyên nhân trực tiếp:**
+  Mỗi cột của BoxLadder cao cố định h-36, đủ cho 6 thẻ trên bậc cao nhất, cộng một hàng h-5 cho con số dù không cột nào có số. Dải tuần thêm khoảng 88 px nên nút vượt màn đầu.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Chiều cao cố định lấy theo trường hợp xấu nhất, trong khi đa số vòng chỉ có vài thẻ ở bậc thấp.
+  2. Khi dựng bậc thang, màn kết thúc còn ít nội dung nên khoảng trống chưa đẩy nút ra ngoài và không ai đo.
+  3. Không lượt đo nào của repo tới được màn kết thúc, vì verify:site chỉ mở route chứ không chơi hết vòng; vị trí nút ở 360×640 chỉ được đo bằng script riêng.
+- **Nguyên nhân gốc:**
+  Bậc thang chừa chỗ theo trường hợp xấu nhất thay vì dữ liệu thật, và màn kết thúc nằm ngoài các lượt đo tự động.
+- **Cách sửa:**
+  Chiều cao cột theo chồng thẻ cao nhất ở vị trí đầu hoặc cuối; hàng con số chỉ có khi có chồng quá 6 thẻ.
+- **Phát hiện thế nào:**
+  Script chơi hết vòng thật rồi đo vị trí nút trước và sau khi thêm dải tuần (PR #59). Ghi trong PR #59 là chờ chủ dự án quyết; chủ dự án đồng ý giảm khoảng trống cùng ngày.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi màn kết thúc của Học mới và Ôn tập (BoxLadder chỉ dùng trong SessionComplete)
+  - Đã kiểm: box-ladder.test.tsx (chồng thấp, chồng đầy ở bậc thấp và bậc cao nhất, chồng cao lúc đầu, hàng con số); đo thật 360 và 1440 px, sáng và tối, nút ở 526 đến 640 px
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '\b(min-)?h-(2[4-9]|3\d|4\d|5\d|6\d)\b' trên study/ui, review, exams/ui, home/ui (bỏ file test)`
+  - `not_applicable` apps/web/src/features/exams/ui/exam-result-parts.tsx:164: Biểu đồ cột h-48 dùng hết chiều cao theo tỉ lệ điểm, không chừa chỗ cho chồng thẻ.
+  - Kết luận: Các kết quả còn lại là khung chờ, ảnh, ô nhập và vật thể trang trí, không chừa chỗ theo số phần tử.
+- **Phòng ngừa:**
+  - `test`: Test chiều cao bậc thang theo chồng thẻ thật và hàng con số chỉ hiện khi cần. (`apps/web/src/features/study/ui/box-ladder.test.tsx`)
+- **File liên quan:** `apps/web/src/features/study/ui/box-ladder.tsx`
+- **Tham chiếu:** PR #59; PR #60
+- **Thẻ:** `fold`, `small-phone`, `session-complete`
+
 <a id="2026-12-26-exam-format-title-oversized-on-desktop"></a>
 ### 2026-12-26-exam-format-title-oversized-on-desktop — Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề"
 
@@ -5802,6 +5840,38 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: ExamFormatCard dùng type-heading và không dùng type-title cho tên loại đề. (`apps/web/src/features/exams/ui/exam-format-card.test.tsx`)
 - **File liên quan:** `apps/web/src/features/exams/ui/exam-format-card.tsx`, `apps/web/src/features/exams/ui/exam-format-card.test.tsx`
 - **Thẻ:** `exams`, `typography`, `hierarchy`, `desktop`
+
+<a id="2026-12-26-week-strip-numbers-fail-contract"></a>
+### 2026-12-26-week-strip-numbers-fail-contract — Tách dải tuần sang file mới làm test ui-choice-lists đỏ vì hằng số WEEKDAYS
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** study
+- **Triệu chứng:**
+  ui-choice-lists.contract.test.ts báo study-week.tsx có danh sách số [1, 2, 3, 4, 5, 6, 7] trong ui/.
+- **Nguyên nhân trực tiếp:**
+  Hằng số WEEKDAYS được chuyển cùng bảy ô từ today-progress-panel.tsx sang study-week.tsx; test miễn trừ theo đường dẫn file nên file mới không được miễn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Hằng số được chép nguyên khi tách component, dù nó chỉ bằng vị trí trong mảng cộng một.
+  2. Miễn trừ của test ghi theo tên file, nên chuyển code đi thì mất miễn trừ và để lại một dòng thừa.
+  3. Trước khi commit chỉ chạy test của hai khu đã sửa; guard quét toàn repo nằm ở shared/lib nên chỉ gate mới chạy tới.
+- **Nguyên nhân gốc:**
+  Khi chuyển code giữa các file, không tìm tên file cũ trong các danh sách miễn trừ của guard, và phạm vi test nhanh không có guard toàn repo.
+- **Cách sửa:**
+  Bỏ WEEKDAYS, dùng vị trí cộng một; xoá dòng miễn trừ cũ của today-progress-panel.tsx.
+- **Phát hiện thế nào:**
+  pnpm gate, bước unit theo diff. Test của features/study và features/review, typecheck và lint đều xanh trước đó.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Bảy ô của trang Hôm nay và màn kết thúc phiên
+  - Đã kiểm: today-view.test.tsx và session-complete.test.tsx kiểm nhãn T5, T6 của từng ngày; ui-choice-lists.contract.test.ts xanh
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'today-progress-panel|use-streak-days' apps/web/src scripts docs/screens`
+  - Kết luận: Sau khi sửa không còn danh sách miễn trừ hay import nào trỏ tới file cũ cho phần đã chuyển.
+- **Phòng ngừa:**
+  - `test`: Guard sẵn có đã bắt đúng; khi chuyển code giữa các file thì chạy ui-choice-lists.contract.test.ts cùng test của khu đó. (`apps/web/src/shared/lib/ui-choice-lists.contract.test.ts`)
+- **File liên quan:** `apps/web/src/features/study/ui/study-week.tsx`, `apps/web/src/shared/lib/ui-choice-lists.contract.test.ts`
+- **Thẻ:** `gate`, `extract-component`
 
 ## Ý nghĩa các giá trị
 

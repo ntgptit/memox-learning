@@ -49,8 +49,8 @@ test('SC16: no dark: on a colour class; dark: on layout is fine', () => {
 })
 
 test('SC17: no hand-made control tags', () => {
-  assert.equal(tsx('<button onClick={go}>x</button><input /><select /><textarea /><dialog open /><table /><hr />').SC17, 7)
-  assert.equal(tsx('<Button>x</Button><Input /><section /><header />').SC17, undefined)
+  assert.equal(tsx('<button onClick={go}>x</button><input /><select /><textarea /><dialog open /><table /><tr /><th /><td /><hr />').SC17, 10)
+  assert.equal(tsx('<Button>x</Button><Input /><TableRow /><section /><header />').SC17, undefined)
 })
 
 test('SC17: a file picker is FileField, the native file input only inside it', () => {

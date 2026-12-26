@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
@@ -133,10 +134,10 @@ function StepPreview({ flow, skill, mediaUrls }: Pick<GroupFlowDialogProps, 'flo
         <h3 id="flow-preview" className="type-item text-foreground">
           {t('admin.exams.flow.preview.title')}
         </h3>
-        <label className="flex items-center gap-3 type-meta text-foreground">
+        <Label className="gap-3">
           <Switch checked={flow.showKey} onCheckedChange={flow.setShowKey} />
           {t('admin.exams.flow.preview.showKey')}
-        </label>
+        </Label>
       </div>
       {flow.step.kind === 'question' ? (
         <ToggleGroup

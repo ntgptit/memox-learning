@@ -49,12 +49,18 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   )
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+function TableRow({
+  className,
+  size = "default",
+  ...props
+}: React.ComponentProps<"tr"> & { size?: "default" | "compact" }) {
   return (
     <tr
       data-slot="table-row"
+      data-size={size}
       className={cn(
-        "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-selected:bg-muted",
+        "border-b border-border motion-safe:transition-colors hover:bg-chip has-aria-expanded:bg-chip data-selected:bg-accent data-active:bg-accent",
+        size === "compact" && "h-10",
         className
       )}
       {...props}

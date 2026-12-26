@@ -227,15 +227,11 @@ export function DataTable<Row>({
               const key = rowKey(row)
               const active = activeRowKey != null && activeRowKey === key
               return (
-                <tr
+                <TableRow
                   key={key}
-                  data-slot="table-row"
+                  size={compact ? 'compact' : 'default'}
                   data-selected={selection?.selected.has(key) === true ? '' : undefined}
                   data-active={active ? '' : undefined}
-                  className={cn(
-                    'border-b border-border motion-safe:transition-colors hover:bg-chip has-aria-expanded:bg-chip data-selected:bg-accent data-active:bg-accent',
-                    compact && 'h-10',
-                  )}
                 >
                   {selection === undefined ? null : (
                     <TableCell className={cn('w-14 min-w-14', compact && 'px-2.5 py-1.5')}>
@@ -252,7 +248,7 @@ export function DataTable<Row>({
                       {column.cell(row)}
                     </TableCell>
                   ))}
-                </tr>
+                </TableRow>
               )
             })}
           </TableBody>

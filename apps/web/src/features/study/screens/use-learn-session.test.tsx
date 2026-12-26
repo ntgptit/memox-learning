@@ -97,6 +97,35 @@ describe('useLearnSession (S07, local SQLite)', () => {
     expect(await world.database.getAll('SELECT attempt_count FROM card_progress')).toEqual([{ attempt_count: 1 }, { attempt_count: 1 }])
   })
 
+  it.each([
+    ['played from the start without a slip', { wrongPair: false, reopened: false }, true],
+    ['with one wrong pair', { wrongPair: true, reopened: false }, false],
+    ['resumed, so its earlier slips are unknown', { wrongPair: false, reopened: true }, false],
+  ] as const)('calls a window clean only when it knows: %s', { timeout: 20_000 }, async (_name, { wrongPair, reopened }, clean) => {
+    let { result, unmount } = render()
+    await waitFor(() => expect(result.current.phase.kind).toBe('running'))
+    act(() => result.current.moveReview(1))
+    if (reopened) {
+      await act(() => result.current.flush())
+      unmount()
+      ;({ result, unmount } = renderHook(() => useLearnSession(world.database, OWNER, world.deckId, { resumeChoice: 'continue' })))
+      await waitFor(() => expect(result.current.phase.kind).toBe('running'))
+    }
+    const answer = () => {
+      const state = result.current.state!
+      if (state.currentStep === 'review') result.current.moveReview(1)
+      else if (state.currentStep === 'match') result.current.pairMatch(state.queue.find((id) => state.results.match?.[id] !== 'correct')!, true)
+      else if (state.currentStep === 'guess') result.current.pickGuess(true, false)
+      else if (state.currentStep === 'recall') result.current.answerRecall(true)
+      else result.current.resolveFill('typed_correct')
+    }
+    while (result.current.state?.currentStep === 'review') act(answer)
+    if (wrongPair) act(() => result.current.pairMatch(result.current.state!.queue[0]!, false))
+    for (let left = 20; left > 0 && !result.current.finishing; left -= 1) act(answer)
+    await waitFor(() => expect(result.current.phase).toMatchObject({ kind: 'complete', learned: 2, clean }), { timeout: 3_000 })
+    unmount()
+  })
+
   it('waits for the final transaction and hold before completing with Box 1 persisted', async () => {
     const { result } = render()
     await waitFor(() => expect(result.current.phase.kind).toBe('running'))

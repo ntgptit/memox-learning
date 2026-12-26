@@ -2,6 +2,7 @@ import { ALargeSmallIcon, MinusIcon, PlusIcon } from 'lucide-react'
 import { useId } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
@@ -112,16 +113,12 @@ export function ReaderSettingsPopover({
 
               <Separator />
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor={inlineCommentsId} className="type-label text-foreground">
-                  {t('story.reader.inlineComments')}
-                </label>
+                <Label htmlFor={inlineCommentsId}>{t('story.reader.inlineComments')}</Label>
                 <Switch id={inlineCommentsId} checked={appearance.inlineComments} onCheckedChange={appearance.onInlineCommentsChange} />
               </div>
               {hasTranslations ? (
                 <div className="flex items-center justify-between gap-2">
-                  <label htmlFor={inlineTranslationsId} className="type-label text-foreground">
-                    {t('story.reader.inlineTranslations')}
-                  </label>
+                  <Label htmlFor={inlineTranslationsId}>{t('story.reader.inlineTranslations')}</Label>
                   <Switch id={inlineTranslationsId} checked={appearance.inlineTranslations} onCheckedChange={appearance.onInlineTranslationsChange} />
                 </div>
               ) : null}

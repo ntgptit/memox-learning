@@ -113,6 +113,8 @@ describe('ReviewScreen integration (live SQLite -> UI)', () => {
     expect(within(attention).getByText('1 thẻ')).toBeInTheDocument()
     expect(within(attention).getByText('김치')).toBeInTheDocument()
     expect(within(attention).queryByText('비빔밥')).not.toBeInTheDocument()
+    expect(screen.queryByText('Không sai thẻ nào')).not.toBeInTheDocument()
+    expect(await screen.findByRole('list', { name: 'Các ngày của tuần này' })).toBeInTheDocument()
 
     await waitFor(async () => {
       const progress = await database.getAll<{ id: string; box_id: string; attempt_count: number; success_count: number }>('SELECT id, box_id, attempt_count, success_count FROM card_progress ORDER BY id')
@@ -208,6 +210,41 @@ describe('ReviewScreen integration (live SQLite -> UI)', () => {
     fireEvent.change(screen.getByLabelText('Câu trả lời của bạn'), { target: { value: '김치' } })
     fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }))
     expect(await screen.findByRole('heading', { name: 'Xong vòng ôn, 2 thẻ' }, { timeout: 3000 })).toBeInTheDocument()
+  })
+
+  it('says a clean round was one and shows the week only for the first round of the day', { timeout: 15_000 }, async () => {
+    const database = await seedReviewDb()
+    local.current = database
+    await renderWithRouter(<ReviewScreen scope={DECK} mode="repeat" game="recall" />)
+    const rememberBoth = async () => {
+      for (const meaning of ['cơm trộn', 'kim chi']) {
+        expect(await screen.findByText(meaning)).toBeInTheDocument()
+        fireEvent.click(screen.getByRole('button', { name: 'Hiện đáp án' }))
+        fireEvent.click(screen.getByRole('button', { name: /Nhớ được/ }))
+      }
+      expect(await screen.findByRole('heading', { name: 'Xong vòng ôn, 2 thẻ' })).toBeInTheDocument()
+    }
+    await rememberBoth()
+    expect(screen.getByText('Không sai thẻ nào')).toBeInTheDocument()
+    expect(await screen.findByRole('list', { name: 'Các ngày của tuần này' })).toBeInTheDocument()
+
+    await database.execute('UPDATE card_progress SET last_answered_at = ?', [DUE_STAMP])
+    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu vòng mới' }))
+    await rememberBoth()
+    expect(screen.getByText('Không sai thẻ nào')).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Các ngày của tuần này' })).not.toBeInTheDocument()
+  })
+
+  it('a card forgotten after its right pick keeps the round from being called clean', { timeout: 10_000 }, async () => {
+    local.current = await seedReviewDb()
+    await renderWithRouter(<ReviewScreen scope={DECK} mode="repeat" game="guess" />)
+    expect(await screen.findByRole('list', { name: 'Các đáp án' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /cơm trộn/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tôi quên từ này' }))
+    expect(await screen.findByText('김치')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /kim chi/ }))
+    expect(await screen.findByRole('heading', { name: 'Xong vòng ôn, 2 thẻ' }, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.queryByText('Không sai thẻ nào')).not.toBeInTheDocument()
   })
 
   it('plays Ôn sớm (repeat_intermediate): keeps box-2 and last_answered_at on right, moves wrong to box-1', async () => {

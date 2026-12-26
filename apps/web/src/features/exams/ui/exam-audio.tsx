@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
 
@@ -275,7 +276,7 @@ export function ExamAudio(props: ExamAudioProps) {
           </p>
         ) : state === 'loading' || src === undefined ? (
           <>
-            <span aria-hidden="true" data-part="audio/wait" className="h-1.5 w-full animate-pulse rounded-full bg-chip motion-reduce:animate-none" />
+            <Skeleton aria-hidden="true" data-part="audio/wait" className="h-1.5 w-full" />
             <p className={cn('type-meta text-muted-foreground', compact && 'truncate')}>{t('exam.audio.loading')}</p>
           </>
         ) : (

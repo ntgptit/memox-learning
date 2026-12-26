@@ -1,6 +1,8 @@
+import { CheckIcon } from 'lucide-react'
 import { useId } from 'react'
 
 import { Button, buttonVariants } from '@/components/ui/button'
+import type { StreakWeekDay } from '@/features/stats'
 import { useT } from '@/shared/hooks/use-t'
 import type { FlashcardFace } from '@/shared/lib/card-typography'
 import { ActionGroup, AppLink, SectionSurface, StreakIcon } from '@/shared/ui'
@@ -8,6 +10,7 @@ import { ActionGroup, AppLink, SectionSurface, StreakIcon } from '@/shared/ui'
 import type { BoxMove } from '../domain/box-moves'
 import { BoxLadder } from './box-ladder'
 import type { SessionStateLink } from './session-states'
+import { StudyWeek } from './study-week'
 import { useBoxName } from './use-box-name'
 
 export interface CompleteAction {
@@ -27,12 +30,14 @@ export interface AttentionCard {
 export interface CompleteMood {
   streakDays: number | null
   minutes: number
+  week?: readonly StreakWeekDay[] | null
 }
 
 export interface SessionCompleteProps {
   title: string
   body?: string | undefined
   mood?: CompleteMood | undefined
+  clean?: boolean | undefined
   moves?: readonly BoxMove[] | undefined
   attention?: readonly AttentionCard[] | undefined
   primary: CompleteAction
@@ -58,7 +63,7 @@ function ActionButton({ action, primary }: { action: CompleteAction; primary: bo
   )
 }
 
-function Mood({ streakDays, minutes }: CompleteMood) {
+function Mood({ streakDays, minutes }: Pick<CompleteMood, 'streakDays' | 'minutes'>) {
   const t = useT()
   const streak = streakDays !== null && streakDays > 0 ? t('study.complete.streak', { days: streakDays }) : null
   return (
@@ -108,16 +113,25 @@ function Attention({ cards, moves }: { cards: readonly AttentionCard[]; moves: r
   )
 }
 
-export function SessionComplete({ title, body, mood, moves = [], attention = [], primary, secondary }: SessionCompleteProps) {
+export function SessionComplete({ title, body, mood, clean = false, moves = [], attention = [], primary, secondary }: SessionCompleteProps) {
+  const t = useT()
   const ladder = moves.length > 0
+  const week = mood?.week ?? null
   return (
     <div className="flex w-full max-w-155 flex-col gap-6">
       <SectionSurface as="section" surface="tray" density="flush" aria-labelledby="session-complete-title" className="flex w-full flex-col items-center gap-7 p-6 text-center md:gap-8 md:p-8">
-        <div className="flex flex-col items-center gap-2">
+        <div className="flex w-full flex-col items-center gap-2">
           <h2 id="session-complete-title" data-part="focusmain/h1" className="text-foreground type-title">
             {title}
           </h2>
-          {mood === undefined ? null : <Mood {...mood} />}
+          {mood === undefined ? null : <Mood streakDays={mood.streakDays} minutes={mood.minutes} />}
+          {clean ? (
+            <p data-part="focusmain/clean" className="flex items-center justify-center gap-2 text-success type-lead">
+              <CheckIcon aria-hidden="true" className="size-5 shrink-0" />
+              <span>{t('study.complete.clean')}</span>
+            </p>
+          ) : null}
+          {week === null ? null : <StudyWeek week={week} part="focusmain/week" justStudied />}
           {body === undefined || ladder ? null : <p data-part="focusmain/lead" className="text-muted-foreground type-lead">{body}</p>}
         </div>
         {ladder ? <BoxLadder moves={moves} caption={body} /> : null}

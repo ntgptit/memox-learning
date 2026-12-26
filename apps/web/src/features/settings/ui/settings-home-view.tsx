@@ -19,6 +19,7 @@ import { useId, useState } from 'react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
+import { Label } from '@/components/ui/label'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
 import {
@@ -196,9 +197,9 @@ export function SettingsHomeView({ clusters }: { clusters: readonly SettingsHome
     >
       <SectionSurface className="p-4 md:p-5">
         <div role="search" className="w-full">
-          <label htmlFor={searchId} className="sr-only type-meta">
+          <Label htmlFor={searchId} className="sr-only">
             {t('settings.home.searchLabel')}
-          </label>
+          </Label>
           <InputGroup size="compact">
             <InputGroupAddon align="inline-start">
               <SearchIcon aria-hidden="true" />

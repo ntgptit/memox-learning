@@ -22,6 +22,8 @@ const radioGroupItemVariants = cva("", {
         "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-field-edge bg-card outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-3.5 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
       tile:
         "group/tile relative grid size-12 shrink-0 place-items-center rounded-xl border border-border bg-card outline-none transition-colors hover:border-ring focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 data-checked:border-primary data-checked:ring-2 data-checked:ring-primary",
+      swatch:
+        "group/swatch relative grid h-11 w-full shrink-0 place-items-center rounded-xl border border-border bg-background type-label text-foreground outline-none transition-colors hover:bg-card focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 data-checked:ring-2 data-checked:ring-primary data-checked:ring-offset-2 data-checked:ring-offset-popover",
       choice:
         "group/choice flex min-h-12 w-full items-start gap-2.5 rounded-2xl border border-border bg-card px-3 py-2.5 text-left text-card-foreground outline-none transition-colors hover:border-ring focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 data-checked:border-primary data-checked:bg-accent data-checked:text-accent-foreground data-disabled:cursor-default data-disabled:hover:border-border sm:min-h-13 sm:gap-3 sm:px-4 sm:py-3",
     },
@@ -49,7 +51,7 @@ function RadioGroupItem({
       className={cn(radioGroupItemVariants({ variant, tone }), className)}
       {...props}
     >
-      {variant === "choice" || variant === "tile" ? (
+      {variant === "choice" || variant === "tile" || variant === "swatch" ? (
         children
       ) : (
         <RadioPrimitive.Indicator

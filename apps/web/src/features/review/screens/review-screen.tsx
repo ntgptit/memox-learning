@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl'
 import { useAuth } from '@/features/auth'
 import { useStudyTime } from '@/features/stats'
 import type { ReviewGameKind, ReviewMode } from '@/features/srs'
-import { CardEditDialog, FillRightDialog, ForgetDialog, RecallHintDialog, SessionToolsBar, SessionView, useBusyHold, useGameOptionsState, useGameSpeech, useGuessExtras, useGuessOptions, useSessionKit, useStreakDays, type LearningScope, type SessionCard, type StudyFillResolution } from '@/features/study'
+import { CardEditDialog, FillRightDialog, ForgetDialog, RecallHintDialog, SessionToolsBar, SessionView, useBusyHold, useGameOptionsState, useGameSpeech, useGuessExtras, useGuessOptions, useSessionKit, useRoundStreak, type LearningScope, type SessionCard, type StudyFillResolution } from '@/features/study'
 import { useLocalDatabase } from '@/infrastructure/powersync/use-local-database'
 import { CardFontContext } from '@/shared/hooks/use-card-font'
 import { useGoBack } from '@/shared/hooks/use-go-back'
@@ -32,7 +32,7 @@ export function ReviewScreen({ scope, mode, game }: ReviewScreenProps) {
   const extras = useGuessExtras(database, scope)
   const guessOptions = useGuessOptions(session.cards, extras)
   const speech = useGameSpeech()
-  const streakDays = useStreakDays(database)
+  const streak = useRoundStreak(database, session.phase.kind === 'running' || session.phase.kind === 'complete')
   const { locale } = useIntl()
   const optionsState = useGameOptionsState(database)
   const gameOptions = optionsState.options
@@ -91,7 +91,7 @@ export function ReviewScreen({ scope, mode, game }: ReviewScreenProps) {
         progressLabel={t('study.progressBar')}
         saveFailed={session.saveFailed}
         speaking={speech.speaking}
-        content={contentOf(session, mode, { t, back, speech, guessOptions, options: gameOptions, hold, mode, keyboardMode: kit.keyboardMode, streakDays, flow })}
+        content={contentOf(session, mode, { t, back, speech, guessOptions, options: gameOptions, hold, mode, keyboardMode: kit.keyboardMode, streak, flow })}
       />
       <RecallHintDialog open={running && session.game === 'recall' && kit.hints.recall.shown} onClose={kit.hints.recall.dismiss} seconds={gameOptions.recallTimerSeconds} review />
       <FillRightDialog

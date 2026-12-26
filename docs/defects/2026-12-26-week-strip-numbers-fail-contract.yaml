@@ -1,0 +1,40 @@
+id: 2026-12-26-week-strip-numbers-fail-contract
+analysis_version: 2
+title: Tách dải tuần sang file mới làm test ui-choice-lists đỏ vì hằng số WEEKDAYS
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [study]
+class: other
+pattern: verification-scope-gap
+symptom: |
+  ui-choice-lists.contract.test.ts báo study-week.tsx có danh sách số [1, 2, 3, 4, 5, 6, 7] trong ui/.
+detection: |
+  pnpm gate, bước unit theo diff. Test của features/study và features/review, typecheck và lint đều xanh trước đó.
+direct_cause: |
+  Hằng số WEEKDAYS được chuyển cùng bảy ô từ today-progress-panel.tsx sang study-week.tsx; test miễn trừ theo đường dẫn file nên file mới không được miễn.
+why_chain:
+  - Hằng số được chép nguyên khi tách component, dù nó chỉ bằng vị trí trong mảng cộng một.
+  - Miễn trừ của test ghi theo tên file, nên chuyển code đi thì mất miễn trừ và để lại một dòng thừa.
+  - Trước khi commit chỉ chạy test của hai khu đã sửa; guard quét toàn repo nằm ở shared/lib nên chỉ gate mới chạy tới.
+root_cause: |
+  Khi chuyển code giữa các file, không tìm tên file cũ trong các danh sách miễn trừ của guard, và phạm vi test nhanh không có guard toàn repo.
+fix: |
+  Bỏ WEEKDAYS, dùng vị trí cộng một; xoá dòng miễn trừ cũ của today-progress-panel.tsx.
+regression:
+  risk: low
+  affected: Bảy ô của trang Hôm nay và màn kết thúc phiên
+  verified: today-view.test.tsx và session-complete.test.tsx kiểm nhãn T5, T6 của từng ngày; ui-choice-lists.contract.test.ts xanh
+similar:
+  query: rg -n 'today-progress-panel|use-streak-days' apps/web/src scripts docs/screens
+  results: []
+  note: Sau khi sửa không còn danh sách miễn trừ hay import nào trỏ tới file cũ cho phần đã chuyển.
+prevention:
+  - type: test
+    what: Guard sẵn có đã bắt đúng; khi chuyển code giữa các file thì chạy ui-choice-lists.contract.test.ts cùng test của khu đó.
+    ref: apps/web/src/shared/lib/ui-choice-lists.contract.test.ts
+files:
+  - apps/web/src/features/study/ui/study-week.tsx
+  - apps/web/src/shared/lib/ui-choice-lists.contract.test.ts
+tags: [gate, extract-component]

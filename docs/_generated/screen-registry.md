@@ -13,13 +13,13 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 238 màn hình · 1365 state (access 37, connectivity 75, data 491, domain 209, interaction 553) · 940 hành động.
+6 site · 35 đối tượng · 238 màn hình · 1369 state (access 37, connectivity 75, data 491, domain 213, interaction 553) · 940 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 127, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
-| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 128 | 806 | 544 |
+| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 128 | 810 | 544 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 520 | 373 |
 | [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 39 | 23 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
@@ -3491,6 +3491,8 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 |---|---|---|---|---|
 | ST-C-LEARN-COMPLETE-DEFAULT | domain | Completed | Window done | Learned count; the streak and the minutes on one line (study.complete.streak); the box ladder with the learned cards moving from Mới to box 1, study.complete.note as its caption; study.complete.attention lists the cards answered wrong in a game (study.complete.wrongTimes); continue with remaining count |
 | ST-C-LEARN-COMPLETE-ALL-LEARNED | domain | All learned | No new cards left | study.complete.allLearnedBody |
+| ST-C-LEARN-COMPLETE-FIRST-TODAY | domain | First study of the day | The window made today a study day | The week under the streak line, Monday first (today.week.label), today marked with a tick that pops once (still with reduced motion); later rounds of the day keep the streak line alone |
+| ST-C-LEARN-COMPLETE-CLEAN | domain | No mistake | Window played from its start with no wrong answer, retry or forgotten card; a resumed window never says so | study.complete.clean under the streak line, no attention list |
 
 **State không áp dụng:** access — inherited:parent screen; connectivity — inherited:parent screen; data — Shows the finished window.; interaction — Read-only view: its interactions are navigation/filter actions (actions.yaml) with no presentation state of their own.
 
@@ -3545,6 +3547,8 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
 | ST-C-REVIEW-COMPLETE-DEFAULT | domain | Completed | Queue empty | review.done.title; the streak and the minutes on one line (study.complete.streak, study.complete.minutes); the box ladder of the round, each card a chip that moves from its box at the start to its box now, captioned review.done.movedUp, review.done.nowLearned, review.done.toFirst (review.doneNote when nothing moved); study.complete.attention lists the forgotten cards with their box move; one filled review.newRound, Xong outlined |
+| ST-C-REVIEW-COMPLETE-FIRST-TODAY | domain | First study of the day | The round made today a study day | The week under the streak line, Monday first (today.week.label), today marked with a tick that pops once (still with reduced motion); later rounds of the day keep the streak line alone |
+| ST-C-REVIEW-COMPLETE-CLEAN | domain | No mistake | Round done with no wrong answer and no forgotten card | study.complete.clean under the streak line, no attention list |
 
 **State không áp dụng:** access — inherited:parent screen; connectivity — inherited:parent screen; data — Shows the finished session.; interaction — Read-only view: its interactions are navigation/filter actions (actions.yaml) with no presentation state of their own.
 

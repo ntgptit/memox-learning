@@ -1,6 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react'
-
 import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
 import { useT } from '@/shared/hooks/use-t'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
@@ -26,7 +25,6 @@ export interface ExamWongojiGridProps {
 
 export function ExamWongojiGrid({ sheet, className }: ExamWongojiGridProps) {
   const t = useT()
-  const reduced = useReducedMotion()
   const ratio = sheet.maxChars <= 0 ? 0 : Math.min(1, sheet.charCount / sheet.maxChars)
   const percent = clampPercent(Math.round(ratio * 100))
 
@@ -44,24 +42,12 @@ export function ExamWongojiGrid({ sheet, className }: ExamWongojiGridProps) {
             {t('exam.writing.targetRange', { min: sheet.minChars, max: sheet.maxChars })}
           </span>
         </div>
-        <div
-          role="progressbar"
+        <Progress
+          value={percent}
+          size="sm"
+          tone={sheet.zone === 'optimal' ? 'success' : sheet.zone === 'over' ? 'destructive' : 'default'}
           aria-label={t('exam.writing.charProgress', { count: sheet.charCount, max: sheet.maxChars })}
-          aria-valuenow={percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="h-2 w-full overflow-hidden rounded-full bg-rail"
-        >
-          <motion.div
-            initial={reduced ? { scaleX: ratio } : { scaleX: 0 }}
-            animate={{ scaleX: ratio }}
-            transition={{ duration: reduced ? 0 : 0.25, ease: 'easeOut' }}
-            className={cn(
-              'h-full w-full origin-left rounded-full',
-              sheet.zone === 'optimal' ? 'bg-success' : sheet.zone === 'over' ? 'bg-destructive' : 'bg-rail-fill',
-            )}
-          />
-        </div>
+        />
       </div>
 
       {sheet.rows.length === 0 ? (
