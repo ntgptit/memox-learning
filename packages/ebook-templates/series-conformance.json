@@ -149,12 +149,7 @@
     "core-reads-appearance": {},
     "strategy-flags": {},
     "book-reads-children": {},
-    "css-specificity-tie": {
-      "src/series/topik/styles/blocks.css": 38,
-      "src/series/topik/styles/exam.css": 24,
-      "src/series/topik/styles/page.css": 25,
-      "src/series/topik/styles/recipe.css": 17
-    },
+    "css-specificity-tie": {},
     "dark-on-light-paper": {},
     "imports-followable": {},
     "kit-built-by-builder": {},
