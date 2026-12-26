@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 60 | 6 | 14 | 34 | 23 | 137 |
+| Lỗi kỹ thuật | 61 | 6 | 14 | 34 | 23 | 138 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **62** | **6** | **14** | **34** | **26** | **142** |
+| **Tổng** | **63** | **6** | **14** | **34** | **26** | **143** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **142/142** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **143/143** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -172,6 +172,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop) | Từ trên thẻ học ở khối tối của Học và Bộ thẻ lệch trái, dồn lên trên khi xem trên máy tính, còn điện thoại canh giữa | ui-regression | minor | FIXED | user |
 | [2026-12-26-box-ladder-reserved-space-pushes-button-below-fold](#2026-12-26-box-ladder-reserved-space-pushes-button-below-fold) | Màn kết thúc phiên ở 360×640, nút chính rơi khỏi màn đầu vì bậc thang hộp ôn chừa chỗ trống | other | minor | FIXED | agent |
 | [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) | Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề" | ui-regression | minor | FIXED | user |
+| [2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save](#2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save) | Bản đọc của chương (story_chapter_editions) lệch khi lưu chương cùng lúc với đổi ngôn ngữ của truyện | data-integrity | minor | FIXED | agent |
 | [2026-12-26-week-strip-numbers-fail-contract](#2026-12-26-week-strip-numbers-fail-contract) | Tách dải tuần sang file mới làm test ui-choice-lists đỏ vì hằng số WEEKDAYS | other | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
@@ -226,7 +227,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `transient-state-as-stable` | 6 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite), [2026-12-24-ebook-reopen-lands-off-saved-place](#2026-12-24-ebook-reopen-lands-off-saved-place) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 9 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens), [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
-| `partial-rollout` | 22 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words), [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed), [2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text), [2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click), [2026-12-25-ebook-detail-holds-skeleton-until-server-answers](#2026-12-25-ebook-detail-holds-skeleton-until-server-answers) |
+| `partial-rollout` | 23 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words), [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed), [2026-12-24-stats-day-numbers-run-together-at-large-text](#2026-12-24-stats-day-numbers-run-together-at-large-text), [2026-12-25-admin-shell-flickers-on-menu-click](#2026-12-25-admin-shell-flickers-on-menu-click), [2026-12-25-ebook-detail-holds-skeleton-until-server-answers](#2026-12-25-ebook-detail-holds-skeleton-until-server-answers), [2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save](#2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 10 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge), [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages), [2026-12-24-ebook-general-books-translations-never-drawn](#2026-12-24-ebook-general-books-translations-never-drawn), [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) |
 | `access-control-gap` | 0 | — |
@@ -531,6 +532,9 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Rời màn rồi mở lại vẫn còn bài; lưu xong thì nháp trên máy được xoá. ([2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave))
 - [ ] `convention`: Luật TPK-CLI-63. ([2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave))
 - [ ] `test`: Unit test trong `kgiu-core-c5-c8-c9.test.tsx` phủ hàng chỉ có `cell.lines`, hàng trộn chữ thường với `cell.lines` và hàng thường. ([2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key))
+- [ ] `test`: Ca hai phiên trong scripts/test-db.sh (database edition_race) lưu chương trong lúc thêm ngôn ngữ, đòi bản đọc đúng cả ba ngôn ngữ và bên sau phải chờ ít nhất 1 giây; gỡ khoá là đỏ. ([2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save](#2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save))
+- [ ] `test`: Mọi kịch bản của story-editions.test.sql kết thúc bằng t.expect_editions (hàm kiểm trả 0 dòng, đúng tập bản đọc, đúng hash). ([2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save](#2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save))
+- [ ] `convention`: Luật ED4 của stories-editions.md ghi rõ dòng truyện là khoá của mọi thứ quyết định bản đọc; hàm ghi mới của truyện phải lấy FOR SHARE (ghi một chương) hoặc FOR UPDATE (ghi cả truyện) trên dòng truyện trước tiên. ([2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save](#2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save))
 
 **`a11y`** — Truy cập: nhãn, focus, tương phản
 
@@ -5840,6 +5844,60 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: ExamFormatCard dùng type-heading và không dùng type-title cho tên loại đề. (`apps/web/src/features/exams/ui/exam-format-card.test.tsx`)
 - **File liên quan:** `apps/web/src/features/exams/ui/exam-format-card.tsx`, `apps/web/src/features/exams/ui/exam-format-card.test.tsx`
 - **Thẻ:** `exams`, `typography`, `hierarchy`, `desktop`
+
+<a id="2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save"></a>
+### 2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save — Bản đọc của chương (story_chapter_editions) lệch khi lưu chương cùng lúc với đổi ngôn ngữ của truyện
+
+- **Loại:** Lỗi kỹ thuật · nhóm `data-integrity` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** stories, database
+- **Triệu chứng:**
+  Một người lưu nội dung chương trong khi người khác thêm ngôn ngữ dịch cho truyện đó. Sau khi cả hai xong, chương vừa lưu
+  có bản đọc mang chữ cũ và thiếu bản của ngôn ngữ mới; fc_stories_validate_chapter_editions báo stale và missing.
+  Người đọc tải về chữ cũ cho tới lần lưu chương kế tiếp. Bắt được trước khi merge, chưa lên production.
+- **Nguyên nhân trực tiếp:**
+  fc_stories_save_chapter_content và fc_stories_set_chapter_status chỉ khoá dòng chương (FOR UPDATE OF c), còn
+  fc_stories_save_story chỉ khoá dòng truyện. Hai giao dịch không chờ nhau, nên lần dựng của mỗi bên đọc snapshot
+  chưa có thay đổi của bên kia: bên đổi ngôn ngữ dựng mọi chương bằng chữ cũ, bên lưu chương dựng theo danh sách ngôn ngữ cũ.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao bản đọc lệch? Hai lần dựng chạy song song, mỗi lần đọc dữ liệu chưa có phần ghi chưa commit của bên kia, và lần commit sau không dựng lại phần của lần trước.
+  2. Vì sao hai giao dịch chạy song song được? Chúng khoá hai dòng khác nhau (chương và truyện), không có khoá chung cho "mọi thứ quyết định bản đọc của truyện".
+  3. Vì sao không có khoá chung? Quy ước "dòng truyện là khoá" đã dùng ở fc_stories_delete_chapter, fc_stories_move_chapter, fc_stories_save_chapter để giữ thứ tự chương, nhưng khi thêm bảng đọc tôi chỉ gắn lời gọi dựng vào từng đường ghi mà không rà xem đường nào đã giữ khoá đó.
+  4. Vì sao test không bắt? Mỗi file trong supabase/tests/sql chạy trong một phiên, nên không ca nào có hai người ghi chồng nhau; phần rủi ro của bản thiết kế chỉ nêu "một đường ghi quên gọi dựng", không nêu hai đường ghi chạy cùng lúc.
+- **Nguyên nhân gốc:**
+  Thiết kế bảng đọc không nêu luật khoá cho các đường ghi, và bộ test SQL một phiên không thể lộ tranh chấp giữa hai giao dịch,
+  nên một quy ước khoá sẵn có chỉ được áp cho một phần các hàm.
+- **Cách sửa:**
+  Hai hàm ghi chương lấy khoá FOR SHARE trên dòng truyện trước khi khoá dòng chương (thứ tự truyện rồi chương, giống các hàm khác),
+  nên chờ fc_stories_save_story (FOR UPDATE trên truyện) và ngược lại; hai chương của cùng truyện vẫn lưu song song được.
+  Migration 20261226101000 và 20261226101050. Luật khoá ghi vào docs/product/features/stories-editions.md (ED4).
+- **Phát hiện thế nào:**
+  Tự soát thứ tự khoá của các đường ghi trước khi mở PR, rồi dựng lại bằng hai phiên psql trong scripts/test-db.sh:
+  phiên 1 lưu chương và giữ giao dịch 2 giây, phiên 2 thêm ngôn ngữ 901. Lần chạy đỏ in
+  "got '0 exact, 3 wrong' after 1.52909s". Thứ tự ngược lại (đổi ngôn ngữ trước) không lộ lỗi vì khoá khoá ngoại
+  của story_translation_languages tình cờ xếp hàng hai giao dịch.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Lưu nội dung chương, đổi trạng thái chương, lưu truyện (ngôn ngữ, ngôn ngữ văn bản), đổi trạng thái và xoá truyện, xoá và đổi chỗ chương.
+  - Đã kiểm: scripts/test-db.sh trong WSL qua hết (579 routine khớp, 2418 ô quyền khớp). Ca hai phiên mới in "the language change waited 1.55283s for the chapter save: 3 exact, 0 wrong". Rà khoá: không hàm nào giữ FOR SHARE trên truyện rồi ghi dòng truyện (không trigger nào của story_chapters ghi public.stories), nên không có nâng khoá gây deadlock. (`scripts/test-db.sh`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n -i "for (update|share)|update public\.(stories|story_chapters|story_translation_languages)|insert into public\.(story_chapters|story_translation_languages)|delete from public\.(story_chapters|story_translation_languages|stories)|fc_stories_rebuild" supabase/schemas/public/functions/stories supabase/schemas/private/functions/stories`
+  - `fixed` supabase/schemas/public/functions/stories/fc_stories_save_chapter_content.sql: Thêm FOR SHARE OF s trên truyện trước FOR UPDATE OF c. → supabase/migrations/20261226101000_alter_fc_stories_save_chapter_content_editions.sql
+  - `fixed` supabase/schemas/public/functions/stories/fc_stories_set_chapter_status.sql: Thêm FOR SHARE OF s trên truyện; trigger theo is_visible dựng bản đọc bên trong khoá này. → supabase/migrations/20261226101050_alter_fc_stories_set_chapter_status_story_lock.sql
+  - `not_applicable` supabase/schemas/public/functions/stories/fc_stories_save_story.sql: Đã giữ FOR UPDATE trên dòng truyện trước khi đổi ngôn ngữ và dựng lại cả truyện.
+  - `not_applicable` supabase/schemas/public/functions/stories/fc_stories_set_story_status.sql: FOR UPDATE trên truyện; trigger đồng bộ is_visible của các chương chạy trong giao dịch đó.
+  - `not_applicable` supabase/schemas/public/functions/stories/fc_stories_delete_story.sql: FOR UPDATE trên truyện.
+  - `not_applicable` supabase/schemas/public/functions/stories/fc_stories_delete_chapter.sql: FOR UPDATE OF s trên truyện trước khi xoá hoặc ẩn chương.
+  - `not_applicable` supabase/schemas/public/functions/stories/fc_stories_save_chapter.sql: Thêm chương giữ FOR UPDATE trên truyện; đổi tên chương không ghi gì vào bản đọc (tên nằm ở danh mục).
+  - `not_applicable` supabase/schemas/public/functions/stories/fc_stories_move_chapter.sql: FOR UPDATE trên truyện; vị trí chương không nằm trong bản đọc.
+  - `not_applicable` supabase/schemas/public/functions/stories/fc_stories_set_story_decks.sql: FOR UPDATE trên truyện; chỉ đổi từ đánh dấu, không thuộc tài liệu của bản đọc.
+  - `not_applicable` supabase/schemas/public/functions/stories/fc_stories_set_term_disabled.sql: Chỉ đổi cờ của một từ đánh dấu, không thuộc tài liệu của bản đọc.
+- **Phòng ngừa:**
+  - `test`: Ca hai phiên trong scripts/test-db.sh (database edition_race) lưu chương trong lúc thêm ngôn ngữ, đòi bản đọc đúng cả ba ngôn ngữ và bên sau phải chờ ít nhất 1 giây; gỡ khoá là đỏ. (`scripts/test-db.sh`)
+  - `test`: Mọi kịch bản của story-editions.test.sql kết thúc bằng t.expect_editions (hàm kiểm trả 0 dòng, đúng tập bản đọc, đúng hash). (`supabase/tests/sql/story-editions.test.sql`)
+  - `convention`: Luật ED4 của stories-editions.md ghi rõ dòng truyện là khoá của mọi thứ quyết định bản đọc; hàm ghi mới của truyện phải lấy FOR SHARE (ghi một chương) hoặc FOR UPDATE (ghi cả truyện) trên dòng truyện trước tiên. (`docs/product/features/stories-editions.md`)
+- **File liên quan:** `supabase/schemas/public/functions/stories/fc_stories_save_chapter_content.sql`, `supabase/schemas/public/functions/stories/fc_stories_set_chapter_status.sql`, `supabase/schemas/public/functions/stories/fc_stories_save_story.sql`, `supabase/schemas/private/functions/stories/fc_stories_rebuild_chapter_editions.sql`, `scripts/test-db.sh`
+- **Thẻ:** `concurrency`, `lock`, `race`, `read-model`, `editions`, `powersync`
 
 <a id="2026-12-26-week-strip-numbers-fail-contract"></a>
 ### 2026-12-26-week-strip-numbers-fail-contract — Tách dải tuần sang file mới làm test ui-choice-lists đỏ vì hằng số WEEKDAYS
