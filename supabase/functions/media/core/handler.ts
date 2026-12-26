@@ -2,6 +2,7 @@ import type { MediaConfig } from './config.ts'
 import type { MediaEntityType, MediaModule, MediaSpace } from './database.ts'
 import { MediaError } from './errors.ts'
 import type { Logger, MediaService } from './service.ts'
+import type { StoryEditionService } from './story-editions.ts'
 
 /** Checks a bearer token with the auth server and says who it belongs to; null when it is not valid. */
 export interface UserVerifier {
@@ -12,6 +13,7 @@ export interface HandlerDeps {
   config: Pick<MediaConfig, 'allowedOrigins' | 'cleanupSecret'>
   verifier: UserVerifier
   service: MediaService
+  editions: StoryEditionService
   logger: Logger
 }
 
@@ -99,6 +101,13 @@ function spaceField(body: Body): MediaSpace | undefined {
   throw new MediaError('invalid_request', 'space must be "system", "personal" or "avatar".')
 }
 
+/** A language id: the smallint key of the languages table. */
+function languageIdField(body: Body, name: string): number {
+  const value = body[name]
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 32767) throw new MediaError('invalid_request', `${name} must be a language id.`)
+  return value
+}
+
 function sizeField(body: Body): number {
   const value = body.size
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) throw new MediaError('invalid_request', 'size must be a positive integer.')
@@ -134,26 +143,32 @@ function sameSecret(given: string, expected: string): boolean {
  * verified from the bearer token; nothing about the caller's role or identity is read from the body.
  */
 export function createHandler(deps: HandlerDeps): (request: Request) => Promise<Response> {
-  const { service, verifier, logger } = deps
+  const { service, editions, verifier, logger } = deps
 
-  async function actor(request: Request): Promise<string> {
+  async function caller(request: Request): Promise<{ id: string; token: string }> {
     const header = request.headers.get('authorization') ?? ''
     const token = /^Bearer\s+(\S+)$/i.exec(header)?.[1]
     if (token === undefined) throw new MediaError('unauthenticated', 'Sign in first.')
     const user = await verifier.verify(token)
     if (user === null) throw new MediaError('unauthenticated', 'Your session is not valid.')
-    return user.id
+    return { id: user.id, token }
+  }
+
+  // The media sweep decides who may run it; the editions bucket is swept after it and can never fail the whole call.
+  async function cleanup(who: string | null): Promise<unknown> {
+    const report = await service.sweep(who)
+    return { ...report, storyEditionOrphansDeleted: await editions.deleteOrphans() }
   }
 
   async function dispatch(request: Request): Promise<unknown> {
     const body = await readBody(request)
     const action = body.action
-    // The scheduler's path: a shared secret instead of a user, for housekeeping only.
-    if (action === 'cleanup' && deps.config.cleanupSecret !== null) {
+    // The scheduler's path: a shared secret instead of a user, for the two housekeeping actions only.
+    if ((action === 'cleanup' || action === 'publish-story-editions') && deps.config.cleanupSecret !== null) {
       const given = request.headers.get('x-cleanup-secret')
-      if (given !== null && sameSecret(given, deps.config.cleanupSecret)) return service.sweep(null)
+      if (given !== null && sameSecret(given, deps.config.cleanupSecret)) return action === 'cleanup' ? cleanup(null) : editions.publish(null)
     }
-    const who = await actor(request)
+    const { id: who, token } = await caller(request)
     switch (action) {
       case 'upload-url': {
         const space = spaceField(body)
@@ -177,7 +192,12 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
       case 'read-urls':
         return service.readUrls(who, idListField(body, 'ids'))
       case 'cleanup':
-        return service.sweep(who)
+        return cleanup(who)
+      case 'publish-story-editions':
+        return editions.publish(who)
+      case 'story-edition-urls':
+        // The reader's own token goes to the database, which decides from it what that person may read.
+        return editions.urls(token, idListField(body, 'chapterIds'), languageIdField(body, 'languageId'))
       case 'import-provider-avatar':
         return service.importProviderAvatar(who)
       default:
