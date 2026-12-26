@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 62 | 6 | 15 | 34 | 25 | 142 |
+| Lỗi kỹ thuật | 63 | 6 | 15 | 34 | 25 | 143 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **64** | **6** | **15** | **34** | **28** | **147** |
+| **Tổng** | **65** | **6** | **15** | **34** | **28** | **148** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **147/147** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **148/148** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -174,6 +174,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-26-box-ladder-reserved-space-pushes-button-below-fold](#2026-12-26-box-ladder-reserved-space-pushes-button-below-fold) | Màn kết thúc phiên ở 360×640, nút chính rơi khỏi màn đầu vì bậc thang hộp ôn chừa chỗ trống | other | minor | FIXED | agent |
 | [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop) | Tên loại đề "TOPIK I" / "TOPIK II" trên thẻ ở trang Luyện thi dùng cỡ tiêu đề trang 40 px, to hơn cả tiêu đề mục "Chọn loại đề" | ui-regression | minor | FIXED | user |
 | [2026-12-26-game-card-word-not-centred](#2026-12-26-game-card-word-not-centred) | Từ và nghĩa trên thẻ của năm mode học lệch trái, sau khi đã polish vẫn không nằm giữa thẻ | ui-regression | minor | FIXED | user |
+| [2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches) | Agent đổi nhánh trong worktree lúc pnpm gate đang chạy, nên kết quả gate không còn chắc là của commit sắp merge | verification-gap | minor | FIXED | agent |
 | [2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas) | Thiết kế bản đọc của truyện chỉ tính dung lượng database, bỏ sót hạn mức PowerSync, để toàn văn truyện nằm trong Postgres và đi qua PowerSync | verification-gap | minor | FIXED | user |
 | [2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save](#2026-12-26-story-editions-stale-when-language-change-overlaps-chapter-save) | Bản đọc của chương (story_chapter_editions) lệch khi lưu chương cùng lúc với đổi ngôn ngữ của truyện | data-integrity | minor | FIXED | agent |
 | [2026-12-26-study-games-layout-slips](#2026-12-26-study-games-layout-slips) | Năm game học lệch bố cục ở trạng thái phản hồi và màn nhỏ (từ dính vạch, bảng ghép nhảy, đáp án dưới mép màn) | ui-regression | minor | FIXED | agent |
@@ -242,7 +243,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `unmeasured-assumption` | 15 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table), [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly), [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents), [2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 13 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice), [2026-12-25-study-card-word-left-on-desktop](#2026-12-25-study-card-word-left-on-desktop), [2026-12-26-box-ladder-reserved-space-pushes-button-below-fold](#2026-12-26-box-ladder-reserved-space-pushes-button-below-fold), [2026-12-26-exam-format-title-oversized-on-desktop](#2026-12-26-exam-format-title-oversized-on-desktop), [2026-12-26-study-games-layout-slips](#2026-12-26-study-games-layout-slips) |
-| `implicit-state-clobbered` | 2 · **lặp lại** | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card), [2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header) |
+| `implicit-state-clobbered` | 3 · **lặp lại** | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card), [2026-12-26-admin-support-closed-tab-resets-and-loses-header](#2026-12-26-admin-support-closed-tab-resets-and-loses-header), [2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches) |
 | `verification-scope-gap` | 26 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit), [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations), [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated), [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles), [2026-12-24-large-text-squeezes-tray-labels-and-preview](#2026-12-24-large-text-squeezes-tray-labels-and-preview), [2026-12-24-read-covers-fill-phone-at-large-text](#2026-12-24-read-covers-fill-phone-at-large-text), [2026-12-26-week-strip-numbers-fail-contract](#2026-12-26-week-strip-numbers-fail-contract) |
 | `spec-rule-gap` | 9 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) |
 
@@ -325,6 +326,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 - [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file): `apps/web/src: declared-tokens, app-locale-dates, tokens-contrast, in-page-navigation-scroll, published-media-urls, back-navigation (.contract.test.ts)` — Mỗi ca 3,2–3,4 giây trong nhóm, còn dưới mốc nhưng cùng kiểu đọc cả cây nguồn trong ca thử; khi repo lớn thêm sẽ hỏng y như vậy. (theo dõi: Chuyển phần đọc tệp ra lúc nạp test, một PR riêng)
 - [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents): `apps/web/src/features/ebooks/hooks/use-ebook-detail.ts` — Chi tiết sách vẫn chờ fetchOnlineEbookDetail; chưa đo. (theo dõi: 2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly)
 - [2026-12-25-read-page-waits-for-network-and-full-chapter-documents](#2026-12-25-read-page-waits-for-network-and-full-chapter-documents): `apps/web/src/infrastructure/supabase/client.ts` — Máy chưa có sách và mất mạng thì vẫn chờ 7 giây thử lại mới báo lỗi; các màn client.from khác chưa liệt kê. (theo dõi: 2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly)
+- [2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches): `scripts/gate.mjs` — Không ghi HEAD. Guard đề xuất, chờ chủ dự án quyết vì đổi hành vi của gate; ghi HEAD lúc bắt đầu, so lại lúc kết thúc, khác thì báo đỏ với lời "cây làm việc đã đổi trong lúc chạy". (theo dõi: docs/defects/2026-12-26-gate-ran-while-worktree-switched-branches.yaml)
 - [2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas): `powersync/sync-config.yaml (story_content, story_paragraphs.body và story_paragraph_translations.body)` — 110 MB và 55 MB trong database; chữ của truyện vẫn đi qua PowerSync theo luồng cũ cho tới khi WP 42.5 bỏ luồng này. (theo dõi: docs/plans/wbs.md)
 - [2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas): `powersync/sync-config.yaml (ebook_chapter_revisions.document_json, ebook_chapter_translation_revisions.translations_json)` — 18 MB và 9,6 MB trong database, đồng bộ theo từng cuốn; cùng dạng với truyện nhưng nhỏ hơn sáu lần. Ghi thành điểm chờ chủ dự án quyết, ngoài phạm vi M42. (theo dõi: docs/product/features/stories-editions.md)
 
@@ -521,6 +523,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Công cụ đo có tham số trạng thái (ngôn ngữ, cỡ chữ, ngoại tuyến) phải tự kiểm trang đã vào đúng trạng thái đó và báo đỏ khi không. ([2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese))
 - [ ] `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. ([2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis))
 - [ ] `convention`: docs/runbooks/verify-screen.md ghi seed qua executeAll làm đầy ps_crud; phép đo thời gian phải chạy DELETE FROM ps_crud sau seed. ([2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue))
+- [ ] `process`: Khi một lượt gate, test hay build đang chạy trong một worktree, không chạy `git switch`, `git checkout`, `git merge` hay `git stash` ở worktree đó. Cần đọc nhánh khác thì dùng `git show <ref>:<path>`, `git ls-tree -r <ref>`, `git diff <a> <b>`; cần cây file của nhánh khác thì dùng worktree khác. ([2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches))
+- [ ] `process`: Lỡ đổi cây làm việc giữa lượt chạy thì coi mọi bước khởi động sau thời điểm đó là chưa chạy, chạy lại chúng trên đúng commit và ghi rõ trong báo cáo; không dùng dòng "ok" cũ. ([2026-12-26-gate-ran-while-worktree-switched-branches](#2026-12-26-gate-ran-while-worktree-switched-branches))
 - [ ] `test`: Test đối chiếu sync config đòi luồng story_reading chỉ lấy dòng published_hash IS NOT NULL và không đồng bộ cột content_hash, byte_size, document; đưa thân tài liệu trở lại PowerSync là đỏ. ([2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas))
 - [ ] `convention`: Hạn mức của Supabase và PowerSync ghi ở offline-sync.md mục 7; thiết kế thêm bảng hay cột được đồng bộ, hoặc đổi lượng dữ liệu một máy tải về, phải có bảng dung lượng đối chiếu từng hạn mức với số đo production (mẫu là stories-editions.md mục 5.3). ([2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas))
 - [ ] `process`: Tiêu chí AC-ED15 của thiết kế đòi đo sau WP 5 rằng đọc một bộ truyện không làm PowerSync truyền chữ của chương. ([2026-12-26-story-editions-design-ignored-sync-quotas](#2026-12-26-story-editions-design-ignored-sync-quotas))
@@ -5944,6 +5948,52 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/shared/ui/objects/study-card.tsx`, `apps/web/src/features/study/ui/game-card.tsx`, `apps/web/src/features/study/ui/flip-card.tsx`, `apps/web/src/features/study/ui/fill-game.tsx`
 - **Tham chiếu:** 2026-12-25-study-card-word-left-on-desktop
 - **Thẻ:** `study-card`, `alignment`, `games`
+
+<a id="2026-12-26-gate-ran-while-worktree-switched-branches"></a>
+### 2026-12-26-gate-ran-while-worktree-switched-branches — Agent đổi nhánh trong worktree lúc pnpm gate đang chạy, nên kết quả gate không còn chắc là của commit sắp merge
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `implicit-state-clobbered`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** tooling, scripts
+- **Triệu chứng:**
+  Trước khi gộp PR #63 (M42, WP 42.1), `pnpm gate --keep-going` đang chạy trong worktree `stories-editions` trên commit
+  `886efc0`. Trong lúc đó chính phiên agent chạy `git switch` sang nhánh của PR #68 trong cùng worktree để đọc danh sách
+  file migration, rồi đổi lại. Các bước gate khởi động sau lúc đổi nhánh có thể đã đọc cây file của nhánh khác, nên dòng
+  "ok" của chúng không còn là bằng chứng cho commit sắp merge.
+- **Nguyên nhân trực tiếp:**
+  `scripts/gate.mjs` đọc cây làm việc trong suốt lượt chạy (mỗi bước là một tiến trình con đọc file lúc nó bắt đầu) và không
+  ghi lại HEAD. `git switch` thay cây làm việc ngay dưới chân các bước chưa chạy.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao kết quả gate không chắc? Cây làm việc là trạng thái ngầm mà mọi bước của gate đọc, và một lệnh khác đã ghi đè nó giữa lượt chạy.
+  2. Vì sao agent đổi nhánh? Cần danh sách và nội dung migration của nhánh kia để chuẩn bị bước áp, và chọn cách quen tay (`git switch` rồi đọc file) thay cho `git show <ref>:<path>` và `git ls-tree`, vốn không đụng cây làm việc.
+  3. Vì sao không có gì chặn? Gate chạy nền nên không khoá gì; `gate.mjs` không so HEAD lúc bắt đầu với lúc kết thúc, và không luật nào của repo nói một worktree đang chạy kiểm chứng thì không được đổi nhánh. Việc này phụ thuộc vào người chạy nhớ ra.
+- **Nguyên nhân gốc:**
+  Lượt kiểm chứng dài chạy nền dựa vào cây làm việc không đổi, nhưng không công cụ hay luật nào giữ điều đó: gate không ghi
+  và không kiểm HEAD, nên một lệnh git khác trong cùng worktree làm hỏng bằng chứng mà không báo gì.
+- **Cách sửa:**
+  Không đổi code. Chạy lại trên đúng commit `886efc0`, sau khi gate đã xong và không đụng worktree trong lúc chạy:
+  `pnpm --filter @memox/edge-functions run check` (20 file, 276 test qua) và
+  `pnpm --filter @memox/web exec vitest run src/infrastructure/supabase` (4 file, 23 test qua); `scripts/test-db.sh` trong WSL
+  chạy riêng sau đó và qua. Từ đó tới hết phiên, đọc nhánh khác bằng `git show <ref>:<path>`.
+- **Phát hiện thế nào:**
+  Tự thấy ngay sau khi đổi nhánh: lệnh gate còn chạy nền trong cùng thư mục. Đối chiếu log: bước edge báo 276 test, bằng số
+  test của nhánh server (nhánh của PR #68 có 310), nên bước đó đã chạy trên đúng cây; các bước còn lại không có dấu hiệu
+  nào phân biệt được hai cây.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Không đổi code hay cấu hình; chỉ chạy lại kiểm chứng.
+  - Đã kiểm: Hai lệnh chạy lại và test-db trong WSL đều qua trên 886efc0 trước khi PR
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "rev-parse" scripts/gate.mjs scripts/test-db.sh scripts/unit-affected.mjs scripts/verify-site.mjs (2026-12-26): tìm lượt kiểm chứng dài nào ghi hoặc kiểm commit nó chạy trên đó`
+  - `follow_up` scripts/gate.mjs: Không ghi HEAD. Guard đề xuất, chờ chủ dự án quyết vì đổi hành vi của gate; ghi HEAD lúc bắt đầu, so lại lúc kết thúc, khác thì báo đỏ với lời "cây làm việc đã đổi trong lúc chạy". → docs/defects/2026-12-26-gate-ran-while-worktree-switched-branches.yaml
+  - `not_applicable` scripts/test-db.sh: Chỉ in HEAD khi ghi snapshot ma trận quyền. Lượt chạy trong phiên này nằm ở WSL và worktree không bị đụng trong lúc nó chạy.
+  - `not_applicable` scripts/verify-site.mjs, scripts/unit-affected.mjs: Không chạy trong lúc đổi nhánh ở phiên này; cùng điểm yếu về nguyên tắc, guard ở gate.mjs phủ đường dùng chính (unit-affected chạy bên trong gate).
+- **Phòng ngừa:**
+  - `process`: Khi một lượt gate, test hay build đang chạy trong một worktree, không chạy `git switch`, `git checkout`, `git merge` hay `git stash` ở worktree đó. Cần đọc nhánh khác thì dùng `git show <ref>:<path>`, `git ls-tree -r <ref>`, `git diff <a> <b>`; cần cây file của nhánh khác thì dùng worktree khác.
+  - `process`: Lỡ đổi cây làm việc giữa lượt chạy thì coi mọi bước khởi động sau thời điểm đó là chưa chạy, chạy lại chúng trên đúng commit và ghi rõ trong báo cáo; không dùng dòng "ok" cũ.
+- **File liên quan:** `scripts/gate.mjs`
+- **Tham chiếu:** PR #63; PR #68
+- **Thẻ:** `gate`, `worktree`, `git-switch`, `verification`
 
 <a id="2026-12-26-story-editions-design-ignored-sync-quotas"></a>
 ### 2026-12-26-story-editions-design-ignored-sync-quotas — Thiết kế bản đọc của truyện chỉ tính dung lượng database, bỏ sót hạn mức PowerSync, để toàn văn truyện nằm trong Postgres và đi qua PowerSync
