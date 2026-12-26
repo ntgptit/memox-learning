@@ -11,7 +11,7 @@ import { createSplitAsidePageLayout } from '../../../../core/strategies/page-lay
 import { headphoneAudioStrategy } from '../../../../series/topik/audio-strategy.tsx'
 import { ChapterTriangle, HanjiTexture, LatticeCorner } from '../../../../series/topik/ornaments.tsx'
 import { examPaperQuestionStrategy } from '../../../../series/topik/question-strategy.tsx'
-import { RankingTable } from './ranking-table.tsx'
+import { RankingTable } from '../../../../series/topik/ranking-table.tsx'
 import { RecipeNote } from '../../../../series/topik/recipe-notes.tsx'
 import { wongojiWriteStrategy } from '../../../../series/topik/write-strategy.tsx'
 
