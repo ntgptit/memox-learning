@@ -18,7 +18,7 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
 | **Tổng** | **63** | **6** | **14** | **34** | **27** | **144** |
 
-Chưa sửa (`OPEN`): **7**.
+Chưa sửa (`OPEN`): **6**.
 
 Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **144/144** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
@@ -29,7 +29,6 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 | [2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated) | Tiêu đề và nhãn của 7 cuốn chưa có lời dịch, công cụ phát hành không chặn | verification-gap | minor | OPEN | agent |
 | [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field) | verify-screen báo viền focus 1:1 cho ô nhập nằm khuất dưới chân hộp thoại, dù viền thật vẫn rõ | verification-gap | minor | OPEN | agent |
-| [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff) | Thêm test đọc file bằng fs mà quên danh sách ALWAYS thì gate chỉ báo khi diff có đụng scripts/ | verification-gap | minor | OPEN | gate |
 | [2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly](#2026-12-25-ebook-detail-waits-for-server-and-large-device-database-opens-slowly) | Lỗi mạng chờ 7 giây thử lại khi máy chưa có sách, và lúc mở app một câu quét cả hàng đợi tải lên | performance | minor | OPEN | agent |
 
 ## 1. Lỗi kỹ thuật
@@ -156,7 +155,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) | Công cụ kiểm chữ hiện trên trang sách chưa bao giờ kiểm tiêu đề vì tìm sai tên khối | verification-gap | minor | FIXED | test |
 | [2026-12-24-empty-text-touches-card-edge-on-phone](#2026-12-24-empty-text-touches-card-edge-on-phone) | Chữ của khối trống chạm sát mép thẻ trên điện thoại (Đề của tôi, Lớp học của giáo viên, Tìm thẻ, Thông báo) | ui-regression | minor | FIXED | agent |
 | [2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field) | verify-screen báo viền focus 1:1 cho ô nhập nằm khuất dưới chân hộp thoại, dù viền thật vẫn rõ | verification-gap | minor | OPEN | agent |
-| [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff) | Thêm test đọc file bằng fs mà quên danh sách ALWAYS thì gate chỉ báo khi diff có đụng scripts/ | verification-gap | minor | OPEN | gate |
+| [2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff) | Thêm test đọc file bằng fs mà quên danh sách ALWAYS thì gate chỉ báo khi diff có đụng scripts/ | verification-gap | minor | FIXED | gate |
 | [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360) | Màn Học trên điện thoại 360 px, khối tối mới cắt tên trong lời chào, cắt câu dẫn và đẩy nút mũi tên xuống hàng riêng | ui-regression | minor | FIXED | agent |
 | [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) | KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320) | ui-regression | minor | FIXED | agent |
 | [2026-12-24-large-text-squeezes-tray-labels-and-preview](#2026-12-24-large-text-squeezes-tray-labels-and-preview) | Ở cỡ chữ to, khay tiến độ trang Học tách "4" và "ngày", tên người học bị cắt ở 768 px, nhãn form bộ thẻ xuống dòng làm lệch hai ô, cột xem trước đề không cuộn được bằng bàn phím | ui-regression | minor | FIXED | agent |
@@ -511,7 +510,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `guard`: Sau khi dịch bù, bắt buộc lời dịch cho mọi chữ in có chữ cái, và cho deploy-chapter.mjs dừng khi còn thiếu khoá. ([2026-12-24-ebook-titles-and-labels-published-untranslated](#2026-12-24-ebook-titles-and-labels-published-untranslated))
 - [ ] `test`: Mọi tên khối trong check-visible-text.mjs phải là khối có thật của schema. ([2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings))
 - [ ] `process`: Sửa paintedAround để bỏ qua điểm nằm ngoài vùng cuộn của ô (ô bị cha cuộn cắt) và thêm test cho trường hợp đó; tới lúc sửa, gặp cặp màu giống hệt nhau trong hộp thoại dài thì mở ảnh trước khi kết luận. ([2026-12-24-focus-ring-check-reads-button-over-hidden-field](#2026-12-24-focus-ring-check-reads-button-over-hidden-field))
-- [ ] `process`: Cho vùng web của scripts/gate.mjs chạy thêm scripts/unit-affected.test.mjs (dưới 1 giây) và thêm ca vào gate.test.mjs; làm ở việc riêng của gate. ([2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff))
+- [ ] `guard`: Vùng web của scripts/gate.mjs luôn chạy scripts/unit-affected.test.mjs (< 0.3 s) và scripts/gate.test.mjs khoá bước này. ([2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff](#2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff))
 - [ ] `process`: Công cụ đo có tham số trạng thái (ngôn ngữ, cỡ chữ, ngoại tuyến) phải tự kiểm trang đã vào đúng trạng thái đó và báo đỏ khi không. ([2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese))
 - [ ] `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. ([2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis))
 - [ ] `convention`: docs/runbooks/verify-screen.md ghi seed qua executeAll làm đầy ps_crud; phép đo thời gian phải chạy DELETE FROM ps_crud sau seed. ([2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue](#2026-12-25-cold-load-timing-measured-with-seed-rows-in-upload-queue))
@@ -4944,20 +4943,36 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 <a id="2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff"></a>
 ### 2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff — Thêm test đọc file bằng fs mà quên danh sách ALWAYS thì gate chỉ báo khi diff có đụng scripts/
 
-- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · OPEN
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
 - **Pattern kỹ thuật:** `verification-scope-gap`
 - **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
 - **Khu vực:** tooling, ci
 - **Triệu chứng:**
   Nhánh cỡ chữ 125% thêm first-paint.contract.test.ts và text-size.test.ts (đọc index.html và index.css) mà không ghi vào ALWAYS của scripts/unit-affected.mjs. Gate đỏ ở "every test that reads source files with fs is in ALWAYS".
   Gate chỉ bắt được vì nhánh này có sửa cả scripts/. Máy kiểm nằm ở scripts/unit-affected.test.mjs, chỉ chạy trong vùng scripts; một diff chỉ có apps/web sẽ qua.
+- **Nguyên nhân trực tiếp:**
+  planGate trong scripts/gate.mjs chỉ chạy scripts/unit-affected.test.mjs khi vùng scripts được kích hoạt, nên diff chỉ đụng apps/web không chạy guard kiểm danh sách ALWAYS.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Diff chỉ đụng apps/web thêm test đọc file bằng fs mà không cập nhật ALWAYS của scripts/unit-affected.mjs vẫn qua gate.
+  2. Bước kiểm ALWAYS nằm trong scripts/unit-affected.test.mjs và planGate chỉ chạy nó khi diff có file trong scripts/.
+  3. Khi thêm guard quét toàn repo vào scripts/*.test.mjs, quy trình không buộc nối guard đó vào vùng nguồn mà nó bảo vệ (web) trong scripts/gate.mjs.
+- **Nguyên nhân gốc:**
+  Khi thêm guard quét toàn repo vào scripts/*.test.mjs, quy trình không buộc nối guard đó vào vùng nguồn mà nó bảo vệ (web) trong scripts/gate.mjs.
 - **Cách sửa:**
-  Đã thêm hai test vào ALWAYS. Chưa vá lỗ của gate.
+  Đã thêm hai test vào ALWAYS trước đó; nay cập nhật planGate trong scripts/gate.mjs để khi có vùng web (và không có vùng scripts) luôn chạy thêm bước unit-affected-guard (`node --test scripts/unit-affected.test.mjs`), kèm test trong scripts/gate.test.mjs.
 - **Phát hiện thế nào:**
   pnpm gate trên nhánh; đọc scripts/gate.mjs (dòng 78 và 147) để biết vùng nào chạy bước đó.
+- **Vì sao lọt qua các kiểm tra:**
+  Test gate.test.mjs chỉ kiểm vùng scripts chạy toàn bộ scriptTests(), không có ca kiểm vùng web-only phải chạy unit-affected.test.mjs.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi nhánh chạy pnpm gate với diff chỉ apps/web/ (thêm 1 bước < 0.3 s); nhánh đã đụng scripts/ không bị lặp bước.
+  - Đã kiểm: node --test scripts/gate.test.mjs scripts/unit-affected.test.mjs
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `planGate trong scripts/gate.mjs cho mọi guard scripts/*.test.mjs bảo vệ vùng ngoài scripts/`
+  - Kết luận: verify-screen đã nối riêng cho docs/screens/*.yaml, registry-validate đã nối cho apps/web/src; không còn guard scripts nào bảo vệ vùng web bị bỏ sót.
 - **Phòng ngừa:**
-  - `process`: Cho vùng web của scripts/gate.mjs chạy thêm scripts/unit-affected.test.mjs (dưới 1 giây) và thêm ca vào gate.test.mjs; làm ở việc riêng của gate.
-- **File liên quan:** `scripts/gate.mjs`, `scripts/unit-affected.mjs`
+  - `guard`: Vùng web của scripts/gate.mjs luôn chạy scripts/unit-affected.test.mjs (< 0.3 s) và scripts/gate.test.mjs khoá bước này.
+- **File liên quan:** `scripts/gate.mjs`, `scripts/gate.test.mjs`, `scripts/unit-affected.mjs`
 - **Thẻ:** `gate`, `unit-affected`, `always-list`
 
 <a id="2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360"></a>
