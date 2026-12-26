@@ -60,6 +60,7 @@ describe('Volume packs korean-general/book-1 & korean-general/book-2 (WBS-EBK-PL
       'korean-grammar-in-use/beginner',
       'korean-grammar-in-use/intermediate',
       'korean-grammar-in-use/advanced',
+      'sejong/1',
     ])
     const book1Volume = await loadVolumeDefinition('korean-general/book-1')
     expect(book1Volume).not.toBeNull()

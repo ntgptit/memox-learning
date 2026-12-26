@@ -12,7 +12,7 @@ import { collectReadingReport, READING_RULES } from '../../../../tools/ebook-pip
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '../../../..')
-const BOOKS = ['korean-general/book-1', 'korean-general/book-2', 'korean-general/book-3', 'korean-general/book-4', 'korean-general/book-5', 'korean-general/book-6', 'topik/topik-2-recipe']
+const BOOKS = ['korean-general/book-1', 'korean-general/book-2', 'korean-general/book-3', 'korean-general/book-4', 'korean-general/book-5', 'korean-general/book-6', 'topik/topik-2-recipe', 'sejong/1']
 const WIDTHS = [360, 1440]
 /** Cards per row are the last resort: only the tables that stay too wide after shrinking may use them, and only on a phone. */
 const STACKED = { 360: ['lay-column-groups', 'lay-chart'], 1440: [] }
@@ -88,9 +88,122 @@ try {
       for (const entry of report) failures.push(`${book} ${String(width)}px ${entry.rule} ${entry.page}: ${String(entry.delta)} "${entry.text}"`)
       const stacked = await page.evaluate(() => [...document.querySelectorAll('[data-page-id="layout-guard"] [data-table-fit="stacked"]')].map((el) => el.closest('[data-block]').dataset.block))
       if (stacked.join() !== STACKED[width].join()) failures.push(`${book} ${String(width)}px tables shown as cards: ${stacked.join(', ') || 'none'} (expected ${STACKED[width].join(', ') || 'none'})`)
+      if (book.startsWith('sejong/')) {
+        const sjIssues = await page.evaluate(() => {
+          const out = []
+          for (const pg of document.querySelectorAll('[data-page-id^="sj-lay-"]')) {
+            const pid = pg.getAttribute('data-page-id') ?? ''
+            const sheet = pg.querySelector('.sj-sheet-card') ?? pg.querySelector('.sj-page-opener')
+            const sRect = sheet ? sheet.getBoundingClientRect() : pg.getBoundingClientRect()
+            for (const ctrl of pg.querySelectorAll('input, textarea, button')) {
+              const r = ctrl.getBoundingClientRect()
+              if (r.width < 2 || r.height < 2) continue
+              ctrl.scrollIntoView({ block: 'center', inline: 'nearest' })
+              const nr = ctrl.getBoundingClientRect()
+              const hit = document.elementFromPoint(nr.left + nr.width / 2, nr.top + nr.height / 2)
+              if (!hit || (hit !== ctrl && !ctrl.contains(hit) && !(hit instanceof HTMLLabelElement && hit.control === ctrl))) {
+                out.push(`${pid} HIT <${ctrl.tagName.toLowerCase()}> "${(ctrl.getAttribute('aria-label') || ctrl.textContent || '').trim().slice(0, 24)}"`)
+              }
+            }
+            const boxes = []
+            const walker = document.createTreeWalker(pg, NodeFilter.SHOW_TEXT)
+            while (walker.nextNode()) {
+              const node = walker.currentNode
+              if (!node.textContent || !node.textContent.trim()) continue
+              const el = node.parentElement
+              if (!el || el.closest('.sr-only, [aria-hidden="true"]')) continue
+              const st = getComputedStyle(el)
+              if (st.display === 'none' || st.visibility === 'hidden' || Number.parseFloat(st.fontSize) < 2) continue
+              const range = document.createRange()
+              range.selectNodeContents(node)
+              for (const r of range.getClientRects()) {
+                if (r.width < 2 || r.height < 2) continue
+                if (sheet && sheet.contains(el)) {
+                  if (r.left < sRect.left - 3 || r.right > sRect.right + 3 || r.bottom > sRect.bottom + 3) {
+                    out.push(`${pid} OUT "${node.textContent.trim().slice(0, 24)}"`)
+                  }
+                }
+                boxes.push({ el, text: node.textContent.trim().slice(0, 20), r })
+              }
+            }
+            for (let i = 0; i < boxes.length; i += 1) {
+              for (let j = i + 1; j < boxes.length; j += 1) {
+                const a = boxes[i]
+                const b = boxes[j]
+                if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue
+                const padA = Math.min(3, a.r.height * 0.14)
+                const padB = Math.min(3, b.r.height * 0.14)
+                const ow = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left)
+                const oh = Math.min(a.r.bottom - padA, b.r.bottom - padB) - Math.max(a.r.top + padA, b.r.top + padB)
+                if (ow >= 2 && oh >= 2) out.push(`${pid} OVERLAP "${a.text}" x "${b.text}"`)
+              }
+            }
+            for (const cgItem of pg.querySelectorAll('[data-sj-char-grid-item="sjl-cg2"], [data-sj-char-grid-item="sjl-cg3"]')) {
+              const id = cgItem.getAttribute('data-sj-char-grid-item') ?? ''
+              for (const cell of cgItem.querySelectorAll('.sj-cg-cell, .sj-cg-punct, .sj-cg-core input')) {
+                const cr = cell.getBoundingClientRect()
+                if (cr.width > 0 && cr.right > sRect.right - 4) out.push(`${pid} GRID-OUT ${id} +${String(Math.round(cr.right - sRect.right))}px`)
+              }
+            }
+          }
+          return out
+        })
+        for (const issue of sjIssues) failures.push(`${book} ${String(width)}px ${issue}`)
+      }
       if (shots !== undefined) await page.locator('[data-page-id="layout-guard"]').screenshot({ path: join(shots, `${book.replaceAll('/', '-')}-${String(width)}.png`) })
     }
     await page.close()
+    if (book.startsWith('sejong/')) {
+      const cCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', colorScheme: 'light', contrast: 'more' })
+      const cPage = await cCtx.newPage()
+      await cPage.goto(`${origin}/?book=${encodeURIComponent(book)}`)
+      await cPage.waitForSelector('[data-page-id="layout-guard"]', { timeout: 60_000 })
+      const cIssues = await cPage.evaluate(() => {
+        const parse = (s) => (s.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
+        const lum = ([r, g, b]) => [r, g, b].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0)
+        const ratio = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05) }
+        const idle = [...document.querySelectorAll('[data-page-id^="sj-lay-"] [data-fill-choice] .eb-choice-btn:not([data-choice-selected]):not([data-choice-correct-revealed])')]
+        if (idle.length < 2) return ['CONTRAST missing idle choices']
+        return idle.flatMap((el, i) => {
+          const cs = getComputedStyle(el)
+          const r = ratio(parse(cs.color), parse(cs.backgroundColor))
+          return r < 4.5 ? [`CONTRAST choice#${String(i)} ${cs.color} on ${cs.backgroundColor} = ${r.toFixed(2)}:1 < 4.5`] : []
+        })
+      })
+      for (const issue of cIssues) failures.push(`${book} contrast-more ${issue}`)
+      await cCtx.close()
+      for (const [w, touch, min] of [[640, false, 24], [768, false, 24], [640, true, 44], [768, true, 44]]) {
+        const tCtx = await browser.newContext({ viewport: { width: w, height: 1400 }, hasTouch: touch, reducedMotion: 'reduce', colorScheme: 'light' })
+        const tPage = await tCtx.newPage()
+        await tPage.goto(`${origin}/?book=${encodeURIComponent(book)}`)
+        await tPage.waitForSelector('[data-page-id="layout-guard"]', { timeout: 60_000 })
+        await tPage.evaluate(async () => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))) })
+        const tIssues = await tPage.evaluate((need) => {
+          const bad = []
+          for (const pg of document.querySelectorAll('[data-page-id^="sj-lay-"]')) {
+            const pid = pg.getAttribute('data-page-id') ?? ''
+            for (const el of pg.querySelectorAll('.sj-page input, .sj-page button, .sj-page [role="button"], .sj-page a[href]')) {
+              if (el.disabled) continue
+              el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+              const r = el.getBoundingClientRect()
+              if (r.width === 0) continue
+              const cx = r.left + r.width / 2, cy = r.top + r.height / 2
+              const hit = (x, y) => { const h = document.elementFromPoint(x, y); return !!h && (h === el || el.contains(h) || (h.closest('label') && h.closest('label').contains(el))) }
+              let u = 0, d = 0, l = 0, g = 0
+              while (u < 40 && hit(cx, cy - u - 1)) u += 1
+              while (d < 40 && hit(cx, cy + d + 1)) d += 1
+              while (l < 60 && hit(cx - l - 1, cy)) l += 1
+              while (g < 60 && hit(cx + g + 1, cy)) g += 1
+              const hw = l + g + 1, hh = u + d + 1
+              if (hw < need || hh < need) bad.push(`${pid} TARGET <${el.tagName.toLowerCase()}> ${String(hw)}x${String(hh)} < ${String(need)}`)
+            }
+          }
+          return bad
+        }, min)
+        for (const issue of tIssues) failures.push(`${book} ${String(w)}px ${touch ? 'touch' : 'mouse'} ${issue}`)
+        await tCtx.close()
+      }
+    }
   }
 } finally {
   await browser?.close()

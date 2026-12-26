@@ -1,0 +1,234 @@
+[data-ebook-root][data-book^="sejong/"] .sj-frame-default {
+  background-color: var(--eb-paper);
+  border: 1.5px solid var(--eb-paper-edge);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-frame-sj-plain,
+[data-ebook-root][data-book^="sejong/"] .sj-frame-sj-task-card {
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-example-default {
+  background-color: var(--eb-surface-soft);
+  border: 1px solid var(--eb-paper-edge);
+  border-radius: 0.875rem;
+  padding: 0.875rem 1rem;
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-example-default .sj-example-label {
+  background-color: var(--eb-badge-bg);
+  color: var(--eb-badge-ink);
+  border-radius: 0.625rem;
+  padding: 0.1875rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-example-sj-opener-list .eb-example-line:not([data-line-bullet="none"]),
+[data-ebook-root][data-book^="sejong/"] .sj-example-sj-think .eb-example-line:not([data-line-bullet="none"]),
+[data-ebook-root][data-book^="sejong/"] .sj-example-sj-warmup .eb-example-line:not([data-line-bullet="none"]) {
+  position: relative;
+  padding-left: 0.875rem;
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-example-sj-opener-list .eb-example-line:not([data-line-bullet="none"]) [data-slot="source-text"]::before,
+[data-ebook-root][data-book^="sejong/"] .sj-example-sj-think .eb-example-line:not([data-line-bullet="none"]) [data-slot="source-text"]::before,
+[data-ebook-root][data-book^="sejong/"] .sj-example-sj-warmup .eb-example-line:not([data-line-bullet="none"]) [data-slot="source-text"]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-example-sj-opener-list .eb-example-line:not([data-line-bullet="none"]) [data-slot="source-text"]::before {
+  background-color: var(--eb-badge-bg);
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-example-sj-think .eb-example-line:not([data-line-bullet="none"]) [data-slot="source-text"]::before {
+  background-color: var(--sj-coral-ink);
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-example-sj-warmup .eb-example-line:not([data-line-bullet="none"]) [data-slot="source-text"]::before {
+  background-color: var(--sj-part2);
+  width: 0.5rem;
+  height: 0.5rem;
+  top: 0.3em;
+}
+
+[data-ebook-root][data-book^="sejong/"] [data-appearance="sj-instr-icon"] .sj-illustration-img {
+  width: 2.5rem;
+  height: auto;
+  margin-inline: 0;
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-example-sj-model {
+  background-color: var(--eb-accent-soft);
+  border-radius: 0.5rem;
+  padding: 0.875rem;
+  gap: 0.625rem;
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-model-tab {
+  background-color: var(--eb-badge-bg);
+  color: var(--eb-badge-ink);
+  border-radius: 0 999px 999px 0;
+  padding: 0.1875rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-note-default {
+  background-color: var(--eb-surface-soft);
+  border-color: var(--eb-paper-edge);
+  color: var(--eb-ink);
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-note-instruction {
+  background-color: transparent;
+  border: 0;
+  padding: 0.25rem 0;
+  color: var(--eb-ink);
+  gap: 0.625rem;
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-note-transcript {
+  background-color: var(--eb-accent-soft);
+  border: 1px solid var(--eb-paper-edge);
+  border-left: 4px solid var(--eb-accent);
+  color: var(--eb-ink);
+}
+
+[data-ebook-root][data-book^="sejong/"] .sj-note-transcript-title {
+  color: var(--eb-ink-accent);
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book^="sejong/"] .sj-example-sj-opener-list .eb-example-line:not([data-line-bullet="none"]),
+  [data-ebook-root][data-book^="sejong/"] .sj-example-sj-think .eb-example-line:not([data-line-bullet="none"]) {
+    padding-left: calc(7.4 * var(--sj-pt));
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-example-sj-opener-list .eb-example-line:not([data-line-bullet="none"]) [data-slot="source-text"]::before,
+  [data-ebook-root][data-book^="sejong/"] .sj-example-sj-think .eb-example-line:not([data-line-bullet="none"]) [data-slot="source-text"]::before {
+    left: calc(0.6 * var(--sj-pt));
+    width: calc(4.3 * var(--sj-pt));
+    height: calc(4.3 * var(--sj-pt));
+    top: calc(5.1 * var(--sj-pt));
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-example-sj-think .eb-example-line:not([data-line-bullet="none"]) [data-slot="source-text"]::before {
+    top: calc(6.7 * var(--sj-pt));
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-example-sj-warmup .eb-example-line:not([data-line-bullet="none"]) {
+    padding-left: calc(12.2 * var(--sj-pt));
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-example-sj-warmup .eb-example-line:not([data-line-bullet="none"]) [data-slot="source-text"]::before {
+    width: calc(7.3 * var(--sj-pt));
+    height: calc(7.3 * var(--sj-pt));
+    top: calc(3.2 * var(--sj-pt));
+  }
+
+  [data-ebook-root][data-book^="sejong/"] [data-sj-note="sj-transcript"]:has([data-study-guide-masked="true"]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-note-instruction {
+    padding: 0;
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-note-instruction p {
+    font-family: 'NanumBarunGothic', 'Noto Sans KR Variable', sans-serif;
+    font-size: calc(12 * var(--sj-pt) * var(--eb-font-scale, 1));
+    font-weight: 400;
+    letter-spacing: 0;
+    word-spacing: -0.059em;
+    color: var(--eb-ink);
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-note-instruction p[lang] {
+    font-family: 'Source Sans 3', 'NanumBarunGothic', sans-serif;
+    font-size: calc(8.8 * var(--sj-pt) * var(--eb-font-scale, 1));
+    color: var(--sj-gray);
+    font-weight: 400;
+    word-spacing: normal;
+    line-height: 1.15;
+    margin-top: 0;
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-example-sj-model {
+    width: calc(381.6 * var(--sj-pt));
+    min-height: calc(102.7 * var(--sj-pt));
+    margin-left: calc(7.3 * var(--sj-pt));
+    border-radius: calc(5.4 * var(--sj-pt));
+    padding: calc(12.2 * var(--sj-pt)) calc(12 * var(--sj-pt)) calc(9.5 * var(--sj-pt)) calc(10.8 * var(--sj-pt));
+    gap: 0;
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-example-sj-model:has(.sj-model-tab-gloss) {
+    padding-top: calc(26 * var(--sj-pt));
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-model-label-row {
+    position: absolute;
+    left: 0;
+    top: calc(5.4 * var(--sj-pt));
+    gap: calc(5 * var(--sj-pt));
+    z-index: 2;
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-model-tab {
+    position: static;
+    width: calc(40.78 * var(--sj-pt));
+    height: calc(14.96 * var(--sj-pt));
+    border-radius: 0 calc(7.48 * var(--sj-pt)) calc(7.48 * var(--sj-pt)) 0;
+    padding: 0;
+    font-family: 'NanumSquare', 'NanumBarunGothic', sans-serif;
+    font-size: calc(8.5 * var(--sj-pt));
+    font-weight: 400;
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-model-tab-gloss {
+    font-size: calc(8.8 * var(--sj-pt) * var(--eb-font-scale, 1));
+    line-height: 1.2;
+    color: var(--eb-ink-muted);
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-example-sj-model .eb-line-scene {
+    align-items: center;
+    gap: calc(27.5 * var(--sj-pt));
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-example-sj-model .eb-line-scene [data-media-slot] {
+    width: calc(121.8 * var(--sj-pt));
+    height: calc(81.2 * var(--sj-pt));
+    object-fit: cover;
+    border-radius: calc(5.1 * var(--sj-pt));
+  }
+
+  [data-ebook-root][data-book^="sejong/"] .sj-example-sj-model .eb-example-line-source {
+    font-family: 'NanumSquare', 'NanumBarunGothic', sans-serif;
+    font-size: calc(12 * var(--sj-pt) * var(--eb-font-scale, 1));
+    font-weight: 400;
+    line-height: calc(20.1 * var(--sj-pt));
+    letter-spacing: 0;
+    word-spacing: -0.06em;
+    color: var(--eb-ink);
+    max-width: calc(177 * var(--sj-pt));
+  }
+}

@@ -1,0 +1,268 @@
+[data-ebook-root][data-book^="sejong/"] .sj-visual-option-btn { border: 0; background-color: transparent; padding: 0.25rem; gap: 0.5rem; }
+[data-ebook-root][data-book^="sejong/"] .sj-visual-option-badge { font-family: 'NanumSquare', 'NanumBarunGothic', sans-serif; color: var(--eb-ink); font-size: 0.9375rem; font-weight: 400; line-height: 1; padding-top: 0.125rem; }
+[data-ebook-root][data-book^="sejong/"] .sj-visual-option-media img { display: block; width: 100%; height: auto; border-radius: 0.5rem; }
+[data-ebook-root][data-book^="sejong/"] .sj-cg-item { gap: 0.5rem; }
+[data-ebook-root][data-book^="sejong/"] .sj-cg-question { font-family: 'NanumSquare', 'NanumBarunGothic', sans-serif; color: var(--eb-ink); gap: 0.375rem; }
+[data-ebook-root][data-book^="sejong/"] .sj-cg-row { flex-wrap: nowrap; align-items: flex-start; gap: 0.5rem; }
+[data-ebook-root][data-book^="sejong/"] .sj-cg-grid { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.625rem; row-gap: 0.375rem; }
+[data-ebook-root][data-book^="sejong/"] .sj-cg-word { display: inline-flex; flex-wrap: nowrap; align-items: center; }
+[data-ebook-root][data-book^="sejong/"] .sj-cg-flag [data-flag-code] {
+  width: 3rem;
+  height: auto;
+  aspect-ratio: 44.9 / 31.7;
+  object-fit: fill;
+  border: 0.5px solid var(--eb-paper-edge);
+}
+[data-ebook-root][data-book^="sejong/"] .sj-cg-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.875rem;
+  border: 1px dotted var(--sj-gray);
+  margin-left: 0;
+  color: var(--sj-gray);
+  font-family: 'NanumSquare', 'NanumBarunGothic', sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-cg-cell + .sj-cg-cell { margin-left: -1px; }
+[data-ebook-root][data-book^="sejong/"] .sj-cg-space { display: none; }
+[data-ebook-root][data-book^="sejong/"] .sj-cg-punct {
+  color: var(--sj-gray);
+  padding-left: 0.125rem;
+  align-self: flex-end;
+  line-height: 1;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-cg-core,
+[data-ebook-root][data-book^="sejong/"] .sj-cg-core .eb-f-lines {
+  display: contents;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-cg-core .eb-f-who {
+  display: none;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-cg-core .eb-f-text {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0;
+  line-height: 0;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-cg-core .eb-f-status,
+[data-ebook-root][data-book^="sejong/"] .sj-cg-core .eb-f-tr {
+  flex-basis: 100%;
+  order: 10;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  margin-top: 0.25rem;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-cg-core .eb-f-glue {
+  font-size: 0;
+  line-height: 0;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-cg-core .eb-f-slot {
+  width: calc(var(--sj-cg-span, 2) * 1.5rem);
+  max-width: min(100%, calc(var(--sj-cg-span, 2) * 1.5rem));
+}
+[data-ebook-root][data-book^="sejong/"] .sj-cg-core input[data-ebook-blank] {
+  box-sizing: border-box;
+  width: calc(var(--sj-cg-span, 2) * 1.5rem);
+  height: 2.75rem;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: min(100%, calc(var(--sj-cg-span, 2) * 1.5rem));
+  border: 1px dotted var(--sj-gray);
+  border-radius: 0;
+  background-color: var(--eb-paper);
+  background-origin: border-box;
+  background-image: repeating-linear-gradient(to right, transparent 0 calc(1.5rem - 1px), var(--sj-gray) calc(1.5rem - 1px) 1.5rem);
+  background-position: left top;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  text-align: center;
+  padding: 0;
+}
+[data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] {
+  border-bottom: 0;
+  padding-bottom: 0;
+  gap: 0;
+}
+[data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] .eb-choice-btn {
+  border: 0;
+  box-shadow: none;
+  background-color: transparent;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'NanumSquare', sans-serif;
+  font-size: 1.125rem;
+}
+[data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] .eb-choice-btn::before {
+  content: '';
+  position: static;
+  inset: auto;
+  display: inline-block;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  border: 1px solid var(--eb-accent);
+  background-color: var(--eb-paper);
+  flex-shrink: 0;
+}
+[data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] .eb-choice-btn[data-choice-selected]::before {
+  background-color: var(--eb-accent);
+  border-color: var(--eb-accent);
+}
+[data-ebook-root][data-book^="sejong/"] .sj-ox-option {
+  gap: 0.5rem;
+}
+[data-ebook-root][data-book^="sejong/"] .sj-ox-box {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--eb-accent);
+  background-color: var(--eb-paper);
+}
+[data-ebook-root][data-book^="sejong/"] .sj-ox-box[data-checked="true"] {
+  background-color: var(--eb-accent);
+  border-color: var(--eb-accent);
+}
+[data-ebook-root][data-book^="sejong/"] .sj-ox-glyph {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book^="sejong/"] [data-sj-page="reading"][data-sj-side="right"] .sj-sheet-card {
+    gap: calc(7.8 * var(--sj-pt));
+    padding-top: calc(29.4 * var(--sj-pt));
+    padding-left: calc(38.0 * var(--sj-pt));
+    padding-bottom: calc(10 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-item {
+    gap: calc(7.1 * var(--sj-pt));
+    margin-bottom: calc(5.8 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-item:first-of-type {
+    margin-top: calc(-2.2 * var(--sj-pt));
+    gap: calc(10.8 * var(--sj-pt));
+    margin-bottom: calc(6.0 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] [data-sj-page="reading"][data-sj-side="right"] .sj-prompt-num { position: relative; left: calc(0.7 * var(--sj-pt)); top: calc(-1.5 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] [data-sj-page="reading"][data-sj-side="right"] .sj-block-prompt-row { gap: calc(4.8 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] [data-sj-page="reading"][data-sj-side="right"] .sj-block-prompt-gloss { font-size: calc(9.35 * var(--sj-pt) * var(--eb-font-scale, 1)); letter-spacing: -0.022em; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-item:last-of-type { margin-bottom: calc(2.85 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-question {
+    font-family: 'NanumSquare', 'NanumBarunGothic', sans-serif;
+    font-size: calc(10.0 * var(--sj-pt) * var(--eb-font-scale, 1));
+    word-spacing: -0.06em;
+    gap: calc(1.8 * var(--sj-pt));
+    margin-left: calc(14.8 * var(--sj-pt));
+    min-height: calc(12.2 * var(--sj-pt));
+    align-items: baseline;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-question [data-sj-item-number] {
+    font-size: calc(9.9 * var(--sj-pt) * var(--eb-font-scale, 1));
+    min-width: calc(8.6 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-question p,
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-question span {
+    font-family: 'NanumSquare', 'NanumBarunGothic', sans-serif;
+    font-size: calc(10.0 * var(--sj-pt) * var(--eb-font-scale, 1));
+    font-weight: 400;
+    letter-spacing: 0;
+    word-spacing: -0.06em;
+    line-height: 1.2;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-row {
+    padding-left: calc(16.9 * var(--sj-pt));
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0;
+  }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-word { display: contents; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-flag { flex-shrink: 0; margin-top: calc(-2.4 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-item:first-of-type .sj-cg-flag { margin-top: calc(-4.3 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-flag [data-flag-code] { width: calc(45.5 * var(--sj-pt)); height: calc(32.2 * var(--sj-pt)); margin-right: calc(5.7 * var(--sj-pt)); border: calc(0.35 * var(--sj-pt)) solid color-mix(in srgb, var(--eb-paper-edge) 70%, var(--eb-paper)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid { position: relative; display: block; flex: 0 0 auto; width: calc(var(--sj-cg-cols, 14) * 20.213 * var(--sj-pt)); min-height: calc(25.9 * var(--sj-pt)); height: auto; padding-top: calc(25.9 * var(--sj-pt)); flex-shrink: 0; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-item:first-of-type .sj-cg-grid { margin-top: calc(1.0 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-item:not(:first-of-type) .sj-cg-grid { margin-left: calc(0.5 * var(--sj-pt)); margin-top: calc(1.5 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid-svg { position: absolute; top: 0; left: 0; width: 100%; height: calc(25.9 * var(--sj-pt)); overflow: visible; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-cell { position: absolute; top: 0; left: calc(var(--sj-cg-col, 0) * 20.213 * var(--sj-pt)); box-sizing: border-box; width: calc(20.213 * var(--sj-pt)); height: calc(25.9 * var(--sj-pt)); margin-left: 0; border: 0; font-family: 'NanumSquare', sans-serif; font-size: calc(15.4 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-cell + .sj-cg-cell { margin-left: 0; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-space { display: none; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-punct { position: absolute; left: calc(var(--sj-cg-col, 0) * 20.213 * var(--sj-pt) + 0.8 * var(--sj-pt)); top: calc(7.1 * var(--sj-pt)); bottom: auto; padding-left: 0; font-size: calc(14.8 * var(--sj-pt)); line-height: 1; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-core { position: static; display: block; width: auto; height: auto; overflow: visible; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-core .eb-f-lines { display: flex; flex-direction: column; width: auto; height: auto; gap: calc(3 * var(--sj-pt)); padding: 0; margin: 0; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-core .eb-f-lines:has(> .eb-f-status, > .eb-f-tr) { padding-top: calc(5 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-core .eb-f-text { position: absolute; top: 0; left: calc(var(--sj-cg-col, 0) * 20.213 * var(--sj-pt)); display: inline-flex; align-items: center; width: calc(var(--sj-cg-span, 2) * 20.213 * var(--sj-pt) + 0.5px); height: calc(25.9 * var(--sj-pt)); overflow: hidden; gap: 0; padding: 0; margin: 0; line-height: 0; font-size: 0; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-core .eb-f-status { display: flex; flex-wrap: wrap; align-items: center; gap: calc(4 * var(--sj-pt)); font-size: calc(9.2 * var(--sj-pt) * var(--eb-font-scale, 1)); line-height: 1.3; order: 0; margin-top: 0; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-core .eb-f-tr { font-size: calc(9.2 * var(--sj-pt) * var(--eb-font-scale, 1)); line-height: 1.35; white-space: normal; word-spacing: normal; max-width: calc(320 * var(--sj-pt)); order: 0; margin-top: 0; }
+  [data-ebook-root][data-book^="sejong/"] .sj-page .sj-cg-core input[data-ebook-blank] { box-sizing: border-box; width: calc(var(--sj-cg-span, 2) * 20.213 * var(--sj-pt)); min-width: calc(var(--sj-cg-span, 2) * 20.213 * var(--sj-pt)); max-width: calc(var(--sj-cg-span, 2) * 20.213 * var(--sj-pt)); height: calc(25.9 * var(--sj-pt)); min-height: calc(25.9 * var(--sj-pt)); border: 0; background-color: transparent; background-image: none; font-size: calc(14 * var(--sj-pt)); margin: 0; padding: 0; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid[data-sj-cg-wrap="true"] { flex: 1 1 0; min-width: 0; width: auto; max-width: 100%; display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; column-gap: calc(20.213 * var(--sj-pt)); row-gap: calc(6 * var(--sj-pt)); padding-top: 0; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid[data-sj-cg-wrap="true"] .sj-cg-word { display: inline-flex; flex-wrap: nowrap; align-items: center; flex-shrink: 0; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid[data-sj-cg-wrap="true"] .sj-cg-cell { position: static; border: 1px dotted color-mix(in srgb, var(--eb-ink) 55%, var(--eb-paper)); margin-left: 0; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid[data-sj-cg-wrap="true"] .sj-cg-cell + .sj-cg-cell { margin-left: -1px; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid[data-sj-cg-wrap="true"] .sj-cg-punct { position: static; align-self: flex-end; padding-left: calc(1.5 * var(--sj-pt)); padding-bottom: calc(2 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid[data-sj-cg-wrap="true"] .sj-cg-core,
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid[data-sj-cg-wrap="true"] .sj-cg-core .eb-f-lines { display: contents; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid[data-sj-cg-wrap="true"] .sj-cg-core .eb-f-text { position: static; width: auto; height: auto; min-height: calc(25.9 * var(--sj-pt)); overflow: visible; }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid[data-sj-cg-wrap="true"] .sj-cg-core .eb-f-slot { width: calc(var(--sj-cg-span, 2) * 20.213 * var(--sj-pt)); max-width: min(100%, calc(var(--sj-cg-span, 2) * 20.213 * var(--sj-pt))); }
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid[data-sj-cg-wrap="true"] .sj-cg-core .eb-f-status,
+  [data-ebook-root][data-book^="sejong/"] .sj-cg-grid[data-sj-cg-wrap="true"] .sj-cg-core .eb-f-tr { flex-basis: 100%; order: 10; }
+  [data-ebook-root][data-book^="sejong/"] .sj-page .sj-cg-grid[data-sj-cg-wrap="true"] .sj-cg-core input[data-ebook-blank] { width: calc(var(--sj-cg-span, 2) * 20.213 * var(--sj-pt)); min-width: calc(var(--sj-cg-span, 2) * 20.213 * var(--sj-pt)); max-width: min(100%, calc(var(--sj-cg-span, 2) * 20.213 * var(--sj-pt))); height: max(calc(25.9 * var(--sj-pt)), 24px); min-height: max(calc(25.9 * var(--sj-pt)), 24px); border: 1px dotted color-mix(in srgb, var(--eb-ink) 55%, var(--eb-paper)); background-color: var(--eb-paper); background-origin: border-box; background-image: repeating-linear-gradient(to right, transparent 0 calc(20.213 * var(--sj-pt) - 1px), color-mix(in srgb, var(--eb-ink) 55%, var(--eb-paper)) calc(20.213 * var(--sj-pt) - 1px) calc(20.213 * var(--sj-pt))); background-size: 100% 100%; }
+  [data-ebook-root][data-book^="sejong/"] .sj-visual-option-btn { padding: 0; gap: calc(11.5 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-visual-option-badge { font-size: calc(11 * var(--sj-pt)); padding-top: 0; }
+  [data-ebook-root][data-book^="sejong/"] .sj-visual-option-wrap:nth-child(n+3) .sj-visual-option-badge { padding-top: calc(3.8 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-visual-option-media { justify-content: flex-start; }
+  [data-ebook-root][data-book^="sejong/"] .sj-visual-option-media img {
+    width: calc(132.1 * var(--sj-pt));
+    height: calc(64.7 * var(--sj-pt));
+    object-fit: cover;
+    border-radius: calc(8.2 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-unnumbered"] { margin-top: calc(13.7 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-unnumbered"] div:has(> .sj-visual-option-wrap) {
+    margin-top: calc(-1.5 * var(--sj-pt));
+    margin-left: calc(16.5 * var(--sj-pt));
+    padding-inline: 0;
+    column-gap: calc(10.5 * var(--sj-pt));
+    row-gap: calc(10.7 * var(--sj-pt));
+  }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] { margin-top: calc(20.15 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] .sj-block-prompt-source { word-spacing: -0.068em; }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] div:has(> [data-choice-layout="binary-compact"]) { gap: 0; margin-top: calc(-1.2 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] {
+    position: relative;
+    min-height: max(calc(22.7 * var(--sj-pt)), 26px);
+    height: auto;
+    padding: calc(1.8 * var(--sj-pt)) 0 0 calc(18.5 * var(--sj-pt));
+    margin: 0;
+    justify-content: center;
+    font-family: 'NanumSquare', 'NanumBarunGothic', sans-serif;
+    font-size: calc(11.0 * var(--sj-pt) * var(--eb-font-scale, 1));
+    word-spacing: -0.06em;
+    color: var(--eb-ink);
+  }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] [data-numbered-row] { gap: calc(2.0 * var(--sj-pt)); align-items: baseline; }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] [data-numbered-row] .flex > .flex:has(.eb-choice-btn):not(:has(> .eb-choice-btn)) { display: grid; grid-template-columns: calc(203.0 * var(--sj-pt)) auto; align-items: start; justify-content: start; column-gap: 0; }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-sj-item-number] { min-width: calc(10.0 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] [data-numbered-row] p,
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] [data-numbered-row] span:not([lang="vi"]):not(.eb-choice-btn *):not([data-grade-badge]):not([data-grade-badge] *),
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-sj-item-number] {
+    font-family: 'NanumSquare', 'NanumBarunGothic', sans-serif;
+    font-size: calc(11.0 * var(--sj-pt) * var(--eb-font-scale, 1));
+    letter-spacing: 0;
+    word-spacing: -0.06em;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] [lang] { word-spacing: normal; font-size: calc(8.8 * var(--sj-pt) * var(--eb-font-scale, 1)); }
+  [data-ebook-root][data-book^="sejong/"] [data-block-kind="exercise-choice"][data-appearance="sj-ox"] [data-choice-layout="binary-compact"] div:has(> .eb-choice-btn) { position: static; transform: translateY(calc(-0.9 * var(--sj-pt))); margin-top: calc(-0.7 * var(--sj-pt)); gap: calc(39.8 * var(--sj-pt)); }
+  [data-ebook-root][data-book^="sejong/"] .sj-page [data-block-kind="exercise-choice"][data-appearance="sj-ox"] .eb-choice-btn { position: relative; min-height: max(calc(15.5 * var(--sj-pt)), 24px); min-width: calc(25 * var(--sj-pt)); padding: calc(1.8 * var(--sj-pt)) 0 0; border: 0; box-shadow: none; gap: calc(6.5 * var(--sj-pt)); font-family: 'NanumBarunGothic', sans-serif; font-size: calc(10.9 * var(--sj-pt)); font-weight: 400; line-height: 1; color: var(--eb-ink); }
+  [data-ebook-root][data-book^="sejong/"] .sj-page [data-block-kind="exercise-choice"][data-appearance="sj-ox"] .eb-choice-btn:last-child { color: transparent; }
+  [data-ebook-root][data-book^="sejong/"] .sj-page [data-block-kind="exercise-choice"][data-appearance="sj-ox"] .eb-choice-btn:last-child [data-correct-mark] { color: var(--eb-ink); }
+  [data-ebook-root][data-book^="sejong/"] .sj-page [data-block-kind="exercise-choice"][data-appearance="sj-ox"] .eb-choice-btn:last-child::after { content: ''; position: absolute; left: calc(22.0 * var(--sj-pt)); top: calc(50% - 1.2 * var(--sj-pt)); transform: translateY(-50%); width: calc(7.4 * var(--sj-pt)); height: calc(8.4 * var(--sj-pt)); background-color: var(--eb-ink); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7.4 8.4'%3E%3Cpath d='M0.4 0.4L7.0 8.0M7.0 0.4L0.4 8.0' stroke='%23000' stroke-width='0.65' stroke-linecap='square'/%3E%3C/svg%3E") center/100% 100% no-repeat; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7.4 8.4'%3E%3Cpath d='M0.4 0.4L7.0 8.0M7.0 0.4L0.4 8.0' stroke='%23000' stroke-width='0.65' stroke-linecap='square'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
+  [data-ebook-root][data-book^="sejong/"] .sj-page [data-block-kind="exercise-choice"][data-appearance="sj-ox"] .eb-choice-btn::before { width: calc(14.6 * var(--sj-pt)); height: calc(14.6 * var(--sj-pt)); border-width: calc(0.6 * var(--sj-pt)); transform: translateY(calc(-0.9 * var(--sj-pt))); }
+}

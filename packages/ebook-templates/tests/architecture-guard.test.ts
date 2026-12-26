@@ -300,6 +300,18 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     expect(
       checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div className="kgiu-speech-bubble" />', privateTokens),
     ).toHaveLength(1)
+    expect(
+      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div className="sj-topic-tab" />', privateTokens),
+    ).toHaveLength(1)
+    expect(
+      checkCorePrivateTokens('src/core/styles/fake.css', '.x { color: var(--sj-coral-ink); }', privateTokens),
+    ).toHaveLength(1)
+    expect(
+      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div data-sj-page="vocab" />', privateTokens),
+    ).toHaveLength(1)
+    expect(
+      checkCorePrivateTokens('src/core/blocks/fake.tsx', 'const key = "sejong/1"', privateTokens),
+    ).toHaveLength(1)
   })
 
   it('forbids reading appearance semantics anywhere in src/core via strict allowlist (G-b / UO2-48)', () => {
@@ -358,6 +370,8 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
       if (rel.startsWith('src/core/strategies/') && CODE_EXT.has(extname(file))) return true
       if (rel === 'src/core/primitives/book-cue-table.tsx') return true
       if (rel.startsWith('src/series/korean-grammar-in-use/') && (CODE_EXT.has(extname(file)) || extname(file) === '.css')) return true
+      if (rel.startsWith('src/series/sejong/') && (CODE_EXT.has(extname(file)) || extname(file) === '.css')) return true
+      if (rel.startsWith('src/volumes/sejong/') && (CODE_EXT.has(extname(file)) || extname(file) === '.css')) return true
       return false
     })
     const violations: string[] = []
