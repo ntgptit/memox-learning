@@ -150,7 +150,6 @@
     "strategy-flags": {},
     "book-reads-children": {},
     "css-specificity-tie": {
-      "src/series/korean-general/styles/series.css": 19,
       "src/series/topik/styles/blocks.css": 38,
       "src/series/topik/styles/exam.css": 24,
       "src/series/topik/styles/page.css": 25,

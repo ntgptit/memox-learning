@@ -1,4 +1,4 @@
-[data-book^="korean-general/"] {
+[data-ebook-root][data-book^="korean-general/"] {
   font-family:
     "Be Vietnam Pro",
     "Noto Sans KR Variable",
@@ -10,67 +10,67 @@
     sans-serif;
 }
 
-[data-book^="korean-general/"] .kg-paper {
+[data-ebook-root][data-book^="korean-general/"] .kg-paper {
   background-color: var(--eb-paper);
   border-color: var(--eb-paper-edge);
   color: var(--eb-ink);
 }
 
-[data-book^="korean-general/"] .kg-opener-shell {
+[data-ebook-root][data-book^="korean-general/"] .kg-opener-shell {
   background-color: var(--eb-opener-band, var(--eb-banner));
 }
 
-[data-book^="korean-general/"] .kg-opener-inner {
+[data-ebook-root][data-book^="korean-general/"] .kg-opener-inner {
   background-color: var(--eb-paper);
   border-color: var(--eb-accent);
   color: var(--eb-ink);
 }
 
-[data-book^="korean-general/"] .kg-chapter-num {
+[data-ebook-root][data-book^="korean-general/"] .kg-chapter-num {
   color: var(--eb-accent);
   font-weight: 200;
   letter-spacing: -0.04em;
 }
 
-[data-book^="korean-general/"] .kg-banner {
+[data-ebook-root][data-book^="korean-general/"] .kg-banner {
   background-color: var(--eb-banner);
   color: var(--eb-banner-text);
 }
 
-[data-book^="korean-general/"] .kg-subbar {
+[data-ebook-root][data-book^="korean-general/"] .kg-subbar {
   background-color: var(--eb-subbar);
   color: var(--eb-subbar-ink);
 }
 
-[data-book^="korean-general/"] .kg-subbar-badge {
+[data-ebook-root][data-book^="korean-general/"] .kg-subbar-badge {
   background-color: var(--eb-badge-bg);
   color: var(--eb-badge-ink);
 }
 
-[data-book^="korean-general/"] .kg-example-frame {
+[data-ebook-root][data-book^="korean-general/"] .kg-example-frame {
   background-color: var(--eb-surface-soft);
   color: var(--eb-ink);
 }
 
-[data-book^="korean-general/"] .kg-accent-ink {
+[data-ebook-root][data-book^="korean-general/"] .kg-accent-ink {
   color: var(--eb-ink-accent);
 }
 
-[data-book^="korean-general/"] .kg-muted-ink {
+[data-ebook-root][data-book^="korean-general/"] .kg-muted-ink {
   color: var(--eb-ink-muted);
 }
 
-[data-book^="korean-general/"] .kg-soft-surface {
+[data-ebook-root][data-book^="korean-general/"] .kg-soft-surface {
   background-color: var(--eb-surface-soft);
   border-color: var(--eb-paper-edge);
 }
 
-[data-book^="korean-general/"] .kg-note-callout {
+[data-ebook-root][data-book^="korean-general/"] .kg-note-callout {
   position: relative;
   overflow: hidden;
 }
 
-[data-book^="korean-general/"] .kg-note-callout::before {
+[data-ebook-root][data-book^="korean-general/"] .kg-note-callout::before {
   content: '';
   position: absolute;
   inset-block: 0;
@@ -79,13 +79,13 @@
   background-color: var(--eb-accent);
 }
 
-[data-book^="korean-general/"] .kg-tip-callout {
+[data-ebook-root][data-book^="korean-general/"] .kg-tip-callout {
   background-color: var(--eb-accent-soft);
   border-color: var(--eb-accent);
   color: var(--eb-ink);
 }
 
-[data-book^="korean-general/"] .eb-notebook-surface {
+[data-ebook-root][data-book^="korean-general/"] .eb-notebook-surface {
   position: relative;
   background-color: var(--eb-paper);
   border-color: var(--eb-paper-edge);
@@ -96,7 +96,7 @@
   background-position: 0 0;
 }
 
-[data-book^="korean-general/"] .eb-memo-card {
+[data-ebook-root][data-book^="korean-general/"] .eb-memo-card {
   position: relative;
   background-color: var(--eb-memo-bg);
   border-color: var(--eb-memo-border);
@@ -110,7 +110,7 @@
   );
 }
 
-[data-book^="korean-general/"] .eb-memo-card::before {
+[data-ebook-root][data-book^="korean-general/"] .eb-memo-card::before {
   content: "";
   position: absolute;
   top: -7px;
@@ -122,7 +122,7 @@
   background-color: var(--eb-memo-tape);
 }
 
-[data-book^="korean-general/"] .eb-glossary-surface {
+[data-ebook-root][data-book^="korean-general/"] .eb-glossary-surface {
   background-color: var(--eb-paper);
   border-top: 2px solid var(--eb-accent);
   border-bottom: 2px solid var(--eb-accent);
@@ -130,23 +130,23 @@
   border-right: 1px dashed var(--eb-paper-edge);
 }
 
-[data-book^="korean-general/"] .kg-vocab-chip {
+[data-ebook-root][data-book^="korean-general/"] .kg-vocab-chip {
   background-color: var(--eb-paper);
   border-color: var(--eb-paper-edge);
   color: var(--eb-ink);
 }
 
-[data-book^="korean-general/"] .kg-vocab-chip[data-saved] {
+[data-ebook-root][data-book^="korean-general/"] .kg-vocab-chip[data-saved] {
   background-color: var(--eb-accent-soft);
   border-color: var(--eb-accent);
 }
 
-[data-book^="korean-general/"] .kg-pronunciation-tab {
+[data-ebook-root][data-book^="korean-general/"] .kg-pronunciation-tab {
   background-color: var(--eb-subbar);
   color: var(--eb-subbar-ink);
 }
 
-[data-book^="korean-general/"] .eb-artifact-banner {
+[data-ebook-root][data-book^="korean-general/"] .eb-artifact-banner {
   background-color: var(--eb-banner);
   border-color: var(--eb-paper-edge);
   color: var(--eb-banner-text);

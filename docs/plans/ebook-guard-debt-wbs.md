@@ -140,14 +140,16 @@ Hai file không phải strategy đang nằm trong `core/strategies/`, nên `core
 - [x] **G1.4** Kiểm: guard `844 findings in all`; `run typecheck`; `run test`; P1 trùng trên cả 8 tập.
 - [x] **G1.5** Q6: thêm `core-strategy-from-kit` vào `ABSOLUTE_RULE_IDS`, sửa ca "absolute list" trong `tests/series-conformance-rules.test.ts`, `--update-baseline`. Cập nhật ADR-0016. `pnpm gate`. Commit `refactor(ebook-core): the aside context and the capsule view leave core/strategies`.
 
-### G2 — korean-general: 19 → 0 ⬜
+### G2 — korean-general: 19 → 0 ✅
 
 **File:** `src/series/korean-general/styles/series.css` (153 dòng, 23 selector gốc `[data-book^="korean-general/"]`, 19 cái ở mức (0,2,0)).
 
-- [ ] **G2.1** Chụp `before`; `--compare-orders` cho `korean-general/book-1..6`, ghi lại danh sách trang lệch (rỗng nghĩa là chỗ ngang hiện chưa lộ trên fixture).
-- [ ] **G2.2** Thay cả 23 tiền tố bằng `[data-ebook-root][data-book^="korean-general/"]` (Q5).
-- [ ] **G2.3** Guard: 825. Có dòng `ties/loses to Core` mới thì xử lý theo quy tắc ở mục 4.
-- [ ] **G2.4** P2 trùng `before`; P3 không còn trang lệch. `pnpm gate`. Commit `fix(ebook-korean-general): series selectors outrank Core whatever the stylesheet order`. Có trang lệch ở G2.1 thì ghi sổ lỗi.
+- [x] **G2.1** Chụp `before`; `--compare-orders` cho `korean-general/book-1..6`, ghi lại danh sách trang lệch (rỗng nghĩa là chỗ ngang hiện chưa lộ trên fixture).
+- [x] **G2.2** Thay cả 23 tiền tố bằng `[data-ebook-root][data-book^="korean-general/"]` (Q5).
+- [x] **G2.3** Guard: 825. Có dòng `ties/loses to Core` mới thì xử lý theo quy tắc ở mục 4.
+- [x] **G2.4** P2 trùng `before`; P3 không còn trang lệch. `pnpm gate`. Commit `fix(ebook-korean-general): series selectors outrank Core whatever the stylesheet order`. Có trang lệch ở G2.1 thì ghi sổ lỗi.
+
+**Kết quả G2 (2026-12-26):** guard 825, không có dòng `ties/loses to Core` nào. 360 ảnh và 24 cây DOM của sáu tập trùng bản gốc; 384 ảnh và cây DOM giống nhau ở hai thứ tự stylesheet, trước cũng như sau khi sửa. Vì không hình nào đổi, commit mang loại `refactor`, không phải `fix`.
 
 ### G3 — TOPIK: 122 → 0 ⬜
 
