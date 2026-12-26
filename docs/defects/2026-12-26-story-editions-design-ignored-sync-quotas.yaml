@@ -34,7 +34,7 @@ root_cause: |
   được đồng bộ có thể qua mọi kiểm tra mà chưa ai tính nó tốn bao nhiêu trong từng hạn mức.
 fix: |
   Chủ dự án duyệt hướng R2 (2026-12-26). Thiết kế sửa: thân tài liệu nằm ở R2 theo mã băm, story_chapter_editions chỉ còn
-  là chỉ mục (băm, số byte, bản đã phát hành), phát hành không đồng bộ qua hàng chờ (ED14–ED17, §5.3 có bảng đối chiếu ba
+  là mục lục (băm, số byte, bản đã phát hành), phát hành không đồng bộ qua hàng chờ (ED14–ED17, §5.3 có bảng đối chiếu ba
   hạn mức). PR #63 sửa theo: bỏ cột document và RPC trả tài liệu, thêm ba RPC (khoá đọc, hàng chờ, ghi nhận theo băm),
   luồng story_reading chỉ đồng bộ dòng đã phát hành. Phần Edge Function và cron là WP 42.6.
 escape: |
@@ -54,7 +54,7 @@ similar:
   results:
     - where: powersync/sync-config.yaml (story_reading, story_chapter_editions)
       action: fixed
-      note: Chỉ còn dòng chỉ mục đã phát hành; test đối chiếu chặn việc đồng bộ content_hash, byte_size, document.
+      note: Chỉ còn dòng mục lục đã phát hành; test đối chiếu chặn việc đồng bộ content_hash, byte_size, document.
       ref: apps/web/src/infrastructure/powersync/schema-parity.contract.test.ts
     - where: powersync/sync-config.yaml (story_content, story_paragraphs.body và story_paragraph_translations.body)
       action: follow_up

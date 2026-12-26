@@ -5955,7 +5955,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   được đồng bộ có thể qua mọi kiểm tra mà chưa ai tính nó tốn bao nhiêu trong từng hạn mức.
 - **Cách sửa:**
   Chủ dự án duyệt hướng R2 (2026-12-26). Thiết kế sửa: thân tài liệu nằm ở R2 theo mã băm, story_chapter_editions chỉ còn
-  là chỉ mục (băm, số byte, bản đã phát hành), phát hành không đồng bộ qua hàng chờ (ED14–ED17, §5.3 có bảng đối chiếu ba
+  là mục lục (băm, số byte, bản đã phát hành), phát hành không đồng bộ qua hàng chờ (ED14–ED17, §5.3 có bảng đối chiếu ba
   hạn mức). PR #63 sửa theo: bỏ cột document và RPC trả tài liệu, thêm ba RPC (khoá đọc, hàng chờ, ghi nhận theo băm),
   luồng story_reading chỉ đồng bộ dòng đã phát hành. Phần Edge Function và cron là WP 42.6.
 - **Phát hiện thế nào:**
@@ -5971,7 +5971,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - Đã kiểm: scripts/test-db.sh trong WSL qua hết trên mô hình mới. Phép thử đột biến: 10 lỗi cố ý vào hàm dựng, hàng chờ, hàm ghi nhận và RPC khoá đều làm story-editions.test.sql đỏ. Test đối chiếu schema và danh sách RPC của web qua (27 file, 1005 test). Sync config qua bộ phân tích của PowerSync, không có lỗi. (`supabase/tests/sql/story-editions.test.sql`)
 - **Kiểm tra chỗ tương tự (横展開):**
   - Truy vấn: `rg -n "\b(body|document|document_json|translations_json|profile_json|content|state|payload|snapshot|html|text)\b[, ]" powersync/sync-config.yaml, rồi đo pg_total_relation_size của từng bảng trúng trên production (2026-12-26)`
-  - `fixed` powersync/sync-config.yaml (story_reading, story_chapter_editions): Chỉ còn dòng chỉ mục đã phát hành; test đối chiếu chặn việc đồng bộ content_hash, byte_size, document. → apps/web/src/infrastructure/powersync/schema-parity.contract.test.ts
+  - `fixed` powersync/sync-config.yaml (story_reading, story_chapter_editions): Chỉ còn dòng mục lục đã phát hành; test đối chiếu chặn việc đồng bộ content_hash, byte_size, document. → apps/web/src/infrastructure/powersync/schema-parity.contract.test.ts
   - `follow_up` powersync/sync-config.yaml (story_content, story_paragraphs.body và story_paragraph_translations.body): 110 MB và 55 MB trong database; chữ của truyện vẫn đi qua PowerSync theo luồng cũ cho tới khi WP 42.5 bỏ luồng này. → docs/plans/wbs.md
   - `follow_up` powersync/sync-config.yaml (ebook_chapter_revisions.document_json, ebook_chapter_translation_revisions.translations_json): 18 MB và 9,6 MB trong database, đồng bộ theo từng cuốn; cùng dạng với truyện nhưng nhỏ hơn sáu lần. Ghi thành điểm chờ chủ dự án quyết, ngoài phạm vi M42. → docs/product/features/stories-editions.md
   - `not_applicable` powersync/sync-config.yaml (exam_versions.snapshot, exam_version_contents.snapshot): 2,5 MB và 1,5 MB cho 95 phiên bản đề, đồng bộ theo từng đề khi người học mở.

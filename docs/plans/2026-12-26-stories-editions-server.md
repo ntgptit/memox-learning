@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Server giữ một dòng chỉ mục cho mỗi (chương đang hiển thị, ngôn ngữ đang hiển thị) trong `story_chapter_editions`, luôn khớp với phần soạn, kèm hàng chờ phát hành thân tài liệu lên R2, và sẵn sàng để đồng bộ chỉ mục theo (truyện, ngôn ngữ).
+**Goal:** Server giữ một dòng mục lục cho mỗi (chương đang hiển thị, ngôn ngữ đang hiển thị) trong `story_chapter_editions`, luôn khớp với phần soạn, kèm hàng chờ phát hành thân tài liệu lên R2, và sẵn sàng để đồng bộ mục lục theo (truyện, ngôn ngữ).
 
 > **Sửa 2026-12-26 (chủ dự án: "Đồng ý hướng R2, sửa thiết kế rồi sửa PR #63"):** bảng không còn giữ chữ của chương. Chữ nằm ở R2 (spec ED14–ED17); WP này chỉ làm phần Postgres của hướng đó. Phần Edge Function, cron và dọn rác là WP 42.6.
 
-**Architecture:** Bảng theo đoạn (`story_paragraphs`, `story_paragraph_translations`) vẫn là nguồn sự thật. Một hàm thuần dựng tài liệu JSON của một (chương, ngôn ngữ); một hàm dựng ghi băm SHA-256 và số byte của tài liệu vào bảng chỉ mục, chỉ ghi dòng có băm đổi; trigger trên `story_chapters.is_visible` và hai lời gọi trong RPC lưu giữ cho chỉ mục khớp; một hàm kiểm trả về mọi chỗ lệch. Phát hành là bất đồng bộ (ED15): dòng "đang chờ" khi `published_hash` khác `content_hash`; hàng chờ trả thân tài liệu cho bên phát hành, hàm ghi nhận chỉ ghi khi băm còn khớp. Người đọc chỉ thấy `published_hash`. App chưa đổi hành vi ở WP này.
+**Architecture:** Bảng theo đoạn (`story_paragraphs`, `story_paragraph_translations`) vẫn là nguồn sự thật. Một hàm thuần dựng tài liệu JSON của một (chương, ngôn ngữ); một hàm dựng ghi băm SHA-256 và số byte của tài liệu vào bảng mục lục, chỉ ghi dòng có băm đổi; trigger trên `story_chapters.is_visible` và hai lời gọi trong RPC lưu giữ cho mục lục khớp; một hàm kiểm trả về mọi chỗ lệch. Phát hành là bất đồng bộ (ED15): dòng "đang chờ" khi `published_hash` khác `content_hash`; hàng chờ trả thân tài liệu cho bên phát hành, hàm ghi nhận chỉ ghi khi băm còn khớp. Người đọc chỉ thấy `published_hash`. App chưa đổi hành vi ở WP này.
 
 **Tech Stack:** PostgreSQL 17 (Supabase), plpgsql, PowerSync Sync Streams, test SQL thuần qua `scripts/test-db.sh` (chạy trong WSL Ubuntu-24.04), Vitest cho test đối chiếu schema.
 
