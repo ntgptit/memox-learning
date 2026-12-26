@@ -62,7 +62,7 @@ Nguồn: `apk/lexilize/analysis-rerun/dac-ta-nghiep-vu/objects/PREM.md`, `ADS.md
 
 ## 3. Nghiên cứu công nghệ
 
-Stack liên quan: SPA React + PWA trên Vercel; Capacitor 8 cho Android/iOS (WBS 6.2, chưa làm); Supabase là nguồn sự thật; PowerSync cho offline; Edge Function.
+Stack liên quan: SPA React + PWA trên Cloudflare Workers (`https://memoxlearning.com`); Capacitor 8 cho Android/iOS (WBS 6.2); Supabase là nguồn sự thật; PowerSync cho offline; Edge Function.
 
 ### 3.1 Thanh toán thật (hoãn)
 

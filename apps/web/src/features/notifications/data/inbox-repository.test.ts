@@ -71,6 +71,9 @@ describe('notification inbox (local SQLite)', () => {
   it('reads back the marks still waiting in the upload queue', async () => {
     await recordMark(database, { op: 'read', notificationId: 'n1', at: new Date('2026-11-20T09:01:00.000Z'), seen: new Date('2026-11-20T08:30:00.000Z') })
     database.raw.prepare('INSERT INTO ps_crud (tx_id, data) VALUES (?, ?)').run(1, JSON.stringify({ op: 'PUT', type: 'cards', id: 'c1', data: { op: 'read' } }))
+    database.raw
+      .prepare('INSERT INTO ps_crud (tx_id, data) VALUES (?, ?)')
+      .run(2, JSON.stringify({ op: 'PUT', type: 'ebook_chapter_revisions', id: 'eb1', data: { note: '"notification_marks"', body: 'x'.repeat(20000) } }))
     const { pending } = await readInbox(database)
     expect([...pending.readSeen]).toEqual([['n1', Date.parse('2026-11-20T08:30:00.000Z')]])
   })

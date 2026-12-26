@@ -6,14 +6,14 @@ Thiết kế: [`2026-12-17-google-sign-in-design.md`](../product/features/2026-1
 
 1. [OAuth consent screen](https://console.cloud.google.com/apis/credentials/consent) (Google Cloud Console → APIs & Services): loại External, tên app MemoX, email hỗ trợ, phạm vi mặc định (`openid`, `email`, `profile`). Đưa app sang Production khi cho mọi người dùng.
 2. [Credentials](https://console.cloud.google.com/apis/credentials) → Create credentials → OAuth client ID → Web application.
-   - Authorized JavaScript origins: `https://memox-learning.vercel.app` (production, [`production.md`](production.md)) và `http://localhost:5173` khi cần thử local.
+   - Authorized JavaScript origins: `https://memoxlearning.com` (production trên Cloudflare Workers, [`cloudflare-setup.md`](cloudflare-setup.md)), `https://www.memoxlearning.com` và `http://localhost:5173` khi cần thử local.
    - Authorized redirect URIs: `https://zrzibcjffwozemjlmdcp.supabase.co/auth/v1/callback`.
 3. Giữ Client ID và Client secret cho bước 2.
 
 ## 2. Supabase (project `zrzibcjffwozemjlmdcp`, dùng chung với StudyBloom v1)
 
 1. [Authentication → Sign In / Providers](https://supabase.com/dashboard/project/zrzibcjffwozemjlmdcp/auth/providers) → Google: bật, dán Client ID và Client secret.
-2. [Authentication → URL Configuration](https://supabase.com/dashboard/project/zrzibcjffwozemjlmdcp/auth/url-configuration) → Redirect URLs: `https://memox-learning.vercel.app/auth/callback**` (domain production từ 2026-12-21; đã có, đo 2026-12-22, sổ lỗi `2026-12-22-google-sign-in-returns-to-old-domain`; domain cũ `https://study-bloom-mu.vercel.app` không còn trong danh sách); thêm mẫu preview Vercel `https://*-<team>.vercel.app/auth/callback` và `http://localhost:5173/auth/callback`. Thiếu dòng này thì Google đăng nhập xong sẽ quay về Site URL thay vì `/auth/callback`.
+2. [Authentication → URL Configuration](https://supabase.com/dashboard/project/zrzibcjffwozemjlmdcp/auth/url-configuration) → Redirect URLs: `https://memoxlearning.com/auth/callback**` và `https://www.memoxlearning.com/auth/callback**` (domain production trên Cloudflare Workers từ 2026-12-26; bản Vercel `memox-learning.vercel.app` đã tạm dừng); giữ `http://localhost:5173/**` cho local. Thiếu dòng này thì Google đăng nhập xong sẽ quay về Site URL thay vì `/auth/callback`.
 3. Giữ nguyên "Confirm email" đang bật (cùng trang Sign In / Providers, mục Email): tự liên kết tài khoản cũ chỉ an toàn khi email đã xác nhận.
 4. Áp migration `20261217130000_create_provider_profile_routines.sql` và deploy lại Edge Function `media` (action mới `import-provider-avatar`): **đã làm 2026-12-17** (xem Trạng thái).
 5. Bật provider ảnh hưởng cả StudyBloom v1 (chỉ thêm một cách đăng nhập, không đổi dữ liệu).
