@@ -13,19 +13,9 @@ export async function loadKitSchema(repo = resolveRepo()) {
     throw new Error(`EBOOK_REPO=${repo} has no packages/ebook-templates/src/core/schema/index.ts.`)
   }
   const schema = await import(pathToFileURL(schemaPath).href)
+  // The registry imports every manifest, and a manifest imports the schema door of its series (src/series/<series>/schema.ts,
+  // ADR-0015), which registers the validators of its custom blocks: nothing else has to be loaded for them.
   const registry = await import(pathToFileURL(path.join(pkg, 'volumes', 'registry.ts')).href)
-  const volumesDir = path.join(pkg, 'volumes')
-  if (fs.existsSync(volumesDir)) {
-    for (const seriesEntry of fs.readdirSync(volumesDir, { withFileTypes: true })) {
-      if (!seriesEntry.isDirectory()) continue
-      const seriesPath = path.join(volumesDir, seriesEntry.name)
-      for (const volEntry of fs.readdirSync(seriesPath, { withFileTypes: true })) {
-        if (!volEntry.isDirectory()) continue
-        const customSchema = path.join(seriesPath, volEntry.name, 'model', 'custom-blocks.schema.ts')
-        if (fs.existsSync(customSchema)) await import(pathToFileURL(customSchema).href)
-      }
-    }
-  }
   const kgiuAppPath = path.join(pkg, 'series', 'korean-grammar-in-use', 'supported-appearances.ts')
   const kgiuAppearances = fs.existsSync(kgiuAppPath) ? await import(pathToFileURL(kgiuAppPath).href) : {}
   return { ...schema, ...registry, ...kgiuAppearances }
